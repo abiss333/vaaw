@@ -28,7 +28,7 @@
 | Недоступные в регионе треки | гео-обход, зеркала | нет, и это запрещено условиями | ❌ убрать |
 | 30-секундные отрывки (snipped) | `snipped` | `GET /tracks/{urn}/preview` | 🟡 |
 | Волна трека (waveform) | `getWaveform` | поле `waveform_url` в объекте трека, проверить доступность | 🟡 |
-| «Моя волна» | `getMyWave` | нет; замена: `GET /tracks/{urn}/related` и `/users/{urn}/related` | 🟡 заменить |
+| «Моя волна» | `getMyWave` (алгоритм локальный, `src/shared/wave.ts`) | пул кандидатов: `GET /tracks/{urn}/related`, `/users/{urn}/likes/tracks`, `/users/{urn}/related`, `/users/{urn}/tracks`, `GET /tracks?q=` | ✅ остаётся, меняется только источник данных |
 | Рекомендации | `getRecommendations` | `GET /tracks/{urn}/related` | 🟡 |
 | История прослушивания (чтение) | `getPlayHistory` | `GET /me/recently-played/tracks` (последние 25) | 🟡 |
 | История прослушивания (запись) | `recordPlayHistory` | нет | ❌ только локально |
