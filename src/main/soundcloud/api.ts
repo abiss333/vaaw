@@ -1,0 +1,2150 @@
+import { decodeProfileImage, prepareVisualUpload, profileImageKey, type ProfileImageKind } from './profileImages';
+import type { Agent } from 'node:http';
+import type {
+  PaginatedResult,
+  ScComment,
+  ScConversation,
+  ScLikedTrackEntry,
+  ScMessage,
+  ScNotificationFilter,
+  ScNotificationItem,
+  ScPlayHistoryEntry,
+  ScPlaylist,
+  ScRecommendationsBundle,
+  ScSelectionCard,
+  ScSelectionSection,
+  ScStreamItem,
+  ScTrack,
+  ScTranscoding,
+  ScUser,
+  ScUserProfileData,
+  ScWaveformData,
+  SearchResultBundle,
+  StreamResolveOptions,
+  StreamResolveResult,
+  TrackLyricsResult,
+} from '../../shared/types';
+import {
+  analyzeTrackDescription,
+  cleanTrackQueryForLyrics,
+  parseLrcLyrics,
+} from '../../shared/lyrics';
+import {
+  buildBilingualSearchQueries,
+  stripSearchHashtags,
+} from '../../shared/translit';
+import {
+  buildWaveSearchQueries,
+  classifyWaveTrack,
+  dedupeAndRankWaveTracks,
+  dedupeTrackList,
+  normalizeTitleCore,
+  type ScoredCandidateInput,
+  type WaveGenerationParams,
+  type WaveGenerationResult,
+} from '../../shared/wave';
+import { httpRequest, SOUNDCLOUD_USER_AGENT } from '../network/httpClient';
+import type { ClientIdService } from './clientId';
+
+const API_BASE = 'https://api-v2.soundcloud.com';
+const FOLLOWS_SIGNATURE_SECRET = '5Dpr3ubBw8LFtbvQcd4Hx6hU';
+const FOLLOWS_SIGNATURE_VERSION = '1';
+
+export type SessionFetchFn = (
+  url: string,
+  init: {
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    headers?: Record<string, string>;
+    body?: string;
+  }
+) => Promise<{ status: number; body: string }>;
+
+function isCaptchaCancelledError(err: unknown): boolean {
+  return Boolean(
+    err &&
+      typeof err === 'object' &&
+      (('captchaCancelled' in err && (err as { captchaCancelled?: boolean }).captchaCancelled) ||
+        ('ipBlocked' in err && (err as { ipBlocked?: boolean }).ipBlocked))
+  );
+}
+
+
+/**
+ * SoundCloud web bundle follow signature algorithm (r(1347) + r(1348)):
+ * sign(currentUserId, targetUserId, clientId, secret, userAgent)
+ */
+export function computeFollowSignature(
+  currentUserId: number | string,
+  targetUserId: number | string,
+  clientId: string,
+  userAgent = SOUNDCLOUD_USER_AGENT
+): string {
+  const uaParts = userAgent.split(/[ /]/);
+  const uaPart = uaParts[uaParts[0].length % uaParts.length] || '';
+  const raw =
+    FOLLOWS_SIGNATURE_VERSION +
+    FOLLOWS_SIGNATURE_SECRET +
+    clientId +
+    FOLLOWS_SIGNATURE_SECRET +
+    String(targetUserId) +
+    String(currentUserId) +
+    uaPart;
+
+  const utf8Bytes = encodeURIComponent(raw).replace(/%([0-9A-F]{2})/g, (_m, hex) =>
+    String.fromCharCode(parseInt(hex, 16))
+  );
+
+  let hash = 7996111;
+  for (let i = 0; i < utf8Bytes.length; i++) {
+    hash = ((hash >> 1) + ((1 & hash) << 23)) + utf8Bytes.charCodeAt(i);
+    hash &= 16777215;
+  }
+  return `${FOLLOWS_SIGNATURE_VERSION}:${hash.toString(16)}`;
+}
+
+export function selectPreferredTranscoding(
+  transcodings: ScTranscoding[],
+  preference: 'auto' | 'hls' | 'progressive' = 'auto',
+  allowSnipped = false
+): ScTranscoding | null {
+  if (!transcodings || transcodings.length === 0) return null;
+
+  const unencrypted = transcodings.filter(
+    (t) => t.format?.protocol === 'hls' || t.format?.protocol === 'progressive'
+  );
+  if (unencrypted.length === 0) return null;
+
+  const nonSnipped = unencrypted.filter((t) => !t.snipped);
+  const pool = nonSnipped.length > 0 ? nonSnipped : allowSnipped ? unencrypted : [];
+  if (pool.length === 0) return null;
+
+  const sorted = [...pool].sort((a, b) => {
+    if (a.snipped !== b.snipped) return a.snipped ? 1 : -1;
+
+    const aProto = a.format?.protocol || '';
+    const bProto = b.format?.protocol || '';
+
+    if (preference === 'progressive') {
+      if (aProto === 'progressive' && bProto !== 'progressive') return -1;
+      if (bProto === 'progressive' && aProto !== 'progressive') return 1;
+    } else if (preference === 'hls') {
+      if (aProto === 'hls' && bProto !== 'hls') return -1;
+      if (bProto === 'hls' && aProto !== 'hls') return 1;
+    } else {
+      const score = (t: ScTranscoding): number => {
+        let s = t.quality === 'hq' ? 100 : 0;
+        if (/aac_(?:256|320)|mp3_320/i.test(t.preset || '')) s += 20;
+        if (t.format?.protocol === 'hls') s += 3;
+        if (t.format?.protocol === 'progressive') s += 2;
+        if (t.preset?.includes('aac_160')) s += 2;
+        if (t.preset?.includes('mp3')) s += 1;
+        return s;
+      };
+      return score(b) - score(a);
+    }
+
+    return 0;
+  });
+
+  return sorted[0] ?? null;
+}
+
+export function hasFullPlayableTranscoding(track: ScTrack | null | undefined): boolean {
+  if (!track || track.policy === 'BLOCK' || track.policy === 'SNIP') return false;
+  return Boolean(selectPreferredTranscoding(track.media?.transcodings || [], 'auto', false));
+}
+
+const VARIANT_TAG_WORDS = [
+  'slowed',
+  'reverb',
+  'sped up',
+  'speed up',
+  'nightcore',
+  '8d',
+  'instrumental',
+  'karaoke',
+  'remix',
+  'cover',
+  'bass boosted',
+  'live',
+];
+
+export function scoreMirrorCandidate(original: ScTrack, candidate: ScTrack): number {
+  if (!candidate || candidate.id === original.id) return -1;
+  if (!hasFullPlayableTranscoding(candidate)) return -1;
+
+  const origTitle = normalizeTitleCore(original.title);
+  const candTitle = normalizeTitleCore(candidate.title);
+  if (!origTitle || !candTitle) return -1;
+
+  const origArtist = (original.user?.username || '').toLowerCase().trim();
+  const candArtist = (candidate.user?.username || '').toLowerCase().trim();
+  const candFullBlob = `${candArtist} ${candidate.title.toLowerCase()}`;
+
+  const origTokens = new Set(origTitle.split(' ').filter((w) => w.length >= 2));
+  const candTokens = new Set(candTitle.split(' ').filter((w) => w.length >= 2));
+  if (origTokens.size === 0 || candTokens.size === 0) return -1;
+
+  let overlap = 0;
+  for (const tok of origTokens) {
+    if (candTokens.has(tok)) overlap++;
+  }
+  const titleSimilarity = overlap / Math.max(origTokens.size, 1);
+  if (titleSimilarity < 0.55) return -1;
+
+  let score = titleSimilarity * 50;
+  if (candTitle === origTitle) score += 20;
+
+  if (origArtist) {
+    const artistTokens = origArtist.split(/\s+/).filter((w) => w.length >= 2);
+    const artistMatched = artistTokens.some((tok) => candFullBlob.includes(tok));
+    if (artistMatched) score += 22;
+  }
+
+  const origDur = original.full_duration || original.duration || 0;
+  const candDur = candidate.full_duration || candidate.duration || 0;
+  if (origDur >= 45000) {
+    if (candDur < Math.min(origDur * 0.65, 65000)) return -1;
+    const diffRatio = Math.abs(candDur - origDur) / origDur;
+    if (diffRatio <= 0.08) score += 25;
+    else if (diffRatio <= 0.16) score += 12;
+    else if (diffRatio > 0.35) score -= 22;
+  }
+
+  // Penalize unwanted edits unless present in original title
+  const origRawLower = (original.title || '').toLowerCase();
+  const candRawLower = (candidate.title || '').toLowerCase();
+  for (const word of VARIANT_TAG_WORDS) {
+    if (candRawLower.includes(word) && !origRawLower.includes(word)) {
+      score -= 28;
+    }
+  }
+
+  if ((candidate.playback_count || 0) > 1000) score += 4;
+  return score;
+}
+
+export interface SoundCloudBypassHooks {
+  ensureSession?: (rejectedToken?: string) => Promise<void>;
+  isAutoBypassEnabled?: () => boolean;
+  ensureGeoBypassAgent?: () => Promise<Agent | undefined>;
+  wrapRelayUrl?: (url: string, useGeoBypass: boolean) => Promise<string>;
+  getSessionCookieHeader?: () => Promise<string>;
+  syncDatadomeSetCookie?: (setCookie: string | string[] | undefined) => Promise<void>;
+}
+
+export class SoundCloudApi {
+  private pendingReads = new Map<string, Promise<unknown>>();
+  private rejectedPublicToken: string | null = null;
+  constructor(
+    private clientIdService: ClientIdService,
+    private getAgent: () => Agent | undefined,
+    private getToken: () => string | null,
+    private getSessionFetch?: () => SessionFetchFn | undefined,
+    private onUserRefreshed?: (user: ScUser) => void,
+    private bypassHooks?: SoundCloudBypassHooks
+  ) {}
+
+  private buildRequestUrl(pathOrUrl: string, clientId: string): URL {
+    const url = new URL(pathOrUrl.startsWith('http') ? pathOrUrl : `${API_BASE}${pathOrUrl}`);
+    // Always override client_id because next_href cursors can carry a stale client_id
+    url.searchParams.set('client_id', clientId);
+    if (url.hostname === 'api-v2.soundcloud.com') {
+      if (!url.searchParams.has('app_version')) {
+        url.searchParams.set('app_version', this.clientIdService.getAppVersion());
+      }
+      if (!url.searchParams.has('app_locale')) {
+        url.searchParams.set('app_locale', 'en');
+      }
+    }
+    return url;
+  }
+
+  private async request<T>(
+    pathOrUrl: string,
+    options: {
+      method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+      body?: unknown;
+      tokenOverride?: string;
+      authScheme?: 'OAuth' | 'Bearer';
+      retryOn401?: boolean;
+      forceRefreshClientId?: boolean;
+      useSessionFetchFallback?: boolean;
+      preferSessionFetch?: boolean;
+      omitAuth?: boolean;
+      agentOverride?: Agent;
+    } = {}
+  ): Promise<T> {
+    if ((options.method || 'GET') !== 'GET' || options.agentOverride || this.pendingReads.size >= 100) return this.performRequest<T>(pathOrUrl, options);
+    // Share only active reads. No persistent response cache and never coalesce
+    // writes or requests from different sessions.
+    const key = JSON.stringify([this.getToken(), pathOrUrl, options]);
+    const existing = this.pendingReads.get(key);
+    if (existing) return existing as Promise<T>;
+    const request = this.performRequest<T>(pathOrUrl, options).finally(() => {
+      if (this.pendingReads.get(key) === request) this.pendingReads.delete(key);
+    });
+    this.pendingReads.set(key, request);
+    return request;
+  }
+
+  private async performRequest<T>(
+    pathOrUrl: string,
+    options: {
+      method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+      body?: unknown;
+      tokenOverride?: string;
+      authScheme?: 'OAuth' | 'Bearer';
+      retryOn401?: boolean;
+      forceRefreshClientId?: boolean;
+      useSessionFetchFallback?: boolean;
+      preferSessionFetch?: boolean;
+      omitAuth?: boolean;
+      agentOverride?: Agent;
+    } = {}
+  ): Promise<T> {
+    const method = options.method || 'GET';
+    const pathname = new URL(pathOrUrl, API_BASE).pathname;
+    const publicRead = method === 'GET' && (
+      /^\/(search(?:\/|$)|resolve$|tracks(?:\/|$))/.test(pathname) ||
+      /^\/users\/[^/]+(?:\/(tracks|playlists|reposts))?$/.test(pathname)
+    );
+    // A rejected account must not stall public search, tracks and profiles.
+    if (!publicRead && !options.omitAuth && options.tokenOverride === undefined && this.getToken() && this.bypassHooks?.ensureSession) {
+      await this.bypassHooks.ensureSession();
+    }
+    const candidate = options.omitAuth ? null : (options.tokenOverride ?? this.getToken());
+    const token = publicRead && options.tokenOverride === undefined && candidate === this.rejectedPublicToken ? null : candidate;
+    const clientId = await this.clientIdService.getClientId(Boolean(options.forceRefreshClientId));
+    const url = this.buildRequestUrl(pathOrUrl, clientId);
+    const scheme = options.authScheme || 'OAuth';
+    const headers: Record<string, string> = {
+      Origin: 'https://soundcloud.com',
+      Referer: 'https://soundcloud.com/',
+      Accept: 'application/json, text/javascript, */*; q=0.1',
+    };
+    if (token) {
+      headers.Authorization = `${scheme} ${token}`;
+    }
+
+    let bodyStr: string | undefined;
+    if (options.body !== undefined) {
+      bodyStr = JSON.stringify(options.body);
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const unauthorized = async (): Promise<T> => {
+      if (token && publicRead) {
+        this.rejectedPublicToken = token;
+        return this.request<T>(pathOrUrl, { ...options, omitAuth: true, retryOn401: false, forceRefreshClientId: false });
+      }
+      if (token && options.tokenOverride === undefined && this.bypassHooks?.ensureSession) {
+        await this.bypassHooks.ensureSession(token);
+        if (this.getToken() !== token) return this.request<T>(pathOrUrl, { ...options, retryOn401: false });
+      }
+      throw new Error('SoundCloud API HTTP 401: Сессия авторизации истекла или отклонена. Войдите в SoundCloud заново в настройках.');
+    };
+
+    const sesFetch = this.getSessionFetch?.();
+    const preferSessionFetch = options.preferSessionFetch ?? false;
+
+    // Only route directly through Electron web session when explicitly requested
+    if (preferSessionFetch && sesFetch) {
+      let sesRes: { status: number; body: string } | null = null;
+      try {
+        sesRes = await sesFetch(url.toString(), {
+          method,
+          headers,
+          body: bodyStr,
+        });
+      } catch (err) {
+        if (isCaptchaCancelledError(err)) {
+          throw err;
+        }
+        sesRes = null;
+      }
+
+      if (sesRes) {
+        if (sesRes.status >= 200 && sesRes.status < 300) {
+          if (!sesRes.body.trim()) return undefined as T;
+          return JSON.parse(sesRes.body) as T;
+        }
+
+        if (sesRes.status === 401 && token) return unauthorized();
+        const isDataDomeChallenge =
+          sesRes.status === 403 && sesRes.body.includes('captcha-delivery.com');
+        if (
+          (sesRes.status === 401 || (sesRes.status === 403 && !isDataDomeChallenge)) &&
+          options.retryOn401 !== false &&
+          !options.forceRefreshClientId
+        ) {
+          return this.request<T>(pathOrUrl, {
+            ...options,
+            retryOn401: false,
+            forceRefreshClientId: true,
+          });
+        }
+
+        if (sesRes.status === 401) return unauthorized();
+        throw new Error(`SoundCloud API HTTP ${sesRes.status}: ${sesRes.body.slice(0, 180)}`);
+      }
+    }
+
+    const requestHeaders = { ...headers };
+    if (this.bypassHooks?.getSessionCookieHeader) {
+      const cookieHdr = await this.bypassHooks.getSessionCookieHeader().catch(() => '');
+      if (cookieHdr) {
+        requestHeaders.Cookie = cookieHdr;
+      }
+    }
+
+    const activeAgent = options.agentOverride ?? this.getAgent();
+    const res = await httpRequest(url.toString(), {
+      method,
+      headers: requestHeaders,
+      body: bodyStr,
+      agent: activeAgent,
+      timeoutMs: 15000,
+    });
+
+    if (res.headers['set-cookie'] && this.bypassHooks?.syncDatadomeSetCookie) {
+      await this.bypassHooks.syncDatadomeSetCookie(res.headers['set-cookie']).catch(() => undefined);
+    }
+
+    if (res.status === 401 && token && publicRead) return unauthorized();
+    if (res.status === 401 && token && !options.forceRefreshClientId && /invalid_client|invalid.{0,20}client[_ -]?id/i.test(res.body)) {
+      return this.request<T>(pathOrUrl, { ...options, forceRefreshClientId: true, retryOn401: false });
+    }
+    if (res.status === 401 && token) {
+      // A node-only rejection can still be accepted by the authenticated web
+      // session. Try it once, not client-ID scraping for every stale token.
+      if (sesFetch && !options.preferSessionFetch) {
+        return this.request<T>(pathOrUrl, { ...options, preferSessionFetch: true, retryOn401: false });
+      }
+      return unauthorized();
+    }
+    const isDataDomeBlock = res.status === 403 && res.body.includes('captcha-delivery.com');
+
+    if (
+      (res.status === 401 || (res.status === 403 && !isDataDomeBlock)) &&
+      options.retryOn401 !== false &&
+      !options.forceRefreshClientId
+    ) {
+      return this.request<T>(pathOrUrl, {
+        ...options,
+        retryOn401: false,
+        forceRefreshClientId: true,
+      });
+    }
+
+    if (
+      (res.status < 200 || res.status >= 300) &&
+      (isDataDomeBlock || res.status === 401 || options.useSessionFetchFallback) &&
+      sesFetch
+    ) {
+      try {
+        const sesRes = await sesFetch(url.toString(), {
+          method,
+          headers,
+          body: bodyStr,
+        });
+        if (sesRes.status >= 200 && sesRes.status < 300) {
+          if (!sesRes.body.trim()) return undefined as T;
+          return JSON.parse(sesRes.body) as T;
+        }
+        if (sesRes.status === 401) return unauthorized();
+        throw new Error(`SoundCloud API HTTP ${sesRes.status}: ${sesRes.body.slice(0, 180)}`);
+      } catch (sesErr) {
+        // Respect the selected route; never retry outside its proxy on an IP block.
+        throw sesErr;
+      }
+    }
+
+    if (res.status === 401) return unauthorized();
+
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(`SoundCloud API HTTP ${res.status}: ${res.body.slice(0, 180)}`);
+    }
+
+    if (!res.body.trim()) {
+      return undefined as T;
+    }
+    return res.json<T>();
+  }
+
+  private async collectPaginatedIds(
+    firstPaths: string[],
+    tokenOverride?: string,
+    maxPages = 25
+  ): Promise<number[]> {
+    let page: { collection?: number[]; next_href?: string | null } | null = null;
+    let lastFailure: unknown;
+    for (const p of firstPaths) {
+      try {
+        page = await this.request<{ collection: number[]; next_href: string | null }>(p, {
+          tokenOverride,
+        });
+        break;
+      } catch (error) {
+        lastFailure = error;
+        if (error instanceof Error && /HTTP 401\b/.test(error.message)) throw error;
+      }
+    }
+    if (!page) throw lastFailure || new Error('Не удалось синхронизировать список SoundCloud');
+
+    const seen = new Set<number>();
+    for (const id of page.collection || []) {
+      if (typeof id === 'number') seen.add(id);
+    }
+
+    for (let i = 0; page.next_href && i < maxPages; i++) {
+      page = await this.request<{ collection: number[]; next_href: string | null }>(page.next_href, {
+        tokenOverride,
+      });
+      for (const id of page.collection || []) {
+        if (typeof id === 'number') seen.add(id);
+      }
+    }
+
+    return Array.from(seen);
+  }
+
+  async uploadProfileImage(kind: ProfileImageKind, dataUrl: string): Promise<ScUser> {
+    await this.bypassHooks?.ensureSession?.();
+    const token = this.getToken();
+    if (!token) throw new Error('Сначала войдите в SoundCloud');
+    const bytes = decodeProfileImage(kind, dataUrl);
+    // Pin every request to the same account; do not mutate after session rotation.
+    const before = await this.getMe(token);
+    const keyOf = (user: ScUser) => profileImageKey(kind === 'avatar'
+      ? user.avatar_url
+      : (Array.isArray(user.visuals) ? user.visuals : user.visuals?.visuals)?.[0]?.visual_url);
+    const oldKey = keyOf(before);
+    if (this.getToken() !== token) throw new Error('Аккаунт изменился. Откройте редактор заново');
+    let response: { avatar_url?: string; image_url?: string; errors?: unknown; error?: unknown } | undefined;
+    if (kind === 'avatar') {
+      // Same PUT + image_data as SoundCloud's actual image uploader. Use the
+      // existing authenticated session transport, including its anti-bot context.
+      response = await this.request('/me/profile/avatar', {
+        method: 'PUT', body: { image_data: bytes.toString('base64') },
+        tokenOverride: token, preferSessionFetch: true,
+      });
+    } else {
+      const policy = await this.request<{ url: string; fields: Record<string, string> }>('/presign/visuals?contentType=image%2Fjpeg', { tokenOverride: token });
+      const upload = prepareVisualUpload(policy, bytes);
+      const result = await httpRequest(upload.url, {
+        method: 'POST', body: upload.body, headers: { 'Content-Type': upload.contentType },
+        agent: this.getAgent(), timeoutMs: 60000, maxRedirects: 0,
+      });
+      if (result.status < 200 || result.status >= 300) throw new Error(`Загрузка баннера: HTTP ${result.status}`);
+      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Баннер не сохранён');
+      response = await this.request('/visuals', { method: 'POST', body: { image_url: upload.imageUrl }, tokenOverride: token });
+    }
+    if (response?.error || (response?.errors && (!Array.isArray(response.errors) || response.errors.length))) {
+      throw new Error('SoundCloud вернул ошибку сохранения изображения. Изменение не подтверждено.');
+    }
+    const expectedKey = profileImageKey(kind === 'avatar' ? response?.avatar_url : response?.image_url);
+    // An HTTP 2xx is NOT confirmation of a profile change. Check both /me and
+    // the public user endpoint, with cache-busting, before returning success.
+    for (let attempt = 0; attempt < 7; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
+      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Проверьте изображение на сайте SoundCloud');
+      const nonce = `${Date.now()}-${attempt}`;
+      const [own, publicUser] = await Promise.all([
+        this.request<ScUser>(`/me?_wc_image=${nonce}`, { tokenOverride: token }),
+        this.request<ScUser>(`/users/${before.id}?_wc_image=${nonce}`, { tokenOverride: token, omitAuth: true }),
+      ]);
+      if (own.id !== before.id || publicUser.id !== before.id) throw new Error('SoundCloud вернул другой аккаунт. Сохранение не подтверждено');
+      const ownKey = keyOf(own), publicKey = keyOf(publicUser);
+      if (ownKey && ownKey !== oldKey && publicKey === ownKey && (!expectedKey || expectedKey === ownKey)) {
+        this.onUserRefreshed?.(own);
+        return own;
+      }
+    }
+    throw new Error(`SoundCloud не подтвердил изменение ${kind === 'avatar' ? 'аватарки' : 'баннера'} в публичном профиле @${before.permalink || before.username} (ID ${before.id}). Ответ загрузки получен, но изображение осталось прежним или ещё обрабатывается. Проверьте этот аккаунт на сайте. Код: IMAGE_NOT_CONFIRMED`);
+  }
+
+  async getMe(tokenOverride?: string): Promise<ScUser> {
+    return this.request<ScUser>('/me', { tokenOverride });
+  }
+
+  async getLikedTrackIds(tokenOverride?: string): Promise<number[]> {
+    return this.collectPaginatedIds(
+      ['/me/track_likes/ids?limit=200&linked_partitioning=1'],
+      tokenOverride
+    );
+  }
+
+  async getRepostedTrackIds(tokenOverride?: string): Promise<number[]> {
+    return this.collectPaginatedIds(
+      [
+        '/e1/me/track_reposts/ids?limit=200&linked_partitioning=1',
+        '/me/track_reposts/ids?limit=200&linked_partitioning=1',
+      ],
+      tokenOverride
+    );
+  }
+
+  async getFollowingUserIds(userId: number, tokenOverride?: string): Promise<number[]> {
+    return this.collectPaginatedIds(
+      [
+        `/users/${userId}/followings/ids?limit=200&linked_partitioning=1`,
+        '/me/followings/ids?limit=200&linked_partitioning=1',
+      ],
+      tokenOverride
+    );
+  }
+
+  async getTrackLikes(
+    userId: number,
+    cursor?: string | null,
+    limit = 50
+  ): Promise<PaginatedResult<ScLikedTrackEntry>> {
+    if (cursor) {
+      const res = await this.request<{
+        collection: ScLikedTrackEntry[];
+        next_href: string | null;
+      }>(cursor);
+      return {
+        items: (res.collection || []).filter((e) => Boolean(e?.track?.id)),
+        nextHref: res.next_href || null,
+      };
+    }
+
+    const seenIds = new Set<number>();
+    const allItems: ScLikedTrackEntry[] = [];
+    let nextHref: string | null =
+      `/users/${userId}/track_likes?limit=${limit}&offset=0&linked_partitioning=1`;
+
+    for (let pageIdx = 0; pageIdx < 4 && nextHref; pageIdx++) {
+      const res: {
+        collection: ScLikedTrackEntry[];
+        next_href: string | null;
+      } = await this.request(nextHref);
+
+      for (const entry of res.collection || []) {
+        if (entry?.track?.id && !seenIds.has(entry.track.id)) {
+          seenIds.add(entry.track.id);
+          allItems.push(entry);
+        }
+      }
+      nextHref = res.next_href || null;
+    }
+
+    return {
+      items: allItems,
+      nextHref,
+    };
+  }
+
+  async likeTrack(userId: number, trackId: number): Promise<void> {
+    try {
+      await this.request<unknown>(`/users/${userId}/track_likes/${trackId}`, {
+        method: 'PUT',
+        useSessionFetchFallback: true,
+      });
+      return;
+    } catch (primaryErr) {
+      if (isCaptchaCancelledError(primaryErr)) throw primaryErr;
+
+      let effectiveUserId = userId;
+      try {
+        const freshMe = await this.getMe();
+        if (freshMe?.id) {
+          effectiveUserId = freshMe.id;
+          this.onUserRefreshed?.(freshMe);
+        }
+      } catch (meErr) {
+        if (isCaptchaCancelledError(meErr)) throw meErr;
+      }
+
+      try {
+        await this.request<unknown>(`/users/${effectiveUserId}/track_likes/${trackId}`, {
+          method: 'PUT',
+          forceRefreshClientId: true,
+          useSessionFetchFallback: true,
+        });
+        return;
+      } catch (retryErr) {
+        if (isCaptchaCancelledError(retryErr)) throw retryErr;
+      }
+
+      const fallbacks: Array<{
+        url: string;
+        method: 'PUT' | 'POST';
+        authScheme?: 'OAuth' | 'Bearer';
+      }> = [
+        { url: `https://api-v2.soundcloud.com/me/track_likes/${trackId}`, method: 'PUT' },
+        { url: `https://api.soundcloud.com/e1/me/track_likes/${trackId}`, method: 'PUT' },
+        { url: `https://api.soundcloud.com/likes/tracks/${trackId}`, method: 'POST', authScheme: 'OAuth' },
+        { url: `https://api.soundcloud.com/likes/tracks/${trackId}`, method: 'POST', authScheme: 'Bearer' },
+        { url: `https://api.soundcloud.com/me/favorites/${trackId}`, method: 'PUT' },
+      ];
+
+      for (const fb of fallbacks) {
+        try {
+          await this.request<unknown>(fb.url, {
+            method: fb.method,
+            authScheme: fb.authScheme,
+            useSessionFetchFallback: true,
+          });
+          return;
+        } catch (fbErr) {
+          if (isCaptchaCancelledError(fbErr)) throw fbErr;
+        }
+      }
+
+      throw primaryErr;
+    }
+  }
+
+  async unlikeTrack(userId: number, trackId: number): Promise<void> {
+    try {
+      await this.request<unknown>(`/users/${userId}/track_likes/${trackId}`, {
+        method: 'DELETE',
+        useSessionFetchFallback: true,
+      });
+      return;
+    } catch (primaryErr) {
+      if (isCaptchaCancelledError(primaryErr)) throw primaryErr;
+
+      let effectiveUserId = userId;
+      try {
+        const freshMe = await this.getMe();
+        if (freshMe?.id) {
+          effectiveUserId = freshMe.id;
+          this.onUserRefreshed?.(freshMe);
+        }
+      } catch (meErr) {
+        if (isCaptchaCancelledError(meErr)) throw meErr;
+      }
+
+      try {
+        await this.request<unknown>(`/users/${effectiveUserId}/track_likes/${trackId}`, {
+          method: 'DELETE',
+          forceRefreshClientId: true,
+          useSessionFetchFallback: true,
+        });
+        return;
+      } catch (retryErr) {
+        if (isCaptchaCancelledError(retryErr)) throw retryErr;
+      }
+
+      const fallbacks: Array<{ url: string; authScheme?: 'OAuth' | 'Bearer' }> = [
+        { url: `https://api-v2.soundcloud.com/me/track_likes/${trackId}` },
+        { url: `https://api.soundcloud.com/e1/me/track_likes/${trackId}` },
+        { url: `https://api.soundcloud.com/likes/tracks/${trackId}`, authScheme: 'OAuth' },
+        { url: `https://api.soundcloud.com/likes/tracks/${trackId}`, authScheme: 'Bearer' },
+        { url: `https://api.soundcloud.com/me/favorites/${trackId}` },
+      ];
+
+      for (const fb of fallbacks) {
+        try {
+          await this.request<unknown>(fb.url, {
+            method: 'DELETE',
+            authScheme: fb.authScheme,
+            useSessionFetchFallback: true,
+          });
+          return;
+        } catch (fbErr) {
+          if (isCaptchaCancelledError(fbErr)) throw fbErr;
+        }
+      }
+
+      // If SoundCloud already reports 404 (not in likes), check liked IDs before failing
+      if (primaryErr instanceof Error && primaryErr.message.includes('HTTP 404')) {
+        try {
+          const likedIds = await this.getLikedTrackIds();
+          if (!likedIds.includes(trackId)) {
+            return;
+          }
+        } catch {
+          // Ignore verification error
+        }
+      }
+
+      throw primaryErr;
+    }
+  }
+
+  async repostTrack(trackId: number): Promise<void> {
+    try {
+      await this.request<unknown>(`/me/track_reposts/${trackId}`, {
+        method: 'PUT',
+        useSessionFetchFallback: true,
+      });
+    } catch (err) {
+      if (isCaptchaCancelledError(err)) throw err;
+      await this.request<unknown>(`/e1/me/track_reposts/${trackId}`, {
+        method: 'PUT',
+        useSessionFetchFallback: true,
+      });
+    }
+  }
+
+  async unrepostTrack(trackId: number): Promise<void> {
+    try {
+      await this.request<unknown>(`/me/track_reposts/${trackId}`, {
+        method: 'DELETE',
+        useSessionFetchFallback: true,
+      });
+    } catch (err) {
+      if (isCaptchaCancelledError(err)) throw err;
+      await this.request<unknown>(`/e1/me/track_reposts/${trackId}`, {
+        method: 'DELETE',
+        useSessionFetchFallback: true,
+      });
+    }
+  }
+
+  async followUser(targetUserId: number, currentUserId?: number): Promise<void> {
+    const clientId = await this.clientIdService.getClientId();
+    let meId = currentUserId;
+    if (!meId) {
+      const me = await this.getMe();
+      meId = me.id;
+      this.onUserRefreshed?.(me);
+    }
+    const signature = computeFollowSignature(meId, targetUserId, clientId);
+    try {
+      await this.request<unknown>(
+        `/me/followings/${targetUserId}?signature=${encodeURIComponent(signature)}`,
+        {
+          method: 'POST',
+          useSessionFetchFallback: true,
+        }
+      );
+    } catch (err) {
+      if (isCaptchaCancelledError(err)) throw err;
+      await this.request<unknown>(`/me/followings/${targetUserId}`, {
+        method: 'PUT',
+        useSessionFetchFallback: true,
+      });
+    }
+  }
+
+  async unfollowUser(targetUserId: number): Promise<void> {
+    await this.request<unknown>(`/me/followings/${targetUserId}`, {
+      method: 'DELETE',
+      useSessionFetchFallback: true,
+    });
+  }
+
+  private async putPlaylistTracks(
+    playlistId: number,
+    current: ScPlaylist,
+    nextIds: number[]
+  ): Promise<ScPlaylist> {
+    try {
+      await this.request<unknown>(`/playlists/${playlistId}`, {
+        method: 'PUT',
+        body: {
+          playlist: {
+            title: current.title,
+            sharing: current.sharing || 'public',
+            tracks: nextIds,
+          },
+        },
+        useSessionFetchFallback: true,
+      });
+    } catch (err) {
+      if (isCaptchaCancelledError(err)) throw err;
+      await this.request<unknown>(`/playlists/${playlistId}`, {
+        method: 'PUT',
+        body: {
+          playlist: {
+            title: current.title,
+            sharing: current.sharing || 'public',
+            tracks: nextIds.map((id) => ({ id })),
+          },
+        },
+        useSessionFetchFallback: true,
+      });
+    }
+    return this.getPlaylistDetails(playlistId);
+  }
+
+  async addTrackToPlaylist(playlistId: number, trackId: number): Promise<ScPlaylist> {
+    const current = await this.request<ScPlaylist>(`/playlists/${playlistId}?representation=full`);
+    const existingIds = (current.tracks || []).map((t) => t.id).filter(Boolean);
+    const nextIds = existingIds.includes(trackId) ? existingIds : [...existingIds, trackId];
+    return this.putPlaylistTracks(playlistId, current, nextIds);
+  }
+
+  async removeTrackFromPlaylist(playlistId: number, trackId: number): Promise<ScPlaylist> {
+    const current = await this.request<ScPlaylist>(`/playlists/${playlistId}?representation=full`);
+    const existingIds = (current.tracks || []).map((t) => t.id).filter(Boolean);
+    const nextIds = existingIds.filter((id) => id !== trackId);
+    return this.putPlaylistTracks(playlistId, current, nextIds);
+  }
+
+  async createPlaylist(
+    title: string,
+    isPublic = true,
+    initialTrackId?: number
+  ): Promise<ScPlaylist> {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) throw new Error('Введите название плейлиста');
+
+    const created = await this.request<ScPlaylist>('/playlists', {
+      method: 'POST',
+      body: {
+        playlist: {
+          title: cleanTitle,
+          sharing: isPublic ? 'public' : 'private',
+          tracks: initialTrackId ? [initialTrackId] : [],
+        },
+      },
+      useSessionFetchFallback: true,
+    });
+
+    if (created?.id) {
+      return this.getPlaylistDetails(created.id).catch(() => created);
+    }
+    return created;
+  }
+
+  async getPlayHistory(cursor?: string | null, limit = 40): Promise<PaginatedResult<ScPlayHistoryEntry>> {
+    const candidates = cursor
+      ? [cursor]
+      : [
+          `/me/play-history/tracks?limit=${limit}&offset=0&linked_partitioning=1`,
+          `/me/play-history?limit=${limit}&offset=0&linked_partitioning=1`,
+        ];
+
+    for (const endpoint of candidates) {
+      try {
+        const res = await this.request<{
+          collection?: Array<
+            Omit<Partial<ScPlayHistoryEntry>, 'played_at'> & {
+              played_at?: number | string;
+              track?: ScTrack;
+            }
+          >;
+          next_href?: string | null;
+        }>(endpoint);
+
+        const normalized: ScPlayHistoryEntry[] = [];
+        for (const raw of res.collection || []) {
+          const t = raw?.track;
+          if (!t?.id) continue;
+          let ts = Date.now();
+          if (typeof raw.played_at === 'number' && Number.isFinite(raw.played_at)) {
+            ts = raw.played_at < 1e12 ? raw.played_at * 1000 : raw.played_at;
+          } else if (typeof raw.played_at === 'string') {
+            const trimmed = raw.played_at.trim();
+            if (/^\d+$/.test(trimmed)) {
+              const n = Number(trimmed);
+              ts = n < 1e12 ? n * 1000 : n;
+            } else {
+              const parsed = Date.parse(trimmed);
+              if (Number.isFinite(parsed)) ts = parsed;
+            }
+          }
+          normalized.push({
+            played_at: ts,
+            track_id: raw.track_id || t.id,
+            track: t,
+          });
+        }
+
+        return {
+          items: normalized,
+          nextHref: res.next_href || null,
+        };
+      } catch {
+        // try next fallback endpoint
+      }
+    }
+
+    return { items: [], nextHref: null };
+  }
+
+  async recordPlayHistory(track: ScTrack): Promise<void> {
+    if (!this.getToken() || !track?.id) return;
+    const trackUrn = track.urn || `soundcloud:tracks:${track.id}`;
+    try {
+      await this.request<unknown>('/me/play-history', {
+        method: 'POST',
+        body: {
+          track_urn: trackUrn,
+        },
+        preferSessionFetch: false,
+        useSessionFetchFallback: false,
+      });
+    } catch {
+      // Never break playback when remote play-history endpoint rejects or rate-limits
+    }
+  }
+
+  async getStreamFeed(cursor?: string | null, limit = 30): Promise<PaginatedResult<ScStreamItem>> {
+    const endpoint = cursor || `/stream?limit=${limit}&offset=0&linked_partitioning=1`;
+    const res = await this.request<{
+      collection: ScStreamItem[];
+      next_href: string | null;
+    }>(endpoint);
+
+    return {
+      items: (res.collection || []).filter((item) => Boolean(item?.track || item?.playlist)),
+      nextHref: res.next_href || null,
+    };
+  }
+
+  async getRecommendations(
+    genre = 'soundcloud:genres:all-music',
+    seedTrack?: ScTrack | null
+  ): Promise<ScRecommendationsBundle> {
+    const albumQuery =
+      seedTrack?.genre?.trim() ||
+      seedTrack?.user?.username?.trim() ||
+      (genre !== 'soundcloud:genres:all-music' ? genre.split(':').pop() : '') ||
+      'electronic';
+
+    const [selectionsRes, chartsRes, relatedRes, albumsRes] = await Promise.allSettled([
+      this.request<{
+        collection?: Array<{
+          id?: string;
+          urn?: string;
+          title?: string;
+          description?: string | null;
+          items?: {
+            collection?: Array<{
+              id?: number | string;
+              urn?: string;
+              kind?: string;
+              is_album?: boolean;
+              title?: string;
+              description?: string | null;
+              artwork_url?: string | null;
+              track_count?: number;
+              user?: { username?: string };
+              tracks?: ScTrack[];
+            }>;
+          };
+        }>;
+      }>('/mixed-selections?limit=10&offset=0&linked_partitioning=1'),
+      this.request<{
+        collection?: Array<{ track?: ScTrack; score?: number }>;
+      }>(
+        `/charts?kind=trending&genre=${encodeURIComponent(genre)}&limit=25&offset=0&linked_partitioning=1`
+      ),
+      seedTrack?.id
+        ? this.request<{ collection?: ScTrack[] }>(`/tracks/${seedTrack.id}/related?limit=25`)
+        : Promise.resolve({ collection: [] as ScTrack[] }),
+      this.request<{
+        collection?: ScPlaylist[];
+      }>(`/search/albums?q=${encodeURIComponent(albumQuery)}&limit=12`),
+    ]);
+
+    const selections: ScSelectionSection[] = [];
+    const albumsMap = new Map<string, ScSelectionCard>();
+
+    if (selectionsRes.status === 'fulfilled' && Array.isArray(selectionsRes.value?.collection)) {
+      for (const sec of selectionsRes.value.collection) {
+        const rawItems = sec.items?.collection || [];
+        const mixCards: ScSelectionCard[] = [];
+        for (const item of rawItems) {
+          const key = item.urn?.includes('system-playlists')
+            ? item.urn
+            : item.id !== undefined
+              ? String(item.id)
+              : '';
+          if (!key || !item.title) continue;
+          const fallbackArt = item.tracks?.find((t) => t.artwork_url)?.artwork_url || null;
+          const isAlbumItem = Boolean(item.is_album);
+          const card: ScSelectionCard = {
+            key,
+            title: item.title,
+            description: item.description,
+            artwork_url: item.artwork_url || fallbackArt,
+            track_count: item.track_count ?? item.tracks?.length,
+            subtitle:
+              item.user?.username ||
+              (isAlbumItem
+                ? 'Альбом'
+                : item.kind === 'system-playlist'
+                  ? 'Микс SoundCloud'
+                  : 'Плейлист'),
+            isAlbum: isAlbumItem,
+          };
+          if (isAlbumItem) {
+            if (!albumsMap.has(key)) albumsMap.set(key, card);
+          } else {
+            mixCards.push(card);
+          }
+        }
+        if (mixCards.length > 0 && sec.title) {
+          selections.push({
+            id: sec.urn || sec.id || sec.title,
+            title: sec.title,
+            description: sec.description,
+            items: mixCards,
+          });
+        }
+      }
+    }
+
+    if (albumsRes.status === 'fulfilled' && Array.isArray(albumsRes.value?.collection)) {
+      for (const alb of albumsRes.value.collection) {
+        if (!alb?.id || !alb?.title) continue;
+        const key = String(alb.id);
+        if (albumsMap.has(key)) continue;
+        const fallbackArt = alb.tracks?.find((t) => t.artwork_url)?.artwork_url || null;
+        albumsMap.set(key, {
+          key,
+          title: alb.title,
+          description: alb.description,
+          artwork_url: alb.artwork_url || fallbackArt || alb.user?.avatar_url || null,
+          track_count: alb.track_count,
+          subtitle: alb.user?.username || 'Альбом',
+          isAlbum: true,
+        });
+      }
+    }
+
+    const rawTrending =
+      chartsRes.status === 'fulfilled'
+        ? (chartsRes.value?.collection || [])
+            .map((entry) => entry.track)
+            .filter((t): t is ScTrack => Boolean(t?.id && t?.title))
+        : [];
+
+    const rawRelated =
+      relatedRes.status === 'fulfilled'
+        ? (relatedRes.value?.collection || []).filter((t): t is ScTrack => Boolean(t?.id && t?.title))
+        : [];
+
+    const relatedTracks = dedupeTrackList(
+      rawRelated,
+      seedTrack?.id ? [seedTrack.id] : [],
+      2
+    ).tracks;
+
+    const trendingTracks = dedupeTrackList(rawTrending, [], 2).tracks;
+
+    return {
+      selections,
+      albums: Array.from(albumsMap.values()),
+      relatedTracks,
+      relatedSeedTrack: seedTrack ?? null,
+      trendingTracks,
+      genre,
+    };
+  }
+
+  async getMyWave(params: WaveGenerationParams): Promise<WaveGenerationResult> {
+    const limit = Math.min(100, Math.max(20, params.limit ?? 100));
+    const seeds = Array.from(new Set(params.seedTrackIds || [])).slice(0, 10);
+    const artistSeeds = Array.from(
+      new Set([...(params.likedArtistIds || []), ...(params.followingUserIds || [])])
+    ).slice(0, 3);
+
+    const candidateMap = new Map<number, ScoredCandidateInput>();
+    const addCandidate = (
+      track: ScTrack,
+      sourceKind: 'station' | 'artist' | 'search',
+      sourceReason = ''
+    ) => {
+      if (!track?.id || !track.title) return;
+      if (classifyWaveTrack(track) === 'exclude') return;
+      const existing = candidateMap.get(track.id);
+      if (existing) {
+        existing.coOccurrenceCount = (existing.coOccurrenceCount ?? 1) + 1;
+        if (sourceKind === 'station' && existing.sourceKind !== 'station') {
+          existing.sourceKind = 'station';
+        }
+      } else {
+        candidateMap.set(track.id, {
+          track,
+          sourceReason,
+          sourceKind,
+          coOccurrenceCount: 1,
+        });
+      }
+    };
+
+    const stationTasks: Array<Promise<void>> = [];
+
+    // 1. Primary: Track Stations (/tracks/{likedId}/related) from liked songs
+    for (const seedId of seeds) {
+      stationTasks.push(
+        this.request<{ collection?: ScTrack[] }>(`/tracks/${seedId}/related?limit=40`)
+          .then((res) => {
+            for (const t of res.collection || []) {
+              addCandidate(t, 'station');
+            }
+          })
+          .catch(() => undefined)
+      );
+    }
+
+    // 2. Official SoundCloud track-station system-playlists for top 3 liked seeds
+    for (const seedId of seeds.slice(0, 3)) {
+      const stationUrn = `soundcloud:system-playlists:track-stations:${seedId}`;
+      stationTasks.push(
+        this.request<{ tracks?: ScTrack[] }>(
+          `/system-playlists/${encodeURIComponent(stationUrn)}`
+        )
+          .then((res) => {
+            for (const t of res.tracks || []) {
+              addCandidate(t, 'station');
+            }
+          })
+          .catch(() => undefined)
+      );
+    }
+
+    // 3. Secondary: Tracks liked by artists you love + related artists' tracks
+    for (const artistId of artistSeeds) {
+      stationTasks.push(
+        this.request<{ collection?: Array<{ track?: ScTrack }> }>(
+          `/users/${artistId}/likes?limit=25`
+        )
+          .then((res) => {
+            for (const entry of res.collection || []) {
+              if (entry?.track) addCandidate(entry.track, 'artist');
+            }
+          })
+          .catch(() => undefined)
+      );
+      stationTasks.push(
+        this.request<{ collection?: ScUser[] }>(
+          `/users/${artistId}/relatedartists?limit=4`
+        )
+          .then(async (res) => {
+            const relArtists = (res.collection || []).slice(0, 2);
+            await Promise.all(
+              relArtists.map((ra) =>
+                this.request<{ collection?: ScTrack[] }>(`/users/${ra.id}/tracks?limit=15`)
+                  .then((trRes) => {
+                    for (const t of trRes.collection || []) {
+                      addCandidate(t, 'artist');
+                    }
+                  })
+                  .catch(() => undefined)
+              )
+            );
+          })
+          .catch(() => undefined)
+      );
+    }
+
+    await Promise.all(stationTasks);
+
+    const hasCustomFilter =
+      params.settings.mood !== 'any' ||
+      params.settings.activity !== 'any' ||
+      params.settings.genre !== 'all';
+
+    // 4. Fetch targeted tracks whenever mood/activity/genre is selected OR pool is still small
+    if (hasCustomFilter || candidateMap.size < Math.max(35, Math.floor(limit * 0.55))) {
+      const searchQueries = buildWaveSearchQueries(params.settings, params.tasteGenres || []);
+      await Promise.all(
+        searchQueries.slice(0, hasCustomFilter ? 3 : 2).map((q) =>
+          this.request<{ collection?: ScTrack[] }>(
+            `/search/tracks?q=${encodeURIComponent(q)}&limit=35`
+          )
+            .then((res) => {
+              for (const t of res.collection || []) {
+                addCandidate(t, 'search');
+              }
+            })
+            .catch(() => undefined)
+        )
+      );
+    }
+
+    return dedupeAndRankWaveTracks(Array.from(candidateMap.values()), {
+      ...params,
+      limit,
+    });
+  }
+
+  async getMyPlaylists(userId: number): Promise<ScPlaylist[]> {
+    const [ownRes, likedRes] = await Promise.all([
+      this.request<{ collection: ScPlaylist[] }>(
+        `/users/${userId}/playlists_without_albums?limit=50&linked_partitioning=1&representation=full`
+      ).catch(() => ({ collection: [] as ScPlaylist[] })),
+      this.request<{ collection: Array<{ playlist?: ScPlaylist }> }>(
+        `/users/${userId}/likes?limit=50&linked_partitioning=1`
+      ).catch(() => ({ collection: [] as Array<{ playlist?: ScPlaylist }> })),
+    ]);
+
+    const seen = new Set<string | number>();
+    const combined: ScPlaylist[] = [];
+
+    for (const pl of ownRes.collection || []) {
+      if (pl?.id && !seen.has(pl.id)) {
+        seen.add(pl.id);
+        combined.push(pl);
+      }
+    }
+    for (const entry of likedRes.collection || []) {
+      if (entry?.playlist?.id && !seen.has(entry.playlist.id)) {
+        seen.add(entry.playlist.id);
+        combined.push(entry.playlist);
+      }
+    }
+    return combined;
+  }
+
+  async getPlaylistDetails(playlistKey: string | number): Promise<ScPlaylist> {
+    const keyStr = String(playlistKey);
+    const endpoint = keyStr.includes('system-playlists')
+      ? `/system-playlists/${encodeURIComponent(keyStr)}?representation=full`
+      : `/playlists/${keyStr}?representation=full`;
+
+    const playlist = await this.request<ScPlaylist>(endpoint);
+    const tracks = playlist.tracks || [];
+    const missingIds = tracks.filter((t) => !t.title || !t.media).map((t) => t.id);
+
+    if (missingIds.length === 0) {
+      return playlist;
+    }
+
+    const hydratedMap = new Map<number, ScTrack>();
+    for (let i = 0; i < missingIds.length; i += 50) {
+      const chunk = missingIds.slice(i, i + 50);
+      const fullTracks = await this.request<ScTrack[]>(`/tracks?ids=${chunk.join(',')}`);
+      for (const ft of fullTracks || []) {
+        hydratedMap.set(ft.id, ft);
+      }
+    }
+
+    playlist.tracks = tracks
+      .map((t) => hydratedMap.get(t.id) || t)
+      .filter((t) => Boolean(t.title));
+
+    return playlist;
+  }
+
+  async getUserTracks(userId: number, cursor?: string | null): Promise<PaginatedResult<ScTrack>> {
+    const endpoint = cursor || `/users/${userId}/tracks?limit=30&offset=0&linked_partitioning=1`;
+    const res = await this.request<{ collection: ScTrack[]; next_href: string | null }>(endpoint);
+    return {
+      items: (res.collection || []).filter((t) => Boolean(t?.id && t?.title)),
+      nextHref: res.next_href || null,
+    };
+  }
+
+  async getUserLikes(
+    userId: number,
+    cursor?: string | null
+  ): Promise<PaginatedResult<ScLikedTrackEntry>> {
+    const endpoint =
+      cursor || `/users/${userId}/track_likes?limit=30&offset=0&linked_partitioning=1`;
+    try {
+      const res = await this.request<{
+        collection: ScLikedTrackEntry[];
+        next_href: string | null;
+      }>(endpoint);
+      return {
+        items: (res.collection || []).filter((e) => Boolean(e?.track?.id)),
+        nextHref: res.next_href || null,
+      };
+    } catch {
+      const fallbackUrl =
+        cursor || `/users/${userId}/likes?limit=30&offset=0&linked_partitioning=1`;
+      const res = await this.request<{
+        collection: ScLikedTrackEntry[];
+        next_href: string | null;
+      }>(fallbackUrl);
+      return {
+        items: (res.collection || []).filter((e) => Boolean(e?.track?.id)),
+        nextHref: res.next_href || null,
+      };
+    }
+  }
+
+  async getUserReposts(
+    userId: number,
+    cursor?: string | null
+  ): Promise<PaginatedResult<ScStreamItem>> {
+    if (cursor) {
+      const res = await this.request<{ collection: ScStreamItem[]; next_href: string | null }>(
+        cursor
+      );
+      return {
+        items: (res.collection || []).filter((i) => Boolean(i?.track || i?.playlist)),
+        nextHref: res.next_href || null,
+      };
+    }
+
+    try {
+      const res = await this.request<{ collection: ScStreamItem[]; next_href: string | null }>(
+        `/stream/users/${userId}/reposts?limit=30&offset=0&linked_partitioning=1`
+      );
+      return {
+        items: (res.collection || []).filter((i) => Boolean(i?.track || i?.playlist)),
+        nextHref: res.next_href || null,
+      };
+    } catch {
+      const res = await this.request<{ collection: ScStreamItem[]; next_href: string | null }>(
+        `/stream/users/${userId}?limit=30&offset=0&linked_partitioning=1`
+      );
+      return {
+        items: (res.collection || []).filter(
+          (i) => Boolean(i?.track || i?.playlist) && String(i.type).includes('repost')
+        ),
+        nextHref: res.next_href || null,
+      };
+    }
+  }
+
+  async getUserFollowers(
+    userId: number,
+    cursor?: string | null,
+    limit = 80
+  ): Promise<PaginatedResult<ScUser>> {
+    const clampedLimit = Math.max(50, Math.min(100, Math.round(limit || 80)));
+    const endpoint =
+      cursor || `/users/${userId}/followers?limit=${clampedLimit}&offset=0&linked_partitioning=1`;
+    const res = await this.request<{ collection: ScUser[]; next_href: string | null }>(endpoint);
+    return {
+      items: (res.collection || []).filter((u) => Boolean(u?.id && u?.username)),
+      nextHref: res.next_href || null,
+    };
+  }
+
+  async getUserProfile(userId: number): Promise<ScUserProfileData> {
+    const [user, tracksRes, playlistsRes, likesRes, repostsRes] = await Promise.allSettled([
+      this.request<ScUser>(`/users/${userId}`),
+      this.getUserTracks(userId),
+      this.request<{ collection: ScPlaylist[] }>(
+        `/users/${userId}/playlists_without_albums?limit=30&linked_partitioning=1`
+      ),
+      this.getUserLikes(userId),
+      this.getUserReposts(userId),
+    ]);
+
+    if (user.status !== 'fulfilled') {
+      throw user.reason instanceof Error ? user.reason : new Error('Не удалось загрузить профиль');
+    }
+
+    return {
+      user: user.value,
+      tracks:
+        tracksRes.status === 'fulfilled' ? tracksRes.value : { items: [], nextHref: null },
+      playlists:
+        playlistsRes.status === 'fulfilled' ? playlistsRes.value.collection || [] : [],
+      likes: likesRes.status === 'fulfilled' ? likesRes.value : { items: [], nextHref: null },
+      reposts:
+        repostsRes.status === 'fulfilled' ? repostsRes.value : { items: [], nextHref: null },
+    };
+  }
+
+  async getNotifications(
+    cursor?: string | null,
+    filter: ScNotificationFilter = 'all'
+  ): Promise<PaginatedResult<ScNotificationItem>> {
+    type RawActivity = {
+      uuid?: string;
+      id?: string | number;
+      type?: string;
+      created_at?: string;
+      tags?: string;
+      text?: string;
+      origin?: {
+        kind?: string;
+        id?: number;
+        title?: string;
+        body?: string;
+        track?: ScTrack;
+        playlist?: ScPlaylist;
+        user?: ScUser;
+        permalink_url?: string;
+        artwork_url?: string | null;
+        duration?: number;
+        track_count?: number;
+        username?: string;
+        avatar_url?: string;
+        verified?: boolean;
+      };
+      user?: ScUser;
+      track?: ScTrack;
+      playlist?: ScPlaylist;
+    };
+
+    const filterSuffix = filter && filter !== 'all' ? `/${encodeURIComponent(filter)}` : '';
+    const candidates = cursor
+      ? [cursor]
+      : [
+          `/activities${filterSuffix}?limit=30&linked_partitioning=1`,
+          `/activities?limit=30&linked_partitioning=1`,
+          `/me/activities${filterSuffix}?limit=30&linked_partitioning=1`,
+          '/me/activities/all/own?limit=30&linked_partitioning=1',
+          '/stream/notifications?limit=30&linked_partitioning=1',
+        ];
+
+    let raw: { collection?: RawActivity[]; next_href?: string | null } | null = null;
+    for (const ep of candidates) {
+      try {
+        raw = await this.request<{ collection?: RawActivity[]; next_href?: string | null }>(ep);
+        if (raw && Array.isArray(raw.collection)) break;
+      } catch {
+        // try next fallback endpoint
+      }
+    }
+
+    if (!raw) {
+      return { items: [], nextHref: null };
+    }
+
+    const mapped: ScNotificationItem[] = (raw.collection || []).map((act, index) => {
+      const origin = act.origin;
+      const track =
+        act.track ||
+        origin?.track ||
+        (origin?.kind === 'track' ? (origin as unknown as ScTrack) : null);
+      const playlist =
+        act.playlist ||
+        origin?.playlist ||
+        (origin?.kind === 'playlist' ? (origin as unknown as ScPlaylist) : null);
+      const actor =
+        act.user ||
+        origin?.user ||
+        (origin?.kind === 'user' ? (origin as unknown as ScUser) : null) ||
+        track?.user ||
+        playlist?.user ||
+        null;
+
+      return {
+        id: String(act.uuid || act.id || `${act.created_at || Date.now()}-${index}`),
+        type: act.type || origin?.kind || 'activity',
+        created_at: act.created_at || new Date().toISOString(),
+        text: act.text || origin?.body,
+        user: actor
+          ? {
+              id: actor.id,
+              username: actor.username,
+              avatar_url: actor.avatar_url,
+              verified: actor.verified,
+            }
+          : null,
+        track,
+        playlist,
+      };
+    });
+
+    const filteredItems =
+      filter === 'all'
+        ? mapped
+        : mapped.filter((item) => {
+            if (filter === 'likes') return item.type.includes('like');
+            if (filter === 'reposts') return item.type.includes('repost');
+            if (filter === 'follows') {
+              return item.type.includes('follow') || item.type.includes('affiliation');
+            }
+            if (filter === 'comments') {
+              return item.type.includes('comment') || item.type.includes('mention');
+            }
+            return true;
+          });
+
+    return {
+      items: filteredItems,
+      nextHref: raw.next_href || null,
+    };
+  }
+
+  private normalizeConversation(conv: ScConversation, myUserId: number): ScConversation {
+    const users = Array.isArray(conv.users)
+      ? conv.users.map((u) =>
+          String(u.id) === 'system'
+            ? { ...u, id: 1, username: u.username || 'SoundCloud' }
+            : u
+        )
+      : [];
+    const otherUser = users.find((u) => Number(u.id) !== Number(myUserId)) || users[0] || null;
+    const lastMsg = conv.last_message
+      ? {
+          ...conv.last_message,
+          id: String(
+            conv.last_message.id ||
+              `${conv.last_message.conversation_id || conv.id}_${conv.last_message.sent_at || ''}`
+          ),
+        }
+      : null;
+
+    return {
+      ...conv,
+      id: String(conv.id),
+      read: Boolean(conv.read),
+      users,
+      otherUser,
+      last_message: lastMsg,
+    };
+  }
+
+  async getConversations(
+    myUserId: number,
+    cursor?: string | null
+  ): Promise<PaginatedResult<ScConversation>> {
+    const endpoint =
+      cursor || `/users/${myUserId}/conversations?limit=30&offset=0&linked_partitioning=1`;
+    const res = await this.request<{ collection?: ScConversation[]; next_href?: string | null }>(
+      endpoint
+    );
+    const items = (res.collection || [])
+      .filter((c) => Boolean(c?.id))
+      .map((c) => this.normalizeConversation(c, myUserId));
+    return {
+      items,
+      nextHref: res.next_href || null,
+    };
+  }
+
+  async getUnreadConversationsCount(myUserId: number): Promise<number> {
+    try {
+      const res = await this.request<{
+        collection?: ScConversation[];
+        unread_count?: number;
+      }>(`/users/${myUserId}/conversations/unread?force=1&limit=30&linked_partitioning=1`);
+      if (typeof res.unread_count === 'number') return res.unread_count;
+      return Array.isArray(res.collection) ? res.collection.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  async getConversationMessages(
+    myUserId: number,
+    otherUserId: number,
+    cursor?: string | null
+  ): Promise<PaginatedResult<ScMessage>> {
+    const endpoint =
+      cursor ||
+      `/users/${myUserId}/conversations/${otherUserId}/messages?limit=40&offset=0&linked_partitioning=1`;
+    const res = await this.request<{ collection?: ScMessage[]; next_href?: string | null }>(
+      endpoint
+    );
+    const items = (res.collection || []).map((msg, idx) => ({
+      ...msg,
+      id: String(msg.id || `${msg.conversation_id}_${msg.sent_at}_${idx}`),
+      conversation_id: String(msg.conversation_id || `${myUserId}:${otherUserId}`),
+      content: msg.content || '',
+      sent_at: msg.sent_at || new Date().toISOString(),
+    }));
+    items.sort((a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime());
+    return {
+      items,
+      nextHref: res.next_href || null,
+    };
+  }
+
+  async sendMessage(
+    myUserId: number,
+    otherUserId: number,
+    contents: string
+  ): Promise<ScConversation> {
+    const trimmed = contents.trim();
+    if (!trimmed) {
+      throw new Error('Введите текст сообщения');
+    }
+    try {
+      const res = await this.request<ScConversation>(
+        `/users/${myUserId}/conversations/${otherUserId}`,
+        {
+          method: 'POST',
+          body: { contents: trimmed },
+          preferSessionFetch: true,
+        }
+      );
+      return this.normalizeConversation(res, myUserId);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/confirmed their address/i.test(msg)) {
+        throw new Error('Подтвердите e-mail в аккаунте SoundCloud, чтобы отправлять сообщения.');
+      }
+      if (/sender must be followed/i.test(msg)) {
+        throw new Error('Этот пользователь принимает сообщения только от тех, на кого подписан.');
+      }
+      if (/rate limit/i.test(msg)) {
+        throw new Error('Превышен лимит сообщений SoundCloud. Попробуйте чуть позже.');
+      }
+      throw err;
+    }
+  }
+
+  async markConversationRead(
+    myUserId: number,
+    otherUserId: number,
+    read = true
+  ): Promise<void> {
+    await this.request(`/users/${myUserId}/conversations/${otherUserId}`, {
+      method: 'PUT',
+      body: { read },
+      preferSessionFetch: true,
+    });
+  }
+
+  async getSearchSuggestions(query: string): Promise<SearchResultBundle> {
+    const clean = stripSearchHashtags(query).trim().slice(0, 160);
+    if (clean.length < 2) return { tracks: [], users: [], albums: [], playlists: [] };
+    const result = await this.request<{ collection?: Array<(ScTrack | ScUser | ScPlaylist) & { kind: string }> }>(`/search?q=${encodeURIComponent(clean)}&limit=12`);
+    const items = result.collection || [];
+    return {
+      tracks: items.filter((item) => item.kind === 'track') as ScTrack[],
+      users: items.filter((item) => item.kind === 'user') as ScUser[],
+      albums: items.filter((item) => item.kind === 'playlist' && (item as ScPlaylist).is_album) as ScPlaylist[],
+      playlists: items.filter((item) => item.kind === 'playlist' && !(item as ScPlaylist).is_album) as ScPlaylist[],
+    };
+  }
+
+  async searchAll(query: string): Promise<SearchResultBundle> {
+    const clean = stripSearchHashtags(query);
+    if (!clean) return { tracks: [], albums: [], playlists: [], users: [] };
+
+    const queryVariants = buildBilingualSearchQueries(clean);
+    const tracksMap = new Map<number, ScTrack>();
+    const albumsMap = new Map<string | number, ScPlaylist>();
+    const playlistsMap = new Map<string | number, ScPlaylist>();
+    const usersMap = new Map<number, ScUser>();
+
+    await Promise.all(
+      queryVariants.map(async (variant) => {
+        const q = encodeURIComponent(variant);
+        const [usersRes, tracksRes, albumsRes, playlistsRes] = await Promise.allSettled([
+          this.request<{ collection?: ScUser[] }>(`/search/users?q=${q}&limit=15`),
+          this.request<{ collection?: ScTrack[] }>(`/search/tracks?q=${q}&limit=25`),
+          this.request<{ collection?: ScPlaylist[] }>(`/search/albums?q=${q}&limit=12`),
+          this.request<{ collection?: ScPlaylist[] }>(`/search/playlists?q=${q}&limit=12`),
+        ]);
+
+        if (usersRes.status === 'fulfilled') {
+          for (const u of usersRes.value.collection || []) {
+            if (u?.id && !usersMap.has(u.id)) usersMap.set(u.id, u);
+          }
+        }
+        if (tracksRes.status === 'fulfilled') {
+          for (const t of tracksRes.value.collection || []) {
+            if (t?.id && !tracksMap.has(t.id)) tracksMap.set(t.id, t);
+          }
+        }
+        if (albumsRes.status === 'fulfilled') {
+          for (const a of albumsRes.value.collection || []) {
+            if (a?.id && !albumsMap.has(a.id)) albumsMap.set(a.id, { ...a, is_album: true });
+          }
+        }
+        if (playlistsRes.status === 'fulfilled') {
+          for (const pl of playlistsRes.value.collection || []) {
+            if (!pl?.id) continue;
+            if (pl.is_album) {
+              if (!albumsMap.has(pl.id)) albumsMap.set(pl.id, pl);
+            } else if (!playlistsMap.has(pl.id)) {
+              playlistsMap.set(pl.id, pl);
+            }
+          }
+        }
+      })
+    );
+
+    return {
+      users: Array.from(usersMap.values()),
+      tracks: Array.from(tracksMap.values()),
+      albums: Array.from(albumsMap.values()),
+      playlists: Array.from(playlistsMap.values()),
+    };
+  }
+
+  private async resolveTranscodingUrl(
+    sourceTrack: ScTrack,
+    transcoding: ScTranscoding,
+    reqOptions: { omitAuth?: boolean; agentOverride?: Agent } = {}
+  ): Promise<string | null> {
+    const url = new URL(transcoding.url);
+    if (sourceTrack.track_authorization) {
+      url.searchParams.set('track_authorization', sourceTrack.track_authorization);
+    }
+    try {
+      const streamData = await this.request<{ url?: string }>(url.toString(), {
+        omitAuth: reqOptions.omitAuth,
+        agentOverride: reqOptions.agentOverride,
+      });
+      return streamData?.url || null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async findPlayableMirrorTrack(
+    originalTrack: ScTrack,
+    agentOverride?: Agent
+  ): Promise<ScTrack | null> {
+    const cleanTitle = normalizeTitleCore(originalTrack.title);
+    const artist = (originalTrack.user?.username || '').replace(/\s+/g, ' ').trim();
+    const queries = Array.from(
+      new Set([`${artist} ${cleanTitle}`.trim(), cleanTitle].filter(Boolean))
+    );
+
+    let bestTrack: ScTrack | null = null;
+    let bestScore = 44;
+
+    for (const q of queries) {
+      try {
+        const res = await this.request<{ collection?: ScTrack[] }>(
+          `/search/tracks?q=${encodeURIComponent(q)}&limit=18`,
+          { omitAuth: true, agentOverride }
+        );
+        for (const cand of res.collection || []) {
+          const s = scoreMirrorCandidate(originalTrack, cand);
+          if (s > bestScore) {
+            bestScore = s;
+            bestTrack = cand;
+          }
+        }
+        if (bestTrack && bestScore >= 68) break;
+      } catch {
+        // Ignore mirror search failure on this query
+      }
+    }
+
+    return bestTrack;
+  }
+
+  async resolveTrackStream(
+    track: ScTrack,
+    quality: 'auto' | 'hls' | 'progressive' = 'auto',
+    options?: StreamResolveOptions
+  ): Promise<StreamResolveResult> {
+    const effectivePref = options?.preferredProtocol ?? quality;
+    const autoBypass = this.bypassHooks?.isAutoBypassEnabled?.() ?? true;
+
+    let sourceTrack = track;
+    if (!options?.skipOriginal) {
+      if (!hasFullPlayableTranscoding(sourceTrack)) {
+        try {
+          sourceTrack = await this.request<ScTrack>(`/tracks/${track.id}`);
+        } catch {
+          // Keep original metadata if refresh fails
+        }
+      }
+
+      const directTrans = selectPreferredTranscoding(
+        sourceTrack.media?.transcodings || [],
+        effectivePref,
+        false
+      );
+      if (directTrans) {
+        const directUrl = await this.resolveTranscodingUrl(sourceTrack, directTrans);
+        if (directUrl) {
+          const finalUrl =
+            options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
+              ? await this.bypassHooks.wrapRelayUrl(directUrl, false)
+              : directUrl;
+          return {
+            url: finalUrl,
+            protocol: directTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+            mimeType: directTrans.format.mime_type,
+            preset: directTrans.preset,
+            snipped: false,
+            bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
+            bypassNote: options?.forceProxyRelay
+              ? 'CDN-ретранслятор WaveCloud (обход сетевой ошибки)'
+              : undefined,
+          };
+        }
+      }
+    }
+
+    // Geo-Bypass Stage 2: Anonymous non-RU locale + Widget API (bypasses account-region locks)
+    if (autoBypass && !options?.skipOriginal) {
+      const anonEndpoints = [
+        { url: `/tracks/${track.id}`, src: 'anon-locale' as const },
+        { url: `https://api-widget.soundcloud.com/tracks/${track.id}`, src: 'widget-api' as const },
+      ];
+      for (const ep of anonEndpoints) {
+        try {
+          const anonTrack = await this.request<ScTrack>(ep.url, { omitAuth: true });
+          const anonTrans = selectPreferredTranscoding(
+            anonTrack.media?.transcodings || [],
+            effectivePref,
+            false
+          );
+          if (anonTrans && hasFullPlayableTranscoding(anonTrack)) {
+            const anonUrl = await this.resolveTranscodingUrl(anonTrack, anonTrans, {
+              omitAuth: true,
+            });
+            if (anonUrl) {
+              const finalUrl =
+                options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
+                  ? await this.bypassHooks.wrapRelayUrl(anonUrl, false)
+                  : anonUrl;
+              return {
+                url: finalUrl,
+                protocol: anonTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+                mimeType: anonTrans.format.mime_type,
+                preset: anonTrans.preset,
+                snipped: false,
+                bypassSource: ep.src,
+                bypassNote: 'Обход регионального ограничения (без привязки к региону аккаунта)',
+              };
+            }
+          }
+        } catch {
+          // Continue to next bypass layer
+        }
+      }
+    }
+
+    // Geo-Bypass Stage 3: Auxiliary non-RU/BY Proxy Agent + Local MediaRelay Tunnel
+    let geoAgent: Agent | undefined;
+    if (autoBypass && this.bypassHooks?.ensureGeoBypassAgent) {
+      geoAgent = await this.bypassHooks.ensureGeoBypassAgent().catch(() => undefined);
+      if (geoAgent && !options?.skipOriginal) {
+        try {
+          const proxiedTrack = await this.request<ScTrack>(`/tracks/${track.id}`, {
+            omitAuth: true,
+            agentOverride: geoAgent,
+          });
+          const proxiedTrans = selectPreferredTranscoding(
+            proxiedTrack.media?.transcodings || [],
+            effectivePref,
+            false
+          );
+          if (proxiedTrans && hasFullPlayableTranscoding(proxiedTrack)) {
+            const rawUrl = await this.resolveTranscodingUrl(proxiedTrack, proxiedTrans, {
+              omitAuth: true,
+              agentOverride: geoAgent,
+            });
+            if (rawUrl) {
+              const relayedUrl = this.bypassHooks.wrapRelayUrl
+                ? await this.bypassHooks.wrapRelayUrl(rawUrl, true)
+                : rawUrl;
+              return {
+                url: relayedUrl,
+                protocol: proxiedTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+                mimeType: proxiedTrans.format.mime_type,
+                preset: proxiedTrans.preset,
+                snipped: false,
+                bypassSource: 'geo-proxy-relay',
+                bypassNote: 'Обход ограничения РФ/РБ через резервный прокси-туннель',
+              };
+            }
+          }
+        } catch {
+          // Continue to mirror search
+        }
+      }
+    }
+
+    // Geo-Bypass Stage 4: Smart SoundCloud Unblocked Mirror Search (works even without any proxy!)
+    if (autoBypass) {
+      const mirror = await this.findPlayableMirrorTrack(track, geoAgent);
+      if (mirror) {
+        const mirrorTrans = selectPreferredTranscoding(
+          mirror.media?.transcodings || [],
+          effectivePref,
+          false
+        );
+        if (mirrorTrans) {
+          const mirrorUrl = await this.resolveTranscodingUrl(mirror, mirrorTrans, {
+            omitAuth: true,
+            agentOverride: geoAgent,
+          });
+          if (mirrorUrl) {
+            const shouldRelay = Boolean(geoAgent || options?.forceProxyRelay);
+            const finalUrl =
+              shouldRelay && this.bypassHooks?.wrapRelayUrl
+                ? await this.bypassHooks.wrapRelayUrl(mirrorUrl, Boolean(geoAgent))
+                : mirrorUrl;
+            return {
+              url: finalUrl,
+              protocol: mirrorTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+              mimeType: mirrorTrans.format.mime_type,
+              preset: mirrorTrans.preset,
+              snipped: false,
+              bypassSource: 'soundcloud-mirror',
+              resolvedTrackTitle: `${mirror.user?.username || ''} — ${mirror.title}`,
+              bypassNote: 'Доступная полная версия SoundCloud (обход ограничения РФ/РБ)',
+            };
+          }
+        }
+      }
+    }
+
+    // Stage 5: 30-second snippet fallback (if label restricted full track to SNIP everywhere)
+    const snippedTrans = selectPreferredTranscoding(
+      sourceTrack.media?.transcodings || [],
+      effectivePref,
+      true
+    );
+    if (snippedTrans) {
+      const snipUrl = await this.resolveTranscodingUrl(sourceTrack, snippedTrans);
+      if (snipUrl) {
+        return {
+          url: snipUrl,
+          protocol: snippedTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+          mimeType: snippedTrans.format.mime_type,
+          preset: snippedTrans.preset,
+          snipped: true,
+          bypassNote:
+            'Доступен только 30-сек. отрывок (Go+ / регион). Добавьте зарубежный прокси в Настройках для полной версии.',
+        };
+      }
+    }
+
+    throw new Error(
+      'Трек недоступен в вашем регионе (BLOCK / SNIP в РФ/РБ). Включите зарубежный прокси в Настройках сети или выберите другую версию трека.'
+    );
+  }
+
+  async getWaveform(waveformUrl: string): Promise<ScWaveformData | null> {
+    if (!waveformUrl) return null;
+    const jsonUrl = waveformUrl.replace(/\.png(\?.*)?$/i, '.json$1');
+    const res = await httpRequest(jsonUrl, {
+      agent: this.getAgent(),
+      timeoutMs: 10000,
+    });
+    if (res.status < 200 || res.status >= 300) {
+      return null;
+    }
+    const parsed = res.json<ScWaveformData>();
+    if (!Array.isArray(parsed?.samples)) return null;
+    return parsed;
+  }
+
+  async getTrackDetails(trackId: number): Promise<ScTrack | null> {
+    try {
+      return await this.request<ScTrack>(`/tracks/${trackId}`);
+    } catch {
+      return null;
+    }
+  }
+
+  async getTrackComments(trackId: number, cursor?: string | null): Promise<PaginatedResult<ScComment>> {
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error('Некорректный трек');
+    if (cursor) {
+      const url = new URL(cursor);
+      if (url.origin !== API_BASE || url.pathname !== `/tracks/${trackId}/comments`) throw new Error('Некорректная страница комментариев');
+    }
+    const result = await this.request<{ collection: ScComment[]; next_href?: string }>(
+      cursor || `/tracks/${trackId}/comments?limit=30&threaded=1&filter_replies=0&linked_partitioning=1`,
+      { useSessionFetchFallback: true }
+    );
+    return { items: result.collection || [], nextHref: result.next_href || null };
+  }
+
+  async postTrackComment(trackId: number, body: string): Promise<ScComment> {
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error('Некорректный трек');
+    const text = body.trim();
+    if (!text || text.length > 1000) throw new Error('Комментарий должен содержать от 1 до 1000 символов');
+    return this.request<ScComment>(`/tracks/${trackId}/comments`, {
+      method: 'POST', body: { body: text },
+    });
+  }
+
+  async getTrackLyrics(track: ScTrack): Promise<TrackLyricsResult> {
+    let fullTrack = track;
+    if (fullTrack.description === undefined && fullTrack.id) {
+      const fetched = await this.getTrackDetails(track.id);
+      if (fetched) {
+        fullTrack = { ...track, ...fetched };
+      }
+    }
+
+    const descAnalysis = analyzeTrackDescription(fullTrack.description);
+    if (descAnalysis.kind === 'lyrics' && descAnalysis.cleanedLyrics) {
+      return {
+        trackId: track.id,
+        source: 'description',
+        plainLyrics: descAnalysis.cleanedLyrics,
+        description: descAnalysis.rawText || null,
+        hasDescriptionLyrics: true,
+      };
+    }
+
+    // Fallback to public lrclib.net database when description has no lyrics
+    const cleaned = cleanTrackQueryForLyrics(fullTrack.title, fullTrack.user?.username);
+    const queries = Array.from(
+      new Set(
+        [
+          `${cleaned.artist} ${cleaned.title}`.trim(),
+          ...buildBilingualSearchQueries(cleaned.title),
+        ].filter(Boolean)
+      )
+    ).slice(0, 2);
+
+    const targetDurSec = (fullTrack.full_duration || fullTrack.duration || 0) / 1000;
+
+    for (const q of queries) {
+      try {
+        const res = await httpRequest(
+          `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`,
+          {
+            headers: {
+              Accept: 'application/json',
+              'User-Agent': 'WaveCloud/0.1.0 (https://github.com/wavecloud)',
+            },
+            agent: this.getAgent(),
+            timeoutMs: 6500,
+          }
+        );
+        if (res.status < 200 || res.status >= 300) continue;
+        const hits = res.json<
+          Array<{
+            id?: number;
+            trackName?: string;
+            artistName?: string;
+            duration?: number;
+            plainLyrics?: string | null;
+            syncedLyrics?: string | null;
+          }>
+        >();
+        if (!Array.isArray(hits) || hits.length === 0) continue;
+
+        const withLyrics = hits.filter((h) => Boolean(h.syncedLyrics || h.plainLyrics));
+        if (withLyrics.length === 0) continue;
+
+        withLyrics.sort((a, b) => {
+          const scoreItem = (item: typeof a): number => {
+            let s = 0;
+            if (item.syncedLyrics) s += 20;
+            if (targetDurSec > 10 && typeof item.duration === 'number') {
+              const diff = Math.abs(item.duration - targetDurSec);
+              if (diff <= 6) s += 30;
+              else if (diff <= 15) s += 15;
+              else if (diff > 45) s -= 25;
+            }
+            const tLower = (item.trackName || '').toLowerCase();
+            if (tLower === cleaned.title.toLowerCase()) s += 18;
+            const aLower = (item.artistName || '').toLowerCase();
+            if (cleaned.artist && aLower.includes(cleaned.artist.toLowerCase())) s += 14;
+            return s;
+          };
+          return scoreItem(b) - scoreItem(a);
+        });
+
+        const best = withLyrics[0];
+        if (best) {
+          const syncedLines = best.syncedLyrics ? parseLrcLyrics(best.syncedLyrics) : undefined;
+          const plain =
+            best.plainLyrics?.trim() ||
+            (syncedLines && syncedLines.length > 0
+              ? syncedLines.map((l) => l.text).join('\n')
+              : null);
+          if (plain) {
+            return {
+              trackId: track.id,
+              source: 'lrclib',
+              plainLyrics: plain,
+              syncedLines: syncedLines && syncedLines.length > 0 ? syncedLines : undefined,
+              description: descAnalysis.rawText || null,
+              hasDescriptionLyrics: false,
+            };
+          }
+        }
+      } catch {
+        // Ignore lrclib network failures gracefully
+      }
+    }
+
+    return {
+      trackId: track.id,
+      source: 'none',
+      plainLyrics: null,
+      description: descAnalysis.rawText || null,
+      hasDescriptionLyrics: false,
+    };
+  }
+}

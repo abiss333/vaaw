@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "WaveCloud — SoundCloud Companion",
+  "version": "0.1.0",
+  "description": "Передаёт вашу сессию SoundCloud в локальное приложение WaveCloud с вашего разрешения. Без облачного сервера.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5vSZzKNzy5kBYT5MALCCcW/T/AqSXttmasz1yKJvE9896hhet7Jkik8nk+llSV+6qhcO3oE0ogJXYbp+yT1z15gG7IH8CT2o2c1vV7Sz9TpFW7Bw9SKYwIbkU3oFQ/2AHMLfcKR32TmOI02IcaNBUXxpDtYq4xFsNYKTA2naWa7uk8S4KnmQuNn1Dfr2HV8gEhczOXSMqksHfJ4M7VICuIdfE1swuprReREN/YmNS3OVEPjhrZMBpn/B37BWI6LNYG+8mdieDFyLWdoDMUeJIe0IQ+n641CkPP2pOmq5DuRC1lvOyKb5DjxkVBfFKLkHhj51yC+yQRicSRHbMFkdMQIDAQAB",
+  "permissions": [
+    "cookies",
+    "nativeMessaging",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://soundcloud.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WaveCloud"
+  }
+}

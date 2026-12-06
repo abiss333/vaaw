@@ -1,0 +1,403 @@
+import type { Agent } from 'node:http';
+import { app, session } from 'electron';
+import { HttpsProxyAgent } from 'https-proxy-agent';
+import { SocksProxyAgent } from 'socks-proxy-agent';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  NetworkDiagnostics,
+  ProxyProfile,
+} from '../../shared/types';
+import { httpRequest } from './httpClient';
+import { findSingBoxBinary, SingBoxManager, waitForTcpPort } from './singboxManager';
+
+export function explainProxyError(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  if (/socks.*(?:rejected|failure|refused)/i.test(text)) {
+    return 'SOCKS-прокси отклонил соединение с SoundCloud. Локальный порт может быть открыт, но сервер или туннель не работает. Переподключите профиль или обновите ссылку подписки / выберите рабочий сервер. Это не ошибка токена. (' + text + ')';
+  }
+  return text;
+}
+
+export class ProxyManager {
+  private agentCache = new Map<string, Agent>();
+  private agentFor(endpoint: string): Agent {
+    const cached = this.agentCache.get(endpoint);
+    if (cached) return cached;
+    const agent = endpoint.startsWith('socks') ? new SocksProxyAgent(endpoint, { keepAlive: true }) : new HttpsProxyAgent(endpoint, { keepAlive: true });
+    if (this.agentCache.size >= 4) { for (const old of this.agentCache.values()) old.destroy(); this.agentCache.clear(); }
+    this.agentCache.set(endpoint, agent);
+    return agent;
+  }
+  private singBox = new SingBoxManager('client');
+  private auxSingBox = new SingBoxManager('geo-bypass');
+  private activeProxyEndpoint: string | null = null;
+  private geoBypassEndpoint: string | null = null;
+  private geoBypassProfileSig: string | null = null;
+  private geoBypassInitPromise: Promise<Agent | undefined> | null = null;
+  private activeCredentials: { username: string; password: string } | null = null;
+  private status: ConnectionStatus;
+  private listeners = new Set<(status: ConnectionStatus) => void>();
+
+  constructor() {
+    const bin = findSingBoxBinary();
+    this.status = {
+      state: 'disconnected',
+      activeMode: 'direct',
+      activeProfileName: 'Прямое подключение',
+      singBoxAvailable: bin.found,
+      singBoxPath: bin.path,
+      singBoxVersion: bin.version,
+      logs: [],
+    };
+
+    app.on('login', (event, _webContents, _request, authInfo, callback) => {
+      if (authInfo.isProxy && this.activeCredentials) {
+        event.preventDefault();
+        callback(this.activeCredentials.username, this.activeCredentials.password);
+      }
+    });
+  }
+
+  onStatusChange(cb: (status: ConnectionStatus) => void): () => void {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+
+  private emitStatus(): void {
+    this.status = {
+      ...this.status,
+      logs: this.singBox.getLogs(),
+    };
+    for (const cb of this.listeners) {
+      cb(this.status);
+    }
+  }
+
+  getStatus(): ConnectionStatus {
+    return {
+      ...this.status,
+      logs: this.singBox.getLogs(),
+    };
+  }
+
+  getAgent(): Agent | undefined {
+    if (!this.activeProxyEndpoint) return undefined;
+    return this.agentFor(this.activeProxyEndpoint);
+  }
+
+  getGeoBypassAgentSync(): Agent | undefined {
+    const endpoint = this.geoBypassEndpoint || this.activeProxyEndpoint;
+    if (!endpoint) return undefined;
+    return this.agentFor(endpoint);
+  }
+
+  async ensureGeoBypassAgent(settings: AppSettings): Promise<Agent | undefined> {
+    if (this.activeProxyEndpoint) {
+      return this.getAgent();
+    }
+
+    const candidates = settings.profiles.filter(
+      (p) =>
+        (p.mode === 'singbox-uri' && Boolean(p.uri?.trim())) ||
+        (p.mode === 'proxy' && Boolean(p.proxyUrl?.trim()))
+    );
+    if (candidates.length === 0) return undefined;
+
+    // Prefer user's last selected proxy profile if valid
+    const preferredId = settings.ui?.lastProxyProfileId;
+    const chosen =
+      candidates.find((p) => p.id === preferredId) ||
+      candidates.find((p) => p.mode === 'singbox-uri') ||
+      candidates[0];
+
+    const sig = `${chosen.id}:${chosen.mode}:${chosen.uri}:${chosen.proxyUrl}`;
+    if (this.geoBypassEndpoint && this.geoBypassProfileSig === sig) {
+      return this.getGeoBypassAgentSync();
+    }
+
+    if (this.geoBypassInitPromise) {
+      return this.geoBypassInitPromise;
+    }
+
+    this.geoBypassInitPromise = (async () => {
+      try {
+        await this.auxSingBox.stop();
+        this.geoBypassEndpoint = null;
+
+        if (chosen.mode === 'proxy') {
+          const parsed = new URL(chosen.proxyUrl.trim());
+          if (parsed.protocol === 'socks5:' || parsed.protocol === 'socks:') {
+            parsed.protocol = 'socks5h:';
+          }
+          this.geoBypassEndpoint = parsed.toString();
+          this.geoBypassProfileSig = sig;
+          return this.getGeoBypassAgentSync();
+        }
+
+        const auxPort = (chosen.localPort || 17890) + 17;
+        const started = await this.auxSingBox.start(chosen.uri, auxPort);
+        this.geoBypassEndpoint = started.endpoint;
+        this.geoBypassProfileSig = sig;
+        return this.getGeoBypassAgentSync();
+      } catch {
+        this.geoBypassEndpoint = null;
+        this.geoBypassProfileSig = null;
+        return undefined;
+      } finally {
+        this.geoBypassInitPromise = null;
+      }
+    })();
+
+    return this.geoBypassInitPromise;
+  }
+
+  private async applyElectronSessionProxy(proxyUrl: string | null): Promise<void> {
+    const sessions = [session.defaultSession, session.fromPartition('persist:soundcloud')];
+
+    if (!proxyUrl) {
+      this.activeCredentials = null;
+      await Promise.all(
+        sessions.map((ses) =>
+          ses.setProxy({
+            mode: 'direct',
+          })
+        )
+      );
+      return;
+    }
+
+    const parsed = new URL(proxyUrl);
+    if (parsed.username || parsed.password) {
+      this.activeCredentials = {
+        username: decodeURIComponent(parsed.username),
+        password: decodeURIComponent(parsed.password),
+      };
+    } else {
+      this.activeCredentials = null;
+    }
+
+    const proto = parsed.protocol.startsWith('socks') ? 'socks5' : parsed.protocol.replace(':', '');
+    const port = parsed.port || (proto === 'socks5' ? '1080' : proto === 'https' ? '443' : '80');
+    const proxyRules = `${proto}://${parsed.hostname}:${port}`;
+
+    await Promise.all(
+      sessions.map((ses) =>
+        ses.setProxy({
+          mode: 'fixed_servers',
+          proxyRules,
+          proxyBypassRules: '<local>',
+        })
+      )
+    );
+  }
+
+  private async checkTunnel(): Promise<void> {
+    // An open local SOCKS port is not proof that its upstream works.
+    const response = await httpRequest('https://soundcloud.com/imprint', {
+      agent: this.getAgent(), timeoutMs: 9000,
+    });
+    if (response.status >= 500) throw new Error(`SoundCloud HTTP ${response.status}`);
+  }
+
+  async applySettings(settings: AppSettings): Promise<ConnectionStatus> {
+    const profile: ProxyProfile | undefined =
+      settings.profiles.find((p) => p.id === settings.activeProfileId) || settings.profiles[0];
+
+    const bin = findSingBoxBinary();
+    this.status = {
+      ...this.status,
+      state: 'connecting',
+      activeMode: profile?.mode || 'direct',
+      activeProfileName: profile?.name || 'По умолчанию',
+      singBoxAvailable: bin.found,
+      singBoxPath: bin.path,
+      singBoxVersion: bin.version,
+      lastError: undefined,
+    };
+    this.emitStatus();
+
+    try {
+      await this.singBox.stop();
+      await this.auxSingBox.stop();
+      this.geoBypassEndpoint = null;
+      this.geoBypassProfileSig = null;
+      this.activeProxyEndpoint = null;
+
+      if (!profile || profile.mode === 'direct') {
+        this.activeProxyEndpoint = null;
+        await this.applyElectronSessionProxy(null);
+        this.status = {
+          ...this.status,
+          state: 'connected',
+          activeMode: 'direct',
+          localEndpoint: undefined,
+          lastError: undefined,
+        };
+        this.emitStatus();
+        return this.getStatus();
+      }
+
+      if (profile.mode === 'proxy') {
+        const raw = profile.proxyUrl.trim();
+        if (!raw) {
+          throw new Error('Не указан адрес прокси-сервера');
+        }
+        const parsed = new URL(raw);
+        if (parsed.protocol === 'socks5:' || parsed.protocol === 'socks:') {
+          parsed.protocol = 'socks5h:';
+        }
+        const endpoint = parsed.toString();
+        this.activeProxyEndpoint = endpoint;
+        await this.applyElectronSessionProxy(endpoint);
+        await this.checkTunnel();
+        this.status = {
+          ...this.status,
+          state: 'connected',
+          activeMode: 'proxy',
+          localEndpoint: `${parsed.protocol.replace(':', '')}://${parsed.hostname}:${parsed.port}`,
+          lastError: undefined,
+        };
+        this.emitStatus();
+        return this.getStatus();
+      }
+
+      // singbox-uri mode (VLESS / Shadowsocks / Trojan)
+      if (!profile.uri.trim()) {
+        throw new Error('Вставьте VLESS / Shadowsocks / Trojan ссылку в настройках сети');
+      }
+
+      let started = await this.singBox.start(profile.uri, profile.localPort || 17890);
+      this.activeProxyEndpoint = started.endpoint;
+      await this.applyElectronSessionProxy(started.endpoint);
+      try {
+        await this.checkTunnel();
+      } catch {
+        // Retry only the selected managed tunnel once, never switch to direct traffic.
+        started = await this.singBox.start(profile.uri, profile.localPort || 17890);
+        this.activeProxyEndpoint = started.endpoint;
+        await this.applyElectronSessionProxy(started.endpoint);
+        await this.checkTunnel();
+      }
+      this.status = {
+        ...this.status,
+        state: 'connected',
+        activeMode: 'singbox-uri',
+        localEndpoint: `127.0.0.1:${profile.localPort || 17890}`,
+        singBoxAvailable: true,
+        singBoxPath: started.binaryPath,
+        singBoxVersion: started.version,
+        lastError: undefined,
+      };
+      this.emitStatus();
+      return this.getStatus();
+    } catch (err) {
+      // Fail closed: a failed proxy must not silently expose requests via a direct route.
+      this.activeProxyEndpoint = this.activeProxyEndpoint || 'socks5h://127.0.0.1:1';
+      await this.applyElectronSessionProxy(this.activeProxyEndpoint).catch(() => undefined);
+      this.status = {
+        ...this.status,
+        state: 'error',
+        lastError: explainProxyError(err),
+      };
+      this.emitStatus();
+      return this.getStatus();
+    }
+  }
+
+  async runDiagnostics(checkClientIdFn?: () => Promise<boolean>): Promise<NetworkDiagnostics> {
+    const startedAt = Date.now();
+    let proxyReachable = false;
+
+    if (!this.activeProxyEndpoint) {
+      proxyReachable = true;
+    } else {
+      try {
+        const parsed = new URL(this.activeProxyEndpoint);
+        const port = Number(parsed.port || 1080);
+        proxyReachable = await waitForTcpPort(parsed.hostname, port, 2000);
+      } catch {
+        proxyReachable = false;
+      }
+    }
+
+    const agent = this.getAgent();
+    let webReachable = false;
+    let apiReachable = false;
+    let cdnReachable = false;
+    let clientIdValid = false;
+    let latencyMs: number | undefined;
+    let error: string | undefined;
+
+    if (proxyReachable) {
+      try {
+        const t0 = Date.now();
+        const webRes = await httpRequest('https://soundcloud.com/', {
+          method: 'HEAD',
+          agent,
+          timeoutMs: 9000,
+        });
+        latencyMs = Date.now() - t0;
+        webReachable = webRes.status >= 200 && webRes.status < 400;
+      } catch (err) {
+        error = err instanceof Error ? err.message : String(err);
+      }
+
+      try {
+        if (checkClientIdFn) {
+          clientIdValid = await checkClientIdFn();
+          apiReachable = clientIdValid;
+        } else {
+          const apiRes = await httpRequest('https://api-v2.soundcloud.com/', {
+            method: 'HEAD',
+            agent,
+            timeoutMs: 9000,
+          });
+          apiReachable = apiRes.status > 0 && apiRes.status < 500;
+        }
+      } catch (err) {
+        if (!error) error = err instanceof Error ? err.message : String(err);
+      }
+
+      try {
+        const cdnRes = await httpRequest('https://i1.sndcdn.com/avatars-000000000000-000000-large.jpg', {
+          method: 'HEAD',
+          agent,
+          timeoutMs: 9000,
+        });
+        cdnReachable = cdnRes.status > 0 && cdnRes.status < 500;
+      } catch (err) {
+        if (!error) error = err instanceof Error ? err.message : String(err);
+      }
+    } else {
+      error = 'Локальный прокси-порт недоступен';
+    }
+
+    if (error) error = explainProxyError(error);
+
+    const diagnostics: NetworkDiagnostics = {
+      proxyReachable,
+      webReachable,
+      apiReachable,
+      cdnReachable,
+      latencyMs,
+      clientIdValid,
+      error,
+      checkedAt: startedAt,
+    };
+
+    this.status = {
+      ...this.status,
+      diagnostics,
+    };
+    this.emitStatus();
+    return diagnostics;
+  }
+
+  async shutdown(): Promise<void> {
+    for (const agent of this.agentCache.values()) agent.destroy();
+    this.agentCache.clear();
+    await this.singBox.stop();
+    await this.auxSingBox.stop();
+  }
+}

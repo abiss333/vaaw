@@ -1,0 +1,871 @@
+import { ChromeBridge } from './chrome/bridge';
+import { isLoginProvider } from '../shared/auth';
+import { decodeProfileImage } from './soundcloud/profileImages';
+import { setCloudflareDnsEnabled } from './network/dnsFallback';
+import { launchWithNetwork } from './startup';
+import { DiscordPresence, type PresenceUpdate } from './discordPresence';
+const discordPresence = new DiscordPresence();
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  globalShortcut,
+  ipcMain,
+  Menu,
+  nativeImage,
+  powerMonitor,
+  session,
+  shell,
+  Tray,
+} from 'electron';
+import type {
+  AppSettings,
+  ScNotificationFilter,
+  ScTrack,
+  StreamResolveOptions,
+  WindowBounds,
+} from '../shared/types';
+import type { WaveGenerationParams } from '../shared/wave';
+import { SOUNDCLOUD_SEC_CH_UA, SOUNDCLOUD_USER_AGENT } from './network/httpClient';
+import { MediaRelayServer } from './network/mediaRelay';
+import { ProxyManager } from './network/proxyManager';
+import { importProxyFromUrlOrText } from './network/subscription';
+import { SoundCloudApi } from './soundcloud/api';
+import { SoundCloudAuth } from './soundcloud/auth';
+import { ClientIdService } from './soundcloud/clientId';
+import { SoundCloudWebBridge } from './soundcloud/webBridge';
+import { AppStore } from './store';
+
+let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
+let isQuitting = false;
+let lastRendererRecoveryAt = 0;
+let startupNetworkReady: Promise<void> = Promise.resolve();
+function logStartup(message: string, error?: unknown): void {
+  try {
+    fs.appendFileSync(path.join(app.getPath('userData'), 'startup.log'), `${new Date().toISOString()} ${message}${error ? ': ' + (error instanceof Error ? error.stack || error.message : String(error)) : ''}\n`);
+  } catch { /* Logging must not prevent startup. */ }
+}
+
+let savedNormalBounds: Electron.Rectangle | null = null;
+let isMiniMode = false;
+
+app.setName('WaveCloud');
+if (process.platform === 'win32') {
+  app.setAppUserModelId('app.wavecloud.desktop');
+}
+
+// Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
+app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,BackForwardCache');
+app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
+app.commandLine.appendSwitch('renderer-process-limit', '2');
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=768');
+app.commandLine.appendSwitch('disk-cache-size', String(50 * 1024 * 1024));
+app.commandLine.appendSwitch('media-cache-size', String(50 * 1024 * 1024));
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+}
+
+let store: AppStore;
+let proxyManager: ProxyManager;
+let mediaRelay: MediaRelayServer;
+let clientIdService: ClientIdService;
+let webBridge: SoundCloudWebBridge;
+let api: SoundCloudApi;
+let auth: SoundCloudAuth;
+let chromeBridge: ChromeBridge;
+
+function resolveIconPath(): string | null {
+  const names = process.platform === 'win32' ? ['icon.ico', 'icon.png'] : ['icon.png'];
+  const candidates: string[] = [];
+  for (const name of names) {
+    candidates.push(
+      path.join(process.resourcesPath || '', name),
+      path.join(app.getAppPath(), 'resources', name),
+      path.join(process.cwd(), 'resources', name)
+    );
+  }
+  for (const p of candidates) {
+    if (p && fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+function createTrayIcon(): Electron.NativeImage {
+  const iconPath = resolveIconPath();
+  if (iconPath) {
+    const img = nativeImage.createFromPath(iconPath);
+    if (!img.isEmpty()) return img.resize({ width: 20, height: 20 });
+  }
+  // Fallback 16x16 orange square bitmap
+  const size = 16;
+  const buf = Buffer.alloc(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const offset = i * 4;
+    buf[offset] = 0x00;     // B
+    buf[offset + 1] = 0x55; // G
+    buf[offset + 2] = 0xff; // R
+    buf[offset + 3] = 0xff; // A
+  }
+  return nativeImage.createFromBitmap(buf, { width: size, height: size });
+}
+
+function registerGlobalMediaShortcuts(enabled: boolean): void {
+  globalShortcut.unregisterAll();
+  if (!enabled) return;
+
+  const commands: Array<[string, 'toggle' | 'next' | 'prev' | 'stop']> = [
+    ['MediaPlayPause', 'toggle'],
+    ['MediaNextTrack', 'next'],
+    ['MediaPreviousTrack', 'prev'],
+    ['MediaStop', 'stop'],
+    ['CommandOrControl+Alt+Space', 'toggle'],
+    ['CommandOrControl+Alt+Right', 'next'],
+    ['CommandOrControl+Alt+Left', 'prev'],
+    ['CommandOrControl+Alt+S', 'stop'],
+  ];
+
+  for (const [accel, cmd] of commands) {
+    try {
+      globalShortcut.register(accel, () => {
+        mainWindow?.webContents.send('player:command', cmd);
+      });
+    } catch {
+      // Ignore if shortcut is already claimed by OS/another app
+    }
+  }
+}
+
+function setupCdnCorsHeaders(): void {
+  session.defaultSession.webRequest.onHeadersReceived(
+    {
+      urls: ['https://*/*', 'http://*/*'],
+    },
+    (details, callback) => {
+      const u = details.url.toLowerCase();
+      const isMediaOrSc =
+        details.resourceType === 'media' ||
+        u.includes('sndcdn.com') ||
+        u.includes('soundcloud.com') ||
+        u.includes('.m3u8') ||
+        u.includes('.mp3') ||
+        u.includes('.aac') ||
+        u.includes('.m4a') ||
+        u.includes('.m4s') ||
+        u.includes('.ts');
+
+      if (!isMediaOrSc) {
+        callback({ responseHeaders: details.responseHeaders });
+        return;
+      }
+
+      const headers = { ...(details.responseHeaders || {}) };
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'access-control-allow-origin') {
+          delete headers[key];
+        }
+      }
+      headers['Access-Control-Allow-Origin'] = ['*'];
+      callback({ responseHeaders: headers });
+    }
+  );
+}
+
+function setupSoundCloudSessionStealth(): void {
+  const scSes = session.fromPartition('persist:soundcloud');
+  scSes.setUserAgent(SOUNDCLOUD_USER_AGENT);
+
+  scSes.webRequest.onBeforeSendHeaders((details, callback) => {
+    const reqHeaders = { ...(details.requestHeaders || {}) };
+    for (const key of Object.keys(reqHeaders)) {
+      const lower = key.toLowerCase();
+      if (lower === 'user-agent') {
+        reqHeaders[key] = SOUNDCLOUD_USER_AGENT;
+      } else if (lower === 'sec-ch-ua') {
+        reqHeaders[key] = SOUNDCLOUD_SEC_CH_UA;
+      } else if (lower === 'sec-ch-ua-mobile') {
+        reqHeaders[key] = '?0';
+      } else if (lower === 'sec-ch-ua-platform') {
+        reqHeaders[key] = '"Windows"';
+      } else if (lower === 'sec-ch-ua-full-version-list') {
+        delete reqHeaders[key];
+      }
+    }
+    callback({ requestHeaders: reqHeaders });
+  });
+}
+
+function loadMainWindowContent(win: BrowserWindow): void {
+  const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
+  if (!app.isPackaged) {
+    void win.loadURL(devUrl).catch((error) => logStartup('Renderer load failed', error));
+  } else {
+    void win.loadFile(path.join(__dirname, '../../dist/index.html')).catch((error) => logStartup('Renderer load failed', error));
+  }
+}
+
+function recoverMainWindow(win: BrowserWindow): void {
+  const now = Date.now();
+  if (now - lastRendererRecoveryAt < 3000) return;
+  lastRendererRecoveryAt = now;
+  if (!win.isDestroyed()) {
+    loadMainWindowContent(win);
+  }
+}
+
+function createMainWindow(): void {
+  const iconPath = resolveIconPath();
+
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    minWidth: 940,
+    minHeight: 620,
+    title: 'WaveCloud',
+    frame: false,
+    backgroundColor: '#09090d',
+    show: true,
+    icon: iconPath || undefined,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+      enableWebSQL: false,
+    },
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show();
+  });
+
+  mainWindow.on('maximize', () => {
+    mainWindow?.webContents.send('window:maximized', true);
+  });
+  mainWindow.on('unmaximize', () => {
+    mainWindow?.webContents.send('window:maximized', false);
+  });
+
+  mainWindow.on('app-command', (event, command) => {
+    if (command === 'browser-backward') {
+      event.preventDefault();
+      mainWindow?.webContents.send('nav:command', 'back');
+    } else if (command === 'browser-forward') {
+      event.preventDefault();
+      mainWindow?.webContents.send('nav:command', 'forward');
+    }
+  });
+
+  mainWindow.on('close', (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      mainWindow?.hide();
+    }
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  mainWindow.webContents.on('render-process-gone', (_e, details) => {
+    console.error('[WaveCloud] Main renderer exited:', details.reason, details.exitCode);
+    if (details.reason !== 'clean-exit' && mainWindow) {
+      recoverMainWindow(mainWindow);
+    }
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  loadMainWindowContent(mainWindow);
+}
+
+function createTray(): void {
+  tray = new Tray(createTrayIcon());
+  tray.setToolTip('WaveCloud — SoundCloud для Windows');
+
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'Открыть WaveCloud',
+      click: () => {
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Пауза / Воспроизведение',
+      click: () => mainWindow?.webContents.send('player:command', 'toggle'),
+    },
+    {
+      label: 'Следующий трек',
+      click: () => mainWindow?.webContents.send('player:command', 'next'),
+    },
+    {
+      label: 'Предыдущий трек',
+      click: () => mainWindow?.webContents.send('player:command', 'prev'),
+    },
+    {
+      label: 'Остановить',
+      click: () => mainWindow?.webContents.send('player:command', 'stop'),
+    },
+    { type: 'separator' },
+    {
+      label: 'Выход',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setContextMenu(menu);
+  tray.on('click', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isVisible()) {
+      mainWindow.focus();
+    } else {
+      mainWindow.show();
+    }
+  });
+}
+
+function registerIpcHandlers(): void {
+  const handleNetwork = (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => {
+    ipcMain.handle(channel, async (event, ...args: any[]) => {
+      await startupNetworkReady;
+      return handler(event, ...args);
+    });
+  };
+  const getMyUserId = async () => {
+    const profile = store.getUserProfile() || (await api.getMe());
+    return profile.id;
+  };
+
+  ipcMain.handle('window:control', (_e, action: 'minimize' | 'maximize' | 'close' | 'quit') => {
+    if (action === 'quit') {
+      isQuitting = true;
+      app.quit();
+      return;
+    }
+    if (!mainWindow) return;
+    if (action === 'minimize') mainWindow.minimize();
+    if (action === 'maximize') {
+      if (mainWindow.isMaximized()) mainWindow.unmaximize();
+      else mainWindow.maximize();
+    }
+    if (action === 'close') mainWindow.close();
+  });
+
+  ipcMain.handle('window:setMiniMode', (_e, enabled: boolean) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const nextMini = Boolean(enabled);
+    if (nextMini === isMiniMode) return;
+    isMiniMode = nextMini;
+
+    if (nextMini) {
+      if (mainWindow.isMaximized()) {
+        mainWindow.unmaximize();
+      }
+      savedNormalBounds = mainWindow.getBounds();
+      mainWindow.setMinimumSize(340, 164);
+      mainWindow.setSize(420, 204);
+      // Disable OS border edge hit-testing in mini mode so bottom seek bar clicks cleanly;
+      // corner resize handles in MiniPlayerView drive window:setMiniBounds instead.
+      mainWindow.setResizable(false);
+      mainWindow.setAlwaysOnTop(true, 'floating');
+    } else {
+      mainWindow.setAlwaysOnTop(false);
+      mainWindow.setResizable(true);
+      mainWindow.setMinimumSize(940, 620);
+      if (savedNormalBounds) {
+        mainWindow.setBounds({
+          ...savedNormalBounds,
+          width: Math.max(940, savedNormalBounds.width),
+          height: Math.max(620, savedNormalBounds.height),
+        });
+      } else {
+        mainWindow.setSize(1280, 820);
+      }
+    }
+  });
+
+  ipcMain.handle('window:getBounds', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return null;
+    return mainWindow.getBounds();
+  });
+
+  ipcMain.handle('window:setMiniBounds', (_e, bounds: WindowBounds) => {
+    if (!mainWindow || mainWindow.isDestroyed() || !isMiniMode) return;
+    const width = Math.max(340, Math.min(920, Math.round(bounds.width)));
+    const height = Math.max(164, Math.min(760, Math.round(bounds.height)));
+    const x = Math.round(bounds.x);
+    const y = Math.round(bounds.y);
+    mainWindow.setBounds({ x, y, width, height }, false);
+  });
+
+  ipcMain.handle('window:setAlwaysOnTop', (_e, alwaysOnTop: boolean) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.setAlwaysOnTop(Boolean(alwaysOnTop), 'floating');
+  });
+
+  ipcMain.handle('window:isMaximized', () => Boolean(mainWindow?.isMaximized()));
+
+  ipcMain.handle('settings:get', () => store.getSettings());
+
+  ipcMain.handle('settings:saveVolume', (_e, volume: number) => {
+    store.setVolume(volume);
+  });
+
+  ipcMain.handle('settings:save', async (_e, nextSettings: AppSettings) => {
+    const prev = store.getSettings();
+    const networkChanged =
+      prev.activeProfileId !== nextSettings.activeProfileId ||
+      prev.autoConnectProxy !== nextSettings.autoConnectProxy ||
+      JSON.stringify(prev.profiles) !== JSON.stringify(nextSettings.profiles);
+
+    const saved = store.saveSettings({ ...nextSettings, audioQuality: 'auto', minimizeToTray: true, globalShortcuts: true });
+    setCloudflareDnsEnabled(Boolean(saved.useCloudflareDns));
+    if (prev.globalShortcuts !== saved.globalShortcuts) {
+      registerGlobalMediaShortcuts(saved.globalShortcuts);
+    }
+    if (networkChanged) {
+      await proxyManager.applySettings(saved);
+      await webBridge.reset();
+    }
+    return saved;
+  });
+
+  ipcMain.handle('network:status', () => proxyManager.getStatus());
+
+  ipcMain.handle('network:apply', async (_e, profileId?: string) => {
+    const settings = store.getSettings();
+    if (profileId) {
+      settings.activeProfileId = profileId;
+      store.saveSettings(settings);
+    }
+    const status = await proxyManager.applySettings(settings);
+    await webBridge.reset();
+    return status;
+  });
+
+  ipcMain.handle('network:diagnostics', () =>
+    proxyManager.runDiagnostics(() => clientIdService.validateCurrent())
+  );
+
+  ipcMain.handle('network:importUrl', async (_e, urlOrText: string) => {
+    const active = store
+      .getSettings()
+      .profiles.find((p) => p.id === store.getSettings().activeProfileId);
+    return importProxyFromUrlOrText(urlOrText, active?.localPort || 17890, () =>
+      proxyManager.getAgent()
+    );
+  });
+
+  ipcMain.handle('chrome:status', () => chromeBridge.getStatus());
+  ipcMain.handle('chrome:install', async () => {
+    const result = await chromeBridge.install();
+    await shell.openPath(result.extensionPath);
+    return result;
+  });
+  ipcMain.handle('chrome:pair', () => chromeBridge.beginPairing());
+  ipcMain.handle('chrome:disconnect', () => chromeBridge.disconnect());
+  ipcMain.handle('chrome:confirmAccount', () => chromeBridge.confirmAccount());
+  ipcMain.handle('chrome:openFolder', async () => {
+    const result = chromeBridge.getStatus();
+    if (!result.installed) throw new Error('Сначала установите Chrome-помощник');
+    await shell.openPath(result.extensionPath);
+  });
+
+  ipcMain.handle('auth:state', async (_e, refreshFromRemote?: boolean) => {
+    if (!refreshFromRemote) return auth.getCachedAuthState();
+    await startupNetworkReady;
+    return auth.getAuthState(true);
+  });
+  handleNetwork('auth:loginWindow', (_event, provider?: unknown) => {
+    if (provider !== undefined && !isLoginProvider(provider)) throw new Error('Неизвестный способ входа');
+    return auth.openLoginWindow(mainWindow, resolveIconPath(), provider);
+  });
+  handleNetwork('auth:loginToken', (_e, token: string) => auth.loginWithToken(token));
+  handleNetwork('auth:logout', async () => {
+    chromeBridge.disconnect();
+    await webBridge.reset();
+    store.clearLocalPlayHistory();
+    return auth.logout();
+  });
+  handleNetwork('auth:demoMode', (_e, enabled: boolean) => {
+    store.setDemoMode(enabled);
+    return auth.getAuthState(false);
+  });
+
+  handleNetwork('sc:likes', async (_e, cursor?: string | null) => {
+    const user = store.getUserProfile() || (await api.getMe());
+    const result = await api.getTrackLikes(user.id, cursor);
+    const merged = new Set(auth.getCachedLikedIds());
+    for (const item of result.items) {
+      if (item.track?.id) merged.add(item.track.id);
+    }
+    auth.setCachedLikedIds(Array.from(merged), false);
+    return result;
+  });
+
+  handleNetwork('sc:history', async (_e, cursor?: string | null) => {
+    const remote = await api.getPlayHistory(cursor).catch(() => ({ items: [], nextHref: null }));
+    if (cursor) return remote;
+    const local = store.getLocalPlayHistory();
+    const byTrackId = new Map<number, typeof local[number]>();
+    for (const item of [...local, ...remote.items]) {
+      if (!item?.track?.id) continue;
+      const tid = item.track_id || item.track.id;
+      const prev = byTrackId.get(tid);
+      if (!prev || item.played_at > prev.played_at) {
+        byTrackId.set(tid, { ...item, track_id: tid });
+      }
+    }
+    const merged = Array.from(byTrackId.values()).sort((a, b) => b.played_at - a.played_at);
+    return {
+      items: merged,
+      nextHref: remote.nextHref,
+    };
+  });
+  handleNetwork('sc:recordHistory', async (_e, track: ScTrack) => {
+    store.recordLocalPlayHistory(track);
+    await api.recordPlayHistory(track);
+  });
+  handleNetwork('sc:stream', (_e, cursor?: string | null) => api.getStreamFeed(cursor));
+  handleNetwork('sc:recommendations', (_e, genre?: string, seedTrack?: ScTrack | null) =>
+    api.getRecommendations(genre, seedTrack)
+  );
+  handleNetwork('sc:wave', (_e, params: WaveGenerationParams) => api.getMyWave(params));
+
+  handleNetwork('sc:playlists', async () => {
+    const user = store.getUserProfile() || (await api.getMe());
+    return api.getMyPlaylists(user.id);
+  });
+
+  handleNetwork('sc:playlistDetails', (_e, playlistKey: string | number) =>
+    api.getPlaylistDetails(playlistKey)
+  );
+  handleNetwork('sc:search', (_e, query: string) => api.searchAll(query));
+
+  handleNetwork('sc:toggleLike', async (_e, trackId: number, like: boolean) => {
+    const user = store.getUserProfile() || (await api.getMe());
+    if (like) {
+      await api.likeTrack(user.id, trackId);
+    } else {
+      await api.unlikeTrack(user.id, trackId);
+    }
+    const set = new Set(auth.getCachedLikedIds());
+    if (like) set.add(trackId);
+    else set.delete(trackId);
+    const updated = Array.from(set);
+    auth.setCachedLikedIds(updated);
+    return { liked: like, likedTrackIds: updated };
+  });
+
+  handleNetwork('sc:toggleRepost', async (_e, trackId: number, repost: boolean) => {
+    if (repost) {
+      await api.repostTrack(trackId);
+    } else {
+      await api.unrepostTrack(trackId);
+    }
+    const set = new Set(auth.getCachedRepostedIds());
+    if (repost) set.add(trackId);
+    else set.delete(trackId);
+    const updated = Array.from(set);
+    auth.setCachedRepostedIds(updated);
+    return { reposted: repost, repostedTrackIds: updated };
+  });
+
+  handleNetwork('sc:toggleFollow', async (_e, targetUserId: number, follow: boolean) => {
+    const user = store.getUserProfile() || (await api.getMe());
+    if (follow) {
+      await api.followUser(targetUserId, user.id);
+    } else {
+      await api.unfollowUser(targetUserId);
+    }
+    const set = new Set(auth.getCachedFollowingIds());
+    if (follow) set.add(targetUserId);
+    else set.delete(targetUserId);
+    const updated = Array.from(set);
+    auth.setCachedFollowingIds(updated);
+    return { following: follow, followingUserIds: updated };
+  });
+
+  handleNetwork('sc:playlistAddTrack', (_e, playlistId: number, trackId: number) =>
+    api.addTrackToPlaylist(playlistId, trackId)
+  );
+  handleNetwork('sc:playlistRemoveTrack', (_e, playlistId: number, trackId: number) =>
+    api.removeTrackFromPlaylist(playlistId, trackId)
+  );
+  handleNetwork(
+    'sc:playlistCreate',
+    (_e, title: string, isPublic?: boolean, initialTrackId?: number) =>
+      api.createPlaylist(title, isPublic, initialTrackId)
+  );
+
+  handleNetwork('sc:userProfile', (_e, userId: number) => api.getUserProfile(userId));
+  handleNetwork('sc:userTracks', (_e, userId: number, cursor?: string | null) =>
+    api.getUserTracks(userId, cursor)
+  );
+  handleNetwork('sc:userLikes', (_e, userId: number, cursor?: string | null) =>
+    api.getUserLikes(userId, cursor)
+  );
+  handleNetwork('sc:userReposts', (_e, userId: number, cursor?: string | null) =>
+    api.getUserReposts(userId, cursor)
+  );
+  handleNetwork('sc:userFollowers', (_e, userId: number, cursor?: string | null, limit?: number) =>
+    api.getUserFollowers(userId, cursor, limit)
+  );
+  handleNetwork(
+    'sc:notifications',
+    (_e, cursor?: string | null, filter?: ScNotificationFilter) =>
+      api.getNotifications(cursor, filter || 'all')
+  );
+
+  handleNetwork('sc:conversations', async (_e, cursor?: string | null) => {
+    const myId = await getMyUserId();
+    return api.getConversations(myId, cursor);
+  });
+  handleNetwork('sc:unreadConversations', async () => {
+    try {
+      const myId = await getMyUserId();
+      return await api.getUnreadConversationsCount(myId);
+    } catch {
+      return 0;
+    }
+  });
+  handleNetwork(
+    'sc:conversationMessages',
+    async (_e, otherUserId: number, cursor?: string | null) => {
+      const myId = await getMyUserId();
+      return api.getConversationMessages(myId, otherUserId, cursor);
+    }
+  );
+  handleNetwork('sc:sendMessage', async (_e, otherUserId: number, contents: string) => {
+    const myId = await getMyUserId();
+    return api.sendMessage(myId, otherUserId, contents);
+  });
+  handleNetwork(
+    'sc:markConversationRead',
+    async (_e, otherUserId: number, read = true) => {
+      const myId = await getMyUserId();
+      return api.markConversationRead(myId, otherUserId, read);
+    }
+  );
+
+  handleNetwork('sc:resolveStream', (_e, track: ScTrack, options?: StreamResolveOptions) =>
+    api.resolveTrackStream(track, 'auto', options)
+  );
+
+  handleNetwork('sc:waveform', (_e, waveformUrl: string) => api.getWaveform(waveformUrl));
+  ipcMain.handle('discord:update', (_event, activity: PresenceUpdate | null) => {
+    discordPresence.update(store.getSettings().discordActivityEnabled === false ? '' : '1578140399854297218', activity);
+    return discordPresence.getStatus();
+  });
+  handleNetwork('sc:suggest', (_event, query: string) => api.getSearchSuggestions(query));
+  handleNetwork('sc:comments', (_e, trackId: number, cursor?: string | null) => api.getTrackComments(trackId, cursor));
+  handleNetwork('sc:postComment', (_e, trackId: number, body: string) => api.postTrackComment(trackId, body));
+  handleNetwork('sc:closeProfileEditor', () => undefined);
+  let profileImageBusy = false;
+  handleNetwork('sc:uploadProfileImage', async (_event, kind: 'avatar' | 'banner', dataUrl: string) => {
+    if (profileImageBusy) throw new Error('Загрузка изображения уже выполняется');
+    const bytes = decodeProfileImage(kind, dataUrl);
+    const image = nativeImage.createFromBuffer(bytes);
+    const size = image.getSize();
+    if (image.isEmpty() || size.width < 1 || size.height < 1 || size.width > 4096 || size.height > 4096) throw new Error('Не удалось прочитать изображение');
+    profileImageBusy = true;
+    try {
+      const user = await api.uploadProfileImage(kind, dataUrl);
+      store.setUserProfile(user);
+      return user;
+    } finally { profileImageBusy = false; }
+  });
+  handleNetwork('sc:editProfile', () => { throw new Error('Нативная загрузка изображений профиля пока не реализована'); });
+  handleNetwork('sc:lyrics' , (_e, track: ScTrack) => api.getTrackLyrics(track));
+}
+
+app.on('child-process-gone', (_event, details) => {
+  if (details.type === 'GPU' && details.reason !== 'clean-exit') {
+    console.error('[WaveCloud] GPU process gone:', details.reason, details.exitCode);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      recoverMainWindow(mainWindow);
+    }
+  }
+});
+
+app.whenReady().then(async () => {
+  if (!gotSingleInstanceLock) return;
+  logStartup('Starting main process');
+  if (!gotSingleInstanceLock) return;
+
+  Menu.setApplicationMenu(null);
+  session.defaultSession.setUserAgent(SOUNDCLOUD_USER_AGENT);
+  setupSoundCloudSessionStealth();
+
+  store = new AppStore();
+  proxyManager = new ProxyManager();
+  mediaRelay = new MediaRelayServer(
+    () => proxyManager.getAgent(),
+    () => proxyManager.getGeoBypassAgentSync()
+  );
+  clientIdService = new ClientIdService(store, () => proxyManager.getAgent());
+  webBridge = new SoundCloudWebBridge(
+    () => mainWindow,
+    () => store.getOAuthToken(),
+    resolveIconPath
+  );
+  clientIdService.setSessionFetch((url) => webBridge.fetch(url, { method: 'GET' }));
+  const scSession = session.fromPartition('persist:soundcloud');
+  api = new SoundCloudApi(
+    clientIdService,
+    () => proxyManager.getAgent(),
+    () => store.getOAuthToken(),
+    () => (url, init) => webBridge.fetch(url, init),
+    (freshUser) => {
+      store.setUserProfile(freshUser);
+    },
+    {
+      ensureSession: (rejectedToken) => auth.ensureSession(rejectedToken),
+      isAutoBypassEnabled: () => store.getSettings().autoBypassGeoBlocked ?? true,
+      ensureGeoBypassAgent: () => proxyManager.ensureGeoBypassAgent(store.getSettings()),
+      wrapRelayUrl: (url, useGeoBypass) => mediaRelay.wrapUrl(url, useGeoBypass),
+      getSessionCookieHeader: async () => {
+        const cookies = await scSession.cookies.get({ domain: 'soundcloud.com' });
+        const dd = cookies.find((c) => c.name === 'datadome' && c.value);
+        return dd ? `datadome=${dd.value}` : '';
+      },
+      syncDatadomeSetCookie: async (setCookieHeaders) => {
+        if (!setCookieHeaders) return;
+        const list = Array.isArray(setCookieHeaders) ? setCookieHeaders : [setCookieHeaders];
+        for (const raw of list) {
+          const m = /datadome=([^;]+)/i.exec(raw);
+          if (m && m[1]) {
+            await scSession.cookies
+              .set({
+                url: 'https://soundcloud.com',
+                name: 'datadome',
+                value: m[1],
+                domain: '.soundcloud.com',
+                path: '/',
+                secure: true,
+                sameSite: 'lax',
+              })
+              .catch(() => undefined);
+          }
+        }
+      },
+    }
+  );
+  auth = new SoundCloudAuth(store, api, clientIdService, state => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('auth:updated', state);
+  }, logStartup);
+  void auth.recordSessionDiagnostics();
+  const sessionMaintenanceTimer = setInterval(() => { void auth.maintainSession(); }, 6 * 60 * 60 * 1000);
+  sessionMaintenanceTimer.unref();
+  app.on('before-quit', () => clearInterval(sessionMaintenanceTimer));
+
+  chromeBridge = new ChromeBridge({
+    root: path.join(app.getPath('userData'), 'ChromeBridge'),
+    resources: app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources'),
+    prepare: () => startupNetworkReady,
+    getUser: () => store.getUserProfile(), getToken: () => store.getOAuthToken(),
+    validate: token => api.getMe(token),
+    adopt: async (token, active) => {
+      const state = await auth.loginWithToken(token, active);
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('auth:updated', state);
+      return state;
+    },
+  });
+  chromeBridge.start();
+  app.on('before-quit', () => chromeBridge.stop());
+
+  powerMonitor.on('resume', () => {
+    auth.invalidateSessionCheck();
+    // Keep selected routing after sleep; never fall back to a direct connection.
+    startupNetworkReady = startupNetworkReady.then(async () => {
+      const currentSettings = store.getSettings();
+      if (currentSettings.autoConnectProxy) await proxyManager.applySettings(currentSettings);
+      await auth.getAuthState(true);
+    }).catch(error => logStartup('Resume connection recovery failed', error));
+  });
+
+  proxyManager.onStatusChange((status) => {
+    mainWindow?.webContents.send('network:statusChanged', status);
+  });
+
+  setupCdnCorsHeaders();
+  registerIpcHandlers();
+
+  const settings = store.getSettings();
+  setCloudflareDnsEnabled(Boolean(settings.useCloudflareDns));
+  startupNetworkReady = launchWithNetwork(
+    () => {
+      createMainWindow();
+      logStartup('Main window created');
+      try { createTray(); } catch (error) { logStartup('Tray initialization failed', error); }
+      try { registerGlobalMediaShortcuts(true); } catch (error) { logStartup('Shortcuts initialization failed', error); }
+    },
+    async () => {
+      if (settings.autoConnectProxy) await proxyManager.applySettings(settings);
+      logStartup('Network initialization completed');
+    },
+    (error) => logStartup('Network initialization failed', error)
+  );
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createMainWindow();
+    } else {
+      mainWindow?.show();
+    }
+  });
+}).catch((error) => {
+  logStartup('Fatal startup error', error);
+  dialog.showErrorBox('WaveCloud — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
+  app.exit(1);
+});
+
+let shutdownCompleted = false;
+
+app.on('before-quit', async (event) => {
+  isQuitting = true;
+  if (!shutdownCompleted) {
+    event.preventDefault();
+    globalShortcut.unregisterAll();
+    try {
+      discordPresence.stop();
+      await webBridge?.reset();
+      await mediaRelay?.stop();
+      await proxyManager?.shutdown();
+    } finally {
+      shutdownCompleted = true;
+      app.quit();
+    }
+  }
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin' && (!store?.getSettings().minimizeToTray || isQuitting)) {
+    app.quit();
+  }
+});

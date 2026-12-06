@@ -1,0 +1,793 @@
+import { BrowserWindow, session } from 'electron';
+import { SOUNDCLOUD_USER_AGENT } from '../network/httpClient';
+
+const SOUNDCLOUD_PARTITION = 'persist:soundcloud';
+// Real lightweight SoundCloud HTML page (~88 KB) containing official DataDome SDK config & tags.js
+const BRIDGE_URL = 'https://soundcloud.com/imprint';
+
+const STEALTH_DOM_SCRIPT = `(() => {
+  try {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
+    if (!window.chrome) {
+      Object.defineProperty(window, 'chrome', {
+        value: { runtime: {}, loadTimes: () => ({}), csi: () => ({}) },
+        configurable: true,
+      });
+    }
+    if (!navigator.plugins || navigator.plugins.length === 0) {
+      Object.defineProperty(navigator, 'plugins', {
+        get: () => [
+          { name: 'PDF Viewer', filename: 'internal-pdf-viewer', description: 'Portable Document Format' },
+          { name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer', description: 'Portable Document Format' },
+          { name: 'Native Client', filename: 'internal-nacl-plugin', description: '' },
+        ],
+        configurable: true,
+      });
+    }
+  } catch {}
+})()`;
+
+const SOUNDCLOUD_DD_JS_KEY = '7FC6D561817844F25B65CDD97F28A1';
+const SOUNDCLOUD_DD_OPTIONS = {
+  ajaxListenerPath: [
+    { host: 'api-v2.soundcloud.com', path: '/tracks', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/tracks/*/comments', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/conversations/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/me/followings/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/tracks/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/track_likes/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/playlist_likes/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/system_playlist_likes/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/users/*/emails', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/playlists', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/playlists/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/me', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/me/track_reposts/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/me/track_reposts/*/caption', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/me/playlist_reposts/*', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/uploads/*/track-transcoding', strict: true },
+    { host: 'api-v2.soundcloud.com', path: '/uploads/track-upload-policy', strict: true },
+    { host: 'graph.soundcloud.com', path: '/graphql', strict: true },
+  ],
+  overrideAbortFetch: true,
+  sessionByHeader: true,
+  cookieName: 'datadome',
+  endpoint: 'https://dwt.soundcloud.com/js/',
+  disableAutoRefreshOnCaptchaPassed: true,
+  enableTagEvents: true,
+  abortAsyncOnCaptchaDisplay: false,
+};
+
+export interface WebBridgeFetchInit {
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+export interface WebBridgeFetchResult {
+  status: number;
+  body: string;
+}
+
+export class DataDomeCancelledError extends Error {
+  readonly captchaCancelled = true;
+
+  constructor() {
+    super('Проверка безопасности SoundCloud (DataDome) отменена пользователем');
+    this.name = 'DataDomeCancelledError';
+  }
+}
+
+export class DataDomeIpBlockedError extends Error {
+  readonly ipBlocked = true;
+
+  constructor(ipHint?: string) {
+    const ipSuffix = ipHint ? ` (${ipHint})` : '';
+    super(
+      `SoundCloud / DataDome временно ограничил доступ с текущего IP${ipSuffix}. Смените сервер прокси или отключите его в меню «РФ» справа от поиска.`
+    );
+    this.name = 'DataDomeIpBlockedError';
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(label)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+export class SoundCloudWebBridge {
+  private win: BrowserWindow | null = null;
+  private ready = false;
+  private initPromise: Promise<void> | null = null;
+  private queue: Promise<unknown> = Promise.resolve();
+  private awaitingUserCaptcha = false;
+  private cancelActiveCaptcha: (() => void) | null = null;
+  private idleDisposeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private getParentWindow: () => BrowserWindow | null,
+    private getToken: () => string | null,
+    private getIconPath: () => string | null
+  ) {}
+
+  private clearIdleDisposeTimer(): void {
+    if (this.idleDisposeTimer) {
+      clearTimeout(this.idleDisposeTimer);
+      this.idleDisposeTimer = null;
+    }
+  }
+
+  private scheduleIdleDispose(): void {
+    this.clearIdleDisposeTimer();
+    this.idleDisposeTimer = setTimeout(() => {
+      if (this.awaitingUserCaptcha || this.initPromise) return;
+      this.ready = false;
+      if (this.win && !this.win.isDestroyed()) {
+        this.win.destroy();
+      }
+      this.win = null;
+    }, 90_000);
+  }
+
+  async reset(): Promise<void> {
+    this.clearIdleDisposeTimer();
+    this.ready = false;
+    this.initPromise = null;
+    if (this.awaitingUserCaptcha) {
+      this.cancelActiveCaptcha?.();
+    }
+    if (this.win && !this.win.isDestroyed()) {
+      this.win.destroy();
+    }
+    this.win = null;
+  }
+
+  async fetch(url: string, init: WebBridgeFetchInit): Promise<WebBridgeFetchResult> {
+    return this.enqueue(async () => {
+      this.clearIdleDisposeTimer();
+      try {
+        const hostname = new URL(url).hostname;
+        if (hostname !== 'api-v2.soundcloud.com') {
+          const ses = session.fromPartition(SOUNDCLOUD_PARTITION);
+          const directRes = await ses.fetch(url, {
+            method: init.method,
+            headers: init.headers,
+            body: init.body,
+          });
+          const directBody = await directRes.text();
+          if (directRes.status !== 403 || !directBody.includes('captcha-delivery.com')) {
+            return { status: directRes.status, body: directBody };
+          }
+          await this.ensurePageReady();
+          await this.injectManualCaptchaIfNeeded(directBody);
+          await this.showAndWaitForCaptcha();
+          const replayRes = await ses.fetch(url, {
+            method: init.method,
+            headers: init.headers,
+            body: init.body,
+          });
+          return { status: replayRes.status, body: await replayRes.text() };
+        }
+
+        await this.ensurePageReady();
+        await this.syncAuthCookie();
+
+        const first = await this.runPageFetch(url, init);
+        if (!first.needsCaptcha) {
+          return { status: first.status, body: first.body };
+        }
+
+        // Show verification window so the user can complete DataDome slider/captcha once
+        await this.showAndWaitForCaptcha();
+
+        // Replay request immediately with the verified DataDome session
+        const retry = await this.runPageFetch(url, init);
+        return { status: retry.status, body: retry.body };
+      } finally {
+        this.scheduleIdleDispose();
+      }
+    });
+  }
+
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const next = this.queue.then(task, task);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private execJs<T>(win: BrowserWindow, code: string, timeoutMs = 15000): Promise<T> {
+    if (win.isDestroyed()) {
+      return Promise.reject(new Error('Встроенное окно SoundCloud закрыто'));
+    }
+    return withTimeout(
+      win.webContents.executeJavaScript(code, true) as Promise<T>,
+      timeoutMs,
+      'Таймаут выполнения скрипта в сессии SoundCloud'
+    );
+  }
+
+  private createHiddenWindow(): BrowserWindow {
+    const ses = session.fromPartition(SOUNDCLOUD_PARTITION);
+    ses.setUserAgent(SOUNDCLOUD_USER_AGENT);
+
+    const iconPath = this.getIconPath();
+
+    // Standalone BrowserWindow (no Win32 parent/modal attachment to frameless mainWindow)
+    const win = new BrowserWindow({
+      width: 500,
+      height: 620,
+      show: false,
+      title: 'Проверка безопасности SoundCloud — WaveCloud',
+      backgroundColor: '#ffffff',
+      autoHideMenuBar: true,
+      icon: iconPath || undefined,
+      webPreferences: {
+        partition: SOUNDCLOUD_PARTITION,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+
+    win.setMenuBarVisibility(false);
+    win.removeMenu();
+    win.webContents.setAudioMuted(true);
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+    win.webContents.on('dom-ready', () => {
+      if (!win.isDestroyed()) {
+        void win.webContents.executeJavaScript(STEALTH_DOM_SCRIPT, true).catch(() => undefined);
+      }
+    });
+
+    win.webContents.on('render-process-gone', () => {
+      this.ready = false;
+      this.initPromise = null;
+      if (this.awaitingUserCaptcha) {
+        this.cancelActiveCaptcha?.();
+      }
+      if (!win.isDestroyed()) {
+        win.destroy();
+      }
+      if (this.win === win) {
+        this.win = null;
+      }
+    });
+
+    win.on('closed', () => {
+      if (this.win === win) {
+        this.win = null;
+      }
+      this.ready = false;
+      this.initPromise = null;
+      if (this.awaitingUserCaptcha) {
+        this.cancelActiveCaptcha?.();
+      }
+    });
+
+    return win;
+  }
+
+  private centerWindowOnParent(win: BrowserWindow): void {
+    const parent = this.getParentWindow();
+    if (!parent || parent.isDestroyed()) {
+      win.center();
+      return;
+    }
+    const pb = parent.getBounds();
+    const wb = win.getBounds();
+    win.setPosition(
+      Math.round(pb.x + (pb.width - wb.width) / 2),
+      Math.round(pb.y + (pb.height - wb.height) / 2)
+    );
+  }
+
+  private async ensurePageReady(): Promise<void> {
+    if (this.ready && this.win && !this.win.isDestroyed()) {
+      return;
+    }
+    if (this.initPromise) {
+      return this.initPromise;
+    }
+
+    this.initPromise = this.initializePage().finally(() => {
+      this.initPromise = null;
+    });
+    return this.initPromise;
+  }
+
+  private async detectHardIpBlock(win: BrowserWindow): Promise<string | null> {
+    if (win.isDestroyed()) return null;
+    const frames = win.webContents.mainFrame.framesInSubtree;
+    for (const frame of frames) {
+      try {
+        const res = await withTimeout(
+          frame.executeJavaScript(
+            `(() => {
+              const text = (document.body?.innerText || '').toLowerCase();
+              const isHardMsg =
+                text.includes('доступ временно ограничен') ||
+                text.includes('access temporarily restricted') ||
+                text.includes('you have been blocked') ||
+                (text.includes('в той же сети') && text.includes('робот'));
+              if (!isHardMsg) return { blocked: false };
+              const hasInteractive = Boolean(
+                document.querySelector('canvas, .geetest_slider, #captcha-submit, [class*="slider"]')
+              );
+              if (hasInteractive) return { blocked: false };
+              const ipMatch = text.match(/\\b(\\d{1,3}(?:\\.\\d{1,3}){3})\\b/);
+              return { blocked: true, ip: ipMatch ? ipMatch[1] : '' };
+            })()`,
+            true
+          ) as Promise<{ blocked: boolean; ip?: string }>,
+          2000,
+          'frame check'
+        );
+        if (res?.blocked) {
+          return res.ip || '';
+        }
+      } catch {
+        // Ignore cross-frame timing errors
+      }
+    }
+    return null;
+  }
+
+  private async loadBridgeUrl(win: BrowserWindow): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        if (!win.isDestroyed()) {
+          win.webContents.removeListener('did-finish-load', onFinish);
+          win.webContents.removeListener('did-fail-load', onFail);
+        }
+      };
+
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          reject(new Error('Таймаут загрузки страницы SoundCloud'));
+        }
+      }, 16000);
+
+      const onFinish = () => {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          resolve();
+        }
+      };
+
+      const onFail = (
+        _e: unknown,
+        code: number,
+        desc: string,
+        _url: string,
+        isMainFrame: boolean
+      ) => {
+        if (!settled && isMainFrame && code !== -3) {
+          settled = true;
+          cleanup();
+          reject(new Error(`Не удалось загрузить SoundCloud (${desc})`));
+        }
+      };
+
+      win.webContents.on('did-finish-load', onFinish);
+      win.webContents.on('did-fail-load', onFail);
+      void win.loadURL(BRIDGE_URL, { userAgent: SOUNDCLOUD_USER_AGENT });
+    });
+  }
+
+  private async initializePage(): Promise<void> {
+    if (!this.win || this.win.isDestroyed()) {
+      this.win = this.createHiddenWindow();
+    }
+    const win = this.win;
+
+    await this.syncAuthCookie();
+    await this.loadBridgeUrl(win);
+
+    // Check if the initial page load was blocked by a DataDome HTML challenge / IP block
+    const blocked = await this.execJs<boolean>(
+      win,
+      `Boolean(document.body && (document.body.innerHTML.includes('captcha-delivery.com') || (document.body.innerText || '').includes('Доступ временно ограничен') || (document.body.innerText || '').includes('Access temporarily restricted')))`,
+      8000
+    ).catch(() => false);
+
+    if (blocked) {
+      const hardIp = await this.detectHardIpBlock(win);
+      if (hardIp !== null) {
+        this.ready = false;
+        throw new DataDomeIpBlockedError(hardIp || undefined);
+      }
+      await this.waitForInitialBlockClear(win);
+      await this.loadBridgeUrl(win);
+    }
+
+    // Ensure official SoundCloud DataDome SDK is initialized cleanly on the real HTML page
+    await this.execJs<void>(
+      win,
+      `(async () => {
+        ${STEALTH_DOM_SCRIPT};
+        if (window.__wcDdBootstrapped && window.dataDomeOptions) return;
+        window.__wcDdBootstrapped = true;
+
+        // Keep DOM intact for DataDome, visually keep backdrop white if captcha renders
+        const styleId = 'wavecloud-dd-style';
+        if (!document.getElementById(styleId)) {
+          const st = document.createElement('style');
+          st.id = styleId;
+          st.textContent = '#app, main, header, footer { opacity: 0.02 !important; pointer-events: none !important; } body { background: #ffffff !important; }';
+          (document.head || document.documentElement).appendChild(st);
+        }
+
+        if (!window.ddjskey) window.ddjskey = ${JSON.stringify(SOUNDCLOUD_DD_JS_KEY)};
+        if (!window.ddoptions) window.ddoptions = ${JSON.stringify(SOUNDCLOUD_DD_OPTIONS)};
+
+        const hasTagsScript = Array.from(document.scripts || []).some((s) =>
+          (s.src || '').includes('dwt.soundcloud.com/tags.js')
+        );
+        if (!hasTagsScript) {
+          await new Promise((resolve) => {
+            const timer = setTimeout(resolve, 3500);
+            const s = document.createElement('script');
+            s.src = 'https://dwt.soundcloud.com/tags.js';
+            s.async = true;
+            s.onload = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            s.onerror = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            (document.head || document.documentElement).appendChild(s);
+          });
+        }
+
+        for (let i = 0; i < 16; i++) {
+          const hasDd =
+            document.cookie.includes('datadome=') ||
+            Boolean(window.localStorage && window.localStorage.getItem('ddSession'));
+          if (window.dataDomeOptions && hasDd) break;
+          await new Promise((r) => setTimeout(r, 160));
+        }
+      })()`,
+      12000
+    );
+
+    this.ready = true;
+  }
+
+  private async waitForInitialBlockClear(win: BrowserWindow): Promise<void> {
+    this.awaitingUserCaptcha = true;
+    this.centerWindowOnParent(win);
+    win.show();
+    win.focus();
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        let done = false;
+        const finish = (err?: Error) => {
+          if (done) return;
+          done = true;
+          clearInterval(poll);
+          clearTimeout(timeout);
+          this.cancelActiveCaptcha = null;
+          if (err) reject(err);
+          else resolve();
+        };
+
+        this.cancelActiveCaptcha = () => finish(new DataDomeCancelledError());
+
+        const timeout = setTimeout(() => {
+          finish(new Error('Истекло время ожидания проверки SoundCloud'));
+        }, 120000);
+
+        const poll = setInterval(() => {
+          if (win.isDestroyed()) {
+            finish(new DataDomeCancelledError());
+            return;
+          }
+          void (async () => {
+            const hardIp = await this.detectHardIpBlock(win);
+            if (hardIp !== null) {
+              finish(new DataDomeIpBlockedError(hardIp || undefined));
+              return;
+            }
+            const clear = await this.execJs<boolean>(
+              win,
+              `Boolean(!document.body || (!document.body.innerHTML.includes('captcha-delivery.com') && !(document.body.innerText || '').includes('Доступ временно ограничен')))`,
+              4000
+            ).catch(() => false);
+            if (clear) finish();
+          })();
+        }, 450);
+      });
+    } finally {
+      this.awaitingUserCaptcha = false;
+      this.cancelActiveCaptcha = null;
+      if (!win.isDestroyed()) {
+        win.hide();
+      }
+    }
+  }
+
+  private async syncAuthCookie(): Promise<void> {
+    const token = this.getToken();
+    if (!token) return;
+    const ses = session.fromPartition(SOUNDCLOUD_PARTITION);
+    try {
+      const existing = await ses.cookies.get({
+        url: 'https://soundcloud.com',
+        name: 'oauth_token',
+      });
+      // Do not overwrite a token rotated by the SoundCloud web session.
+      if (existing.some((c) => Boolean(c.value))) return;
+      await ses.cookies.set({
+        url: 'https://soundcloud.com',
+        name: 'oauth_token',
+        value: token,
+        domain: '.soundcloud.com',
+        path: '/',
+        secure: true,
+        sameSite: 'lax',
+      });
+    } catch {
+      // Ignore cookie sync errors
+    }
+  }
+
+  private async injectManualCaptchaIfNeeded(bodyText: string): Promise<void> {
+    if (!this.win || this.win.isDestroyed()) return;
+    let captchaUrl = '';
+    try {
+      captchaUrl = (JSON.parse(bodyText) as { url?: string }).url || '';
+    } catch {
+      return;
+    }
+    if (!captchaUrl) return;
+    await this.execJs<void>(
+      this.win,
+      `(() => {
+        const url = ${JSON.stringify(captchaUrl)};
+        if (typeof window.displayDataDomeResponsePage === 'function') {
+          window.displayDataDomeResponsePage(url);
+          return;
+        }
+        const existing = document.getElementById('wavecloud-dd-wrap');
+        if (existing) existing.remove();
+        const wrap = document.createElement('div');
+        wrap.id = 'wavecloud-dd-wrap';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ffffff;';
+        const ifr = document.createElement('iframe');
+        ifr.src = url;
+        ifr.style.cssText = 'width:100%;height:100%;border:0;';
+        wrap.appendChild(ifr);
+        document.body.appendChild(wrap);
+      })()`,
+      6000
+    ).catch(() => undefined);
+  }
+
+  private async runPageFetch(
+    targetUrl: string,
+    init: WebBridgeFetchInit
+  ): Promise<{ status: number; body: string; needsCaptcha: boolean }> {
+    if (!this.win || this.win.isDestroyed()) {
+      throw new Error('Встроенное окно SoundCloud недоступно');
+    }
+
+    const cleanHeaders: Record<string, string> = {};
+    for (const [k, v] of Object.entries(init.headers || {})) {
+      const lower = k.toLowerCase();
+      if (
+        lower === 'origin' ||
+        lower === 'referer' ||
+        lower === 'user-agent' ||
+        lower === 'content-length' ||
+        lower === 'cookie'
+      ) {
+        continue;
+      }
+      cleanHeaders[k] = v;
+    }
+
+    const payload = JSON.stringify({
+      targetUrl,
+      method: init.method,
+      headers: cleanHeaders,
+      bodyStr: init.body ?? null,
+    });
+
+    const script = `(async () => {
+      const { targetUrl, method, headers, bodyStr } = ${payload};
+      const reqInit = { method, credentials: 'include', headers };
+      if (bodyStr !== null) reqInit.body = bodyStr;
+
+      let signalResolve = null;
+      let passed = false;
+      const onPassed = () => {
+        passed = true;
+        if (signalResolve) signalResolve('passed');
+      };
+      window.addEventListener('dd_response_passed', onPassed);
+      window.addEventListener('dd_captcha_passed', onPassed);
+
+      try {
+        const res = await window.fetch(targetUrl, reqInit);
+        const text = await res.text();
+        if (res.status !== 403 || !text.includes('captcha-delivery.com')) {
+          return { status: res.status, body: text, needsCaptcha: false };
+        }
+
+        // Wait briefly in case DataDome runs silent device_check and passes automatically
+        if (!passed) {
+          await Promise.race([
+            new Promise((r) => { signalResolve = r; }),
+            new Promise((r) => setTimeout(r, 1800)),
+          ]);
+        }
+
+        if (passed) {
+          const retryRes = await window.fetch(targetUrl, reqInit);
+          return { status: retryRes.status, body: await retryRes.text(), needsCaptcha: false };
+        }
+
+        let captchaUrl = '';
+        try { captchaUrl = JSON.parse(text).url || ''; } catch {}
+        const hasIframe = Boolean(document.querySelector('iframe[src*="captcha-delivery.com"]'));
+        if (!hasIframe && captchaUrl) {
+          if (typeof window.displayDataDomeResponsePage === 'function') {
+            window.displayDataDomeResponsePage(captchaUrl);
+          } else {
+            const existing = document.getElementById('wavecloud-dd-wrap');
+            if (existing) existing.remove();
+            const wrap = document.createElement('div');
+            wrap.id = 'wavecloud-dd-wrap';
+            wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ffffff;';
+            const ifr = document.createElement('iframe');
+            ifr.src = captchaUrl;
+            ifr.style.cssText = 'width:100%;height:100%;border:0;';
+            wrap.appendChild(ifr);
+            document.body.appendChild(wrap);
+          }
+        }
+        return { status: res.status, body: text, needsCaptcha: true };
+      } finally {
+        window.removeEventListener('dd_response_passed', onPassed);
+        window.removeEventListener('dd_captcha_passed', onPassed);
+      }
+    })()`;
+
+    return this.execJs(this.win, script, 22000);
+  }
+
+  private async showAndWaitForCaptcha(): Promise<void> {
+    if (!this.win || this.win.isDestroyed()) {
+      throw new Error('Окно проверки SoundCloud недоступно');
+    }
+    const win = this.win;
+    this.awaitingUserCaptcha = true;
+
+    // Wait briefly so iframe finishes initial render before checking for hard IP block
+    await new Promise((r) => setTimeout(r, 700));
+    const earlyHardIp = await this.detectHardIpBlock(win);
+    if (earlyHardIp !== null) {
+      this.awaitingUserCaptcha = false;
+      throw new DataDomeIpBlockedError(earlyHardIp || undefined);
+    }
+
+    this.centerWindowOnParent(win);
+    win.show();
+    win.focus();
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        let done = false;
+        const finish = (err?: Error) => {
+          if (done) return;
+          done = true;
+          clearInterval(poll);
+          clearTimeout(timeout);
+          this.cancelActiveCaptcha = null;
+          if (err) reject(err);
+          else resolve();
+        };
+
+        this.cancelActiveCaptcha = () => finish(new DataDomeCancelledError());
+
+        const timeout = setTimeout(() => {
+          finish(new Error('Истекло время ожидания проверки SoundCloud'));
+        }, 120000);
+
+        void this.execJs<void>(
+          win,
+          `(() => {
+            window.__wcDdState = 'waiting';
+            const markDone = () => {
+              const wrap = document.getElementById('wavecloud-dd-wrap');
+              if (wrap) wrap.remove();
+              window.__wcDdState = 'passed';
+            };
+            const onPass = () => {
+              cleanup();
+              markDone();
+            };
+            const onMsg = (ev) => {
+              let data = ev.data;
+              if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch { return; }
+              }
+              if (data && typeof data === 'object' && typeof data.cookie === 'string' && data.cookie.includes('datadome=')) {
+                try { document.cookie = data.cookie; } catch {}
+                try {
+                  const m = /datadome=([^;]+)/.exec(data.cookie);
+                  if (m && m[1] && window.dataDomeOptions && window.dataDomeOptions.ddCookieSessionName) {
+                    window.localStorage.setItem(window.dataDomeOptions.ddCookieSessionName, m[1]);
+                  }
+                } catch {}
+                cleanup();
+                markDone();
+              }
+            };
+            function cleanup() {
+              window.removeEventListener('dd_response_passed', onPass);
+              window.removeEventListener('dd_captcha_passed', onPass);
+              window.removeEventListener('message', onMsg);
+            }
+            window.addEventListener('dd_response_passed', onPass);
+            window.addEventListener('dd_captcha_passed', onPass);
+            window.addEventListener('message', onMsg);
+          })()`,
+          6000
+        ).catch(() => undefined);
+
+        const poll = setInterval(() => {
+          if (win.isDestroyed()) {
+            finish(new DataDomeCancelledError());
+            return;
+          }
+          void (async () => {
+            const hardIp = await this.detectHardIpBlock(win);
+            if (hardIp !== null) {
+              finish(new DataDomeIpBlockedError(hardIp || undefined));
+              return;
+            }
+            const passed = await this.execJs<boolean>(
+              win,
+              `window.__wcDdState === 'passed'`,
+              4000
+            ).catch(() => false);
+            if (passed) finish();
+          })();
+        }, 350);
+      });
+
+      await new Promise((r) => setTimeout(r, 180));
+    } finally {
+      this.awaitingUserCaptcha = false;
+      this.cancelActiveCaptcha = null;
+      if (!win.isDestroyed()) {
+        await this.execJs<void>(
+          win,
+          `document.getElementById('wavecloud-dd-wrap')?.remove();`,
+          3000
+        ).catch(() => undefined);
+        win.hide();
+      }
+    }
+  }
+}

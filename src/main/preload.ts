@@ -1,0 +1,129 @@
+import { contextBridge, ipcRenderer } from 'electron';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  ScNotificationFilter,
+  ScAuthState,
+  ScTrack,
+  StreamResolveOptions,
+  WaveCloudBridge,
+} from '../shared/types';
+import type { WaveGenerationParams } from '../shared/wave';
+
+const bridge: WaveCloudBridge = {
+  isElectron: true,
+
+  windowControl: (action) => ipcRenderer.invoke('window:control', action),
+  setMiniPlayerMode: (enabled: boolean) => ipcRenderer.invoke('window:setMiniMode', enabled),
+  setAlwaysOnTop: (alwaysOnTop: boolean) => ipcRenderer.invoke('window:setAlwaysOnTop', alwaysOnTop),
+  getWindowBounds: () => ipcRenderer.invoke('window:getBounds'),
+  resizeMiniWindow: (bounds) => ipcRenderer.invoke('window:setMiniBounds', bounds),
+  getWindowMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+  onWindowMaximizedChange: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, maximized: boolean) => cb(maximized);
+    ipcRenderer.on('window:maximized', handler);
+    return () => ipcRenderer.removeListener('window:maximized', handler);
+  },
+  onTrayPlayerCommand: (cb) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      cmd: 'toggle' | 'next' | 'prev' | 'stop'
+    ) => cb(cmd);
+    ipcRenderer.on('player:command', handler);
+    return () => ipcRenderer.removeListener('player:command', handler);
+  },
+  onNavCommand: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, direction: 'back' | 'forward') =>
+      cb(direction);
+    ipcRenderer.on('nav:command', handler);
+    return () => ipcRenderer.removeListener('nav:command', handler);
+  },
+
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  saveSettings: (settings: AppSettings) => ipcRenderer.invoke('settings:save', settings),
+  saveVolume: (volume: number) => ipcRenderer.invoke('settings:saveVolume', volume),
+  getConnectionStatus: () => ipcRenderer.invoke('network:status'),
+  applyNetworkProfile: (profileId?: string) => ipcRenderer.invoke('network:apply', profileId),
+  runDiagnostics: () => ipcRenderer.invoke('network:diagnostics'),
+  importProxyFromUrl: (urlOrText: string) => ipcRenderer.invoke('network:importUrl', urlOrText),
+  onConnectionStatusChange: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, status: ConnectionStatus) => cb(status);
+    ipcRenderer.on('network:statusChanged', handler);
+    return () => ipcRenderer.removeListener('network:statusChanged', handler);
+  },
+
+  getChromeBridgeStatus: () => ipcRenderer.invoke('chrome:status'),
+  installChromeBridge: () => ipcRenderer.invoke('chrome:install'),
+  beginChromePairing: () => ipcRenderer.invoke('chrome:pair'),
+  disconnectChromeBridge: () => ipcRenderer.invoke('chrome:disconnect'),
+  confirmChromeAccount: () => ipcRenderer.invoke('chrome:confirmAccount'),
+  openChromeExtensionFolder: () => ipcRenderer.invoke('chrome:openFolder'),
+  onAuthStateChange: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: ScAuthState) => cb(state);
+    ipcRenderer.on('auth:updated', handler);
+    return () => ipcRenderer.removeListener('auth:updated', handler);
+  },
+  getAuthState: (refreshFromRemote?: boolean) =>
+    ipcRenderer.invoke('auth:state', Boolean(refreshFromRemote)),
+  openLoginWindow: (provider) => ipcRenderer.invoke('auth:loginWindow', provider),
+  loginWithToken: (token: string) => ipcRenderer.invoke('auth:loginToken', token),
+  logout: () => ipcRenderer.invoke('auth:logout'),
+  enterDemoMode: (enabled: boolean) => ipcRenderer.invoke('auth:demoMode', enabled),
+
+  getTrackLikes: (cursor) => ipcRenderer.invoke('sc:likes', cursor),
+  getPlayHistory: (cursor) => ipcRenderer.invoke('sc:history', cursor),
+  recordPlayHistory: (track: ScTrack) => ipcRenderer.invoke('sc:recordHistory', track),
+  getStreamFeed: (cursor) => ipcRenderer.invoke('sc:stream', cursor),
+  getRecommendations: (genre?: string, seedTrack?: ScTrack | null) =>
+    ipcRenderer.invoke('sc:recommendations', genre, seedTrack),
+  getMyWave: (params: WaveGenerationParams) => ipcRenderer.invoke('sc:wave', params),
+  getMyPlaylists: () => ipcRenderer.invoke('sc:playlists'),
+  getPlaylistDetails: (playlistKey: string | number) =>
+    ipcRenderer.invoke('sc:playlistDetails', playlistKey),
+  getSearchSuggestions: (query) => ipcRenderer.invoke('sc:suggest', query),
+  searchAll: (query: string) => ipcRenderer.invoke('sc:search', query),
+  toggleLikeTrack: (trackId: number, like: boolean) => ipcRenderer.invoke('sc:toggleLike', trackId, like),
+  toggleRepostTrack: (trackId: number, repost: boolean) =>
+    ipcRenderer.invoke('sc:toggleRepost', trackId, repost),
+  toggleFollowUser: (targetUserId: number, follow: boolean) =>
+    ipcRenderer.invoke('sc:toggleFollow', targetUserId, follow),
+  addTrackToPlaylist: (playlistId: number, trackId: number) =>
+    ipcRenderer.invoke('sc:playlistAddTrack', playlistId, trackId),
+  removeTrackFromPlaylist: (playlistId: number, trackId: number) =>
+    ipcRenderer.invoke('sc:playlistRemoveTrack', playlistId, trackId),
+  createPlaylist: (title: string, isPublic?: boolean, initialTrackId?: number) =>
+    ipcRenderer.invoke('sc:playlistCreate', title, isPublic, initialTrackId),
+  getUserProfile: (userId: number) => ipcRenderer.invoke('sc:userProfile', userId),
+  getUserTracks: (userId: number, cursor?: string | null) =>
+    ipcRenderer.invoke('sc:userTracks', userId, cursor),
+  getUserLikes: (userId: number, cursor?: string | null) =>
+    ipcRenderer.invoke('sc:userLikes', userId, cursor),
+  getUserReposts: (userId: number, cursor?: string | null) =>
+    ipcRenderer.invoke('sc:userReposts', userId, cursor),
+  getUserFollowers: (userId: number, cursor?: string | null, limit?: number) =>
+    ipcRenderer.invoke('sc:userFollowers', userId, cursor, limit),
+  getNotifications: (cursor?: string | null, filter?: ScNotificationFilter) =>
+    ipcRenderer.invoke('sc:notifications', cursor, filter),
+
+  getConversations: (cursor?: string | null) => ipcRenderer.invoke('sc:conversations', cursor),
+  getUnreadConversationsCount: () => ipcRenderer.invoke('sc:unreadConversations'),
+  getConversationMessages: (otherUserId: number, cursor?: string | null) =>
+    ipcRenderer.invoke('sc:conversationMessages', otherUserId, cursor),
+  sendMessage: (otherUserId: number, contents: string) =>
+    ipcRenderer.invoke('sc:sendMessage', otherUserId, contents),
+  markConversationRead: (otherUserId: number, read = true) =>
+    ipcRenderer.invoke('sc:markConversationRead', otherUserId, read),
+
+  resolveTrackStream: (track: ScTrack, options?: StreamResolveOptions) =>
+    ipcRenderer.invoke('sc:resolveStream', track, options),
+  getWaveform: (waveformUrl: string) => ipcRenderer.invoke('sc:waveform', waveformUrl),
+  getTrackComments: (trackId, cursor) => ipcRenderer.invoke('sc:comments', trackId, cursor),
+  postTrackComment: (trackId, body) => ipcRenderer.invoke('sc:postComment', trackId, body),
+  updateDiscordPresence: (activity) => ipcRenderer.invoke('discord:update', activity),
+  closeProfileEditor: () => ipcRenderer.invoke('sc:closeProfileEditor'),
+  uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
+  openProfileEditor: () => ipcRenderer.invoke('sc:editProfile'),
+  getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),
+};
+
+contextBridge.exposeInMainWorld('wavecloud', bridge);

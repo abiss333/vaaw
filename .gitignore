@@ -1,0 +1,44 @@
+# Dependencies and generated output
+node_modules/
+dist/
+dist-electron/
+build/
+release/
+out/
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Downloaded native binaries; obtain through scripts/download-sing-box.ps1
+resources/bin/
+*.exe
+*.dll
+*.zip
+*.7z
+
+# Local configuration, secrets and account data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+startup.log
+ChromeBridge/
+userData/
+Session Storage/
+Local Storage/
+Cookies
+Cookies-journal
+native-config.json
+native-host.json
+link.json
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
