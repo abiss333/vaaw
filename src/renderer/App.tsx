@@ -1,0 +1,3991 @@
+import { allowedInWave } from './utils/waveExclusions';
+import { ProfileImageEditor } from './components/ProfileImageEditor';
+import { CommentsModal, openTrackComments } from './components/CommentsModal';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Clock,
+  Disc3,
+  Filter,
+  Heart,
+  ListMusic,
+  Play,
+  Search,
+  Shield,
+  Shuffle,
+  Sparkles,
+  UserPlus,
+} from 'lucide-react';
+import {
+  createDefaultUiCustomization,
+  getSurfaceTheme,
+  hexToRgba,
+  mixWithWhite,
+  normalizeUiCustomization,
+  type UiCustomizationSettings,
+} from '../shared/customization';
+import {
+  WAVE_ACTIVITIES,
+  WAVE_GENRES,
+  WAVE_MOODS,
+  buildFingerprintString,
+  createDefaultWaveSettings,
+  type WaveSettings,
+  type WaveTrackItem,
+} from '../shared/wave';
+import { matchesBilingualQuery } from '../shared/translit';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  EqualizerSettings,
+  PaginatedResult,
+  ScAuthState,
+  ScConversation,
+  ScLikedTrackEntry,
+  ScMessage,
+  ScNotificationFilter,
+  ScNotificationItem,
+  ScPlayHistoryEntry,
+  ScPlaylist,
+  ScRecommendationsBundle,
+  ScStreamItem,
+  ScTrack,
+  ScUser,
+  ScUserProfileData,
+  ScWaveformData,
+  SearchResultBundle,
+  TrackLyricsResult,
+} from '../shared/types';
+import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
+import { AuthModal } from './components/AuthModal';
+import { CustomizationModal } from './components/CustomizationModal';
+import { EqualizerModal } from './components/EqualizerModal';
+import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
+import { LyricsModal } from './components/LyricsModal';
+import { MessagesView } from './components/MessagesView';
+import { MiniPlayerView } from './components/MiniPlayerView';
+import { MyWaveView } from './components/MyWaveView';
+import { NetworkModal } from './components/NetworkModal';
+import { NotificationsView } from './components/NotificationsView';
+import { NowPlayingOverlay } from './components/NowPlayingOverlay';
+import { PlayerBar, type RepeatMode } from './components/PlayerBar';
+import { PlaylistPickerModal } from './components/PlaylistPickerModal';
+import { ProfileView } from './components/ProfileView';
+import { QueueDrawer } from './components/QueueDrawer';
+import { SettingsView, type SettingsTab } from './components/SettingsView';
+import { Sidebar, type NavSection } from './components/Sidebar';
+import { TitleBar } from './components/TitleBar';
+import { TrackList } from './components/TrackList';
+import { AudioEngine } from './services/audioEngine';
+import { createBrowserDemoBridge, getBridge } from './services/bridge';
+import {
+  buildFallbackPalette,
+  extractArtworkPalette,
+  type ArtworkPalette,
+} from './utils/color';
+import {
+  formatCompactNumber,
+  formatDuration,
+  formatHistoryDate,
+  getHighResArtwork,
+  getHistoryGroupLabel,
+} from './utils/format';
+import {
+  createNavHistory,
+  pickShuffleIndex,
+  pushNavHistory,
+  stepNavHistory,
+  type NavHistoryState,
+} from './utils/playbackHistory';
+
+const VOLUME_BACKUP_KEY = 'wavecloud_volume_v1';
+const SEEN_NOTIFS_KEY = 'wavecloud_seen_notifs_v1';
+const WAVE_SETTINGS_KEY = 'wavecloud_wave_settings_v1';
+const WAVE_DISLIKED_KEY = 'wavecloud_wave_disliked_v1';
+
+function readWaveSettings(): WaveSettings {
+  try {
+    const raw = localStorage.getItem(WAVE_SETTINGS_KEY);
+    if (raw) {
+      return { ...createDefaultWaveSettings(), ...(JSON.parse(raw) as Partial<WaveSettings>) };
+    }
+  } catch {
+    // ignore
+  }
+  return createDefaultWaveSettings();
+}
+
+function readWaveDisliked(): { ids: number[]; fps: string[] } {
+  try {
+    const raw = localStorage.getItem(WAVE_DISLIKED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { ids?: number[]; fps?: string[] };
+      return {
+        ids: Array.isArray(parsed.ids) ? parsed.ids : [],
+        fps: Array.isArray(parsed.fps) ? parsed.fps : [],
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { ids: [], fps: [] };
+}
+
+function readSeenNotificationIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(SEEN_NOTIFS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr.map(String));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return new Set();
+}
+
+function saveSeenNotificationIds(ids: Set<string>): void {
+  try {
+    const arr = Array.from(ids);
+    localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(arr));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function readInitialVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_BACKUP_KEY);
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) return Math.max(0, Math.min(1, parsed));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 0.85;
+}
+
+function setCappedCache<K, V>(map: Map<K, V>, key: K, value: V, maxEntries: number): void {
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  while (map.size > maxEntries) {
+    const oldest = map.keys().next().value;
+    if (oldest === undefined) break;
+    map.delete(oldest);
+  }
+}
+
+const RECOMMEND_GENRES: Array<{ id: string; label: string }> = [
+  { id: 'soundcloud:genres:all-music', label: 'Все жанры' },
+  { id: 'soundcloud:genres:electronic', label: 'Electronic' },
+  { id: 'soundcloud:genres:hiphoprap', label: 'Hip-Hop & Rap' },
+  { id: 'soundcloud:genres:danceedm', label: 'Dance & EDM' },
+  { id: 'soundcloud:genres:house', label: 'House' },
+  { id: 'soundcloud:genres:drumbass', label: 'Drum & Bass' },
+  { id: 'soundcloud:genres:ambient', label: 'Ambient' },
+  { id: 'soundcloud:genres:trap', label: 'Trap' },
+];
+
+function isSameNav(a: NavSection, b: NavSection): boolean {
+  if (a.type !== b.type) return false;
+  if (a.type === 'profile' && b.type === 'profile') return a.userId === b.userId;
+  if (a.type === 'playlist' && b.type === 'playlist') {
+    return String(a.playlistKey) === String(b.playlistKey);
+  }
+  return true;
+}
+
+function getNavKey(nav: NavSection): string {
+  if (nav.type === 'profile') return `profile:${nav.userId}`;
+  if (nav.type === 'playlist') return `playlist:${nav.playlistKey}`;
+  return nav.type;
+}
+
+interface PlaybackSnapshot {
+  track: ScTrack;
+  queue: ScTrack[];
+  index: number;
+}
+
+export const App: React.FC = () => {
+  const realBridge = useMemo(() => getBridge(), []);
+  const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
+
+  const [authState, setAuthState] = useState<ScAuthState>({
+    isAuthenticated: false,
+    isDemoMode: !realBridge.isElectron,
+    user: null,
+    hasClientId: false,
+    likedTrackIds: [],
+    repostedTrackIds: [],
+    followingUserIds: [],
+  });
+
+  const latestAuthRef = useRef(authState);
+  latestAuthRef.current = authState;
+
+  const dataBridge = useMemo(() => {
+    if (!realBridge.isElectron) return realBridge;
+    if (authState.isDemoMode && !authState.isAuthenticated) return demoFallbackBridge;
+    return realBridge;
+  }, [realBridge, demoFallbackBridge, authState.isDemoMode, authState.isAuthenticated]);
+
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  const [activeNav, setActiveNav] = useState<NavSection>({ type: 'feed' });
+  const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
+    createNavHistory<NavSection>({ type: 'feed' })
+  );
+  const navHistoryRef = useRef<NavHistoryState<NavSection>>(navHistory);
+  navHistoryRef.current = navHistory;
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [likesFilter, setLikesFilter] = useState('');
+
+  // Library & Social Data
+  const [feedItems, setFeedItems] = useState<ScStreamItem[]>([]);
+  const [feedCursor, setFeedCursor] = useState<string | null>(null);
+  const [likesItems, setLikesItems] = useState<ScLikedTrackEntry[]>([]);
+  const [likesCursor, setLikesCursor] = useState<string | null>(null);
+  const [historyItems, setHistoryItems] = useState<ScPlayHistoryEntry[]>([]);
+  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  const [notificationsItems, setNotificationsItems] = useState<ScNotificationItem[]>([]);
+  const [notificationsCursor, setNotificationsCursor] = useState<string | null>(null);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationFilter, setNotificationFilter] = useState<ScNotificationFilter>('all');
+  const [seenNotificationIds, setSeenNotificationIds] = useState<Set<string>>(() =>
+    readSeenNotificationIds()
+  );
+
+  // SoundCloud Messenger State
+  const [conversations, setConversations] = useState<ScConversation[]>([]);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const [loadingConversations, setLoadingConversations] = useState(false);
+  const [selectedOtherUserId, setSelectedOtherUserId] = useState<number | null>(null);
+  const [selectedOtherUserHint, setSelectedOtherUserHint] = useState<ScUser | null>(null);
+  const [conversationMessages, setConversationMessages] = useState<ScMessage[]>([]);
+  const [messagesCursor, setMessagesCursor] = useState<string | null>(null);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [messageSendError, setMessageSendError] = useState<string | null>(null);
+  const [playlists, setPlaylists] = useState<ScPlaylist[]>([]);
+  const [selectedPlaylist, setSelectedPlaylist] = useState<ScPlaylist | null>(null);
+  const [profileImageEditorOpen, setProfileImageEditorOpen] = useState(false);
+  const [profileData, setProfileData] = useState<ScUserProfileData | null>(null);
+  const [profileFollowers, setProfileFollowers] = useState<PaginatedResult<ScUser>>({
+    items: [],
+    nextHref: null,
+  });
+  const [followersLoadedUserId, setFollowersLoadedUserId] = useState<number | null>(null);
+  const [loadingFollowers, setLoadingFollowers] = useState(false);
+  const [loadingMoreFollowers, setLoadingMoreFollowers] = useState(false);
+
+  const [recommendations, setRecommendations] = useState<ScRecommendationsBundle | null>(null);
+  const [recommendGenre, setRecommendGenre] = useState<string>('soundcloud:genres:all-music');
+  const [seedIndex, setSeedIndex] = useState<number>(0);
+
+  // My Wave smart stream state
+  const [waveSettings, setWaveSettings] = useState<WaveSettings>(() => readWaveSettings());
+  const [waveTracks, setWaveTracks] = useState<WaveTrackItem[]>([]);
+  const [waveLoading, setWaveLoading] = useState(false);
+  const [waveLoadingMore, setWaveLoadingMore] = useState(false);
+  const [waveModeActive, setWaveModeActive] = useState(false);
+  const waveModeActiveRef = useRef(false);
+  waveModeActiveRef.current = waveModeActive;
+  const waveSessionPlayedIdsRef = useRef<Set<number>>(new Set(readWaveDisliked().ids));
+  const waveSessionPlayedFpsRef = useRef<Set<string>>(new Set(readWaveDisliked().fps));
+  const waveAppendLockRef = useRef(false);
+  const waveLoadSeqRef = useRef(0);
+
+  const [bypassBadge, setBypassBadge] = useState<string | null>(null);
+  const streamRetryStageRef = useRef<{ trackId: number; stage: number }>({ trackId: 0, stage: 0 });
+
+  const [searchResults, setSearchResults] = useState<SearchResultBundle>({
+    tracks: [],
+    albums: [],
+    playlists: [],
+    users: [],
+  });
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('network');
+  const [loadingView, setLoadingView] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+
+  // Modals & Overlays
+  const [networkModalOpen, setNetworkModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [equalizerOpen, setEqualizerOpen] = useState(false);
+  const [customizationOpen, setCustomizationOpen] = useState(false);
+  const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
+  const [miniPlayer, setMiniPlayer] = useState(false);
+  const [alwaysOnTop, setAlwaysOnTop] = useState(true);
+  const [playlistPickerTrack, setPlaylistPickerTrack] = useState<ScTrack | null>(null);
+  const [playlistPickerOpen, setPlaylistPickerOpen] = useState(false);
+  const [showQueue, setShowQueue] = useState(false);
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [toast, setToast] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
+
+  // Audio Player State
+  const [queue, setQueue] = useState<ScTrack[]>([]);
+  const [currentIndex, setCurrentIndex] = useState<number>(-1);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingStream, setIsLoadingStream] = useState(false);
+  const [currentMs, setCurrentMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+  const [bufferedRatio, setBufferedRatio] = useState(0);
+  const [volume, setVolume] = useState<number>(() => readInitialVolume());
+  const volumeRef = useRef<number>(volume);
+  const volumeSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playRequestRef = useRef(0);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState<RepeatMode>('off');
+  const [waveform, setWaveform] = useState<ScWaveformData | null>(null);
+  const [accentColor, setAccentColor] = useState('#ff5500');
+  const [coverPalette, setCoverPalette] = useState<ArtworkPalette>(() =>
+    buildFallbackPalette('#ff5500')
+  );
+  const [lyricsModalOpen, setLyricsModalOpen] = useState(false);
+  const [lyricsTrack, setLyricsTrack] = useState<ScTrack | null>(null);
+  const [lyricsData, setLyricsData] = useState<TrackLyricsResult | null>(null);
+  const [lyricsLoading, setLyricsLoading] = useState(false);
+  const lyricsCacheRef = useRef<Map<number, TrackLyricsResult>>(new Map());
+  const [uiCustomization, setUiCustomization] = useState<UiCustomizationSettings>(() =>
+    createDefaultUiCustomization()
+  );
+  const [equalizer, setEqualizer] = useState<EqualizerSettings>(() =>
+    createDefaultEqualizerSettings()
+  );
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const mainScrollRef = useRef<HTMLElement>(null);
+  const audioRef = useRef<AudioEngine | null>(null);
+  const recordedPlayTrackIdRef = useRef<number | null>(null);
+  const loadingMoreRef = useRef(false);
+  const silentSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Navigation & Playback history refs + caches
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const pendingScrollRestoreRef = useRef<number | null>(null);
+  const lastNavStepAtRef = useRef(0);
+
+  const profileCacheRef = useRef<Map<number, { data: ScUserProfileData; ts: number }>>(new Map());
+  const followersCacheRef = useRef<Map<number, { data: PaginatedResult<ScUser>; ts: number }>>(
+    new Map()
+  );
+  const playlistCacheRef = useRef<Map<string, { data: ScPlaylist; ts: number }>>(new Map());
+
+  const playbackBackStackRef = useRef<PlaybackSnapshot[]>([]);
+  const playbackForwardStackRef = useRef<PlaybackSnapshot[]>([]);
+  const shufflePlayedIndicesRef = useRef<Set<number>>(new Set());
+
+  const currentTrack = currentIndex >= 0 && currentIndex < queue.length ? queue[currentIndex] : null;
+
+  const likedSet = useMemo(() => {
+    const s = new Set<number>(authState.likedTrackIds);
+    for (const entry of likesItems) {
+      if (entry?.track?.id) s.add(entry.track.id);
+    }
+    return s;
+  }, [authState.likedTrackIds, likesItems]);
+
+  const repostedSet = useMemo(() => new Set<number>(authState.repostedTrackIds), [authState.repostedTrackIds]);
+  const followingSet = useMemo(() => new Set<number>(authState.followingUserIds), [authState.followingUserIds]);
+
+  const queueRef = useRef(queue);
+  const currentIndexRef = useRef(currentIndex);
+  const currentTrackRef = useRef(currentTrack);
+  const currentMsRef = useRef(currentMs);
+  const durationMsRef = useRef(durationMs);
+  const isPlayingRef = useRef(isPlaying);
+  const shuffleRef = useRef(shuffle);
+  const repeatRef = useRef(repeat);
+  const likedSetRef = useRef(likedSet);
+  const repostedSetRef = useRef(repostedSet);
+  const activeNavRef = useRef(activeNav);
+  const dataBridgeRef = useRef(dataBridge);
+
+  queueRef.current = queue;
+  currentIndexRef.current = currentIndex;
+  currentTrackRef.current = currentTrack;
+  currentMsRef.current = currentMs;
+  durationMsRef.current = durationMs;
+  isPlayingRef.current = isPlaying;
+  shuffleRef.current = shuffle;
+  repeatRef.current = repeat;
+  likedSetRef.current = likedSet;
+  repostedSetRef.current = repostedSet;
+  activeNavRef.current = activeNav;
+  dataBridgeRef.current = dataBridge;
+
+  // Apply UI customization theme variables cleanly to :root
+  useEffect(() => {
+    const root = document.documentElement;
+    const accent = uiCustomization.accentColor;
+    const surfaceTheme = getSurfaceTheme(uiCustomization.themeMode);
+    const borderMap = {
+      subtle: ['rgba(255, 255, 255, 0.055)', 'rgba(255, 255, 255, 0.13)'],
+      crisp: ['rgba(255, 255, 255, 0.09)', 'rgba(255, 255, 255, 0.2)'],
+      bright: ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.28)'],
+    } as const;
+    const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
+    const fontSizeMap = { compact: '14.5px', normal: '16px', large: '17px' } as const;
+
+    root.style.setProperty('--wc-accent', accent);
+    root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
+    root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
+    root.style.setProperty('--wc-accent-border', hexToRgba(accent, 0.38));
+    root.style.setProperty('--wc-accent-glow', hexToRgba(accent, 0.45));
+    root.style.setProperty('--wc-row-border', rowBorder);
+    root.style.setProperty('--wc-row-border-hover', rowHover);
+    root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '24px' : '0px');
+    root.style.setProperty('--bg-base', surfaceTheme.bgBase);
+    root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
+    root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
+
+    // Multimedia player buttons customization (background, border, glow)
+    const btnBgMap = {
+      glass: ['rgba(255, 255, 255, 0.065)', 'rgba(255, 255, 255, 0.14)'],
+      solid: ['rgba(20, 20, 30, 0.92)', 'rgba(34, 34, 48, 0.98)'],
+      tinted: [hexToRgba(accent, 0.18), hexToRgba(accent, 0.3)],
+      transparent: ['transparent', 'rgba(255, 255, 255, 0.09)'],
+    } as const;
+    const [btnBg, btnBgHover] = btnBgMap[uiCustomization.playerBtnBg || 'glass'] || btnBgMap.glass;
+
+    const btnBorderMap = {
+      none: ['transparent', 'transparent'],
+      subtle: ['rgba(255, 255, 255, 0.1)', 'transparent'],
+      accent: [hexToRgba(accent, 0.55), hexToRgba(accent, 0.9)],
+      bright: ['rgba(255, 255, 255, 0.32)', 'rgba(255, 255, 255, 0.5)'],
+    } as const;
+    const [btnBorder, playBorder] =
+      btnBorderMap[uiCustomization.playerBtnBorder || 'subtle'] || btnBorderMap.subtle;
+
+    const btnGlowMap = {
+      off: ['none', 'none'],
+      soft: [`0 0 12px ${hexToRgba(accent, 0.24)}`, `0 6px 18px ${hexToRgba(accent, 0.35)}`],
+      vivid: [
+        `0 0 18px ${hexToRgba(accent, 0.48)}, inset 0 0 8px ${hexToRgba(accent, 0.15)}`,
+        `0 0 28px ${hexToRgba(accent, 0.72)}`,
+      ],
+    } as const;
+    const [btnGlow, playGlow] =
+      btnGlowMap[uiCustomization.playerBtnGlow || 'soft'] || btnGlowMap.soft;
+
+    root.style.setProperty('--wc-btn-bg', btnBg);
+    root.style.setProperty('--wc-btn-bg-hover', btnBgHover);
+    root.style.setProperty('--wc-btn-border', btnBorder);
+    root.style.setProperty('--wc-btn-glow', btnGlow);
+    root.style.setProperty('--wc-play-border', playBorder);
+    root.style.setProperty('--wc-play-glow', playGlow);
+
+    root.style.fontSize = fontSizeMap[uiCustomization.fontScale] || '16px';
+    root.removeAttribute('data-corners');
+  }, [uiCustomization]);
+
+  const effectiveAccent = uiCustomization.accentColor;
+  const ambientGlowColor = uiCustomization.adaptiveGlow ? accentColor : effectiveAccent;
+  const ambientGlowOpacity = 0.34;
+
+  const navigateTo = useCallback((nextNav: NavSection) => {
+    const cur = activeNavRef.current;
+    if (isSameNav(cur, nextNav)) return;
+    if (mainScrollRef.current) {
+      setCappedCache(scrollPositionsRef.current, getNavKey(cur), mainScrollRef.current.scrollTop, 40);
+    }
+    pendingScrollRestoreRef.current = 0;
+    const nextHist = pushNavHistory(navHistoryRef.current, nextNav, isSameNav);
+    navHistoryRef.current = nextHist;
+    setNavHistory(nextHist);
+    setActiveNav(nextNav);
+  }, []);
+
+  const handleNavStep = useCallback((direction: 'back' | 'forward') => {
+    const now = performance.now();
+    if (now - lastNavStepAtRef.current < 80) return;
+    lastNavStepAtRef.current = now;
+
+    const { state: nextHist, target } = stepNavHistory(navHistoryRef.current, direction);
+    if (!target) return;
+
+    if (mainScrollRef.current) {
+      setCappedCache(
+        scrollPositionsRef.current,
+        getNavKey(activeNavRef.current),
+        mainScrollRef.current.scrollTop,
+        40
+      );
+    }
+    pendingScrollRestoreRef.current = scrollPositionsRef.current.get(getNavKey(target)) ?? 0;
+    navHistoryRef.current = nextHist;
+    setNavHistory(nextHist);
+    setActiveNav(target);
+  }, []);
+
+  useEffect(() => {
+    if (pendingScrollRestoreRef.current === null) return;
+    const targetTop = pendingScrollRestoreRef.current;
+    pendingScrollRestoreRef.current = null;
+    requestAnimationFrame(() => {
+      if (mainScrollRef.current) {
+        mainScrollRef.current.scrollTop = targetTop;
+      }
+    });
+  }, [activeNav]);
+
+  const showToast = useCallback((text: string, tone: 'info' | 'error' = 'info') => {
+    const cleaned =
+      tone === 'error'
+        ? text.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
+        : text;
+    setToast({ text: cleaned, tone });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3800);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // Initialize settings, connection status & auth (refreshing remote if logged in)
+  useEffect(() => {
+    let mounted = true;
+    const init = async () => {
+      try {
+        const authPromise = realBridge.getAuthState(false);
+        void authPromise.catch(() => undefined);
+        const [s, status, max] = await Promise.all([
+          realBridge.getSettings(),
+          realBridge.getConnectionStatus(),
+          realBridge.getWindowMaximized(),
+        ]);
+        if (!mounted) return;
+        const normalizedEq: EqualizerSettings = {
+          ...createDefaultEqualizerSettings(),
+          ...(s.equalizer || {}),
+          bands: clampEqualizerBands(s.equalizer?.bands),
+        };
+        const normalizedUi = normalizeUiCustomization(s.ui);
+        const persistedVol =
+          typeof s.volume === 'number' && Number.isFinite(s.volume)
+            ? Math.max(0, Math.min(1, s.volume))
+            : readInitialVolume();
+
+        setSettings({ ...s, ui: normalizedUi, volume: persistedVol });
+        setUiCustomization(normalizedUi);
+        volumeRef.current = persistedVol;
+        setVolume(persistedVol);
+        audioRef.current?.setVolume(persistedVol);
+        try {
+          localStorage.setItem(VOLUME_BACKUP_KEY, String(persistedVol));
+        } catch {
+          // ignore
+        }
+
+        setEqualizer(normalizedEq);
+        audioRef.current?.setEqualizer(normalizedEq);
+        setConnectionStatus(status);
+        setIsMaximized(max);
+        const auth = await authPromise;
+        if (!mounted) return;
+        setAuthState({
+          ...auth,
+          repostedTrackIds: auth.repostedTrackIds || [],
+          followingUserIds: auth.followingUserIds || [],
+        });
+        setIsMaximized(max);
+        void realBridge.getAuthState(true).then(next => {
+          if (mounted) setAuthState(next);
+        }).catch(err => {
+          if (mounted) showToast(err instanceof Error ? err.message : String(err), 'error');
+        });
+      } catch (err) {
+        if (mounted) showToast(err instanceof Error ? err.message : String(err), 'error');
+      }
+    };
+    const unsubscribeAuth = realBridge.onAuthStateChange(next => {
+      if (mounted) setAuthState(next);
+    });
+    void init();
+
+    const flushVolumeOnExit = () => {
+      if (volumeSaveTimerRef.current) {
+        clearTimeout(volumeSaveTimerRef.current);
+        volumeSaveTimerRef.current = null;
+      }
+      const v = volumeRef.current;
+      try {
+        localStorage.setItem(VOLUME_BACKUP_KEY, String(v));
+      } catch {
+        // ignore
+      }
+      void realBridge.saveVolume(v);
+    };
+    window.addEventListener('beforeunload', flushVolumeOnExit);
+
+    const unsubStatus = realBridge.onConnectionStatusChange((status) => {
+      setConnectionStatus(status);
+    });
+    const unsubMax = realBridge.onWindowMaximizedChange((max) => {
+      setIsMaximized(max);
+    });
+    const unsubNav = realBridge.onNavCommand((dir) => {
+      handleNavStep(dir);
+    });
+
+    return () => {
+      mounted = false;
+      unsubscribeAuth();
+      window.removeEventListener('beforeunload', flushVolumeOnExit);
+      unsubStatus();
+      unsubMax();
+      unsubNav();
+    };
+  }, [realBridge, showToast, handleNavStep]);
+
+  // Mouse Back / Forward side buttons (XButton1 = 3, XButton2 = 4) & Alt+Arrows
+  useEffect(() => {
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button === 3 || e.button === 4) {
+        e.preventDefault();
+      }
+    };
+    const onMouseUp = (e: MouseEvent) => {
+      if (e.button === 3) {
+        e.preventDefault();
+        handleNavStep('back');
+      } else if (e.button === 4) {
+        e.preventDefault();
+        handleNavStep('forward');
+      }
+    };
+    const onAltNav = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleNavStep('back');
+      } else if (e.altKey && e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNavStep('forward');
+      }
+    };
+
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('keydown', onAltNav);
+    return () => {
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('keydown', onAltNav);
+    };
+  }, [handleNavStep]);
+
+  const canLoadAccountData = authState.isAuthenticated || authState.isDemoMode;
+
+  const unreadNotificationsCount = useMemo(
+    () => notificationsItems.filter((item) => !seenNotificationIds.has(item.id)).length,
+    [notificationsItems, seenNotificationIds]
+  );
+
+  const markAllNotificationsRead = useCallback(
+    (itemsOverride?: ScNotificationItem[]) => {
+      const source = itemsOverride || notificationsItems;
+      if (source.length === 0) return;
+      setSeenNotificationIds((prev) => {
+        const next = new Set(prev);
+        let changed = false;
+        for (const item of source) {
+          if (!next.has(item.id)) {
+            next.add(item.id);
+            changed = true;
+          }
+        }
+        if (!changed) return prev;
+        saveSeenNotificationIds(next);
+        return next;
+      });
+    },
+    [notificationsItems]
+  );
+
+  const refreshNotificationsOnly = useCallback(
+    async (filterOverride?: ScNotificationFilter) => {
+      if (!canLoadAccountData) return;
+      const f = filterOverride ?? notificationFilter;
+      setNotificationsLoading(true);
+      try {
+        const res = await dataBridge.getNotifications(null, f);
+        setNotificationsItems(res.items);
+        setNotificationsCursor(res.nextHref);
+      } catch {
+        // keep existing notifications
+      } finally {
+        setNotificationsLoading(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, notificationFilter]
+  );
+
+  const handleChangeNotificationFilter = useCallback(
+    (nextFilter: ScNotificationFilter) => {
+      setNotificationFilter(nextFilter);
+      void refreshNotificationsOnly(nextFilter);
+    },
+    [refreshNotificationsOnly]
+  );
+
+  const refreshConversations = useCallback(async () => {
+    if (!canLoadAccountData) return;
+    setLoadingConversations(true);
+    try {
+      const [convRes, unreadCount] = await Promise.all([
+        dataBridge.getConversations(null),
+        dataBridge.getUnreadConversationsCount(),
+      ]);
+      setConversations(convRes.items);
+      const localUnread = convRes.items.filter((c) => !c.read).length;
+      setUnreadMessagesCount(Math.max(unreadCount, localUnread));
+    } catch {
+      // keep existing conversations
+    } finally {
+      setLoadingConversations(false);
+    }
+  }, [canLoadAccountData, dataBridge]);
+
+  const openConversationThread = useCallback(
+    async (otherUser: ScUser) => {
+      if (!canLoadAccountData || !otherUser?.id) return;
+      const otherId = Number(otherUser.id);
+      setSelectedOtherUserId(otherId);
+      setSelectedOtherUserHint(otherUser);
+      setMessageSendError(null);
+      setLoadingMessages(true);
+      try {
+        const res = await dataBridge.getConversationMessages(otherId, null);
+        setConversationMessages(res.items);
+        setMessagesCursor(res.nextHref);
+
+        const existingConv = conversations.find((c) => Number(c.otherUser?.id) === otherId);
+        if (existingConv && !existingConv.read) {
+          setConversations((prev) =>
+            prev.map((c) => (Number(c.otherUser?.id) === otherId ? { ...c, read: true } : c))
+          );
+          setUnreadMessagesCount((n) => Math.max(0, n - 1));
+          void dataBridge.markConversationRead(otherId, true).catch(() => undefined);
+        }
+      } catch (err) {
+        setMessageSendError(
+          err instanceof Error ? err.message : 'Не удалось загрузить переписку'
+        );
+      } finally {
+        setLoadingMessages(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, conversations]
+  );
+
+  const handleLoadMoreMessages = useCallback(async () => {
+    if (!selectedOtherUserId || !messagesCursor || loadingMessages) return;
+    setLoadingMessages(true);
+    try {
+      const res = await dataBridge.getConversationMessages(selectedOtherUserId, messagesCursor);
+      setConversationMessages((prev) => {
+        const seen = new Set(prev.map((m) => m.id));
+        const older = res.items.filter((m) => !seen.has(m.id));
+        return [...older, ...prev].sort(
+          (a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime()
+        );
+      });
+      setMessagesCursor(res.nextHref);
+    } catch {
+      // ignore
+    } finally {
+      setLoadingMessages(false);
+    }
+  }, [selectedOtherUserId, messagesCursor, loadingMessages, dataBridge]);
+
+  const handleSendMessage = useCallback(
+    async (otherUserId: number, contents: string) => {
+      setSendingMessage(true);
+      setMessageSendError(null);
+      try {
+        const updatedConv = await dataBridge.sendMessage(otherUserId, contents);
+        const sentMsg: ScMessage = updatedConv.last_message || {
+          id: `local-${Date.now()}`,
+          conversation_id: updatedConv.id,
+          sender: authState.user || undefined,
+          content: contents.trim(),
+          sent_at: new Date().toISOString(),
+        };
+        setConversationMessages((prev) => {
+          if (prev.some((m) => m.id === sentMsg.id)) return prev;
+          return [...prev, sentMsg];
+        });
+        setConversations((prev) => [
+          updatedConv,
+          ...prev.filter((c) => Number(c.otherUser?.id) !== Number(otherUserId)),
+        ]);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Не удалось отправить сообщение';
+        setMessageSendError(msg);
+        throw err;
+      } finally {
+        setSendingMessage(false);
+      }
+    },
+    [dataBridge, authState.user]
+  );
+
+  const handleMarkConversationRead = useCallback(
+    async (otherUserId: number, read: boolean) => {
+      setConversations((prev) => {
+        const next = prev.map((c) =>
+          Number(c.otherUser?.id) === Number(otherUserId) ? { ...c, read } : c
+        );
+        setUnreadMessagesCount(next.filter((c) => !c.read).length);
+        return next;
+      });
+      await dataBridge.markConversationRead(otherUserId, read).catch(() => undefined);
+    },
+    [dataBridge]
+  );
+
+  const handleOpenMessageWithUser = useCallback(
+    (user: ScUser) => {
+      navigateTo({ type: 'messages' });
+      void openConversationThread(user);
+    },
+    [navigateTo, openConversationThread]
+  );
+
+  const handleSearchUsersForMessenger = useCallback(
+    async (query: string) => {
+      const res = await dataBridge.searchAll(query);
+      return res.users;
+    },
+    [dataBridge]
+  );
+
+  const libraryRefreshingRef = useRef(false);
+  const refreshLibrary = useCallback(
+    async (refreshRemoteAuth = false) => {
+      if (!canLoadAccountData || libraryRefreshingRef.current) return;
+      libraryRefreshingRef.current = true;
+      setLoadingView(true);
+      try {
+        if (refreshRemoteAuth) {
+          const verified = await dataBridge.getAuthState(true);
+          setAuthState(verified);
+          if (!verified.isAuthenticated && !verified.isDemoMode) return;
+        }
+        const owner = latestAuthRef.current.user?.id;
+        const current = () => latestAuthRef.current.user?.id === owner &&
+          (latestAuthRef.current.isAuthenticated || latestAuthRef.current.isDemoMode);
+        // Optional social/history calls must not hold the main library spinner.
+        void dataBridge.getPlayHistory(null).then(result => {
+          if (!current()) return;
+          setHistoryItems(prev => {
+            const byId = new Map<number, ScPlayHistoryEntry>();
+            for (const entry of [...prev, ...result.items]) {
+              if (!entry?.track?.id) continue;
+              const id = entry.track_id || entry.track.id;
+              const existing = byId.get(id);
+              if (!existing || entry.played_at > existing.played_at) byId.set(id, { ...entry, track_id: id });
+            }
+            return [...byId.values()].sort((a, b) => b.played_at - a.played_at);
+          });
+          setHistoryCursor(result.nextHref);
+        }).catch(() => undefined);
+        void dataBridge.getNotifications(null, notificationFilter).then(result => {
+          if (!current()) return;
+          setNotificationsItems(result.items); setNotificationsCursor(result.nextHref);
+        }).catch(() => undefined);
+        void dataBridge.getUnreadConversationsCount().then(count => {
+          if (current()) setUnreadMessagesCount(count);
+        }).catch(() => undefined);
+        const results = await Promise.allSettled([
+          dataBridge.getStreamFeed(null).then(result => {
+            if (!current()) return;
+            setFeedItems(result.items); setFeedCursor(result.nextHref);
+          }).finally(() => setLoadingView(false)),
+          dataBridge.getTrackLikes(null).then(result => {
+            if (!current()) return;
+            setLikesItems(result.items); setLikesCursor(result.nextHref);
+            setAuthState(prev => ({ ...prev, likedTrackIds: [...new Set([
+              ...prev.likedTrackIds, ...result.items.map(item => item.track?.id).filter((id): id is number => Boolean(id)),
+            ])] }));
+          }),
+          dataBridge.getMyPlaylists().then(result => { if (current()) setPlaylists(result); }),
+        ]);
+        if (results.every(result => result.status === 'rejected')) {
+          const failure = results.find(result => result.status === 'rejected');
+          if (failure?.status === 'rejected') throw failure.reason;
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Ошибка загрузки данных SoundCloud', 'error');
+      } finally {
+        libraryRefreshingRef.current = false;
+        setLoadingView(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, notificationFilter, showToast]
+  );
+
+  useEffect(() => {
+    if (canLoadAccountData) {
+      void refreshLibrary(false);
+    }
+  }, [canLoadAccountData, refreshLibrary]);
+
+  // Load conversations whenever user opens Messenger
+  useEffect(() => {
+    if (activeNav.type === 'messages' && canLoadAccountData) {
+      void refreshConversations();
+    }
+  }, [activeNav.type, canLoadAccountData, refreshConversations]);
+
+  // Mark notifications as seen when opening Notifications view
+  useEffect(() => {
+    if (activeNav.type === 'notifications' && notificationsItems.length > 0) {
+      markAllNotificationsRead(notificationsItems);
+    }
+  }, [activeNav.type, notificationsItems, markAllNotificationsRead]);
+
+  // Silent 60s background refresh of notifications & unread messages
+  useEffect(() => {
+    if (!canLoadAccountData) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      void refreshNotificationsOnly();
+      void dataBridge
+        .getUnreadConversationsCount()
+        .then((n) => setUnreadMessagesCount(n))
+        .catch(() => undefined);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [canLoadAccountData, dataBridge, refreshNotificationsOnly]);
+
+  // Automatic background two-way sync when returning focus to the app (throttled to 45s)
+  const lastFocusSyncRef = useRef<number>(Date.now());
+  useEffect(() => {
+    if (!authState.user && !authState.isDemoMode) return;
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastFocusSyncRef.current > 45_000) {
+        lastFocusSyncRef.current = now;
+        if (authState.isAuthenticated || authState.isDemoMode) void refreshLibrary(true);
+        else void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined);
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [authState.isAuthenticated, authState.isDemoMode, authState.user?.id, realBridge, refreshLibrary]);
+
+  // Pick a seed track from likes or history for Recommendations
+  const seedCandidates = useMemo(() => {
+    const seen = new Set<number>();
+    const list: ScTrack[] = [];
+    for (const l of likesItems) {
+      if (l.track?.id && !seen.has(l.track.id)) {
+        seen.add(l.track.id);
+        list.push(l.track);
+      }
+    }
+    for (const h of historyItems) {
+      if (h.track?.id && !seen.has(h.track.id)) {
+        seen.add(h.track.id);
+        list.push(h.track);
+      }
+    }
+    return list;
+  }, [likesItems, historyItems]);
+
+  const activeSeedTrack =
+    seedCandidates.length > 0 ? seedCandidates[seedIndex % seedCandidates.length] : null;
+
+  const loadRecommendations = useCallback(
+    async (genre = recommendGenre, seed = activeSeedTrack) => {
+      if (!canLoadAccountData) return;
+      setLoadingView(true);
+      try {
+        const res = await dataBridge.getRecommendations(genre, seed);
+        setRecommendations(res);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Не удалось загрузить рекомендации', 'error');
+      } finally {
+        setLoadingView(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, recommendGenre, activeSeedTrack, showToast]
+  );
+
+  useEffect(() => {
+    if (activeNav.type === 'discover' && canLoadAccountData) {
+      void loadRecommendations(recommendGenre, activeSeedTrack);
+    }
+  }, [activeNav.type, canLoadAccountData, recommendGenre, activeSeedTrack, loadRecommendations]);
+
+  // Load playlist details when selected (with short cache for instant Back/Forward)
+  useEffect(() => {
+    if (activeNav.type !== 'playlist') return;
+    const key = String(activeNav.playlistKey);
+    const cached = playlistCacheRef.current.get(key);
+    if (cached && Date.now() - cached.ts < 60_000) {
+      setSelectedPlaylist(cached.data);
+      setLoadingView(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSelectedPlaylist(null);
+    setLoadingView(true);
+    void dataBridge
+      .getPlaylistDetails(activeNav.playlistKey)
+      .then((pl) => {
+        if (!cancelled) {
+          setCappedCache(playlistCacheRef.current, key, { data: pl, ts: Date.now() }, 15);
+          setSelectedPlaylist(pl);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) showToast(err instanceof Error ? err.message : String(err), 'error');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingView(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeNav, dataBridge, showToast]);
+
+  // Load user profile when selected (with LRU cache for instant Back/Forward)
+  const loadProfile = useCallback(
+    async (userId: number, bypassCache = false) => {
+      if (!canLoadAccountData) return;
+      if (!bypassCache) {
+        const cached = profileCacheRef.current.get(userId);
+        if (cached && Date.now() - cached.ts < 60_000) {
+          setProfileData(cached.data);
+          setLoadingView(false);
+          return;
+        }
+      }
+      setLoadingView(true);
+      try {
+        const data = await dataBridge.getUserProfile(userId);
+        setCappedCache(profileCacheRef.current, userId, { data, ts: Date.now() }, 15);
+        setProfileData(data);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Не удалось загрузить профиль', 'error');
+      } finally {
+        setLoadingView(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, showToast]
+  );
+
+  const ensureProfileFollowers = useCallback(
+    async (userId: number, bypassCache = false) => {
+      if (!canLoadAccountData) return;
+      if (!bypassCache) {
+        const cached = followersCacheRef.current.get(userId);
+        if (cached && Date.now() - cached.ts < 60_000) {
+          setProfileFollowers(cached.data);
+          setFollowersLoadedUserId(userId);
+          return;
+        }
+      }
+      setLoadingFollowers(true);
+      try {
+        const res = await dataBridge.getUserFollowers(userId, null, 80);
+        setCappedCache(followersCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
+        setProfileFollowers(res);
+        setFollowersLoadedUserId(userId);
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : 'Не удалось загрузить подписчиков',
+          'error'
+        );
+      } finally {
+        setLoadingFollowers(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, showToast]
+  );
+
+  const loadMoreProfileFollowers = useCallback(
+    async (userId: number) => {
+      if (loadingMoreFollowers || !profileFollowers.nextHref) return;
+      setLoadingMoreFollowers(true);
+      try {
+        const res = await dataBridge.getUserFollowers(userId, profileFollowers.nextHref, 80);
+        setProfileFollowers((prev) => {
+          const seen = new Set(prev.items.map((u) => u.id));
+          const merged = [...prev.items, ...res.items.filter((u) => !seen.has(u.id))];
+          const next = { items: merged, nextHref: res.nextHref };
+          setCappedCache(followersCacheRef.current, userId, { data: next, ts: Date.now() }, 10);
+          return next;
+        });
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : 'Не удалось догрузить подписчиков',
+          'error'
+        );
+      } finally {
+        setLoadingMoreFollowers(false);
+      }
+    },
+    [loadingMoreFollowers, profileFollowers.nextHref, dataBridge, showToast]
+  );
+
+  useEffect(() => {
+    if (activeNav.type === 'profile' && canLoadAccountData) {
+      const cached = profileCacheRef.current.get(activeNav.userId);
+      if (cached && Date.now() - cached.ts < 60_000) {
+        setProfileData(cached.data);
+      } else {
+        setProfileData(null);
+      }
+      const cachedFollowers = followersCacheRef.current.get(activeNav.userId);
+      if (cachedFollowers && Date.now() - cachedFollowers.ts < 60_000) {
+        setProfileFollowers(cachedFollowers.data);
+        setFollowersLoadedUserId(activeNav.userId);
+      } else {
+        setProfileFollowers({ items: [], nextHref: null });
+        setFollowersLoadedUserId(null);
+      }
+      void loadProfile(activeNav.userId, false);
+    }
+  }, [activeNav, canLoadAccountData, loadProfile]);
+
+  const openArtistProfile = useCallback(
+    (userId: number) => {
+      navigateTo({ type: 'profile', userId });
+    },
+    [navigateTo]
+  );
+
+  const openMyProfileOrAuth = useCallback(() => {
+    if (authState.user?.id && canLoadAccountData) {
+      navigateTo({ type: 'profile', userId: authState.user.id });
+    } else {
+      setAuthModalOpen(true);
+    }
+  }, [authState.user?.id, canLoadAccountData, navigateTo]);
+
+  // Automatic silent background update after every user action (likes, reposts, playlists, follows, history)
+  const scheduleSilentSync = useCallback(
+    (areas: Array<'likes' | 'stream' | 'playlists' | 'history' | 'profile'>) => {
+      if (silentSyncTimerRef.current) clearTimeout(silentSyncTimerRef.current);
+      silentSyncTimerRef.current = setTimeout(async () => {
+        const bridge = dataBridgeRef.current;
+        const set = new Set(areas);
+        try {
+          const jobs: Promise<void>[] = [];
+          if (set.has('likes')) {
+            jobs.push(
+              bridge.getTrackLikes(null).then((res) => {
+                setLikesItems(res.items);
+                setLikesCursor(res.nextHref);
+              })
+            );
+          }
+          if (set.has('stream')) {
+            jobs.push(
+              bridge.getStreamFeed(null).then((res) => {
+                setFeedItems(res.items);
+                setFeedCursor(res.nextHref);
+              })
+            );
+          }
+          if (set.has('playlists')) {
+            jobs.push(
+              bridge.getMyPlaylists().then((pls) => {
+                setPlaylists(pls);
+              })
+            );
+          }
+          if (set.has('history')) {
+            jobs.push(
+              bridge.getPlayHistory(null).then((res) => {
+                setHistoryItems((prev) => {
+                  const byId = new Map<number, ScPlayHistoryEntry>();
+                  for (const entry of [...prev, ...res.items]) {
+                    if (!entry?.track?.id) continue;
+                    const tid = entry.track_id || entry.track.id;
+                    const existing = byId.get(tid);
+                    if (!existing || entry.played_at > existing.played_at) {
+                      byId.set(tid, { ...entry, track_id: tid });
+                    }
+                  }
+                  return Array.from(byId.values()).sort((a, b) => b.played_at - a.played_at);
+                });
+                setHistoryCursor(res.nextHref);
+              })
+            );
+          }
+          const curNav = activeNavRef.current;
+          if (set.has('profile') && curNav.type === 'profile') {
+            profileCacheRef.current.delete(curNav.userId);
+            jobs.push(
+              bridge.getUserProfile(curNav.userId).then((prof) => {
+                setCappedCache(profileCacheRef.current, curNav.userId, { data: prof, ts: Date.now() }, 15);
+                setProfileData(prof);
+              })
+            );
+          }
+          if (curNav.type === 'playlist' && set.has('playlists')) {
+            const key = String(curNav.playlistKey);
+            playlistCacheRef.current.delete(key);
+            jobs.push(
+              bridge.getPlaylistDetails(curNav.playlistKey).then((pl) => {
+                setCappedCache(playlistCacheRef.current, key, { data: pl, ts: Date.now() }, 15);
+                setSelectedPlaylist(pl);
+              })
+            );
+          }
+          await Promise.allSettled(jobs);
+        } catch {
+          // silent background sync
+        }
+      }, 650);
+    },
+    []
+  );
+
+  const handleVolumeChange = useCallback(
+    (nextVol: number) => {
+      const clamped = Math.max(0, Math.min(1, nextVol));
+      volumeRef.current = clamped;
+      setVolume(clamped);
+      audioRef.current?.setVolume(clamped);
+      try {
+        localStorage.setItem(VOLUME_BACKUP_KEY, String(clamped));
+      } catch {
+        // ignore
+      }
+      if (volumeSaveTimerRef.current) clearTimeout(volumeSaveTimerRef.current);
+      volumeSaveTimerRef.current = setTimeout(() => {
+        void realBridge.saveVolume(clamped);
+      }, 150);
+    },
+    [realBridge]
+  );
+
+  const handleUiCustomizationChange = useCallback(
+    (nextUi: UiCustomizationSettings) => {
+      const normalized = normalizeUiCustomization(nextUi);
+      if (normalized.floatingSidebar && !uiCustomization.floatingSidebar) {
+        setFloatingSidebarOpen(false);
+      }
+      setUiCustomization(normalized);
+      if (settings) {
+        const updated = { ...settings, ui: normalized };
+        setSettings(updated);
+        void realBridge.saveSettings(updated);
+      }
+    },
+    [settings, realBridge, uiCustomization.floatingSidebar]
+  );
+
+  const activeProxyProfile = useMemo(() => {
+    if (!settings) return null;
+    return settings.profiles.find((p) => p.id === settings.activeProfileId) || settings.profiles[0] || null;
+  }, [settings]);
+
+  const proxyWidgetEnabled = Boolean(
+    activeProxyProfile && activeProxyProfile.mode !== 'direct'
+  );
+
+  const [proxySwitching, setProxySwitching] = useState(false);
+  const handleToggleProxyWidget = useCallback(
+    async (enable: boolean) => {
+      if (!settings || proxySwitching) return;
+      setProxySwitching(true);
+      try {
+      if (enable) {
+        const candidate =
+          settings.profiles.find(
+            (p) => p.id === uiCustomization.lastProxyProfileId && p.mode !== 'direct'
+          ) || settings.profiles.find((p) => p.mode !== 'direct');
+        if (!candidate) {
+          showToast('Настройте прокси в разделе «Настройки»', 'error');
+          return;
+        }
+        const saved = await realBridge.saveSettings({
+          ...settings,
+          activeProfileId: candidate.id,
+        });
+        setSettings(saved);
+        showToast(`Прокси включён: ${candidate.name}`);
+      } else {
+        const existingDirect = settings.profiles.find((p) => p.mode === 'direct');
+        const directProfile = existingDirect || {
+          id: 'direct',
+          name: 'Напрямую (без прокси)',
+          mode: 'direct' as const,
+          proxyUrl: '',
+          uri: '',
+          localPort: 17890,
+        };
+        const nextProfiles = existingDirect
+          ? settings.profiles
+          : [...settings.profiles, directProfile];
+        const nextUi: UiCustomizationSettings = {
+          ...uiCustomization,
+          lastProxyProfileId:
+            activeProxyProfile && activeProxyProfile.mode !== 'direct'
+              ? activeProxyProfile.id
+              : uiCustomization.lastProxyProfileId,
+        };
+        setUiCustomization(nextUi);
+        const saved = await realBridge.saveSettings({
+          ...settings,
+          profiles: nextProfiles,
+          activeProfileId: directProfile.id,
+          ui: nextUi,
+        });
+        setSettings(saved);
+        showToast('Прокси отключён (прямой трафик)');
+      }
+      const status = await realBridge.getConnectionStatus(); setConnectionStatus(status);
+      if (status.state === 'error') showToast(status.lastError || 'Не удалось подключить профиль', 'error');
+      } catch (error) { showToast(error instanceof Error ? error.message : 'Не удалось переключить подключение', 'error'); }
+      finally { setProxySwitching(false); }
+    },
+    [settings, uiCustomization, activeProxyProfile, realBridge, showToast, proxySwitching]
+  );
+
+  const handleEnterMiniPlayer = useCallback(async () => {
+    setNowPlayingOpen(false);
+    setShowQueue(false);
+    setFloatingSidebarOpen(false);
+    setMiniPlayer(true);
+    setAlwaysOnTop(true);
+    await realBridge.setMiniPlayerMode(true);
+  }, [realBridge]);
+
+  const handleExitMiniPlayer = useCallback(async () => {
+    setMiniPlayer(false);
+    setAlwaysOnTop(false);
+    await realBridge.setMiniPlayerMode(false);
+  }, [realBridge]);
+
+  const handleToggleAlwaysOnTop = useCallback(async () => {
+    const next = !alwaysOnTop;
+    setAlwaysOnTop(next);
+    await realBridge.setAlwaysOnTop(next);
+  }, [alwaysOnTop, realBridge]);
+
+  const playIndex = useCallback(
+    async (
+      targetQueue: ScTrack[],
+      index: number,
+      options: { historyMode?: 'push' | 'skip' } = { historyMode: 'push' }
+    ) => {
+      const track = targetQueue[index];
+      if (!track || !audioRef.current) return;
+      const requestId = ++playRequestRef.current;
+      const isStale = () => requestId !== playRequestRef.current;
+
+      const prevTrack = currentTrackRef.current;
+      const prevQueue = queueRef.current;
+      const prevIdx = currentIndexRef.current;
+
+      if (options.historyMode !== 'skip') {
+        if (prevTrack && prevTrack.id !== track.id && prevIdx >= 0) {
+          playbackBackStackRef.current.push({
+            track: prevTrack,
+            queue: prevQueue,
+            index: prevIdx,
+          });
+          if (playbackBackStackRef.current.length > 120) {
+            playbackBackStackRef.current.shift();
+          }
+        }
+        playbackForwardStackRef.current = [];
+      }
+
+      if (prevQueue !== targetQueue) {
+        shufflePlayedIndicesRef.current.clear();
+      }
+      shufflePlayedIndicesRef.current.add(index);
+
+      setQueue(targetQueue);
+      setCurrentIndex(index);
+      setIsLoadingStream(true);
+      setCurrentMs(0);
+      setDurationMs(track.duration || 0);
+      setBufferedRatio(0);
+      setWaveform(null);
+      setBypassBadge(null);
+      streamRetryStageRef.current = { trackId: track.id, stage: 0 };
+      recordedPlayTrackIdRef.current = null;
+      waveSessionPlayedIdsRef.current.add(track.id);
+      waveSessionPlayedFpsRef.current.add(buildFingerprintString(track));
+
+      const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+      void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
+        if (isStale()) return;
+        setCoverPalette(pal);
+        setAccentColor(pal.primary);
+      });
+
+      if (track.waveform_url) {
+        void dataBridgeRef.current
+          .getWaveform(track.waveform_url)
+          .then((wf) => { if (!isStale()) setWaveform(wf); })
+          .catch(() => { if (!isStale()) setWaveform(null); });
+      }
+
+      try {
+        const stream = await dataBridgeRef.current.resolveTrackStream(track);
+        if (isStale()) return;
+        if (stream.bypassSource && stream.bypassSource !== 'direct') {
+          setBypassBadge(stream.bypassNote || 'Обход ограничения РФ/РБ');
+        } else if (stream.snipped) {
+          setBypassBadge(stream.bypassNote || 'Отрывок 30 сек.');
+        }
+        await audioRef.current.loadAndPlay(track, stream);
+      } catch (err) {
+        if (isStale()) return;
+        showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
+        setIsPlaying(false);
+      } finally {
+        if (!isStale()) setIsLoadingStream(false);
+      }
+    },
+    [showToast]
+  );
+
+  const handleNext = useCallback(() => {
+    const q = queueRef.current;
+    const idx = currentIndexRef.current;
+    const rep = repeatRef.current;
+    const shuf = shuffleRef.current;
+    if (q.length === 0) return;
+
+    if (playbackForwardStackRef.current.length > 0) {
+      const fwd = playbackForwardStackRef.current.pop()!;
+      const curTrack = currentTrackRef.current;
+      if (curTrack && idx >= 0) {
+        playbackBackStackRef.current.push({ track: curTrack, queue: q, index: idx });
+      }
+      const fwdValid = fwd.queue[fwd.index]?.id === fwd.track.id;
+      void playIndex(fwdValid ? fwd.queue : [fwd.track], fwdValid ? fwd.index : 0, {
+        historyMode: 'skip',
+      });
+      return;
+    }
+
+    if (shuf && q.length > 1) {
+      const nextIdx = pickShuffleIndex(q.length, idx, shufflePlayedIndicesRef.current);
+      void playIndex(q, nextIdx, { historyMode: 'push' });
+      return;
+    }
+
+    const nextIdx = idx + 1;
+    if (nextIdx < q.length) {
+      void playIndex(q, nextIdx, { historyMode: 'push' });
+    } else if (rep === 'all') {
+      void playIndex(q, 0, { historyMode: 'push' });
+    } else {
+      setIsPlaying(false);
+    }
+  }, [playIndex]);
+
+  // Repeat-one applies only when a track ends by itself; the Next button must still advance.
+  const handleTrackEnded = useCallback(() => {
+    const q = queueRef.current;
+    const idx = currentIndexRef.current;
+    if (repeatRef.current === 'one' && idx >= 0 && q.length > 0) {
+      void playIndex(q, idx, { historyMode: 'skip' });
+      return;
+    }
+    nextRef.current();
+  }, [playIndex]);
+
+  const handlePrev = useCallback(() => {
+    const q = queueRef.current;
+    const idx = currentIndexRef.current;
+    const rep = repeatRef.current;
+    if (q.length === 0) return;
+
+    if (currentMsRef.current > 4000) {
+      audioRef.current?.seek(0);
+      setCurrentMs(0);
+      return;
+    }
+
+    if (playbackBackStackRef.current.length > 0) {
+      const prevSnap = playbackBackStackRef.current.pop()!;
+      const curTrack = currentTrackRef.current;
+      if (curTrack && idx >= 0) {
+        playbackForwardStackRef.current.push({ track: curTrack, queue: q, index: idx });
+      }
+      const prevValid = prevSnap.queue[prevSnap.index]?.id === prevSnap.track.id;
+      void playIndex(prevValid ? prevSnap.queue : [prevSnap.track], prevValid ? prevSnap.index : 0, {
+        historyMode: 'skip',
+      });
+      return;
+    }
+
+    const prevIdx = idx - 1;
+    if (prevIdx >= 0) {
+      void playIndex(q, prevIdx, { historyMode: 'skip' });
+    } else if (rep === 'all') {
+      void playIndex(q, q.length - 1, { historyMode: 'skip' });
+    }
+  }, [playIndex]);
+
+  const fetchLyricsForTrack = useCallback(async (track: ScTrack) => {
+    setLyricsTrack(track);
+    const cached = lyricsCacheRef.current.get(track.id);
+    if (cached) {
+      setLyricsData(cached);
+      setLyricsLoading(false);
+      return;
+    }
+    setLyricsData(null);
+    setLyricsLoading(true);
+    try {
+      const res = await dataBridgeRef.current.getTrackLyrics(track);
+      setCappedCache(lyricsCacheRef.current, track.id, res, 40);
+      setLyricsData(res);
+    } catch {
+      setLyricsData({
+        trackId: track.id,
+        source: 'none',
+        plainLyrics: null,
+        description: track.description || null,
+        hasDescriptionLyrics: false,
+      });
+    } finally {
+      setLyricsLoading(false);
+    }
+  }, []);
+
+  const openLyricsForTrack = useCallback(
+    (track: ScTrack) => {
+      setLyricsModalOpen(true);
+      void fetchLyricsForTrack(track);
+    },
+    [fetchLyricsForTrack]
+  );
+
+  const handleTogglePlay = useCallback(() => {
+    if (!currentTrackRef.current || !audioRef.current) return;
+    if (isPlayingRef.current) {
+      audioRef.current.pause();
+    } else {
+      void audioRef.current.resume();
+    }
+  }, []);
+
+  const handleStopPlayback = useCallback(() => {
+    if (!audioRef.current) return;
+    audioRef.current.stop();
+    setCurrentMs(0);
+    setIsPlaying(false);
+  }, []);
+
+  const handleSeekBy = useCallback((deltaMs: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const dur = durationMsRef.current || 0;
+    const nextMs = Math.max(0, Math.min(dur > 0 ? dur : Infinity, currentMsRef.current + deltaMs));
+    audio.seek(nextMs);
+    setCurrentMs(nextMs);
+  }, []);
+
+  const nextRef = useRef(handleNext);
+  const endedRef = useRef(handleTrackEnded);
+  const prevRef = useRef(handlePrev);
+  const toggleRef = useRef(handleTogglePlay);
+  const stopRef = useRef(handleStopPlayback);
+  const seekByRef = useRef(handleSeekBy);
+  const likeCurrentRef = useRef<(track: ScTrack) => Promise<void>>(async () => {});
+  const volumeAdjustRef = useRef<(vol: number) => void>(() => {});
+  const lastMediaCmdAtRef = useRef<{ cmd: string; ts: number }>({ cmd: '', ts: 0 });
+  nextRef.current = handleNext;
+  endedRef.current = handleTrackEnded;
+  prevRef.current = handlePrev;
+  toggleRef.current = handleTogglePlay;
+  stopRef.current = handleStopPlayback;
+  seekByRef.current = handleSeekBy;
+
+  const dispatchMediaCommand = useCallback((cmd: 'toggle' | 'next' | 'prev' | 'stop') => {
+    const now = performance.now();
+    if (
+      lastMediaCmdAtRef.current.cmd === cmd &&
+      now - lastMediaCmdAtRef.current.ts < 180
+    ) {
+      return;
+    }
+    lastMediaCmdAtRef.current = { cmd, ts: now };
+    if (cmd === 'toggle') toggleRef.current();
+    else if (cmd === 'next') nextRef.current();
+    else if (cmd === 'prev') prevRef.current();
+    else if (cmd === 'stop') stopRef.current();
+  }, []);
+  const dispatchMediaCommandRef = useRef(dispatchMediaCommand);
+  dispatchMediaCommandRef.current = dispatchMediaCommand;
+
+  useEffect(() => {
+    const engine = new AudioEngine({
+      onTimeUpdate: (cur, dur, buf) => {
+        setCurrentMs(cur);
+        if (dur > 0) setDurationMs(dur);
+        setBufferedRatio(buf);
+      },
+      onPlayStateChange: (playing) => setIsPlaying(playing),
+      onEnded: () => endedRef.current(),
+      onError: (msg) => {
+        const active = currentTrackRef.current;
+        const retry = streamRetryStageRef.current;
+        if (active && retry.trackId === active.id && retry.stage < 2) {
+          const nextStage = retry.stage + 1;
+          streamRetryStageRef.current = { trackId: active.id, stage: nextStage };
+          void dataBridgeRef.current
+            .resolveTrackStream(active, {
+              preferredProtocol: 'progressive',
+              forceProxyRelay: true,
+              skipOriginal: nextStage >= 2,
+            })
+            .then(async (fallbackStream) => {
+              if (currentTrackRef.current?.id !== active.id) return;
+              setBypassBadge(
+                fallbackStream.bypassNote || 'Резервный канал воспроизведения WaveCloud'
+              );
+              await audioRef.current?.loadAndPlay(active, fallbackStream);
+            })
+            .catch(() => showToast(msg, 'error'));
+          return;
+        }
+        showToast(msg, 'error');
+      },
+    });
+
+    engine.setMediaSessionHandlers({
+      onPlay: () => {
+        if (!isPlayingRef.current) void engine.resume();
+      },
+      onPause: () => {
+        if (isPlayingRef.current) engine.pause();
+      },
+      onStop: () => dispatchMediaCommandRef.current('stop'),
+      onNext: () => dispatchMediaCommandRef.current('next'),
+      onPrev: () => dispatchMediaCommandRef.current('prev'),
+      onSeekBy: (deltaMs) => seekByRef.current(deltaMs),
+      onSeekTo: (targetMs) => {
+        engine.seek(targetMs);
+        setCurrentMs(targetMs);
+      },
+    });
+
+    audioRef.current = engine;
+    engine.setVolume(volumeRef.current);
+    engine.setEqualizer(equalizer);
+    const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
+      dispatchMediaCommandRef.current(cmd);
+    });
+
+    return () => {
+      unsubTray();
+      engine.destroy();
+    };
+  }, [realBridge, showToast]);
+
+  useEffect(() => {
+    if (!currentTrack || !isPlaying || currentMs < 1200) return;
+    if (recordedPlayTrackIdRef.current === currentTrack.id) return;
+    recordedPlayTrackIdRef.current = currentTrack.id;
+
+    const playedTrack = currentTrack;
+    const nowTs = Date.now();
+    setHistoryItems((prev) => [
+      { played_at: nowTs, track_id: playedTrack.id, track: playedTrack },
+      ...prev.filter((h) => h.track_id !== playedTrack.id && h.track?.id !== playedTrack.id),
+    ]);
+
+    void dataBridge.recordPlayHistory(playedTrack).catch(() => undefined);
+  }, [currentTrack, isPlaying, currentMs, dataBridge]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isTextField =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      // Hardware multimedia keys work even if an input is focused
+      if (e.key === 'MediaPlayPause' || e.code === 'MediaPlayPause') {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('toggle');
+        return;
+      }
+      if (e.key === 'MediaTrackNext' || e.code === 'MediaTrackNext') {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('next');
+        return;
+      }
+      if (e.key === 'MediaTrackPrevious' || e.code === 'MediaTrackPrevious') {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('prev');
+        return;
+      }
+      if (e.key === 'MediaStop' || e.code === 'MediaStop') {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('stop');
+        return;
+      }
+
+      if (isTextField) return;
+
+      if (e.code === 'Space' || (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyK')) {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('toggle');
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyS') {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('stop');
+      } else if (
+        (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyN') ||
+        (e.shiftKey && e.code === 'ArrowRight')
+      ) {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('next');
+      } else if (
+        (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyP') ||
+        (e.shiftKey && e.code === 'ArrowLeft')
+      ) {
+        e.preventDefault();
+        dispatchMediaCommandRef.current('prev');
+      } else if (!e.shiftKey && !e.altKey && !e.metaKey && e.code === 'ArrowRight') {
+        e.preventDefault();
+        seekByRef.current(5000);
+      } else if (!e.shiftKey && !e.altKey && !e.metaKey && e.code === 'ArrowLeft') {
+        e.preventDefault();
+        seekByRef.current(-5000);
+      } else if (!e.shiftKey && !e.altKey && !e.metaKey && e.code === 'ArrowUp') {
+        e.preventDefault();
+        volumeAdjustRef.current(Math.min(1, volumeRef.current + 0.05));
+      } else if (!e.shiftKey && !e.altKey && !e.metaKey && e.code === 'ArrowDown') {
+        e.preventDefault();
+        volumeAdjustRef.current(Math.max(0, volumeRef.current - 0.05));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyM') {
+        e.preventDefault();
+        volumeAdjustRef.current(volumeRef.current > 0 ? 0 : 0.85);
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyL') {
+        e.preventDefault();
+        if (currentTrackRef.current) void likeCurrentRef.current(currentTrackRef.current);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handlePlayTrackFromList = useCallback(
+    (track: ScTrack, list: ScTrack[]) => {
+      setWaveModeActive(false);
+      const idx = list.findIndex((t) => t.id === track.id);
+      void playIndex(list, idx >= 0 ? idx : 0, { historyMode: 'push' });
+    },
+    [playIndex]
+  );
+
+  // Build user taste profile & station seeds primarily from liked tracks, returning up to 100 tracks
+  const loadMyWave = useCallback(
+    async (
+      settingsOverride: WaveSettings = waveSettings,
+      append = false,
+      options?: { syncActiveQueue?: boolean; startPlaying?: boolean }
+    ) => {
+      const syncActiveQueue = options?.syncActiveQueue ?? false;
+      const startPlaying = options?.startPlaying ?? false;
+      if (!canLoadAccountData) return;
+      if (append && waveAppendLockRef.current) return;
+      const reqSeq = append ? waveLoadSeqRef.current : ++waveLoadSeqRef.current;
+      if (append) {
+        waveAppendLockRef.current = true;
+        setWaveLoadingMore(true);
+      } else {
+        setWaveLoading(true);
+      }
+
+      try {
+        const moodHints =
+          WAVE_MOODS.find((m) => m.id === settingsOverride.mood)?.tagHints || [];
+        const actHints =
+          WAVE_ACTIVITIES.find((a) => a.id === settingsOverride.activity)?.tagHints || [];
+        const genreHints =
+          WAVE_GENRES.find((g) => g.id === settingsOverride.genre)?.tagHints || [];
+        const activeHints = [...moodHints, ...actHints, ...genreHints];
+
+        // Prioritize liked tracks whose mood/genre match current Wave tuning, then shuffle other likes
+        const matchedLikedIds: number[] = [];
+        const otherLikedIds: number[] = [];
+        const genreCounts = new Map<string, number>();
+        const tagCounts = new Map<string, number>();
+        const artistIdsSet = new Set<number>();
+
+        for (const l of likesItems) {
+          const t = l.track;
+          if (!t?.id) continue;
+          if (t.user?.id) artistIdsSet.add(t.user.id);
+          const g = t.genre?.trim();
+          if (g) genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
+          for (const rawTag of (t.tag_list || '').split(/\s+/)) {
+            const clean = rawTag.replace(/"/g, '').trim().toLowerCase();
+            if (clean.length >= 3 && clean.length <= 24) {
+              tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
+            }
+          }
+
+          if (activeHints.length > 0) {
+            const blob = `${t.genre || ''} ${t.tag_list || ''} ${t.title || ''}`.toLowerCase();
+            if (activeHints.some((h) => blob.includes(h))) {
+              matchedLikedIds.push(t.id);
+              continue;
+            }
+          }
+          otherLikedIds.push(t.id);
+        }
+
+        const shuffleArr = (arr: number[]) => {
+          const copy = [...arr];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        };
+
+        const rawSeeds: number[] = [
+          ...shuffleArr(matchedLikedIds),
+          ...shuffleArr(otherLikedIds),
+        ];
+        if (rawSeeds.length < 10) {
+          for (const id of shuffleArr(Array.from(likedSetRef.current))) {
+            rawSeeds.push(id);
+          }
+        }
+        if (rawSeeds.length < 5) {
+          for (const h of historyItems) {
+            if (h.track?.id) rawSeeds.push(h.track.id);
+          }
+        }
+        const uniqueSeeds = Array.from(new Set(rawSeeds));
+
+        const tasteGenres = Array.from(genreCounts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([g]) => g)
+          .slice(0, 8);
+        const tasteTags = Array.from(tagCounts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([t]) => t)
+          .slice(0, 14);
+
+        const excludeIds = new Set<number>(waveSessionPlayedIdsRef.current);
+        const excludeFps = new Set<string>(waveSessionPlayedFpsRef.current);
+        if (append) {
+          for (const w of waveTracks) {
+            excludeIds.add(w.track.id);
+            excludeFps.add(buildFingerprintString(w.track));
+          }
+          for (const qt of queueRef.current) {
+            excludeIds.add(qt.id);
+            excludeFps.add(buildFingerprintString(qt));
+          }
+        }
+
+        const res = await dataBridgeRef.current.getMyWave({
+          settings: settingsOverride,
+          seedTrackIds: uniqueSeeds.slice(0, 10),
+          excludeTrackIds: Array.from(excludeIds),
+          excludeFingerprints: Array.from(excludeFps),
+          likedTrackIds: Array.from(likedSetRef.current),
+          historyTrackIds: historyItems.map((h) => h.track_id),
+          followingUserIds: authState.followingUserIds,
+          likedArtistIds: Array.from(artistIdsSet),
+          tasteGenres,
+          tasteTags,
+          limit: append ? 50 : 100,
+        });
+
+        if (reqSeq !== waveLoadSeqRef.current) {
+          return;
+        }
+
+        // Re-read dislikes after the request: a user may block a track in flight.
+        const blocked = readWaveDisliked();
+        res.tracks = res.tracks.filter(w => allowedInWave(w.track, blocked));
+        if (append) {
+          const existingSet = new Set(waveTracks.map((w) => w.track.id));
+          const freshItems = res.tracks.filter((w) => !existingSet.has(w.track.id));
+          if (freshItems.length > 0) {
+            setWaveTracks((prev) => [...prev, ...freshItems]);
+            setQueue((prev) => {
+              const qIds = new Set(prev.map((t) => t.id));
+              return [...prev, ...freshItems.map((w) => w.track).filter((t) => !qIds.has(t.id))];
+            });
+          } else {
+            showToast('Новых треков под этот вайб пока больше не найдено');
+          }
+        } else {
+          setWaveTracks(res.tracks);
+          const nextList = res.tracks.map((w) => w.track);
+          if (startPlaying && nextList.length > 0) {
+            setWaveModeActive(true);
+            void playIndex(nextList, 0, { historyMode: 'push' });
+          } else if (syncActiveQueue && waveModeActiveRef.current && nextList.length > 0) {
+            const cur = currentTrackRef.current;
+            if (cur) {
+              setQueue([cur, ...nextList.filter((t) => t.id !== cur.id)]);
+              setCurrentIndex(0);
+            } else {
+              setQueue(nextList);
+              setCurrentIndex(0);
+            }
+          }
+        }
+      } catch (err) {
+        if (!append && reqSeq === waveLoadSeqRef.current) {
+          showToast(err instanceof Error ? err.message : 'Не удалось обновить волну', 'error');
+        }
+      } finally {
+        if (append) {
+          waveAppendLockRef.current = false;
+          setWaveLoadingMore(false);
+        } else if (reqSeq === waveLoadSeqRef.current) {
+          setWaveLoading(false);
+        }
+      }
+    },
+    [
+      canLoadAccountData,
+      waveSettings,
+      likesItems,
+      historyItems,
+      authState.followingUserIds,
+      waveTracks,
+      showToast,
+      playIndex,
+    ]
+  );
+
+  // Load Wave initially when opening Wave tab
+  useEffect(() => {
+    if (activeNav.type === 'wave' && canLoadAccountData && waveTracks.length === 0 && !waveLoading) {
+      void loadMyWave(waveSettings, false);
+    }
+  }, [activeNav.type, canLoadAccountData, waveTracks.length, waveLoading, loadMyWave, waveSettings]);
+
+  // Endless Wave queue auto-refill when approaching end of queue
+  useEffect(() => {
+    if (!waveModeActive || !canLoadAccountData || currentIndex < 0) return;
+    if (queue.length - currentIndex <= 3) {
+      void loadMyWave(waveSettings, true);
+    }
+  }, [waveModeActive, canLoadAccountData, currentIndex, queue.length, loadMyWave, waveSettings]);
+
+  const handleWaveSettingsChange = useCallback(
+    (next: WaveSettings) => {
+      setWaveSettings(next);
+      try {
+        localStorage.setItem(WAVE_SETTINGS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      void loadMyWave(next, false, { startPlaying: true });
+    },
+    [loadMyWave]
+  );
+
+  const handlePlayWaveFromList = useCallback(
+    (track: ScTrack, list: ScTrack[]) => {
+      setWaveModeActive(true);
+      const idx = list.findIndex((t) => t.id === track.id);
+      void playIndex(list, idx >= 0 ? idx : 0, { historyMode: 'push' });
+    },
+    [playIndex]
+  );
+
+  const handleStartOrToggleWave = useCallback(() => {
+    if (waveModeActive && currentTrackRef.current) {
+      handleTogglePlay();
+      return;
+    }
+    if (waveTracks.length > 0) {
+      setWaveModeActive(true);
+      void playIndex(
+        waveTracks.map((w) => w.track),
+        0,
+        { historyMode: 'push' }
+      );
+      return;
+    }
+    setWaveModeActive(true);
+    void loadMyWave(waveSettings, false, { startPlaying: true });
+  }, [waveModeActive, handleTogglePlay, waveTracks, playIndex, loadMyWave, waveSettings]);
+
+  const handleNextWaveTrack = useCallback(() => {
+    if (waveModeActive) {
+      handleNext();
+    } else if (waveTracks.length > 0) {
+      setWaveModeActive(true);
+      void playIndex(
+        waveTracks.map((w) => w.track),
+        waveTracks.length > 1 ? 1 : 0,
+        { historyMode: 'push' }
+      );
+    }
+  }, [waveModeActive, handleNext, waveTracks, playIndex]);
+
+  const handleDislikeWaveTrack = useCallback(
+    (track: ScTrack) => {
+      const fp = buildFingerprintString(track);
+      waveSessionPlayedIdsRef.current.add(track.id);
+      waveSessionPlayedFpsRef.current.add(fp);
+
+      try {
+        const stored = readWaveDisliked();
+        const ids = Array.from(new Set([...stored.ids, track.id]));
+        const fps = Array.from(new Set([...stored.fps, fp]));
+        localStorage.setItem(WAVE_DISLIKED_KEY, JSON.stringify({ ids, fps }));
+      } catch {
+        // ignore
+      }
+
+      setWaveTracks((prev) => prev.filter((w) => w.track.id !== track.id));
+      if (waveModeActive) {
+        const remaining = queueRef.current.filter(t => t.id !== track.id && buildFingerprintString(t) !== fp);
+        if (currentTrackRef.current && (currentTrackRef.current.id === track.id || buildFingerprintString(currentTrackRef.current) === fp)) {
+          playbackForwardStackRef.current = [];
+          if (remaining.length) void playIndex(remaining, 0, { historyMode: 'skip' });
+          else { setQueue([]); setIsPlaying(false); }
+        } else {
+          const index = remaining.findIndex(t => t.id === currentTrackRef.current?.id);
+          queueRef.current = remaining; setQueue(remaining);
+          currentIndexRef.current = index; setCurrentIndex(index);
+        }
+      }
+      showToast(`Убрано из вашей волны: ${track.title}`);
+    },
+    [waveModeActive, playIndex, showToast]
+  );
+
+  // Two-way Like toggle synced to SoundCloud (with complete rollback on error)
+  const handleToggleLike = useCallback(
+    async (track: ScTrack) => {
+      const shouldLike = !likedSetRef.current.has(track.id);
+      const delta = shouldLike ? 1 : -1;
+
+      const bumpCount = (t: ScTrack, d: number) =>
+        t.id === track.id
+          ? { ...t, likes_count: Math.max(0, (t.likes_count || 0) + d) }
+          : t;
+
+      let addedLikeToList = false;
+      let removedLikeEntry: ScLikedTrackEntry | null = null;
+
+      setAuthState((prev) => {
+        const next = new Set(prev.likedTrackIds);
+        if (shouldLike) next.add(track.id);
+        else next.delete(track.id);
+        return { ...prev, likedTrackIds: Array.from(next) };
+      });
+
+      setFeedItems((prev) =>
+        prev.map((s) => (s.track ? { ...s, track: bumpCount(s.track, delta) } : s))
+      );
+      setQueue((prev) => prev.map((t) => bumpCount(t, delta)));
+      setProfileData((prev) =>
+        prev
+          ? {
+              ...prev,
+              tracks: {
+                ...prev.tracks,
+                items: prev.tracks.items.map((t) => bumpCount(t, delta)),
+              },
+              likes: {
+                ...prev.likes,
+                items: prev.likes.items.map((l) => ({ ...l, track: bumpCount(l.track, delta) })),
+              },
+            }
+          : prev
+      );
+
+      setLikesItems((prev) => {
+        if (shouldLike) {
+          if (prev.some((i) => i.track.id === track.id)) return prev;
+          addedLikeToList = true;
+          return [
+            { created_at: new Date().toISOString(), kind: 'like', track: bumpCount(track, delta) },
+            ...prev,
+          ];
+        }
+        removedLikeEntry = prev.find((i) => i.track.id === track.id) || null;
+        return prev.filter((i) => i.track.id !== track.id);
+      });
+
+      try {
+        const res = await dataBridgeRef.current.toggleLikeTrack(track.id, shouldLike);
+        setAuthState((prev) => ({ ...prev, likedTrackIds: res.likedTrackIds }));
+        scheduleSilentSync(['likes', 'profile']);
+        showToast(
+          shouldLike
+            ? `Добавлен в лайки: «${track.title}»`
+            : `Убран из лайков: «${track.title}»`
+        );
+      } catch (err) {
+        // Roll back ALL optimistic state so UI stays consistent with SoundCloud
+        setAuthState((prev) => {
+          const next = new Set(prev.likedTrackIds);
+          if (shouldLike) next.delete(track.id);
+          else next.add(track.id);
+          return { ...prev, likedTrackIds: Array.from(next) };
+        });
+        setFeedItems((prev) =>
+          prev.map((s) => (s.track ? { ...s, track: bumpCount(s.track, -delta) } : s))
+        );
+        setQueue((prev) => prev.map((t) => bumpCount(t, -delta)));
+        setProfileData((prev) =>
+          prev
+            ? {
+                ...prev,
+                tracks: {
+                  ...prev.tracks,
+                  items: prev.tracks.items.map((t) => bumpCount(t, -delta)),
+                },
+                likes: {
+                  ...prev.likes,
+                  items: prev.likes.items.map((l) => ({
+                    ...l,
+                    track: bumpCount(l.track, -delta),
+                  })),
+                },
+              }
+            : prev
+        );
+        setLikesItems((prev) => {
+          if (shouldLike) {
+            return addedLikeToList ? prev.filter((i) => i.track.id !== track.id) : prev;
+          }
+          if (removedLikeEntry && !prev.some((i) => i.track.id === track.id)) {
+            return [removedLikeEntry, ...prev];
+          }
+          return prev;
+        });
+
+        showToast(
+          err instanceof Error ? err.message : 'Не удалось синхронизировать лайк',
+          'error'
+        );
+      }
+    },
+    [showToast, scheduleSilentSync]
+  );
+
+  likeCurrentRef.current = handleToggleLike;
+  volumeAdjustRef.current = handleVolumeChange;
+
+  // Two-way Repost toggle synced to SoundCloud (with complete rollback on error)
+  const handleToggleRepost = useCallback(
+    async (track: ScTrack) => {
+      const shouldRepost = !repostedSetRef.current.has(track.id);
+      const delta = shouldRepost ? 1 : -1;
+
+      const bumpCount = (t: ScTrack, d: number) =>
+        t.id === track.id
+          ? { ...t, reposts_count: Math.max(0, (t.reposts_count || 0) + d) }
+          : t;
+
+      setAuthState((prev) => {
+        const next = new Set(prev.repostedTrackIds);
+        if (shouldRepost) next.add(track.id);
+        else next.delete(track.id);
+        return { ...prev, repostedTrackIds: Array.from(next) };
+      });
+
+      setFeedItems((prev) =>
+        prev.map((s) => (s.track ? { ...s, track: bumpCount(s.track, delta) } : s))
+      );
+      setLikesItems((prev) => prev.map((l) => ({ ...l, track: bumpCount(l.track, delta) })));
+      setQueue((prev) => prev.map((t) => bumpCount(t, delta)));
+
+      try {
+        const res = await dataBridgeRef.current.toggleRepostTrack(track.id, shouldRepost);
+        setAuthState((prev) => ({ ...prev, repostedTrackIds: res.repostedTrackIds }));
+        scheduleSilentSync(['stream', 'profile']);
+        showToast(
+          shouldRepost
+            ? `Репост отправлен на SoundCloud: ${track.title}`
+            : `Репост удалён: ${track.title}`
+        );
+      } catch (err) {
+        setAuthState((prev) => {
+          const next = new Set(prev.repostedTrackIds);
+          if (shouldRepost) next.delete(track.id);
+          else next.add(track.id);
+          return { ...prev, repostedTrackIds: Array.from(next) };
+        });
+        setFeedItems((prev) =>
+          prev.map((s) => (s.track ? { ...s, track: bumpCount(s.track, -delta) } : s))
+        );
+        setLikesItems((prev) => prev.map((l) => ({ ...l, track: bumpCount(l.track, -delta) })));
+        setQueue((prev) => prev.map((t) => bumpCount(t, -delta)));
+        showToast(err instanceof Error ? err.message : 'Не удалось выполнить репост', 'error');
+      }
+    },
+    [showToast, scheduleSilentSync]
+  );
+
+  // Two-way Follow toggle synced to SoundCloud
+  const handleToggleFollow = async (targetUserId: number, follow: boolean) => {
+    setFollowBusy(true);
+    setAuthState((prev) => {
+      const next = new Set(prev.followingUserIds);
+      if (follow) next.add(targetUserId);
+      else next.delete(targetUserId);
+      return { ...prev, followingUserIds: Array.from(next) };
+    });
+
+    if (profileData?.user.id === targetUserId) {
+      setProfileData((prev) =>
+        prev
+          ? {
+              ...prev,
+              user: {
+                ...prev.user,
+                followers_count: Math.max(0, prev.user.followers_count + (follow ? 1 : -1)),
+              },
+            }
+          : prev
+      );
+    }
+
+    try {
+      const res = await dataBridge.toggleFollowUser(targetUserId, follow);
+      setAuthState((prev) => ({ ...prev, followingUserIds: res.followingUserIds }));
+      scheduleSilentSync(['stream', 'profile']);
+      showToast(follow ? 'Подписка сохранена на SoundCloud' : 'Вы отписались от пользователя');
+    } catch (err) {
+      setAuthState((prev) => {
+        const next = new Set(prev.followingUserIds);
+        if (follow) next.delete(targetUserId);
+        else next.add(targetUserId);
+        return { ...prev, followingUserIds: Array.from(next) };
+      });
+      showToast(err instanceof Error ? err.message : 'Ошибка подписки', 'error');
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  // Two-way Playlist sync
+  const updatePlaylistInState = (updated: ScPlaylist) => {
+    setPlaylists((prev) => {
+      const exists = prev.some((p) => String(p.id) === String(updated.id));
+      return exists
+        ? prev.map((p) => (String(p.id) === String(updated.id) ? updated : p))
+        : [updated, ...prev];
+    });
+    if (selectedPlaylist && String(selectedPlaylist.id) === String(updated.id)) {
+      setSelectedPlaylist(updated);
+    }
+  };
+
+  const handleAddTrackToPlaylist = async (playlistId: number, trackId: number) => {
+    const updated = await dataBridge.addTrackToPlaylist(playlistId, trackId);
+    updatePlaylistInState(updated);
+    scheduleSilentSync(['playlists']);
+    showToast(`Добавлено в плейлист «${updated.title}» на SoundCloud`);
+  };
+
+  const handleRemoveTrackFromPlaylist = async (playlistId: number, trackId: number) => {
+    const updated = await dataBridge.removeTrackFromPlaylist(playlistId, trackId);
+    updatePlaylistInState(updated);
+    scheduleSilentSync(['playlists']);
+    showToast(`Удалено из плейлиста «${updated.title}»`);
+  };
+
+  const handleCreatePlaylist = async (
+    title: string,
+    isPublic: boolean,
+    initialTrackId?: number
+  ) => {
+    const created = await dataBridge.createPlaylist(title, isPublic, initialTrackId);
+    updatePlaylistInState(created);
+    scheduleSilentSync(['playlists']);
+    showToast(`Плейлист «${created.title}» создан на SoundCloud`);
+  };
+
+  const openPlaylistPicker = useCallback((track: ScTrack | null) => {
+    setPlaylistPickerTrack(track);
+    setPlaylistPickerOpen(true);
+  }, []);
+
+  const handleAddToQueue = useCallback(
+    (track: ScTrack) => {
+      setQueue((prev) => {
+        if (prev.length === 0) {
+          void playIndex([track], 0, { historyMode: 'push' });
+          return [track];
+        }
+        return [...prev, track];
+      });
+      showToast(`Добавлено в очередь: ${track.title}`);
+    },
+    [playIndex, showToast]
+  );
+
+  const [discordStatus, setDiscordStatus] = useState('Выключено');
+  const discordPlayback = useRef({ currentTrack, isPlaying, currentMs, durationMs });
+  discordPlayback.current = { currentTrack, isPlaying, currentMs, durationMs };
+  useEffect(() => {
+    let cancelled = false;
+    const update = () => {
+      const { currentTrack: track, isPlaying: playing, currentMs: position, durationMs: duration } = discordPlayback.current;
+      void realBridge.updateDiscordPresence(track ? { title: track.title, artist: track.user?.username || '', playing, position: position / 1000, duration: duration / 1000, url: track.permalink_url } : null)
+        .then((status) => { if (!cancelled) setDiscordStatus(status); }).catch(() => { if (!cancelled) setDiscordStatus('Discord недоступен'); });
+    };
+    update(); const timer = setInterval(update, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
+
+  const eqSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingEqSettings = useRef<AppSettings | null>(null);
+  useEffect(() => () => {
+    if (eqSaveTimer.current) clearTimeout(eqSaveTimer.current);
+    if (pendingEqSettings.current) void realBridge.saveSettings(pendingEqSettings.current);
+  }, [realBridge]);
+
+  const handleEqualizerChange = useCallback(
+    (nextEq: EqualizerSettings, persist = false) => {
+      const normalized: EqualizerSettings = {
+        enabled: Boolean(nextEq.enabled),
+        presetId: nextEq.presetId || 'flat',
+        bands: clampEqualizerBands(nextEq.bands),
+      };
+      setEqualizer(normalized);
+      audioRef.current?.setEqualizer(normalized);
+      if (persist && settings) {
+        const updatedSettings = { ...settings, equalizer: normalized };
+        setSettings(updatedSettings);
+        pendingEqSettings.current = updatedSettings;
+        if (eqSaveTimer.current) clearTimeout(eqSaveTimer.current);
+        eqSaveTimer.current = setTimeout(() => {
+          pendingEqSettings.current = null;
+          void realBridge.saveSettings(updatedSettings).catch(() => showToast('Не удалось сохранить эквалайзер', 'error'));
+        }, 300);
+      }
+    },
+    [settings, realBridge, showToast]
+  );
+
+  const handleSearchSubmit = async () => {
+    const q = searchQuery.trim();
+    navigateTo({ type: 'search' });
+    if (!q) return;
+    setLoadingView(true);
+    try {
+      const res = await dataBridge.searchAll(q);
+      setSearchResults(res);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка поиска', 'error');
+    } finally {
+      setLoadingView(false);
+    }
+  };
+
+  const handleSaveSettings = async (next: AppSettings) => {
+    const saved = await realBridge.saveSettings(next);
+    setSettings(saved);
+    const status = await realBridge.getConnectionStatus();
+    setConnectionStatus(status);
+    showToast('Настройки сохранены и применены');
+  };
+
+  // Infinite scroll pagination loaders with concurrency guard
+  const runPagedLoad = async (fn: () => Promise<void>) => {
+    if (loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      await fn();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось догрузить данные', 'error');
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  };
+
+  const loadMoreLikes = () =>
+    runPagedLoad(async () => {
+      if (!likesCursor) return;
+      const res = await dataBridge.getTrackLikes(likesCursor);
+      setLikesItems((prev) => {
+        const seen = new Set(prev.map((i) => i.track.id));
+        const added = res.items.filter((i) => !seen.has(i.track.id));
+        return [...prev, ...added];
+      });
+      setLikesCursor(res.nextHref);
+    });
+
+  const loadMoreFeed = () =>
+    runPagedLoad(async () => {
+      if (!feedCursor) return;
+      const res = await dataBridge.getStreamFeed(feedCursor);
+      setFeedItems((prev) => [...prev, ...res.items]);
+      setFeedCursor(res.nextHref);
+    });
+
+  const loadMoreHistory = () =>
+    runPagedLoad(async () => {
+      if (!historyCursor) return;
+      const res = await dataBridge.getPlayHistory(historyCursor);
+      setHistoryItems((prev) => [...prev, ...res.items]);
+      setHistoryCursor(res.nextHref);
+    });
+
+  const loadMoreNotifications = () =>
+    runPagedLoad(async () => {
+      if (!notificationsCursor) return;
+      const res = await dataBridge.getNotifications(notificationsCursor, notificationFilter);
+      setNotificationsItems((prev) => [...prev, ...res.items]);
+      setNotificationsCursor(res.nextHref);
+    });
+
+  const loadMoreProfileTracks = () =>
+    runPagedLoad(async () => {
+      if (!profileData?.tracks.nextHref) return;
+      const res = await dataBridge.getUserTracks(profileData.user.id, profileData.tracks.nextHref);
+      setProfileData((prev) =>
+        prev
+          ? {
+              ...prev,
+              tracks: { items: [...prev.tracks.items, ...res.items], nextHref: res.nextHref },
+            }
+          : prev
+      );
+    });
+
+  const loadMoreProfileLikes = () =>
+    runPagedLoad(async () => {
+      if (!profileData?.likes.nextHref) return;
+      const res = await dataBridge.getUserLikes(profileData.user.id, profileData.likes.nextHref);
+      setProfileData((prev) =>
+        prev
+          ? {
+              ...prev,
+              likes: { items: [...prev.likes.items, ...res.items], nextHref: res.nextHref },
+            }
+          : prev
+      );
+    });
+
+  const loadMoreProfileReposts = () =>
+    runPagedLoad(async () => {
+      if (!profileData?.reposts.nextHref) return;
+      const res = await dataBridge.getUserReposts(
+        profileData.user.id,
+        profileData.reposts.nextHref
+      );
+      setProfileData((prev) =>
+        prev
+          ? {
+              ...prev,
+              reposts: { items: [...prev.reposts.items, ...res.items], nextHref: res.nextHref },
+            }
+          : prev
+      );
+    });
+
+  const filteredLikes = useMemo(() => {
+    const q = likesFilter.trim();
+    if (!q) return likesItems;
+    return likesItems.filter(
+      (item) =>
+        matchesBilingualQuery(item.track.title, q) ||
+        matchesBilingualQuery(item.track.user?.username || '', q) ||
+        matchesBilingualQuery(item.track.genre || '', q)
+    );
+  }, [likesItems, likesFilter]);
+
+  const groupedHistory = useMemo(() => {
+    const groups = new Map<string, ScPlayHistoryEntry[]>();
+    for (const item of historyItems) {
+      const label = getHistoryGroupLabel(item.played_at);
+      const list = groups.get(label) || [];
+      list.push(item);
+      groups.set(label, list);
+    }
+    return Array.from(groups.entries()).map(([groupName, entries]) => ({
+      groupName,
+      rows: entries.map((entry) => ({
+        track: entry.track,
+        subtitleRight: formatHistoryDate(entry.played_at),
+      })),
+    }));
+  }, [historyItems]);
+
+  const feedRows = useMemo(
+    () =>
+      feedItems
+        .filter((item) => Boolean(item.track))
+        .map((item) => ({
+          track: item.track!,
+          badgeText:
+            item.type === 'track-repost' && item.user?.username
+              ? `Репост · ${item.user.username}`
+              : undefined,
+        })),
+    [feedItems]
+  );
+
+  const relatedRows = useMemo(
+    () =>
+      (recommendations?.relatedTracks || []).map((t) => ({
+        track: t,
+      })),
+    [recommendations?.relatedTracks]
+  );
+
+  const trendingRows = useMemo(
+    () => (recommendations?.trendingTracks || []).map((t) => ({ track: t })),
+    [recommendations?.trendingTracks]
+  );
+
+  const tasteTrackRows = useMemo(() => {
+    if (relatedRows.length > 0) return relatedRows;
+    return (recommendations?.trendingTracks || []).slice(0, 8).map((t) => ({
+      track: t,
+    }));
+  }, [relatedRows, recommendations?.trendingTracks]);
+
+  const filteredLikesRows = useMemo(
+    () => filteredLikes.map((item) => ({ track: item.track })),
+    [filteredLikes]
+  );
+
+  const playlistRows = useMemo(
+    () => (selectedPlaylist?.tracks || []).map((t) => ({ track: t })),
+    [selectedPlaylist?.tracks]
+  );
+
+  const searchTrackRows = useMemo(
+    () => searchResults.tracks.map((t) => ({ track: t })),
+    [searchResults.tracks]
+  );
+
+  const handleToggleLikeSync = useCallback(
+    (track: ScTrack) => {
+      void handleToggleLike(track);
+    },
+    [handleToggleLike]
+  );
+
+  const handleToggleRepostSync = useCallback(
+    (track: ScTrack) => {
+      void handleToggleRepost(track);
+    },
+    [handleToggleRepost]
+  );
+
+  const displayLikesCount = Math.max(likesItems.length, likedSet.size);
+  const isOwnSelectedPlaylist = Boolean(
+    selectedPlaylist &&
+      authState.user &&
+      selectedPlaylist.user?.id === authState.user.id &&
+      Number.isFinite(Number(selectedPlaylist.id))
+  );
+
+  if (miniPlayer) {
+    return (
+      <MiniPlayerView
+        track={currentTrack}
+        isPlaying={isPlaying}
+        isLoading={isLoadingStream}
+        isLiked={currentTrack ? likedSet.has(currentTrack.id) : false}
+        shuffle={shuffle}
+        currentTime={currentMs / 1000}
+        duration={durationMs / 1000}
+        volume={volume}
+        isMuted={volume === 0}
+        accentColor={effectiveAccent}
+        coverPalette={coverPalette}
+        alwaysOnTop={alwaysOnTop}
+        lyricsData={
+          currentTrack && lyricsTrack?.id === currentTrack.id
+            ? lyricsData
+            : currentTrack
+              ? lyricsCacheRef.current.get(currentTrack.id) || null
+              : null
+        }
+        lyricsLoading={lyricsLoading}
+        onRequestLyrics={() => currentTrack && void fetchLyricsForTrack(currentTrack)}
+        onToggleAlwaysOnTop={() => void handleToggleAlwaysOnTop()}
+        onExitMiniPlayer={() => void handleExitMiniPlayer()}
+        onTogglePlayPause={handleTogglePlay}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onToggleShuffle={() => setShuffle((s) => !s)}
+        onToggleLike={() => currentTrack && void handleToggleLike(currentTrack)}
+        onSeek={(sec) => {
+          const ms = sec * 1000;
+          audioRef.current?.seek(ms);
+          setCurrentMs(ms);
+        }}
+        onVolumeChange={handleVolumeChange}
+        onToggleMute={() => handleVolumeChange(volume > 0 ? 0 : 0.85)}
+        onWindowControl={(action) => void realBridge.windowControl(action)}
+        onGetWindowBounds={() => realBridge.getWindowBounds()}
+        onResizeMiniWindow={(bounds) => realBridge.resizeMiniWindow(bounds)}
+        isElectron={realBridge.isElectron}
+      />
+    );
+  }
+
+  return (
+    <div
+      style={{ backgroundColor: 'var(--bg-base)' }}
+      className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative"
+    >
+      {!authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
+        <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
+          <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
+          <button className="mt-3 rounded-lg bg-white/10 px-3 py-2" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
+        </div>
+      )}
+      {/* Dynamic Ambient Afterglow Background */}
+      <div
+        className="pointer-events-none absolute -top-36 left-1/4 w-[680px] h-[420px] rounded-full transition-all duration-700"
+        style={{
+          opacity: ambientGlowOpacity,
+          background: `radial-gradient(ellipse at center, ${ambientGlowColor}55 0%, ${ambientGlowColor}15 45%, transparent 72%)`,
+        }}
+      />
+
+      {/* Custom Title Bar */}
+      <TitleBar
+        isElectron={realBridge.isElectron}
+        isMaximized={isMaximized}
+        searchQuery={searchQuery}
+        onLogout={() => { void realBridge.logout().then((next) => { setAuthState(next); setAuthModalOpen(true); }).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось выйти', 'error')); }}
+        onSearchSuggest={dataBridge.getSearchSuggestions}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={() => { setNowPlayingOpen(false); void handleSearchSubmit(); }}
+        searchInputRef={searchInputRef}
+        authState={authState}
+        isSyncing={loadingView}
+        canGoBack={navHistory.index > 0}
+        canGoForward={navHistory.index < navHistory.entries.length - 1}
+        onGoBack={() => handleNavStep('back')}
+        onGoForward={() => handleNavStep('forward')}
+        notifications={notificationsItems}
+        unreadNotificationsCount={unreadNotificationsCount}
+        seenNotificationIds={seenNotificationIds}
+        notificationsLoading={notificationsLoading}
+        onRefreshNotifications={() => void refreshNotificationsOnly()}
+        onMarkNotificationsRead={() => markAllNotificationsRead()}
+        onOpenAllNotifications={() => navigateTo({ type: 'notifications' })}
+        onOpenMessages={() => navigateTo({ type: 'messages' })}
+        unreadMessagesCount={unreadMessagesCount}
+        messagesActive={activeNav.type === 'messages'}
+        onPlayNotificationTrack={(track) => { setNowPlayingOpen(false); handlePlayTrackFromList(track, [track]); }}
+        onOpenNotificationArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+        onOpenNotificationPlaylist={(pl) => { setNowPlayingOpen(false); navigateTo({ type: 'playlist', playlistKey: pl.id }); }}
+        onOpenProfileOrAuth={openMyProfileOrAuth}
+        onWindowControl={(action) => void realBridge.windowControl(action)}
+        floatingSidebar={uiCustomization.floatingSidebar}
+        floatingSidebarOpen={floatingSidebarOpen}
+        onToggleFloatingSidebarOpen={() => setFloatingSidebarOpen((v) => !v)}
+        onNavigateHome={() => navigateTo({ type: 'wave' })}
+        onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
+        connectionStatus={connectionStatus}
+        proxyEnabled={proxyWidgetEnabled}
+        proxySwitching={proxySwitching}
+        onToggleProxy={(enabled) => void handleToggleProxyWidget(enabled)}
+        onOpenNetworkSettings={() => {
+          setSettingsTab('network');
+          navigateTo({ type: 'settings' });
+        }}
+        accentColor={effectiveAccent}
+      />
+
+      {/* Main Workspace */}
+      <div className="flex-1 min-h-0 flex relative z-10">
+        <Sidebar
+          onDropTrack={(track, playlistId) => {
+            if (playlistId !== undefined) {
+              void handleAddTrackToPlaylist(playlistId, track.id).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось добавить трек', 'error'));
+            } else if (!likedSet.has(track.id)) {
+              void handleToggleLike(track);
+            }
+          }}
+          activeNav={activeNav}
+          onSelectNav={navigateTo}
+          onOpenMyProfile={openMyProfileOrAuth}
+          isWavePlaying={waveModeActive && isPlaying}
+          likesCount={displayLikesCount}
+          unreadMessagesCount={unreadMessagesCount}
+          unreadNotificationsCount={unreadNotificationsCount}
+          myUserId={canLoadAccountData ? authState.user?.id : null}
+          playlists={playlists}
+          onCreatePlaylist={() => openPlaylistPicker(null)}
+          onOpenCustomization={() => setCustomizationOpen(true)}
+          onOpenEqualizer={() => setEqualizerOpen(true)}
+          onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
+          onQuitApp={() => void realBridge.windowControl('quit')}
+          isElectron={realBridge.isElectron}
+          floating={uiCustomization.floatingSidebar}
+          floatingOpen={floatingSidebarOpen}
+          onToggleFloatingMode={() => {
+            const nextFloating = !uiCustomization.floatingSidebar;
+            handleUiCustomizationChange({
+              ...uiCustomization,
+              floatingSidebar: nextFloating,
+            });
+            setFloatingSidebarOpen(false);
+          }}
+          onCloseFloating={() => setFloatingSidebarOpen(false)}
+          accentColor={effectiveAccent}
+        />
+
+        {/* Scrollable Content */}
+        <main ref={mainScrollRef} className="@container flex-1 min-w-0 overflow-y-auto px-6 py-5">
+          {activeNav.type === 'settings' && settings ? (
+            <div className="max-w-5xl mx-auto pb-8">
+              <SettingsView
+                  onUiCustomizationChange={handleUiCustomizationChange}
+                  discordStatus={discordStatus}
+                settings={settings}
+                connectionStatus={connectionStatus}
+                authState={authState}
+                initialTab={settingsTab}
+                onSaveAndApply={handleSaveSettings}
+                onRunDiagnostics={() => realBridge.runDiagnostics()}
+                onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+                onOpenAuthModal={() => setAuthModalOpen(true)}
+                onOpenMyProfile={openMyProfileOrAuth}
+                onOpenEqualizer={() => setEqualizerOpen(true)}
+                onOpenCustomization={() => setCustomizationOpen(true)}
+              />
+            </div>
+          ) : !canLoadAccountData ? (
+            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[#101018]/90 backdrop-blur-xl shadow-2xl space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
+                <Sparkles className="w-3.5 h-3.5" />
+                WaveCloud для Windows
+              </div>
+
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                  Ваш SoundCloud — с двусторонней синхронизацией и прокси для РФ
+                </h1>
+                <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
+                  Лайки, репосты, плейлисты и подписки синхронизируются с сайтом SoundCloud в обе стороны. Прокси работает только внутри плеера.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigateTo({ type: 'settings' })}
+                  className="p-4 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-left transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Shield className="w-4 h-4 text-emerald-400" />
+                    1. Настроить сеть / URL подписки
+                  </div>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Поддержка подписок <code className="text-zinc-300">https://...</code>, ссылок{' '}
+                    <code className="text-zinc-300">vless://</code>, <code className="text-zinc-300">ss://</code> и SOCKS5.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="p-4 rounded-2xl border wc-accent-border wc-accent-soft-bg hover:brightness-110 text-left transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <UserPlus className="w-4 h-4 wc-accent-light" />
+                    2. Войти в SoundCloud
+                  </div>
+                  <p className="text-xs text-zinc-300 mt-1">
+                    Окно авторизации или вход через cookie <code className="text-white">oauth_token</code>.
+                  </p>
+                </button>
+              </div>
+
+              <div className="pt-2 flex items-center justify-between border-t border-white/[0.07]">
+                <span className="text-xs text-zinc-500">Хотите сначала посмотреть интерфейс?</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void realBridge.enterDemoMode(true).then((st) => {
+                      setAuthState(st);
+                    })
+                  }
+                  className="h-9 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white cursor-pointer"
+                >
+                  Запустить Демо-режим
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-5xl mx-auto space-y-6 pb-8">
+              {authState.isDemoMode && !authState.isAuthenticated && (
+                <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-zinc-200 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 wc-accent-light shrink-0" />
+                    <span>
+                      Активен <b>Демо-режим</b>.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="h-7 px-3 rounded-lg wc-accent-btn hover:brightness-110 text-[11px] font-semibold text-white cursor-pointer"
+                  >
+                    Подключить свой SoundCloud
+                  </button>
+                </div>
+              )}
+
+              {/* VIEW: MY WAVE */}
+              {activeNav.type === 'wave' && (
+                <MyWaveView
+                  waveSettings={waveSettings}
+                  waveTracks={waveTracks}
+                  loading={waveLoading}
+                  loadingMore={waveLoadingMore}
+                  isWavePlaying={waveModeActive && isPlaying}
+                  isWaveMode={waveModeActive}
+                  currentTrack={currentTrack}
+                  isPlaying={isPlaying}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  density={uiCustomization.density}
+                  accentColor={effectiveAccent}
+                  onChangeSettings={handleWaveSettingsChange}
+                  onStartOrToggleWave={handleStartOrToggleWave}
+                  onRefreshWave={() => void loadMyWave(waveSettings, false, { startPlaying: true })}
+                  onLoadMoreWave={() => void loadMyWave(waveSettings, true)}
+                  onNextWaveTrack={handleNextWaveTrack}
+                  onDislikeWaveTrack={handleDislikeWaveTrack}
+                  onPlayTrack={handlePlayWaveFromList}
+                  onTogglePlayPause={handleTogglePlay}
+                  onToggleLike={handleToggleLikeSync}
+                  onToggleRepost={handleToggleRepostSync}
+                  onAddToPlaylist={openPlaylistPicker}
+                  onAddToQueue={handleAddToQueue}
+                  onOpenArtist={openArtistProfile}
+                  onOpenLyrics={openLyricsForTrack}
+                />
+              )}
+
+              {/* VIEW: FEED */}
+              {activeNav.type === 'feed' && (
+                <>
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <h1 className="text-2xl font-bold text-white">Лента</h1>
+                    </div>
+                  </div>
+
+                  {/* Quick Stats Cards */}
+                  <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo({ type: 'likes' })}
+                      style={{
+                        background: `linear-gradient(135deg, ${effectiveAccent}2e 0%, ${effectiveAccent}0a 60%, transparent 100%)`,
+                        borderColor: `${effectiveAccent}44`,
+                      }}
+                      className="p-4 rounded-2xl border text-left hover:brightness-110 transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-zinc-300">
+                        <span>Лайкнутые треки</span>
+                        <Heart className="w-4 h-4" style={{ color: effectiveAccent, fill: effectiveAccent }} />
+                      </div>
+                      <div className="text-2xl font-bold text-white mt-1 tabular-nums">
+                        {displayLikesCount}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigateTo({ type: 'wave' })}
+                      className="p-4 rounded-2xl bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent border wc-row-border text-left hover:border-violet-500/45 transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-zinc-300">
+                        <span className="text-xl font-bold">Моя волна</span>
+                        <Sparkles className="w-4 h-4 text-violet-400" />
+                      </div>
+
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigateTo({ type: 'history' })}
+                      className="p-4 rounded-2xl bg-white/[0.03] border wc-row-border text-left hover:bg-white/[0.06] transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-zinc-300">
+                        <span>История прослушивания</span>
+                        <Clock className="w-4 h-4 text-sky-400" />
+                      </div>
+                      <div className="text-sm font-semibold text-white mt-2 truncate">
+                        {historyItems[0]?.track ? `${historyItems[0].track.user?.username || 'Неизвестный артист'} — ${historyItems[0].track.title}` : 'Пока пусто'}
+                      </div>
+                    </button>
+                  </div>
+
+                  <TrackList
+                    rows={feedRows}
+                    currentTrackId={currentTrack?.id}
+                    isPlaying={isPlaying}
+                    likedSet={likedSet}
+                    repostedSet={repostedSet}
+                    density={uiCustomization.density}
+                    accentColor={effectiveAccent}
+                    onPlayTrack={handlePlayTrackFromList}
+                    onTogglePlayPause={handleTogglePlay}
+                    onToggleLike={handleToggleLikeSync}
+                    onToggleRepost={handleToggleRepostSync}
+                    onAddToPlaylist={openPlaylistPicker}
+                    onAddToQueue={handleAddToQueue}
+                    onOpenArtist={openArtistProfile}
+                    onOpenLyrics={openLyricsForTrack}
+                    emptyTitle="Лента подписок пуста"
+                    emptySubtitle="Подпишитесь на артистов в SoundCloud, чтобы видеть новые релизы и репосты."
+                  />
+
+                  <InfiniteScrollSentinel
+                    hasMore={Boolean(feedCursor)}
+                    loading={loadingMore}
+                    onLoadMore={() => void loadMoreFeed()}
+                  />
+                </>
+              )}
+
+              {/* VIEW: RECOMMENDATIONS / DISCOVER */}
+              {activeNav.type === 'discover' && (
+                <>
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <h1 className="text-2xl font-bold text-white">Лента рекомендаций</h1>
+                    </div>
+                  </div>
+
+                  {/* 1. User-taste tracks FIRST */}
+                  {tasteTrackRows.length > 0 && (
+                    <section className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-sm font-semibold text-white">
+                            Треки на мой вкус
+                          </h2>
+                          {recommendations?.relatedSeedTrack && (
+                            <p className="text-xs text-zinc-400">
+                              На основе трека:{' '}
+                              <span className="text-zinc-200">
+                                {recommendations.relatedSeedTrack.title}
+                              </span>
+                            </p>
+                          )}
+                        </div>
+                        {seedCandidates.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setSeedIndex((i) => i + 1)}
+                            className="h-7 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Shuffle className="w-3 h-3" style={{ color: effectiveAccent }} />
+                            Сменить основу
+                          </button>
+                        )}
+                      </div>
+
+                      <TrackList
+                        rows={tasteTrackRows}
+                        currentTrackId={currentTrack?.id}
+                        isPlaying={isPlaying}
+                        likedSet={likedSet}
+                        repostedSet={repostedSet}
+                        density={uiCustomization.density}
+                        accentColor={effectiveAccent}
+                        onPlayTrack={handlePlayTrackFromList}
+                        onTogglePlayPause={handleTogglePlay}
+                        onToggleLike={handleToggleLikeSync}
+                        onToggleRepost={handleToggleRepostSync}
+                        onAddToPlaylist={openPlaylistPicker}
+                        onAddToQueue={handleAddToQueue}
+                        onOpenArtist={openArtistProfile}
+                        onOpenLyrics={openLyricsForTrack}
+                      />
+                    </section>
+                  )}
+
+                  {/* 2. Mixes & Curated Selections SECOND */}
+                  {recommendations?.selections && recommendations.selections.length > 0 && (
+                    <div className="space-y-5">
+                      {recommendations.selections.slice(0, 3).map((section) => (
+                        <section key={section.id} className="space-y-2.5">
+                          <div>
+                            <h2 className="text-sm font-semibold text-white">{section.title}</h2>
+                            {section.description && (
+                              <p className="text-xs text-zinc-400">{section.description}</p>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                            {section.items.slice(0, 8).map((card) => {
+                              const art = getHighResArtwork(card.artwork_url);
+                              return (
+                                <button
+                                  key={card.key}
+                                  type="button"
+                                  onClick={() =>
+                                    navigateTo({ type: 'playlist', playlistKey: card.key })
+                                  }
+                                  className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                                >
+                                  <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
+                                    {art ? (
+                                      <img
+                                        src={art}
+                                        alt=""
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full flex items-center justify-center">
+                                        <ListMusic className="w-8 h-8 text-zinc-600" />
+                                      </div>
+                                    )}
+                                    <div
+                                      style={{ backgroundColor: effectiveAccent }}
+                                      className="absolute right-2 bottom-2 w-9 h-9 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition shadow-lg"
+                                    >
+                                      <Play className="w-4 h-4 fill-white ml-0.5" />
+                                    </div>
+                                  </div>
+                                  <div className="text-xs font-semibold text-white truncate">
+                                    {card.title}
+                                  </div>
+                                  <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                    {card.subtitle || 'Микс'}
+                                    {card.track_count ? ` · ${card.track_count} треков` : ''}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* 3. Albums THIRD */}
+                  {recommendations?.albums && recommendations.albums.length > 0 && (
+                    <section className="space-y-2.5">
+                      <div className="flex items-center gap-2">
+                        <Disc3 className="w-4 h-4" style={{ color: effectiveAccent }} />
+                        <h2 className="text-sm font-semibold text-white">Альбомы для вас</h2>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                        {recommendations.albums.slice(0, 8).map((card, idx) => {
+                          const art = getHighResArtwork(card.artwork_url);
+                          return (
+                            <button
+                              key={`${card.key}-${idx}`}
+                              type="button"
+                              onClick={() =>
+                                navigateTo({ type: 'playlist', playlistKey: card.key })
+                              }
+                              className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                            >
+                              <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
+                                {art ? (
+                                  <img
+                                    src={art}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center">
+                                    <Disc3 className="w-8 h-8 text-zinc-600" />
+                                  </div>
+                                )}
+                                <div
+                                  style={{ backgroundColor: effectiveAccent }}
+                                  className="absolute right-2 bottom-2 w-9 h-9 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition shadow-lg"
+                                >
+                                  <Play className="w-4 h-4 fill-white ml-0.5" />
+                                </div>
+                              </div>
+                              <div className="text-xs font-semibold text-white truncate">
+                                {card.title}
+                              </div>
+                              <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                {card.subtitle || 'Альбом'}
+                                {card.track_count ? ` · ${card.track_count} треков` : ''}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* 4. Trending Charts by Genre */}
+                  <section className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-sm font-semibold text-white">В тренде на SoundCloud</h2>
+                      <div className="flex flex-wrap gap-1.5">
+                        {RECOMMEND_GENRES.map((g) => {
+                          const active = recommendGenre === g.id;
+                          return (
+                            <button
+                              key={g.id}
+                              type="button"
+                              onClick={() => setRecommendGenre(g.id)}
+                              style={
+                                active
+                                  ? { backgroundColor: effectiveAccent, borderColor: effectiveAccent }
+                                  : undefined
+                              }
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer ${
+                                active
+                                  ? 'text-white'
+                                  : 'bg-white/[0.04] wc-row-border text-zinc-300 hover:bg-white/[0.1]'
+                              }`}
+                            >
+                              {g.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <TrackList
+                      rows={trendingRows}
+                      currentTrackId={currentTrack?.id}
+                      isPlaying={isPlaying}
+                      likedSet={likedSet}
+                      repostedSet={repostedSet}
+                      density={uiCustomization.density}
+                      accentColor={effectiveAccent}
+                      onPlayTrack={handlePlayTrackFromList}
+                      onTogglePlayPause={handleTogglePlay}
+                      onToggleLike={handleToggleLikeSync}
+                      onToggleRepost={handleToggleRepostSync}
+                      onAddToPlaylist={openPlaylistPicker}
+                      onAddToQueue={handleAddToQueue}
+                      onOpenArtist={openArtistProfile}
+                      onOpenLyrics={openLyricsForTrack}
+                      emptyTitle={
+                        loadingView ? 'Загрузка рекомендаций…' : 'Рекомендации пока пусты'
+                      }
+                      emptySubtitle="Проверьте подключение к SoundCloud или выберите другой жанр."
+                    />
+                  </section>
+                </>
+              )}
+
+              {/* VIEW: LIKES (with automatic infinite scroll!) */}
+              {activeNav.type === 'likes' && (
+                <>
+                  <div
+                    style={{
+                      background: `linear-gradient(90deg, ${hexToRgba(effectiveAccent, 0.24)} 0%, rgba(159, 43, 104, 0.14) 55%, transparent 100%)`,
+                    }}
+                    className="p-6 rounded-3xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div
+                        style={{
+                          background: `linear-gradient(135deg, ${effectiveAccent}, #d92662)`,
+                          boxShadow: `0 12px 28px ${hexToRgba(effectiveAccent, 0.3)}`,
+                        }}
+                        className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"
+                      >
+                        <Heart className="w-8 h-8 text-white fill-white" />
+                      </div>
+                      <div>
+                        <h1 className="text-2xl font-bold text-white">Мои лайки</h1>
+                        <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
+                          {displayLikesCount} треков ·{' '}
+                          {formatDuration(
+                            likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0)
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={filteredLikes.length === 0}
+                        onClick={() => {
+                          setShuffle(false);
+                          void playIndex(
+                            filteredLikes.map((i) => i.track),
+                            0
+                          );
+                        }}
+                        style={{
+                          backgroundColor: effectiveAccent,
+                          boxShadow: `0 8px 20px ${effectiveAccent}40`,
+                        }}
+                        className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
+                      >
+                        <Play className="w-4 h-4 fill-white" />
+                        Слушать все
+                      </button>
+                      <button
+                        type="button"
+                        disabled={filteredLikes.length === 0}
+                        onClick={() => {
+                          setShuffle(true);
+                          const list = filteredLikes.map((i) => i.track);
+                          const rand = Math.floor(Math.random() * list.length);
+                          void playIndex(list, rand);
+                        }}
+                        className="h-10 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+                      >
+                        <Shuffle className="w-4 h-4" />
+                        Перемешать
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="relative max-w-sm">
+                    <Filter className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={likesFilter}
+                      onChange={(e) => setLikesFilter(e.target.value)}
+                      placeholder="Фильтр по названию, артисту или жанру…"
+                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-white/[0.05] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <TrackList
+                    rows={filteredLikesRows}
+                    currentTrackId={currentTrack?.id}
+                    isPlaying={isPlaying}
+                    likedSet={likedSet}
+                    repostedSet={repostedSet}
+                    density={uiCustomization.density}
+                    accentColor={effectiveAccent}
+                    onPlayTrack={handlePlayTrackFromList}
+                    onTogglePlayPause={handleTogglePlay}
+                    onToggleLike={handleToggleLikeSync}
+                    onToggleRepost={handleToggleRepostSync}
+                    onAddToPlaylist={openPlaylistPicker}
+                    onAddToQueue={handleAddToQueue}
+                    onOpenArtist={openArtistProfile}
+                    onOpenLyrics={openLyricsForTrack}
+                    emptyTitle="Лайков не найдено"
+                    emptySubtitle="Поставьте лайк любому треку, и он синхронизируется с вашим аккаунтом SoundCloud."
+                  />
+
+                  <InfiniteScrollSentinel
+                    hasMore={Boolean(likesCursor)}
+                    loading={loadingMore}
+                    onLoadMore={() => void loadMoreLikes()}
+                    label="Загрузить ещё лайки"
+                  />
+                </>
+              )}
+
+              {/* VIEW: HISTORY */}
+              {activeNav.type === 'history' && (
+                <>
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <h1 className="text-2xl font-bold text-white">История прослушивания</h1>
+                    </div>
+                  </div>
+
+                  {groupedHistory.length === 0 ? (
+                    <TrackList
+                      rows={[]}
+                      currentTrackId={currentTrack?.id}
+                      isPlaying={isPlaying}
+                      likedSet={likedSet}
+                      repostedSet={repostedSet}
+                      density={uiCustomization.density}
+                      accentColor={effectiveAccent}
+                      onPlayTrack={handlePlayTrackFromList}
+                      onTogglePlayPause={handleTogglePlay}
+                      onToggleLike={handleToggleLikeSync}
+                      onToggleRepost={handleToggleRepostSync}
+                      onAddToPlaylist={openPlaylistPicker}
+                      onAddToQueue={handleAddToQueue}
+                      onOpenArtist={openArtistProfile}
+                      onOpenLyrics={openLyricsForTrack}
+                      emptyTitle="История прослушивания пуста"
+                      emptySubtitle="Включите любой трек — через несколько секунд он автоматически запишется в историю."
+                    />
+                  ) : (
+                    <div className="space-y-6">
+                      {groupedHistory.map(({ groupName, rows }) => (
+                        <section key={groupName} className="space-y-2">
+                          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 px-1">
+                            {groupName}
+                          </h2>
+                          <TrackList
+                            rows={rows}
+                            currentTrackId={currentTrack?.id}
+                            isPlaying={isPlaying}
+                            likedSet={likedSet}
+                            repostedSet={repostedSet}
+                            density={uiCustomization.density}
+                            accentColor={effectiveAccent}
+                            onPlayTrack={handlePlayTrackFromList}
+                            onTogglePlayPause={handleTogglePlay}
+                            onToggleLike={handleToggleLikeSync}
+                            onToggleRepost={handleToggleRepostSync}
+                            onAddToPlaylist={openPlaylistPicker}
+                            onAddToQueue={handleAddToQueue}
+                            onOpenArtist={openArtistProfile}
+                            onOpenLyrics={openLyricsForTrack}
+                          />
+                        </section>
+                      ))}
+                    </div>
+                  )}
+
+                  <InfiniteScrollSentinel
+                    hasMore={Boolean(historyCursor)}
+                    loading={loadingMore}
+                    onLoadMore={() => void loadMoreHistory()}
+                  />
+                </>
+              )}
+
+              {/* VIEW: MESSAGES (SoundCloud Messenger) */}
+              {activeNav.type === 'messages' && (
+                <MessagesView
+                  myUserId={authState.user?.id}
+                  conversations={conversations}
+                  loadingConversations={loadingConversations}
+                  selectedOtherUserId={selectedOtherUserId}
+                  selectedOtherUserHint={selectedOtherUserHint}
+                  messages={conversationMessages}
+                  loadingMessages={loadingMessages}
+                  hasMoreMessages={Boolean(messagesCursor)}
+                  sending={sendingMessage}
+                  sendError={messageSendError}
+                  onSelectConversation={(user) => void openConversationThread(user)}
+                  onLoadMoreMessages={() => void handleLoadMoreMessages()}
+                  onSendMessage={handleSendMessage}
+                  onMarkRead={handleMarkConversationRead}
+                  onSearchUsers={handleSearchUsersForMessenger}
+                  onOpenUser={openArtistProfile}
+                />
+              )}
+
+              {/* VIEW: NOTIFICATIONS */}
+              {activeNav.type === 'notifications' && (
+                <NotificationsView
+                  items={notificationsItems}
+                  activeFilter={notificationFilter}
+                  seenIds={seenNotificationIds}
+                  hasMore={Boolean(notificationsCursor)}
+                  loading={notificationsLoading || loadingView}
+                  loadingMore={loadingMore}
+                  onChangeFilter={handleChangeNotificationFilter}
+                  onLoadMore={() => void loadMoreNotifications()}
+                  onOpenUser={openArtistProfile}
+                  onPlayTrack={handlePlayTrackFromList}
+                  onOpenPlaylist={(playlistKey) =>
+                    navigateTo({ type: 'playlist', playlistKey })
+                  }
+                />
+              )}
+
+              {/* VIEW: USER PROFILE (own or other artist) */}
+              {activeNav.type === 'profile' && (
+                <ProfileView
+                  profile={profileData}
+                  loading={loadingView}
+                  loadingMore={loadingMore}
+                  followers={profileFollowers}
+                  followersLoaded={followersLoadedUserId === activeNav.userId}
+                  loadingFollowers={loadingFollowers}
+                  loadingMoreFollowers={loadingMoreFollowers}
+                  followingSet={followingSet}
+                  myUserId={authState.user?.id}
+                  isOwnProfile={Boolean(authState.user && authState.user.id === activeNav.userId)}
+                  isFollowing={followingSet.has(activeNav.userId)}
+                  followBusy={followBusy}
+                  currentTrackId={currentTrack?.id}
+                  isPlaying={isPlaying}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  density={uiCustomization.density}
+                  accentColor={effectiveAccent}
+                  onToggleFollow={(uid, follow) => void handleToggleFollow(uid, follow)}
+                  onOpenAuthModal={() => {
+                    setProfileImageEditorOpen(true);
+
+                  }}
+                  onCreatePlaylist={() => openPlaylistPicker(null)}
+                  onPlayTrack={handlePlayTrackFromList}
+                  onTogglePlayPause={handleTogglePlay}
+                  onToggleLike={handleToggleLikeSync}
+                  onToggleRepost={handleToggleRepostSync}
+                  onAddToPlaylist={openPlaylistPicker}
+                  onAddToQueue={handleAddToQueue}
+                  onOpenArtist={openArtistProfile}
+                  onOpenLyrics={openLyricsForTrack}
+                  onMessageUser={handleOpenMessageWithUser}
+                  onOpenPlaylist={(pl) => navigateTo({ type: 'playlist', playlistKey: pl.id })}
+                  onLoadMoreTracks={() => void loadMoreProfileTracks()}
+                  onLoadMoreLikes={() => void loadMoreProfileLikes()}
+                  onLoadMoreReposts={() => void loadMoreProfileReposts()}
+                  onEnsureFollowers={() => void ensureProfileFollowers(activeNav.userId)}
+                  onLoadMoreFollowers={() => void loadMoreProfileFollowers(activeNav.userId)}
+                />
+              )}
+
+              {/* VIEW: PLAYLIST */}
+              {activeNav.type === 'playlist' && (
+                <>
+                  {selectedPlaylist ? (
+                    <>
+                      <div className="p-6 rounded-3xl bg-white/[0.04] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 min-w-0">
+                          {getHighResArtwork(
+                            selectedPlaylist.artwork_url,
+                            selectedPlaylist.user?.avatar_url
+                          ) ? (
+                            <img
+                              src={getHighResArtwork(
+                                selectedPlaylist.artwork_url,
+                                selectedPlaylist.user?.avatar_url
+                              )}
+                              alt=""
+                              className="w-20 h-20 rounded-2xl object-cover shadow-xl shrink-0"
+                            />
+                          ) : (
+                            <div className="w-20 h-20 rounded-2xl bg-zinc-800 flex items-center justify-center shrink-0">
+                              <ListMusic className="w-8 h-8 text-zinc-500" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
+                              Плейлист ·{' '}
+                              {selectedPlaylist.user?.id ? (
+                                <button
+                                  type="button"
+                                  onClick={() => openArtistProfile(selectedPlaylist.user.id)}
+                                  className="hover:text-white hover:underline cursor-pointer"
+                                >
+                                  {selectedPlaylist.user.username}
+                                </button>
+                              ) : (
+                                selectedPlaylist.user?.username || 'SoundCloud'
+                              )}
+                            </div>
+                            <h1 className="text-2xl font-bold text-white truncate">
+                              {selectedPlaylist.title}
+                            </h1>
+                            <p className="text-xs text-zinc-400 mt-1 tabular-nums">
+                              {selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count} треков ·{' '}
+                              {formatDuration(selectedPlaylist.duration)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={!selectedPlaylist.tracks?.length}
+                            onClick={() =>
+                              selectedPlaylist.tracks?.length &&
+                              void playIndex(selectedPlaylist.tracks, 0)
+                            }
+                            style={{ backgroundColor: effectiveAccent }}
+                            className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
+                          >
+                            <Play className="w-4 h-4 fill-white" />
+                            Запустить плейлист
+                          </button>
+                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs cursor-pointer">Комментарии</button>
+                        </div>
+                      </div>
+
+                      <TrackList
+                        rows={playlistRows}
+                        currentTrackId={currentTrack?.id}
+                        isPlaying={isPlaying}
+                        likedSet={likedSet}
+                        repostedSet={repostedSet}
+                        density={uiCustomization.density}
+                        accentColor={effectiveAccent}
+                        onPlayTrack={handlePlayTrackFromList}
+                        onTogglePlayPause={handleTogglePlay}
+                        onToggleLike={handleToggleLikeSync}
+                        onToggleRepost={handleToggleRepostSync}
+                        onAddToPlaylist={openPlaylistPicker}
+                        onRemoveFromPlaylist={
+                          isOwnSelectedPlaylist
+                            ? (t) =>
+                                void handleRemoveTrackFromPlaylist(
+                                  Number(selectedPlaylist.id),
+                                  t.id
+                                )
+                            : undefined
+                        }
+                        onAddToQueue={handleAddToQueue}
+                        onOpenArtist={openArtistProfile}
+                        onOpenLyrics={openLyricsForTrack}
+                      />
+                    </>
+                  ) : (
+                    <div className="py-16 text-center text-xs text-zinc-400">
+                      Загрузка плейлиста…
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* VIEW: SEARCH (Order: Артисты -> Треки -> Альбомы -> Плейлисты, without hashtags) */}
+              {activeNav.type === 'search' && (
+                <>
+                  <div className="space-y-4">
+                    <div>
+                      <h1 className="text-2xl font-bold text-white">
+                        {searchQuery.trim()
+                          ? `Результаты по запросу «${searchQuery.trim()}»`
+                          : 'Поиск по SoundCloud'}
+                      </h1>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleSearchSubmit();
+                      }}
+                      className="flex items-center gap-2 max-w-xl"
+                    >
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Артист, трек, альбом или плейлист (RU / EN)…"
+                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-white/[0.06] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        style={{ backgroundColor: effectiveAccent }}
+                        className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        Найти
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* 1. Artists FIRST */}
+                  {searchResults.users.length > 0 && (
+                    <section className="space-y-2.5">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Артисты
+                      </h2>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {searchResults.users.slice(0, 8).map((u) => (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => openArtistProfile(u.id)}
+                            className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
+                          >
+                            <img
+                              src={getHighResArtwork(u.avatar_url)}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="w-10 h-10 rounded-full object-cover bg-zinc-800 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-white truncate">
+                                {u.username}
+                              </div>
+                              <div className="text-[11px] text-zinc-500 tabular-nums">
+                                {formatCompactNumber(u.followers_count)} подп.
+                              </div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* 2. Tracks SECOND */}
+                  <section className="space-y-2">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                      Треки
+                    </h2>
+                    <TrackList
+                      rows={searchTrackRows}
+                      currentTrackId={currentTrack?.id}
+                      isPlaying={isPlaying}
+                      likedSet={likedSet}
+                      repostedSet={repostedSet}
+                      density={uiCustomization.density}
+                      accentColor={effectiveAccent}
+                      onPlayTrack={handlePlayTrackFromList}
+                      onTogglePlayPause={handleTogglePlay}
+                      onToggleLike={handleToggleLikeSync}
+                      onToggleRepost={handleToggleRepostSync}
+                      onAddToPlaylist={openPlaylistPicker}
+                      onAddToQueue={handleAddToQueue}
+                      onOpenArtist={openArtistProfile}
+                      onOpenLyrics={openLyricsForTrack}
+                      emptyTitle={loadingView ? 'Идёт поиск…' : 'Ничего не найдено'}
+                      emptySubtitle="Попробуйте ввести название трека, имя артиста (на русском или английском) и нажать Enter."
+                    />
+                  </section>
+
+                  {/* 3. Albums THIRD */}
+                  {searchResults.albums && searchResults.albums.length > 0 && (
+                    <section className="space-y-2.5">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Альбомы
+                      </h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {searchResults.albums.map((alb) => {
+                          const cover = getHighResArtwork(alb.artwork_url, alb.user?.avatar_url);
+                          return (
+                            <button
+                              key={`alb-${alb.id}`}
+                              type="button"
+                              onClick={() =>
+                                navigateTo({ type: 'playlist', playlistKey: alb.id })
+                              }
+                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                            >
+                              {cover ? (
+                                <img
+                                  src={cover}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                                />
+                              ) : (
+                                <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
+                                  <Disc3 className="w-5 h-5 text-zinc-500" />
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold text-white truncate">
+                                  {alb.title}
+                                </div>
+                                <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                  {alb.user?.username} · Альбом · {alb.track_count} треков
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* 4. Playlists FOURTH */}
+                  {searchResults.playlists.length > 0 && (
+                    <section className="space-y-2.5">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Плейлисты
+                      </h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {searchResults.playlists.map((pl) => {
+                          const cover = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                          return (
+                            <button
+                              key={pl.id}
+                              type="button"
+                              onClick={() =>
+                                navigateTo({ type: 'playlist', playlistKey: pl.id })
+                              }
+                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                            >
+                              {cover ? (
+                                <img
+                                  src={cover}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                                />
+                              ) : (
+                                <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
+                                  <ListMusic className="w-5 h-5 text-zinc-500" />
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold text-white truncate">
+                                  {pl.title}
+                                </div>
+                                <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                  {pl.user?.username} · {pl.track_count} треков
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </main>
+
+        <QueueDrawer
+          open={showQueue}
+          queue={queue}
+          currentIndex={currentIndex}
+          accentColor={effectiveAccent}
+          onSelectIndex={(idx) => void playIndex(queue, idx)}
+          onRemoveIndex={(idx) => {
+            setQueue((prev) => prev.filter((_, i) => i !== idx));
+            if (idx < currentIndex) setCurrentIndex((i) => i - 1);
+          }}
+          onClearUpcoming={() => {
+            if (currentIndex >= 0) {
+              setQueue((prev) => prev.slice(0, currentIndex + 1));
+            }
+          }}
+          onClose={() => setShowQueue(false)}
+        />
+      </div>
+
+      {/* Bottom Persistent Player */}
+      <PlayerBar
+        track={currentTrack}
+        waveform={waveform}
+        isPlaying={isPlaying}
+        isLoadingStream={isLoadingStream}
+        currentMs={currentMs}
+        durationMs={durationMs}
+        bufferedRatio={bufferedRatio}
+        volume={volume}
+        shuffle={shuffle}
+        repeat={repeat}
+        isLiked={currentTrack ? likedSet.has(currentTrack.id) : false}
+        isReposted={currentTrack ? repostedSet.has(currentTrack.id) : false}
+        eqEnabled={equalizer.enabled}
+        queueCount={queue.length}
+        showQueue={showQueue}
+        accentColor={effectiveAccent}
+        coverPalette={coverPalette}
+        waveformStyle={uiCustomization.waveformStyle}
+        bypassBadge={bypassBadge}
+        onTogglePlay={handleTogglePlay}
+        onNext={handleNext}
+        onPrev={handlePrev}
+        onSeek={(ms) => {
+          audioRef.current?.seek(ms);
+          setCurrentMs(ms);
+        }}
+        onVolumeChange={handleVolumeChange}
+        onToggleShuffle={() => setShuffle((s) => !s)}
+        onCycleRepeat={() =>
+          setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
+        }
+        onDislike={() => currentTrack && handleDislikeWaveTrack(currentTrack)}
+        onToggleLike={() => currentTrack && void handleToggleLike(currentTrack)}
+        onToggleRepost={() => currentTrack && void handleToggleRepost(currentTrack)}
+        onAddToPlaylist={() => currentTrack && openPlaylistPicker(currentTrack)}
+        onOpenArtist={openArtistProfile}
+        onOpenEqualizer={() => setEqualizerOpen(true)}
+        onToggleQueue={() => setShowQueue((q) => !q)}
+        onOpenNowPlaying={() => currentTrack && setNowPlayingOpen(true)}
+        onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
+        onOpenLyrics={() => currentTrack && openLyricsForTrack(currentTrack)}
+      />
+
+      {/* Fullscreen Now Playing Overlay */}
+      {nowPlayingOpen && currentTrack && (
+        <NowPlayingOverlay
+          track={currentTrack}
+          waveform={waveform}
+          isPlaying={isPlaying}
+          currentMs={currentMs}
+          durationMs={durationMs}
+          bufferedRatio={bufferedRatio}
+          volume={volume}
+          shuffle={shuffle}
+          repeat={repeat}
+          isLiked={likedSet.has(currentTrack.id)}
+          isReposted={repostedSet.has(currentTrack.id)}
+          eqEnabled={equalizer.enabled}
+          accentColor={effectiveAccent}
+          coverPalette={coverPalette}
+          onClose={() => setNowPlayingOpen(false)}
+          onTogglePlay={handleTogglePlay}
+          onNext={handleNext}
+          onPrev={handlePrev}
+          onSeek={(ms) => {
+            audioRef.current?.seek(ms);
+            setCurrentMs(ms);
+          }}
+          onVolumeChange={handleVolumeChange}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          onCycleRepeat={() =>
+            setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
+          }
+          onDislike={() => handleDislikeWaveTrack(currentTrack)}
+          onToggleLike={() => void handleToggleLike(currentTrack)}
+          onToggleRepost={() => void handleToggleRepost(currentTrack)}
+          onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
+          onAddToQueue={() => handleAddToQueue(currentTrack)}
+          onOpenEqualizer={() => setEqualizerOpen(true)}
+          onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+          onOpenLyrics={() => openLyricsForTrack(currentTrack)}
+          onEnterMiniPlayer={() => {
+            setNowPlayingOpen(false);
+            void handleEnterMiniPlayer();
+          }}
+        />
+      )}
+
+      {/* Lyrics / Track Description Modal */}
+      <LyricsModal
+        open={lyricsModalOpen}
+        track={lyricsTrack}
+        lyrics={lyricsData}
+        loading={lyricsLoading}
+        isCurrentTrack={Boolean(currentTrack && lyricsTrack && currentTrack.id === lyricsTrack.id)}
+        currentMs={currentMs}
+        accentColor={effectiveAccent}
+        onSeek={(ms) => {
+          audioRef.current?.seek(ms);
+          setCurrentMs(ms);
+        }}
+        onClose={() => setLyricsModalOpen(false)}
+      />
+
+      <CommentsModal bridge={dataBridge} />
+      {/* Equalizer Modal */}
+      <EqualizerModal
+        open={equalizerOpen}
+        value={equalizer}
+        onChange={handleEqualizerChange}
+        onClose={() => setEqualizerOpen(false)}
+      />
+
+      {/* UI Customization Modal */}
+      <CustomizationModal
+        open={customizationOpen}
+        value={uiCustomization}
+        onChange={handleUiCustomizationChange}
+        onClose={() => setCustomizationOpen(false)}
+      />
+
+      {/* Playlist Picker Modal */}
+      <PlaylistPickerModal
+        open={playlistPickerOpen}
+        track={playlistPickerTrack}
+        myUserId={authState.user?.id}
+        playlists={playlists}
+        onClose={() => setPlaylistPickerOpen(false)}
+        onAddTrack={handleAddTrackToPlaylist}
+        onRemoveTrack={handleRemoveTrackFromPlaylist}
+        onCreatePlaylist={handleCreatePlaylist}
+      />
+
+      {/* Quick Network Modal */}
+      {settings && (
+        <NetworkModal
+          open={networkModalOpen}
+          settings={settings}
+          connectionStatus={connectionStatus}
+          onClose={() => setNetworkModalOpen(false)}
+          onSaveAndApply={handleSaveSettings}
+          onRunDiagnostics={() => realBridge.runDiagnostics()}
+          onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+        />
+      )}
+
+      {profileImageEditorOpen && <ProfileImageEditor
+        accountName={authState.user ? `@${authState.user.permalink || authState.user.username} · ID ${authState.user.id}` : ''}
+        onClose={() => setProfileImageEditorOpen(false)}
+        onUpload={async (kind, dataUrl) => {
+          const user = await realBridge.uploadProfileImage(kind, dataUrl);
+          setAuthState(prev => ({ ...prev, user }));
+          profileCacheRef.current.delete(user.id);
+          await loadProfile(user.id, true);
+          showToast('Изображение подтверждено в публичном профиле SoundCloud');
+        }}
+      />}
+
+      {/* Auth Modal */}
+      <AuthModal
+        open={authModalOpen}
+        isElectron={realBridge.isElectron}
+        authState={authState}
+        onClose={() => setAuthModalOpen(false)}
+        onOpenLoginWindow={async (provider) => {
+          const next = await realBridge.openLoginWindow(provider);
+          setAuthState(next);
+          showToast(`Вы вошли как ${next.user?.username || 'пользователь SoundCloud'}`);
+        }}
+        onLoginWithToken={async (token) => {
+          const next = await realBridge.loginWithToken(token);
+          setAuthState(next);
+          showToast(`Токен подключён: ${next.user?.username || 'SoundCloud'}`);
+        }}
+        onLogout={async () => {
+          const next = await realBridge.logout();
+          setAuthState(next);
+          setFeedItems([]);
+          setLikesItems([]);
+          setHistoryItems([]);
+          setNotificationsItems([]);
+          setPlaylists([]);
+          setProfileData(null);
+          setRecommendations(null);
+          showToast('Вы вышли из аккаунта');
+        }}
+        onToggleDemoMode={async (enabled) => {
+          const next = await realBridge.enterDemoMode(enabled);
+          setAuthState(next);
+          showToast(enabled ? 'Демо-режим включён' : 'Демо-режим отключён');
+        }}
+        onOpenNetwork={() => navigateTo({ type: 'settings' })}
+      />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl transition ${
+            toast.tone === 'error'
+              ? 'bg-rose-950/90 border-rose-500/40 text-rose-100'
+              : 'bg-zinc-900/95 border-white/15 text-zinc-100'
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
+    </div>
+  );
+};

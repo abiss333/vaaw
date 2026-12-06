@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { selectPreferredTranscoding } from '../src/main/soundcloud/api';
+import { downsampleWaveform } from '../src/renderer/utils/waveform';
+import { formatCompactNumber, formatDuration, formatHistoryDate, getHighResArtwork } from '../src/renderer/utils/format';
+
+describe('SoundCloud helpers', () => {
+  it('prefers non-snipped HLS AAC / progressive MP3 over snipped or DRM transcodings', () => {
+    const transcodings = [
+      {
+        url: 'https://api-v2.soundcloud.com/media/1/stream/cbc-encrypted-hls',
+        preset: 'abr_sq',
+        duration: 200000,
+        snipped: false,
+        format: { protocol: 'cbc-encrypted-hls', mime_type: 'audio/mpegurl' },
+      },
+      {
+        url: 'https://api-v2.soundcloud.com/media/1/stream/hls-snipped',
+        preset: 'aac_160k',
+        duration: 30000,
+        snipped: true,
+        format: { protocol: 'hls', mime_type: 'audio/ogg' },
+      },
+      {
+        url: 'https://api-v2.soundcloud.com/media/1/stream/hls',
+        preset: 'aac_160k',
+        duration: 200000,
+        snipped: false,
+        format: { protocol: 'hls', mime_type: 'audio/mp4' },
+      },
+      {
+        url: 'https://api-v2.soundcloud.com/media/1/stream/progressive',
+        preset: 'mp3_1_0',
+        duration: 200000,
+        snipped: false,
+        format: { protocol: 'progressive', mime_type: 'audio/mpeg' },
+      },
+    ];
+
+    const autoPick = selectPreferredTranscoding(transcodings, 'auto');
+    expect(autoPick?.preset).toBe('aac_160k');
+    expect(autoPick?.snipped).toBe(false);
+
+    const progPick = selectPreferredTranscoding(transcodings, 'progressive');
+    expect(progPick?.format.protocol).toBe('progressive');
+  });
+
+  it('downsamples waveform amplitudes into requested bar count normalized [0.08, 1]', () => {
+    const samples = [0, 50, 100, 50, 25, 75, 100, 10];
+    const bars = downsampleWaveform(samples, 4);
+    expect(bars).toHaveLength(4);
+    expect(bars.every((v) => v >= 0.08 && v <= 1)).toBe(true);
+    expect(bars[1]).toBeCloseTo(0.75, 2);
+  });
+
+  it('formats durations, compact numbers, and artwork URLs cleanly', () => {
+    expect(formatDuration(194000)).toBe('3:14');
+    expect(formatDuration(3665000)).toBe('1:01:05');
+    expect(formatCompactNumber(18420)).toBe('18.4K');
+    expect(formatCompactNumber(2000000)).toBe('2M');
+    expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-large.jpg')).toBe(
+      'https://i1.sndcdn.com/artworks-abc-t500x500.jpg'
+    );
+    expect(formatHistoryDate(Date.now())).toBe('Только что');
+    expect(formatHistoryDate(new Date(Date.now() - 10 * 60_000).toISOString())).toContain('мин назад');
+  });
+});

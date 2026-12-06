@@ -1,0 +1,236 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { app, safeStorage } from 'electron';
+import {
+  createDefaultUiCustomization,
+  normalizeUiCustomization,
+} from '../shared/customization';
+import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
+import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
+
+export interface PersistedStoreData {
+  sessionCookieHash?: string;
+  oauthTokenEncrypted?: string;
+  oauthTokenPlain?: string;
+  clientId?: string;
+  userProfile?: ScUser | null;
+  accountIds?: { userId: number; likes: number[]; reposts: number[]; following: number[] };
+  demoMode?: boolean;
+  playHistory?: ScPlayHistoryEntry[];
+  settings: AppSettings;
+}
+
+export function createDefaultSettings(): AppSettings {
+  return {
+    activeProfileId: 'singbox-vless',
+    profiles: [
+      {
+        id: 'singbox-vless',
+        name: 'Встроенный VLESS / SS',
+        mode: 'singbox-uri',
+        proxyUrl: '',
+        uri: '',
+        localPort: 17890,
+      },
+      {
+        id: 'local-socks',
+        name: 'Локальный SOCKS5 (Nekoray / v2rayN)',
+        mode: 'proxy',
+        proxyUrl: 'socks5://127.0.0.1:10808',
+        uri: '',
+        localPort: 17890,
+      },
+      {
+        id: 'direct',
+        name: 'Напрямую (без прокси)',
+        mode: 'direct',
+        proxyUrl: '',
+        uri: '',
+        localPort: 17890,
+      },
+    ],
+    keepSessionAlive: false,
+    audioQuality: 'auto',
+    minimizeToTray: true,
+    globalShortcuts: true,
+    volume: 0.85,
+    autoConnectProxy: true,
+    autoBypassGeoBlocked: true,
+    equalizer: createDefaultEqualizerSettings(),
+    ui: createDefaultUiCustomization(),
+  };
+}
+
+export class AppStore {
+  private filePath: string;
+  private data: PersistedStoreData;
+
+  constructor(customDir?: string) {
+    const dir = customDir || app.getPath('userData');
+    fs.mkdirSync(dir, { recursive: true });
+    this.filePath = path.join(dir, 'wavecloud-config.json');
+    this.data = this.load();
+  }
+
+  private load(): PersistedStoreData {
+    try {
+      if (fs.existsSync(this.filePath)) {
+        const raw = fs.readFileSync(this.filePath, 'utf8');
+        const parsed = JSON.parse(raw) as Partial<PersistedStoreData>;
+        const defaults = createDefaultSettings();
+        const rawVol = parsed.settings?.volume;
+        const safeVol =
+          typeof rawVol === 'number' && Number.isFinite(rawVol)
+            ? Math.max(0, Math.min(1, rawVol))
+            : defaults.volume;
+        return {
+          ...parsed,
+          settings: {
+            ...defaults,
+            ...(parsed.settings || {}),
+            audioQuality: 'auto',
+            minimizeToTray: true,
+            globalShortcuts: true,
+            autoBypassGeoBlocked:
+              parsed.settings?.autoBypassGeoBlocked ?? defaults.autoBypassGeoBlocked,
+            volume: safeVol,
+            profiles: parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles,
+            equalizer: {
+              ...createDefaultEqualizerSettings(),
+              ...(parsed.settings?.equalizer || {}),
+              bands: clampEqualizerBands(parsed.settings?.equalizer?.bands),
+            },
+            ui: normalizeUiCustomization(parsed.settings?.ui),
+          },
+        };
+      }
+    } catch {
+      // Fallback to fresh defaults if corrupted
+    }
+    return {
+      settings: createDefaultSettings(),
+      userProfile: null,
+      demoMode: false,
+    };
+  }
+
+  private save(): void {
+    fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+    fs.writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), 'utf8');
+  }
+
+  getSessionCookieHash(): string | undefined { return this.data.sessionCookieHash; }
+  setSessionCookieHash(hash: string): void { this.data.sessionCookieHash = hash; this.save(); }
+
+  getSettings(): AppSettings {
+    return this.data.settings;
+  }
+
+  saveSettings(settings: AppSettings): AppSettings {
+    const safeVol =
+      typeof settings.volume === 'number' && Number.isFinite(settings.volume)
+        ? Math.max(0, Math.min(1, settings.volume))
+        : this.data.settings.volume;
+    this.data.settings = {
+      ...settings,
+      audioQuality: 'auto',
+      minimizeToTray: true,
+      globalShortcuts: true,
+      volume: safeVol,
+      ui: normalizeUiCustomization(settings.ui),
+    };
+    this.save();
+    return this.data.settings;
+  }
+
+  setVolume(volume: number): void {
+    if (!Number.isFinite(volume)) return;
+    this.data.settings.volume = Math.max(0, Math.min(1, volume));
+    this.save();
+  }
+
+  getClientId(): string | undefined {
+    return this.data.clientId;
+  }
+
+  setClientId(clientId: string): void {
+    this.data.clientId = clientId;
+    this.save();
+  }
+
+  getAccountIds() { return this.data.accountIds; }
+
+  setAccountIds(ids: NonNullable<PersistedStoreData['accountIds']>): void {
+    this.data.accountIds = ids;
+    this.save();
+  }
+
+  getUserProfile(): ScUser | null {
+    return this.data.userProfile ?? null;
+  }
+
+  setUserProfile(user: ScUser | null): void {
+    this.data.userProfile = user;
+    this.save();
+  }
+
+  getDemoMode(): boolean {
+    return Boolean(this.data.demoMode);
+  }
+
+  setDemoMode(enabled: boolean): void {
+    this.data.demoMode = enabled;
+    this.save();
+  }
+
+  getLocalPlayHistory(): ScPlayHistoryEntry[] {
+    return Array.isArray(this.data.playHistory) ? this.data.playHistory : [];
+  }
+
+  recordLocalPlayHistory(track: ScTrack): void {
+    if (!track?.id) return;
+    const entry: ScPlayHistoryEntry = {
+      played_at: Date.now(),
+      track_id: track.id,
+      track,
+    };
+    const existing = this.getLocalPlayHistory().filter((h) => h.track_id !== track.id);
+    this.data.playHistory = [entry, ...existing].slice(0, 150);
+    this.save();
+  }
+
+  clearLocalPlayHistory(): void {
+    delete this.data.playHistory;
+    this.save();
+  }
+
+  getOAuthToken(): string | null {
+    if (this.data.oauthTokenEncrypted && safeStorage.isEncryptionAvailable()) {
+      try {
+        const buf = Buffer.from(this.data.oauthTokenEncrypted, 'base64');
+        return safeStorage.decryptString(buf);
+      } catch {
+        // Fallback below
+      }
+    }
+    return this.data.oauthTokenPlain || null;
+  }
+
+  setOAuthToken(token: string | null): void {
+    if (!token) {
+      delete this.data.oauthTokenEncrypted;
+      delete this.data.oauthTokenPlain;
+      this.save();
+      return;
+    }
+
+    if (safeStorage.isEncryptionAvailable()) {
+      this.data.oauthTokenEncrypted = safeStorage.encryptString(token).toString('base64');
+      delete this.data.oauthTokenPlain;
+    } else {
+      this.data.oauthTokenPlain = token;
+      delete this.data.oauthTokenEncrypted;
+    }
+    this.save();
+  }
+}

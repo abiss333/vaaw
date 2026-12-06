@@ -1,0 +1,237 @@
+export type UiDensity = 'comfortable' | 'compact';
+export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
+export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
+export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
+export type GlowIntensity = 'off' | 'soft' | 'vivid';
+export type FontScale = 'compact' | 'normal' | 'large';
+export type PlayerButtonBg = 'glass' | 'solid' | 'tinted' | 'transparent';
+export type PlayerButtonBorder = 'none' | 'subtle' | 'accent' | 'bright';
+
+export interface UiCustomizationSettings {
+  accentColor: string;
+  adaptiveGlow: boolean;
+  density: UiDensity;
+  cardBorderLevel: CardBorderLevel;
+  floatingSidebar: boolean;
+  lastProxyProfileId?: string;
+  themeMode: SurfaceThemeId;
+  waveformStyle: WaveformStyle;
+  glassBlur: boolean;
+  fontScale: FontScale;
+  playerBtnBg: PlayerButtonBg;
+  playerBtnGlow: GlowIntensity;
+  playerBtnBorder: PlayerButtonBorder;
+}
+
+export interface AccentPreset {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export const ACCENT_PRESETS: AccentPreset[] = [
+  { id: 'sc-orange', name: 'SoundCloud', color: '#ff5500' },
+  { id: 'violet', name: 'Аметист', color: '#8b5cf6' },
+  { id: 'cyan', name: 'Кибер-циан', color: '#06b6d4' },
+  { id: 'emerald', name: 'Изумруд', color: '#10b981' },
+  { id: 'rose', name: 'Малина', color: '#f43f5e' },
+  { id: 'blue', name: 'Кобальт', color: '#3b82f6' },
+  { id: 'amber', name: 'Янтарь', color: '#f59e0b' },
+  { id: 'magenta', name: 'Неон', color: '#ec4899' },
+];
+
+export interface SurfaceThemeMeta {
+  id: SurfaceThemeId;
+  name: string;
+  bgBase: string;
+  bgSidebar: string;
+  bgElevated: string;
+  swatch: string;
+}
+
+export const SURFACE_THEMES: SurfaceThemeMeta[] = [
+  {
+    id: 'obsidian',
+    name: 'Обсидиан',
+    bgBase: '#09090d',
+    bgSidebar: 'rgba(12, 12, 18, 0.85)',
+    bgElevated: '#12121a',
+    swatch: '#0c0c12',
+  },
+  {
+    id: 'midnight',
+    name: 'Полночь',
+    bgBase: '#060913',
+    bgSidebar: 'rgba(9, 14, 28, 0.86)',
+    bgElevated: '#0f1629',
+    swatch: '#0c152e',
+  },
+  {
+    id: 'amoled',
+    name: 'OLED Чёрный',
+    bgBase: '#000000',
+    bgSidebar: 'rgba(5, 5, 8, 0.94)',
+    bgElevated: '#0a0a0f',
+    swatch: '#000000',
+  },
+  {
+    id: 'graphite',
+    name: 'Графит',
+    bgBase: '#111216',
+    bgSidebar: 'rgba(22, 23, 29, 0.88)',
+    bgElevated: '#1a1b22',
+    swatch: '#1c1d25',
+  },
+];
+
+export interface QuickThemeBundle {
+  id: string;
+  name: string;
+  description: string;
+  patch: Partial<UiCustomizationSettings>;
+}
+
+export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
+  {
+    id: 'classic',
+    name: 'Классика WaveCloud',
+    description: 'Фирменный оранжевый + обсидиан',
+    patch: {
+      accentColor: '#ff5500',
+      themeMode: 'obsidian',
+      waveformStyle: 'mirrored',
+      glassBlur: true,
+    },
+  },
+  {
+    id: 'yandex-wave',
+    name: 'Неон Волна',
+    description: 'Аметист + полночь + мягкие углы',
+    patch: {
+      accentColor: '#8b5cf6',
+      themeMode: 'midnight',
+      waveformStyle: 'mirrored',
+      glassBlur: true,
+    },
+  },
+  {
+    id: 'oled-minimal',
+    name: 'OLED Минимал',
+    description: 'Чистый чёрный + циан + компактно',
+    patch: {
+      accentColor: '#06b6d4',
+      themeMode: 'amoled',
+      waveformStyle: 'minimal',
+      density: 'compact',
+      glassBlur: false,
+    },
+  },
+  {
+    id: 'studio-graphite',
+    name: 'Студийный',
+    description: 'Графит + изумруд + чёткие строки',
+    patch: {
+      accentColor: '#10b981',
+      themeMode: 'graphite',
+      waveformStyle: 'classic',
+      cardBorderLevel: 'bright',
+      glassBlur: true,
+    },
+  },
+];
+
+export function getSurfaceTheme(id: SurfaceThemeId): SurfaceThemeMeta {
+  return SURFACE_THEMES.find((t) => t.id === id) || SURFACE_THEMES[0];
+}
+
+export function normalizeHexColor(value: string | undefined, fallback = '#ff5500'): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+  return fallback;
+}
+
+export function createDefaultUiCustomization(): UiCustomizationSettings {
+  return {
+    accentColor: '#ff5500',
+    adaptiveGlow: true,
+    density: 'comfortable',
+    cardBorderLevel: 'crisp',
+    floatingSidebar: false,
+    lastProxyProfileId: 'singbox-vless',
+    themeMode: 'obsidian',
+    waveformStyle: 'mirrored',
+    glassBlur: true,
+    fontScale: 'normal',
+    playerBtnBg: 'glass',
+    playerBtnGlow: 'soft',
+    playerBtnBorder: 'subtle',
+  };
+}
+
+export function normalizeUiCustomization(
+  input?: Partial<UiCustomizationSettings> | null
+): UiCustomizationSettings {
+  const defaults = createDefaultUiCustomization();
+  return {
+    accentColor: normalizeHexColor(input?.accentColor, defaults.accentColor),
+    adaptiveGlow: input?.adaptiveGlow ?? defaults.adaptiveGlow,
+    density: input?.density === 'compact' ? 'compact' : 'comfortable',
+    cardBorderLevel:
+      input?.cardBorderLevel === 'subtle' || input?.cardBorderLevel === 'bright'
+        ? input.cardBorderLevel
+        : 'crisp',
+    floatingSidebar: Boolean(input?.floatingSidebar),
+    lastProxyProfileId: input?.lastProxyProfileId || defaults.lastProxyProfileId,
+    themeMode:
+      input?.themeMode === 'midnight' ||
+      input?.themeMode === 'amoled' ||
+      input?.themeMode === 'graphite'
+        ? input.themeMode
+        : 'obsidian',
+    waveformStyle:
+      input?.waveformStyle === 'classic' || input?.waveformStyle === 'minimal'
+        ? input.waveformStyle
+        : 'mirrored',
+    glassBlur: input?.glassBlur ?? defaults.glassBlur,
+    fontScale:
+      input?.fontScale === 'compact' || input?.fontScale === 'large'
+        ? input.fontScale
+        : 'normal',
+    playerBtnBg:
+      input?.playerBtnBg === 'solid' ||
+      input?.playerBtnBg === 'tinted' ||
+      input?.playerBtnBg === 'transparent'
+        ? input.playerBtnBg
+        : 'glass',
+    playerBtnGlow:
+      input?.playerBtnGlow === 'off' || input?.playerBtnGlow === 'vivid'
+        ? input.playerBtnGlow
+        : 'soft',
+    playerBtnBorder:
+      input?.playerBtnBorder === 'none' ||
+      input?.playerBtnBorder === 'accent' ||
+      input?.playerBtnBorder === 'bright'
+        ? input.playerBtnBorder
+        : 'subtle',
+  };
+}
+
+export function hexToRgba(hex: string, alpha: number): string {
+  const clean = normalizeHexColor(hex).slice(1);
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+export function mixWithWhite(hex: string, whiteRatio = 0.32): string {
+  const clean = normalizeHexColor(hex).slice(1);
+  const t = Math.max(0, Math.min(1, whiteRatio));
+  const r = Math.round(parseInt(clean.slice(0, 2), 16) * (1 - t) + 255 * t);
+  const g = Math.round(parseInt(clean.slice(2, 4), 16) * (1 - t) + 255 * t);
+  const b = Math.round(parseInt(clean.slice(4, 6), 16) * (1 - t) + 255 * t);
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}

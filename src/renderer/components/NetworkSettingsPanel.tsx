@@ -1,0 +1,573 @@
+import { removeProxyProfile } from '../../shared/proxyProfiles';
+import React, { useMemo, useState } from 'react';
+import {
+  Activity,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Link2,
+  Plus,
+  RefreshCw,
+  Server,
+  Terminal,
+  Trash2,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { inspectProxyProfileInput } from '../../shared/proxyParser';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  ImportProxyUrlResult,
+  NetworkDiagnostics,
+  ProxyMode,
+  ProxyProfile,
+} from '../../shared/types';
+
+interface NetworkSettingsPanelProps {
+  draft: AppSettings;
+  setDraft: React.Dispatch<React.SetStateAction<AppSettings>>;
+  connectionStatus: ConnectionStatus | null;
+  onSaveAndApply: (next: AppSettings) => Promise<void>;
+  onRunDiagnostics: () => Promise<NetworkDiagnostics>;
+  onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
+}
+
+const MODE_OPTIONS: Array<{ id: ProxyMode; label: string }> = [
+  { id: 'singbox-uri', label: 'VLESS / SS / Trojan' },
+  { id: 'proxy', label: 'SOCKS5 / HTTP' },
+  { id: 'direct', label: 'Напрямую' },
+];
+
+export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
+  draft,
+  setDraft,
+  connectionStatus,
+  onSaveAndApply,
+  onRunDiagnostics,
+  onImportFromUrl,
+}) => {
+  const [diagnosing, setDiagnosing] = useState(false);
+  const [diagResult, setDiagResult] = useState<NetworkDiagnostics | null>(
+    connectionStatus?.diagnostics || null
+  );
+  const [showLogs, setShowLogs] = useState(false);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [importInput, setImportInput] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState<{ text: string; isError?: boolean } | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    setDiagResult(connectionStatus?.diagnostics || null);
+  }, [connectionStatus?.diagnostics]);
+
+  const activeProfile = useMemo(
+    () => draft.profiles.find((p) => p.id === draft.activeProfileId) || draft.profiles[0],
+    [draft]
+  );
+
+  const parsedSummary = useMemo(
+    () => (activeProfile ? inspectProxyProfileInput(activeProfile) : { valid: false }),
+    [activeProfile]
+  );
+
+  if (!activeProfile) return null;
+
+  const updateActiveProfile = (patch: Partial<ProxyProfile>) => {
+    setDraft((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) => (p.id === activeProfile.id ? { ...p, ...patch } : p)),
+    }));
+  };
+
+  const addProfile = () => {
+    const id = `profile-${Date.now()}`;
+    const next: ProxyProfile = {
+      id,
+      name: `Сервер #${draft.profiles.length + 1}`,
+      mode: 'singbox-uri',
+      proxyUrl: 'socks5://127.0.0.1:10808',
+      uri: '',
+      localPort: 17890,
+    };
+    setDraft((prev) => ({
+      ...prev,
+      activeProfileId: id,
+      profiles: [...prev.profiles, next],
+    }));
+    setImportOpen(false);
+  };
+
+  const deleteProfile = (id: string) => setDraft((prev) => removeProxyProfile(prev, id));
+
+  const handleImportSubmit = async (urlOverride?: string) => {
+    const target = (urlOverride ?? importInput).trim();
+    if (!target) return;
+    setImporting(true);
+    setImportMessage(null);
+    try {
+      const res = await onImportFromUrl(target);
+      if (!res.profiles?.length) throw new Error('Подписка не содержит профилей');
+      setDraft((prev) => {
+        const filtered =
+          res.sourceType === 'subscription'
+            ? prev.profiles.filter((p) => p.subscriptionUrl !== target)
+            : prev.profiles;
+        return {
+          ...prev,
+          activeProfileId: res.profiles[0].id,
+          profiles: [...filtered, ...res.profiles],
+        };
+      });
+      setImportInput('');
+      setImportOpen(false);
+      setImportMessage({
+        text: `Импортировано подключений: ${res.importedCount}${
+          res.subscriptionTitle ? ` (${res.subscriptionTitle})` : ''
+        }`,
+      });
+    } catch (err) {
+      setImportMessage({
+        text: err instanceof Error ? err.message : String(err),
+        isError: true,
+      });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handlePasteClipboard = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (clip) setImportInput(clip);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleDiagnose = async () => {
+    setDiagnosing(true);
+    try {
+      await onSaveAndApply(draft);
+      const res = await onRunDiagnostics();
+      setDiagResult(res);
+    } finally {
+      setDiagnosing(false);
+    }
+  };
+
+  const getBadgeForProfile = (p: ProxyProfile): string => {
+    if (p.mode === 'direct') return 'Direct';
+    if (p.mode === 'proxy') return 'Proxy';
+    const info = inspectProxyProfileInput(p);
+    return info.protocol ? info.protocol.toUpperCase() : 'URI';
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row gap-5 min-h-0">
+      {/* Left sidebar: Connections */}
+      <aside className="w-full md:w-60 shrink-0 rounded-2xl border border-white/[0.07] bg-[#0c0c13] p-4 flex flex-col gap-3">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          Подключения ({draft.profiles.length})
+        </div>
+
+        <div className="flex-1 overflow-y-auto space-y-1.5 max-h-56 md:max-h-[340px] pr-1">
+          {draft.profiles.map((prof) => {
+            const selected = prof.id === activeProfile.id;
+            const isLiveActive =
+              connectionStatus?.state === 'connected' && draft.activeProfileId === prof.id;
+            return (
+              <div
+                key={prof.id}
+                onClick={() => setDraft((prev) => ({ ...prev, activeProfileId: prof.id }))}
+                className={`group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
+                  selected
+                    ? 'wc-accent-soft-bg wc-accent-border text-white'
+                    : 'bg-white/[0.02] border-transparent hover:bg-white/[0.06] text-zinc-300'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        isLiveActive ? 'bg-emerald-400' : selected ? 'wc-accent-bg' : 'bg-zinc-600'
+                      }`}
+                    />
+                    <span className="text-xs font-medium truncate">{prof.name}</span>
+                  </div>
+                  <div className="text-[10px] text-zinc-500 mt-0.5 pl-3.5 flex items-center gap-1.5">
+                    <span>{getBadgeForProfile(prof)}</span>
+                    {prof.subscriptionUrl && <span>· Подписка</span>}
+                  </div>
+                </div>
+
+                {draft.profiles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteProfile(prof.id);
+                    }}
+                    className="p-1 rounded text-zinc-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    title="Удалить профиль"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pt-2 border-t border-white/[0.06] space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              setImportOpen((v) => !v);
+              setImportMessage(null);
+            }}
+            className="w-full h-9 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            Импорт из ссылки / URL
+          </button>
+
+          <button
+            type="button"
+            onClick={addProfile}
+            className="w-full h-8 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Пустой профиль
+          </button>
+        </div>
+      </aside>
+
+      {/* Right pane: Import + Profile Editor + Diagnostics + Preferences */}
+      <div className="flex-1 min-w-0 space-y-4">
+        {importOpen && (
+          <div className="p-4 rounded-2xl bg-emerald-500/[0.07] border border-emerald-500/25 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xs font-semibold text-white">
+                  Добавить по URL или из ссылки подписки
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Поддерживаются URL подписок (<code className="text-zinc-300">https://...</code>) и прямые ссылки{' '}
+                  <code className="text-zinc-300">vless://</code>, <code className="text-zinc-300">ss://</code>,{' '}
+                  <code className="text-zinc-300">trojan://</code>, <code className="text-zinc-300">vmess://</code>,{' '}
+                  <code className="text-zinc-300">socks5://</code>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setImportOpen(false)}
+                className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <textarea
+              rows={2}
+              value={importInput}
+              onChange={(e) => setImportInput(e.target.value)}
+              placeholder="https://sub.example.com/xxxx  или  vless://..."
+              className="w-full p-2.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-white placeholder:text-zinc-600 focus:border-emerald-500/60 outline-none resize-none"
+            />
+
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => void handlePasteClipboard()}
+                className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5" />
+                Вставить из буфера
+              </button>
+
+              <button
+                type="button"
+                disabled={importing || !importInput.trim()}
+                onClick={() => void handleImportSubmit()}
+                className="h-8 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-semibold text-white cursor-pointer"
+              >
+                {importing ? 'Загрузка…' : 'Добавить по URL'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {importMessage && (
+          <div
+            className={`px-3.5 py-2.5 rounded-xl border text-xs flex items-center gap-2 ${
+              importMessage.isError
+                ? 'bg-rose-500/10 border-rose-500/25 text-rose-200'
+                : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200'
+            }`}
+          >
+            {importMessage.isError ? (
+              <XCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span>{importMessage.text}</span>
+          </div>
+        )}
+
+        {/* Selected Profile Editor */}
+        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="flex-1">
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                Название подключения
+              </label>
+              <input
+                type="text"
+                value={activeProfile.name}
+                onChange={(e) => updateActiveProfile({ name: e.target.value })}
+                className="w-full h-9 px-3 rounded-xl bg-black/40 border border-white/10 text-xs text-white wc-accent-focus outline-none"
+              />
+            </div>
+
+            {activeProfile.subscriptionUrl && (
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => void handleImportSubmit(activeProfile.subscriptionUrl)}
+                className="h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${importing ? 'animate-spin' : ''}`} />
+                Обновить подписку
+              </button>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+              Тип маршрутизации
+            </label>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/45 border border-white/[0.08]">
+              {MODE_OPTIONS.map((opt) => {
+                const active = activeProfile.mode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => updateActiveProfile({ mode: opt.id })}
+                    className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
+                      active
+                        ? 'wc-accent-bg text-white shadow'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {activeProfile.mode === 'singbox-uri' && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                  URI-конфиг (`vless://`, `ss://`, `trojan://`, `vmess://`)
+                </label>
+                <textarea
+                  rows={3}
+                  value={activeProfile.uri}
+                  onChange={(e) => updateActiveProfile({ uri: e.target.value })}
+                  placeholder="vless://uuid@server:443?type=tcp&security=reality&pbk=...&fp=chrome&sni=www.cloudflare.com&sid=...&flow=xtls-rprx-vision#NL"
+                  className="w-full p-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 wc-accent-focus outline-none resize-none"
+                />
+              </div>
+
+              <div
+                className={`px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                  parsedSummary.valid
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                    : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0 truncate">
+                  {parsedSummary.valid ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <XCircle className="w-4 h-4 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {parsedSummary.valid
+                      ? `${parsedSummary.protocol?.toUpperCase()} · ${parsedSummary.server}:${parsedSummary.port}${parsedSummary.security ? ` · ${parsedSummary.security}` : ''}${parsedSummary.sni ? ` · SNI: ${parsedSummary.sni}` : ''}`
+                      : parsedSummary.error}
+                  </span>
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0 text-[11px] text-zinc-400">
+                  <span>Порт:</span>
+                  <input
+                    type="number"
+                    min={1024}
+                    max={65535}
+                    value={activeProfile.localPort}
+                    onChange={(e) =>
+                      updateActiveProfile({ localPort: Number(e.target.value) || 17890 })
+                    }
+                    className="w-16 h-6 px-1.5 rounded bg-black/40 border border-white/10 text-white text-center font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <span className="flex items-center gap-2 text-zinc-300">
+                  <Server className="w-3.5 h-3.5 text-zinc-400" />
+                  Ядро <code className="text-zinc-200">sing-box</code>:
+                  {connectionStatus?.singBoxAvailable ? (
+                    <span className="text-emerald-400 font-medium">
+                      готово {connectionStatus.singBoxVersion ? `(${connectionStatus.singBoxVersion})` : ''}
+                    </span>
+                  ) : (
+                    <span className="text-amber-400 font-medium">не найдено</span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowLogs((v) => !v)}
+                  className="flex items-center gap-1 text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  <Terminal className="w-3.5 h-3.5" />
+                  Логи
+                  {showLogs ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                </button>
+              </div>
+
+              {showLogs && (
+                <pre className="p-3 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-zinc-400 max-h-32 overflow-y-auto whitespace-pre-wrap">
+                  {connectionStatus?.logs?.length
+                    ? connectionStatus.logs.join('\n')
+                    : 'Логов sing-box пока нет.'}
+                </pre>
+              )}
+            </div>
+          )}
+
+          {activeProfile.mode === 'proxy' && (
+            <div className="space-y-2">
+              <label className="block text-[11px] font-medium text-zinc-400">
+                URL прокси (`socks5://...` или `http://...`)
+              </label>
+              <input
+                type="text"
+                value={activeProfile.proxyUrl}
+                onChange={(e) => updateActiveProfile({ proxyUrl: e.target.value })}
+                placeholder="socks5://127.0.0.1:10808"
+                className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white wc-accent-focus outline-none"
+              />
+              <p className="text-[11px] text-zinc-500">
+                Совместимо с Nekoray (2080), v2rayN (10808), Hiddify (12334) и личными SOCKS5/HTTP прокси.
+              </p>
+            </div>
+          )}
+
+          {activeProfile.mode === 'direct' && (
+            <p className="text-xs text-zinc-400">
+              Прямое соединение без встроенного прокси. Используйте, если у вас включён системный VPN.
+            </p>
+          )}
+        </div>
+
+        {/* 4-Step Diagnostics */}
+        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-xs font-semibold text-white">Диагностика доступа к SoundCloud</h3>
+              <p className="text-[11px] text-zinc-400">
+                Проверяет локальный порт, сайт, API v2 и аудио/обложки CDN
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDiagnose}
+              disabled={diagnosing}
+              className="h-8 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            >
+              <Activity className={`w-3.5 h-3.5 ${diagnosing ? 'animate-spin' : 'text-emerald-400'}`} />
+              {diagnosing ? 'Проверка…' : 'Проверить связь'}
+            </button>
+          </div>
+
+          {diagResult && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              {[
+                { label: 'Порт прокси', ok: diagResult.proxyReachable },
+                {
+                  label: 'soundcloud.com',
+                  ok: diagResult.webReachable,
+                  extra: diagResult.latencyMs ? `${diagResult.latencyMs}мс` : undefined,
+                },
+                { label: 'api-v2 + client_id', ok: diagResult.apiReachable },
+                { label: 'CDN аудио/обложки', ok: diagResult.cdnReachable },
+              ].map((step) => (
+                <div
+                  key={step.label}
+                  className={`px-3 py-2 rounded-xl border text-xs flex items-center gap-2 ${
+                    step.ok
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                      : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                  }`}
+                >
+                  {step.ok ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate font-medium">{step.label}</div>
+                    {step.extra && <div className="text-[10px] opacity-80">{step.extra}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(connectionStatus?.lastError || diagResult?.error) && (
+            <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">
+              {diagResult?.error || connectionStatus?.lastError}
+            </div>
+          )}
+        </div>
+
+        {/* Network automation preferences */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer">
+            <span className="text-xs text-zinc-200">Автозапуск прокси при старте</span>
+            <input
+              type="checkbox"
+              checked={draft.autoConnectProxy}
+              onChange={(e) => setDraft({ ...draft, autoConnectProxy: e.target.checked })}
+              className="w-4 h-4"
+              style={{ accentColor: 'var(--wc-accent)' }}
+            />
+          </label>
+
+          <label
+            title="Автоматически обходит BLOCK/SNIP треки в РФ и РБ через резервный прокси-туннель, виджет SoundCloud и поиск доступных версий"
+            className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer"
+          >
+            <span className="text-xs text-zinc-200">Умный обход BLOCK/SNIP в РФ и РБ</span>
+            <input
+              type="checkbox"
+              checked={draft.autoBypassGeoBlocked ?? true}
+              onChange={(e) => setDraft({ ...draft, autoBypassGeoBlocked: e.target.checked })}
+              className="w-4 h-4"
+              style={{ accentColor: 'var(--wc-accent)' }}
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+};

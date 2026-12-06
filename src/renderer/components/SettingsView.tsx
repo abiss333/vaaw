@@ -1,0 +1,244 @@
+import { version } from '../../../package.json';
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Settings,
+  Shield,
+  User,
+  Volume2,
+} from 'lucide-react';
+import { CustomizationModal } from './CustomizationModal';
+import { createDefaultUiCustomization, type UiCustomizationSettings } from '../../shared/customization';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  ImportProxyUrlResult,
+  NetworkDiagnostics,
+  ScAuthState,
+} from '../../shared/types';
+import { getHighResArtwork } from '../utils/format';
+import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+
+export type SettingsTab = 'network' | 'player' | 'shortcuts';
+
+interface SettingsViewProps {
+  onUiCustomizationChange?: (ui: UiCustomizationSettings) => void;
+  discordStatus?: string;
+  settings: AppSettings;
+  connectionStatus: ConnectionStatus | null;
+  authState: ScAuthState;
+  initialTab?: SettingsTab;
+  onSaveAndApply: (next: AppSettings) => Promise<void>;
+  onRunDiagnostics: () => Promise<NetworkDiagnostics>;
+  onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
+  onOpenAuthModal: () => void;
+  onOpenMyProfile: () => void;
+  onOpenEqualizer: () => void;
+  onOpenCustomization: () => void;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  onUiCustomizationChange,
+  discordStatus,
+  settings,
+  connectionStatus,
+  authState,
+  initialTab = 'network',
+  onSaveAndApply,
+  onRunDiagnostics,
+  onImportFromUrl,
+  onOpenAuthModal,
+  onOpenMyProfile,
+  onOpenEqualizer,
+}) => {
+  const [draft, setDraft] = useState<AppSettings>(settings);
+  const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab === 'shortcuts' ? 'player' : initialTab);
+
+  React.useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
+
+  React.useEffect(() => {
+    setActiveTab(initialTab === 'shortcuts' ? 'player' : initialTab);
+  }, [initialTab]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await onSaveAndApply({ ...draft, audioQuality: 'auto', minimizeToTray: true, globalShortcuts: true });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const accentColor = settings.ui?.accentColor || '#ff5500';
+
+  const tabs: Array<{
+    id: SettingsTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'network', label: 'Сеть и прокси', icon: Shield },
+    { id: 'player', label: 'Плеер и оформление', icon: Volume2 },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Top Header + Save */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center border border-white/10"
+            style={{ backgroundColor: `${accentColor}22`, color: accentColor }}
+          >
+            <Settings className="w-4 h-4" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-white">Настройки</h1>
+
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          style={{
+            backgroundColor: accentColor,
+            boxShadow: `0 6px 18px ${accentColor}38`,
+          }}
+          className="h-9 px-5 rounded-xl hover:brightness-110 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+        >
+          {saving ? 'Сохранение…' : 'Сохранить изменения'}
+        </button>
+      </div>
+
+      {/* Compact Account Bar */}
+      <section className="px-4 py-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {authState.user?.avatar_url ? (
+            <img
+              src={getHighResArtwork(authState.user.avatar_url)}
+              alt=""
+              className="w-10 h-10 rounded-full object-cover border border-white/10 shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0">
+              <User className="w-4 h-4 text-zinc-400" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-white flex items-center gap-2 truncate">
+              <span className="truncate">{authState.user?.username || 'Аккаунт не подключён'}</span>
+              {authState.isAuthenticated && (
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+                  <CheckCircle2 className="w-3 h-3" />
+                  Подключён
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400 truncate mt-0.5">
+              {authState.isAuthenticated
+                ? `Лайки: ${authState.likedTrackIds.length} · Репосты: ${authState.repostedTrackIds.length} · Подписки: ${authState.followingUserIds.length}`
+                : authState.isDemoMode
+                  ? 'Активен локальный демо-режим'
+                  : 'Войдите в SoundCloud для работы со своей библиотекой'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {authState.user && (
+            <button
+              type="button"
+              onClick={onOpenMyProfile}
+              className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-xs font-medium text-zinc-200 cursor-pointer"
+            >
+              Профиль
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenAuthModal}
+            style={{
+              backgroundColor: `${accentColor}26`,
+              borderColor: `${accentColor}4d`,
+              color: accentColor,
+            }}
+            className="h-8 px-3.5 rounded-xl border hover:brightness-110 text-xs font-semibold cursor-pointer"
+          >
+            {authState.isAuthenticated ? 'Аккаунт' : 'Войти'}
+          </button>
+        </div>
+      </section>
+
+      {/* Clean Segmented Tabs */}
+      <div className="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] gap-1">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              style={
+                active
+                  ? {
+                      backgroundColor: `${accentColor}28`,
+                      borderColor: `${accentColor}66`,
+                      color: '#ffffff',
+                    }
+                  : undefined
+              }
+              className={`h-8 px-3.5 rounded-xl border text-xs font-medium flex items-center gap-2 transition cursor-pointer ${
+                active
+                  ? 'shadow-sm'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: Network & Proxy */}
+      {activeTab === 'network' && (
+        <section className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+          <label className="flex items-center justify-between gap-4 mb-4 text-xs text-zinc-300"><span>Cloudflare DNS при ошибке системного DNS<br /><span className="text-zinc-500">Только прямые запросы приложения. Не устраняет блокировки и таймауты сервера.</span></span><input type="checkbox" checked={Boolean(draft.useCloudflareDns)} onChange={(event) => setDraft({ ...draft, useCloudflareDns: event.target.checked })} /></label>
+          <NetworkSettingsPanel
+            draft={draft}
+            setDraft={setDraft}
+            connectionStatus={connectionStatus}
+            onSaveAndApply={onSaveAndApply}
+            onRunDiagnostics={onRunDiagnostics}
+            onImportFromUrl={onImportFromUrl}
+          />
+        </section>
+      )}
+
+      {activeTab === 'player' && <div className="space-y-4">
+        <section className="px-4 py-3 rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+          <div><h2 className="text-sm font-medium">Поддерживать сессию SoundCloud</h2><p className="text-xs text-zinc-500 mt-1">Эксперимент: скрытая страница при 401 и раз в 6 часов. Не гарантирует продление входа.</p></div>
+          <button type="button" role="switch" aria-checked={draft.keepSessionAlive === true} aria-label="Поддерживать сессию SoundCloud" onClick={() => {
+            const next = { ...draft, keepSessionAlive: draft.keepSessionAlive !== true };
+            setDraft(next); void onSaveAndApply(next);
+          }} className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 ${draft.keepSessionAlive === true ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white ${draft.keepSessionAlive === true ? 'translate-x-4' : ''}`} /></button>
+        </section>
+        <section className="px-4 py-3 rounded-2xl bg-white/[0.025] border border-white/10 flex items-center justify-between gap-4">
+          <div><h2 className="text-sm font-medium">Показывать активность в Discord</h2><p className="text-xs text-zinc-500 mt-1">{discordStatus || 'Выключено'}</p></div>
+          <button type="button" role="switch" aria-checked={draft.discordActivityEnabled !== false} aria-label="Показывать активность в Discord" onClick={() => {
+            const next = { ...draft, discordActivityEnabled: draft.discordActivityEnabled === false };
+            setDraft(next); void onSaveAndApply(next);
+          }} className={`w-10 h-6 p-1 rounded-full flex items-center transition cursor-pointer ${draft.discordActivityEnabled !== false ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white transition-transform ${draft.discordActivityEnabled !== false ? 'translate-x-4' : ''}`} /></button>
+        </section>
+        <button type="button" onClick={onOpenEqualizer} className="p-4 w-full rounded-2xl bg-white/5 border border-white/10 text-sm text-left cursor-pointer">Эквалайзер →</button>
+        <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
+      </div>}
+      <section className="px-4 py-3 rounded-2xl border border-white/10 text-xs text-zinc-500" aria-label="Кредиты">WaveCloud {version} · Кредиты · <span className="text-zinc-300">Leather Robot</span></section>
+    </div>
+  );
+};

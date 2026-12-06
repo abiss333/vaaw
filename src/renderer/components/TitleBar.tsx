@@ -1,0 +1,616 @@
+import { SearchSuggestions } from './SearchSuggestions';
+import type { SearchResultBundle } from '../../shared/types';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import {
+  Bell,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Heart,
+  ListMusic,
+  MessageCircle,
+  MessageSquare,
+  Minus,
+  Play,
+  Repeat2,
+  Search,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Square,
+  User,
+  UserPlus,
+  Waves,
+  X,
+} from 'lucide-react';
+import type {
+  ConnectionStatus,
+  ScAuthState,
+  ScNotificationItem,
+  ScPlaylist,
+  ScTrack,
+} from '../../shared/types';
+import { formatHistoryDate, getHighResArtwork } from '../utils/format';
+
+interface TitleBarProps {
+  isElectron: boolean;
+  isMaximized: boolean;
+  searchQuery: string;
+  onSearchSuggest: (query: string) => Promise<SearchResultBundle>;
+  onSearchChange: (q: string) => void;
+  onSearchSubmit: () => void;
+  searchInputRef: React.RefObject<HTMLInputElement>;
+  authState: ScAuthState;
+  isSyncing: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  onGoBack: () => void;
+  onGoForward: () => void;
+  notifications: ScNotificationItem[];
+  unreadNotificationsCount: number;
+  seenNotificationIds?: Set<string>;
+  notificationsLoading: boolean;
+  onRefreshNotifications: () => void;
+  onMarkNotificationsRead: () => void;
+  onOpenAllNotifications: () => void;
+  onOpenMessages: () => void;
+  unreadMessagesCount: number;
+  messagesActive: boolean;
+  onPlayNotificationTrack: (track: ScTrack) => void;
+  onOpenNotificationArtist: (userId: number) => void;
+  onOpenNotificationPlaylist: (playlist: ScPlaylist) => void;
+  onLogout: () => void;
+  onOpenProfileOrAuth: () => void;
+  onWindowControl: (action: 'minimize' | 'maximize' | 'close') => void;
+  floatingSidebar: boolean;
+  floatingSidebarOpen: boolean;
+  onToggleFloatingSidebarOpen: () => void;
+  onNavigateHome: () => void;
+  onEnterMiniPlayer: () => void;
+  connectionStatus: ConnectionStatus | null;
+  proxySwitching?: boolean;
+  proxyEnabled: boolean;
+  onToggleProxy: (enabled: boolean) => void;
+  onOpenNetworkSettings: () => void;
+  accentColor: string;
+}
+
+function getNotificationActionText(item: ScNotificationItem): string {
+  const t = String(item.type || '').toLowerCase();
+  if (t.includes('comment')) return 'оставил(а) комментарий';
+  if (t.includes('mention')) return 'упомянул(а) вас';
+  if (item.text) return item.text;
+  if (t.includes('like')) return t.includes('playlist') ? 'оценил(а) плейлист' : 'оценил(а) трек';
+  if (t.includes('repost')) return t.includes('playlist') ? 'сделал(а) репост плейлиста' : 'сделал(а) репост';
+  if (t.includes('follow') || t.includes('affiliation')) return 'подписался(лась) на вас';
+  if (t.includes('playlist')) return 'обновил(а) плейлист';
+  return 'опубликовал(а) новый трек';
+}
+
+export const TitleBar: React.FC<TitleBarProps> = memo(
+  ({
+    isElectron,
+    isMaximized,
+    searchQuery,
+    onSearchSuggest,
+    onSearchChange,
+    onSearchSubmit,
+    searchInputRef,
+    authState,
+    isSyncing,
+    canGoBack,
+    canGoForward,
+    onGoBack,
+    onGoForward,
+    notifications,
+    unreadNotificationsCount,
+    seenNotificationIds,
+    notificationsLoading,
+    onRefreshNotifications,
+    onMarkNotificationsRead,
+    onOpenAllNotifications,
+    onOpenMessages,
+    unreadMessagesCount,
+    messagesActive,
+    onPlayNotificationTrack,
+    onOpenNotificationArtist,
+    onOpenNotificationPlaylist,
+    onLogout,
+    onOpenProfileOrAuth,
+    onWindowControl,
+    floatingSidebar,
+    floatingSidebarOpen,
+    onToggleFloatingSidebarOpen,
+    onNavigateHome,
+    connectionStatus,
+    proxySwitching,
+    proxyEnabled,
+    onToggleProxy,
+    onOpenNetworkSettings,
+    accentColor,
+  }) => {
+    const [profileMenu, setProfileMenu] = useState(false);
+    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+    const [notifMenuOpen, setNotifMenuOpen] = useState(false);
+    const [rfMenuOpen, setRfMenuOpen] = useState(false);
+    const notifMenuRef = useRef<HTMLDivElement>(null);
+    const rfMenuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+      if (!notifMenuOpen && !rfMenuOpen) return;
+      const handleOutside = (e: MouseEvent) => {
+        if (notifMenuOpen && notifMenuRef.current && !notifMenuRef.current.contains(e.target as Node)) {
+          setNotifMenuOpen(false);
+        }
+        if (rfMenuOpen && rfMenuRef.current && !rfMenuRef.current.contains(e.target as Node)) {
+          setRfMenuOpen(false);
+        }
+      };
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          setNotifMenuOpen(false);
+          setRfMenuOpen(false);
+        }
+      };
+      document.addEventListener('mousedown', handleOutside);
+      window.addEventListener('keydown', handleKey);
+      return () => {
+        document.removeEventListener('mousedown', handleOutside);
+        window.removeEventListener('keydown', handleKey);
+      };
+    }, [notifMenuOpen, rfMenuOpen]);
+
+    const isConnected = connectionStatus?.state === 'connected';
+
+    return (
+      <header className="app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
+        {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
+        <div className="app-no-drag flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onGoBack}
+            disabled={!canGoBack}
+            title="Назад (боковая кнопка мыши или Alt+←)"
+            className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onGoForward}
+            disabled={!canGoForward}
+            title="Вперёд (боковая кнопка мыши или Alt+→)"
+            className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
+          <button
+            type="button"
+            onClick={floatingSidebar ? onToggleFloatingSidebarOpen : onNavigateHome}
+            title={
+              floatingSidebar
+                ? floatingSidebarOpen
+                  ? 'Скрыть медиатеку'
+                  : 'Открыть медиатеку'
+                : 'WaveCloud — Моя волна'
+            }
+            style={
+              floatingSidebar
+                ? floatingSidebarOpen
+                  ? {
+                      backgroundColor: `${accentColor}26`,
+                      borderColor: `${accentColor}88`,
+                      boxShadow: `0 0 14px ${accentColor}30`,
+                    }
+                  : {
+                      borderColor: `${accentColor}44`,
+                    }
+                : undefined
+            }
+            className={`order-1 h-8 px-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
+              floatingSidebar
+                ? 'bg-white/[0.06] hover:bg-white/[0.11] text-white'
+                : 'border-transparent hover:bg-white/[0.06] text-zinc-100'
+            }`}
+          >
+            <span
+              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
+              style={{
+                background: `linear-gradient(135deg, ${accentColor}, var(--wc-accent-light))`,
+              }}
+            >
+              <Waves className="w-3 h-3 text-white" />
+            </span>
+            <span className="font-semibold text-xs tracking-tight text-white">WaveCloud</span>
+            {floatingSidebar && (
+              <ChevronDown
+                className={`w-3 h-3 text-zinc-400 transition-transform ${
+                  floatingSidebarOpen ? 'rotate-180 text-white' : ''
+                }`}
+              />
+            )}
+            {isSyncing && (
+              <span
+                title="Обновление…"
+                style={{ backgroundColor: accentColor }}
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+              />
+            )}
+          </button>
+        </div>
+
+        {/* Center: Search bar + compact Russia Access popover button right next to Search */}
+        <div className="app-no-drag flex-1 max-w-lg flex items-center gap-1.5 min-w-[180px]">
+          <form
+            className="flex-1 min-w-0"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSuggestionsOpen(false);
+              onSearchSubmit();
+            }}
+          >
+            <div className="relative flex items-center">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onFocus={() => setSuggestionsOpen(true)}
+                onBlur={() => setSuggestionsOpen(false)}
+                onKeyDown={(event) => { if (event.key === 'Escape') setSuggestionsOpen(false); }}
+                onChange={(e) => { onSearchChange(e.target.value); setSuggestionsOpen(true); }}
+                placeholder="Поиск артистов, треков, альбомов, плейлистов…"
+                className="w-full h-8 pl-9 pr-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/[0.09] focus:border-white/30 outline-none text-xs text-zinc-100 placeholder:text-zinc-500 transition"
+              />
+              {suggestionsOpen && <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />}
+            </div>
+          </form>
+
+          {/* Compact Russia Access popover menu right of Search */}
+          <div className="relative shrink-0" ref={rfMenuRef}>
+            <button
+              type="button"
+              onClick={() => setRfMenuOpen((v) => !v)}
+              title={
+                proxyEnabled
+                  ? `Доступ в РФ: ${connectionStatus?.activeProfileName || 'Прокси вкл.'}`
+                  : 'Доступ в РФ: напрямую'
+              }
+              style={
+                rfMenuOpen
+                  ? {
+                      borderColor: `${accentColor}88`,
+                      backgroundColor: `${accentColor}1f`,
+                    }
+                  : undefined
+              }
+              className="h-7 px-2 rounded-full border border-white/[0.1] bg-white/[0.05] hover:bg-white/[0.1] flex items-center gap-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
+            >
+              {proxyEnabled && isConnected ? (
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <ShieldAlert
+                  className={`w-3.5 h-3.5 ${proxyEnabled ? 'text-amber-400' : 'text-zinc-400'}`}
+                />
+              )}
+              <span className="hidden sm:inline">РФ</span>
+              <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform ${rfMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {rfMenuOpen && (
+              <div className="absolute right-0 top-9 w-[248px] rounded-2xl bg-[#13131d]/96 backdrop-blur-2xl border border-white/15 shadow-2xl p-2.5 z-50 space-y-2">
+                <button
+                  type="button"
+                  role="switch"
+                  disabled={proxySwitching}
+                  aria-busy={proxySwitching}
+                  aria-checked={proxyEnabled}
+                  onClick={() => onToggleProxy(!proxyEnabled)}
+                  className="w-full px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] flex items-center justify-between gap-2 text-left transition cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white">{proxySwitching ? 'Переключение…' : 'Прокси / напрямую'}</div>
+                    <div className="text-[11px] text-zinc-400 truncate">
+                      {proxyEnabled
+                        ? connectionStatus?.activeProfileName || 'Прокси включён'
+                        : 'Прямое соединение'}
+                    </div>
+                  </div>
+                  <span
+                    style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
+                    className={`relative w-9 h-5 rounded-full shrink-0 transition-colors flex items-center ${
+                      proxyEnabled ? '' : 'bg-white/15'
+                    }`}
+                  >
+                    <span
+                      className={`block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
+                        proxyEnabled ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                      }`}
+                    />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRfMenuOpen(false);
+                    onOpenNetworkSettings();
+                  }}
+                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.07] flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Settings className="w-3.5 h-3.5 text-zinc-400" />
+                  <span>Настройки сети и прокси</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right: Messenger, Notifications, Profile, Window controls */}
+        <div className="app-no-drag flex items-center gap-1.5 shrink-0">
+          {/* SoundCloud Messenger quick button */}
+          <button
+            type="button"
+            onClick={onOpenMessages}
+            title="Сообщения SoundCloud"
+            style={
+              messagesActive
+                ? {
+                    backgroundColor: `${accentColor}26`,
+                    borderColor: `${accentColor}73`,
+                    color: 'var(--wc-accent-light)',
+                  }
+                : undefined
+            }
+            className={`relative h-7 w-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
+              messagesActive
+                ? ''
+                : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.09] text-zinc-300 hover:text-white'
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            {unreadMessagesCount > 0 && (
+              <span
+                style={{ backgroundColor: accentColor }}
+                className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center leading-none shadow"
+              >
+                {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+              </span>
+            )}
+          </button>
+
+          {/* Notifications Bell + Dropdown */}
+          <div className="relative" ref={notifMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !notifMenuOpen;
+                setNotifMenuOpen(next);
+                if (next) {
+                  if (notifications.length === 0 && !notificationsLoading) {
+                    onRefreshNotifications();
+                  } else {
+                    onMarkNotificationsRead();
+                  }
+                }
+              }}
+              title="Уведомления"
+              style={
+                notifMenuOpen
+                  ? {
+                      backgroundColor: `${accentColor}26`,
+                      borderColor: `${accentColor}73`,
+                      color: 'var(--wc-accent-light)',
+                    }
+                  : undefined
+              }
+              className={`relative h-7 w-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                notifMenuOpen
+                  ? ''
+                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.09] text-zinc-300 hover:text-white'
+              }`}
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {unreadNotificationsCount > 0 && (
+                <span
+                  style={{ backgroundColor: accentColor }}
+                  className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center leading-none shadow"
+                >
+                  {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+
+            {notifMenuOpen && (
+              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[#12121b]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
+                    <span className="text-xs font-semibold text-white">Уведомления</span>
+                    {notifications.length > 0 && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-zinc-300 tabular-nums">
+                        {notifications.length}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifMenuOpen(false);
+                      onOpenAllNotifications();
+                    }}
+                    style={{
+                      backgroundColor: `${accentColor}24`,
+                      color: 'var(--wc-accent-light)',
+                    }}
+                    className="h-6 px-2.5 rounded-lg text-[11px] font-medium hover:brightness-110 cursor-pointer"
+                  >
+                    Все →
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto divide-y divide-white/[0.05]">
+                  {notifications.length === 0 ? (
+                    <div className="py-10 px-4 text-center text-xs text-zinc-500">
+                      {notificationsLoading ? 'Загрузка уведомлений…' : 'Пока нет новых уведомлений'}
+                    </div>
+                  ) : (
+                    notifications.slice(0, 14).map((item) => {
+                      const avatar = getHighResArtwork(
+                        item.user?.avatar_url,
+                        item.track?.artwork_url
+                      );
+                      const typeLower = String(item.type || '').toLowerCase();
+                      const BadgeIcon = typeLower.includes('like')
+                        ? Heart
+                        : typeLower.includes('repost')
+                          ? Repeat2
+                          : typeLower.includes('follow') || typeLower.includes('affiliation')
+                            ? UserPlus
+                            : typeLower.includes('comment') || typeLower.includes('mention')
+                              ? MessageCircle
+                              : typeLower.includes('playlist')
+                                ? ListMusic
+                                : Play;
+                      const isComment =
+                        typeLower.includes('comment') || typeLower.includes('mention');
+                      const isUnseen = seenNotificationIds ? !seenNotificationIds.has(item.id) : false;
+
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => {
+                            setNotifMenuOpen(false);
+                            if (item.track) onPlayNotificationTrack(item.track);
+                            else if (item.playlist) onOpenNotificationPlaylist(item.playlist);
+                            else if (item.user?.id) onOpenNotificationArtist(item.user.id);
+                          }}
+                          className={`p-3 hover:bg-white/[0.06] transition flex items-start gap-2.5 cursor-pointer ${
+                            isUnseen ? 'bg-white/[0.03]' : ''
+                          }`}
+                        >
+                          <div className="relative shrink-0">
+                            {avatar ? (
+                              <img
+                                src={avatar}
+                                alt=""
+                                className="w-9 h-9 rounded-full object-cover bg-zinc-800"
+                              />
+                            ) : (
+                              <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center">
+                                <Bell className="w-4 h-4 text-zinc-500" />
+                              </div>
+                            )}
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#12121b] border border-white/15 flex items-center justify-center">
+                              <BadgeIcon
+                                className="w-2.5 h-2.5"
+                                style={{ color: 'var(--wc-accent-light)' }}
+                              />
+                            </span>
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] leading-snug text-zinc-300">
+                              <span className="font-semibold text-white">
+                                {item.user?.username || 'SoundCloud'}
+                              </span>{' '}
+                              {getNotificationActionText(item)}
+                            </div>
+                            {isComment && item.text && (
+                              <div className="text-[11px] text-zinc-300 line-clamp-2 mt-0.5 italic">
+                                «{item.text}»
+                              </div>
+                            )}
+                            {item.track && (
+                              <div
+                                className="text-[11px] font-medium truncate mt-0.5"
+                                style={{ color: 'var(--wc-accent-light)' }}
+                              >
+                                {item.track.title}
+                              </div>
+                            )}
+                            {item.playlist && !item.track && (
+                              <div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">
+                                {item.playlist.title}
+                              </div>
+                            )}
+                            <div className="text-[10px] text-zinc-500 mt-0.5">
+                              {formatHistoryDate(item.created_at)}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
+            onClick={onOpenProfileOrAuth}
+            title={authState.user ? 'Открыть мой профиль' : 'Войти в SoundCloud'}
+            className="h-7 pl-1 pr-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
+          >
+            {authState.user?.avatar_url ? (
+              <img
+                src={getHighResArtwork(authState.user.avatar_url)}
+                alt={authState.user.username}
+                className="w-5 h-5 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center">
+                <User className="w-3 h-3 text-zinc-300" />
+              </div>
+            )}
+            <span className="text-xs font-medium text-zinc-200 max-w-[110px] truncate">
+              {authState.user
+                ? authState.user.username
+                : authState.isDemoMode
+                  ? 'Демо-режим'
+                  : 'Войти'}
+            </span>
+          </button>
+
+          {profileMenu && <>
+            <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />
+            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[#191923] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-white/10 rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
+          </>}
+          {isElectron && (
+            <div className="flex items-center ml-1 border-l border-white/[0.08] pl-1">
+              <button
+                type="button"
+                onClick={() => onWindowControl('minimize')}
+                className="w-8 h-7 rounded hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition"
+                aria-label="Свернуть"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onWindowControl('maximize')}
+                className="w-8 h-7 rounded hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition"
+                aria-label="Развернуть"
+              >
+                {isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => onWindowControl('close')}
+                className="w-8 h-7 rounded hover:bg-rose-600/80 flex items-center justify-center text-zinc-400 hover:text-white transition"
+                aria-label="Закрыть"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+    );
+  }
+);

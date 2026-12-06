@@ -1,0 +1,594 @@
+import React, { memo, useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  ListMusic,
+  MapPin,
+  MessageSquare,
+  Play,
+  Settings,
+  UserCheck,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import type { PaginatedResult, ScPlaylist, ScTrack, ScUser, ScUserProfileData } from '../../shared/types';
+import { formatCompactNumber, getHighResArtwork } from '../utils/format';
+import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
+import { TrackList } from './TrackList';
+
+type ProfileTab = 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers';
+
+interface ProfileViewProps {
+  profile: ScUserProfileData | null;
+  loading: boolean;
+  loadingMore: boolean;
+  followers: PaginatedResult<ScUser>;
+  followersLoaded: boolean;
+  loadingFollowers: boolean;
+  loadingMoreFollowers: boolean;
+  followingSet: Set<number>;
+  myUserId?: number | null;
+  isOwnProfile: boolean;
+  isFollowing: boolean;
+  followBusy?: boolean;
+  currentTrackId?: number;
+  isPlaying: boolean;
+  likedSet: Set<number>;
+  repostedSet: Set<number>;
+  density?: 'comfortable' | 'compact';
+  accentColor?: string;
+  onToggleFollow: (userId: number, follow: boolean) => void;
+  onOpenAuthModal: () => void;
+  onCreatePlaylist: () => void;
+  onPlayTrack: (track: ScTrack, list: ScTrack[]) => void;
+  onTogglePlayPause: () => void;
+  onToggleLike: (track: ScTrack) => void;
+  onToggleRepost: (track: ScTrack) => void;
+  onAddToPlaylist: (track: ScTrack) => void;
+  onAddToQueue: (track: ScTrack) => void;
+  onOpenArtist: (userId: number) => void;
+  onOpenLyrics?: (track: ScTrack) => void;
+  onMessageUser?: (user: ScUser) => void;
+  onOpenPlaylist: (playlist: ScPlaylist) => void;
+  onLoadMoreTracks: () => void;
+  onLoadMoreLikes: () => void;
+  onLoadMoreReposts: () => void;
+  onEnsureFollowers: () => void;
+  onLoadMoreFollowers: () => void;
+}
+
+export const ProfileView: React.FC<ProfileViewProps> = memo(
+  ({
+    profile,
+    loading,
+    loadingMore,
+    followers,
+    followersLoaded,
+    loadingFollowers,
+    loadingMoreFollowers,
+    followingSet,
+    myUserId,
+    isOwnProfile,
+    isFollowing,
+    followBusy = false,
+    currentTrackId,
+    isPlaying,
+    likedSet,
+    repostedSet,
+    density = 'comfortable',
+    accentColor = '#ff5500',
+    onToggleFollow,
+    onOpenAuthModal,
+    onPlayTrack,
+    onTogglePlayPause,
+    onToggleLike,
+    onToggleRepost,
+    onAddToPlaylist,
+    onAddToQueue,
+    onOpenArtist,
+    onOpenLyrics,
+    onMessageUser,
+    onOpenPlaylist,
+    onLoadMoreTracks,
+    onLoadMoreLikes,
+    onLoadMoreReposts,
+    onEnsureFollowers,
+    onLoadMoreFollowers,
+  }) => {
+    const [tab, setTab] = useState<ProfileTab>('tracks');
+
+    // Reset tab back to 'tracks' when navigating to a different profile
+    useEffect(() => {
+      setTab('tracks');
+    }, [profile?.user.id]);
+
+    // Lazy-load first 80 followers only when user opens the Подписчики tab
+    useEffect(() => {
+      if (tab === 'followers' && profile?.user.id && !followersLoaded && !loadingFollowers) {
+        onEnsureFollowers();
+      }
+    }, [tab, profile?.user.id, followersLoaded, loadingFollowers, onEnsureFollowers]);
+
+    // IMPORTANT: Keep all hooks unconditional above early returns (prevents React Hook #310 crashes)
+    const rawTracks = profile?.tracks.items;
+    const rawLikes = profile?.likes.items;
+    const rawReposts = profile?.reposts.items;
+
+    const trackRows = useMemo(
+      () => (rawTracks || []).map((t) => ({ track: t })),
+      [rawTracks]
+    );
+    const likeRows = useMemo(
+      () => (rawLikes || []).filter((l) => Boolean(l?.track?.id)).map((l) => ({ track: l.track })),
+      [rawLikes]
+    );
+    const repostRows = useMemo(
+      () =>
+        (rawReposts || [])
+          .map((item) => item?.track)
+          .filter((t): t is ScTrack => Boolean(t?.id))
+          .map((t) => ({ track: t, badgeText: 'Репост' })),
+      [rawReposts]
+    );
+
+    if (!profile && loading) {
+      return (
+        <div className="py-24 text-center text-xs text-zinc-400">
+          Загрузка профиля SoundCloud…
+        </div>
+      );
+    }
+
+    if (!profile) {
+      return (
+        <div className="py-24 text-center text-xs text-zinc-400">
+          Профиль не найден или недоступен.
+        </div>
+      );
+    }
+
+    const { user, tracks, playlists, likes, reposts } = profile;
+    const avatar = getHighResArtwork(user.avatar_url);
+    const banner = (Array.isArray(user.visuals) ? user.visuals : user.visuals?.visuals)?.[0]?.visual_url;
+    const location = [user.city, user.country_code].filter(Boolean).join(', ');
+    const isVerified = Boolean(user.verified || user.badges?.verified);
+
+    const tabs: Array<{ id: ProfileTab; label: string; count?: number }> = [
+      { id: 'tracks', label: 'Треки', count: user.track_count ?? tracks.items.length },
+      { id: 'playlists', label: 'Плейлисты', count: playlists.length },
+      { id: 'likes', label: 'Лайки', count: user.likes_count ?? likes.items.length },
+      { id: 'reposts', label: 'Репосты', count: user.reposts_count ?? reposts.items.length },
+      { id: 'followers', label: 'Подписчики', count: user.followers_count ?? followers.items.length },
+    ];
+
+    return (
+      <div className="space-y-6">
+        {/* Profile Hero */}
+        <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#101018]">
+          {banner ? (
+            <img
+              src={banner}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover opacity-30 blur-sm scale-105 pointer-events-none"
+            />
+          ) : avatar ? (
+            <img
+              src={avatar}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover opacity-20 blur-2xl scale-110 pointer-events-none"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b11] via-[#0b0b11]/70 to-transparent pointer-events-none" />
+
+          <div className="relative z-10 p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+            <div className="flex items-center gap-5 min-w-0">
+              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/20 bg-zinc-800 shadow-2xl shrink-0">
+                {avatar ? (
+                  <img src={avatar} alt={user.username} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xl font-bold text-zinc-400">
+                    {user.username.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-bold text-white truncate">{user.username}</h1>
+                  {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
+                  {isOwnProfile && (
+                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full wc-accent-pill border font-semibold">
+                      Ваш профиль
+                    </span>
+                  )}
+                </div>
+
+                {user.full_name && user.full_name !== user.username && (
+                  <div className="text-xs text-zinc-300">{user.full_name}</div>
+                )}
+
+                {location && (
+                  <div className="flex items-center gap-1 text-xs text-zinc-400">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{location}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-zinc-300 tabular-nums">
+                  <button
+                    type="button"
+                    onClick={() => setTab('followers')}
+                    className="hover:text-white hover:underline cursor-pointer"
+                  >
+                    <b className="text-white">{formatCompactNumber(user.followers_count)}</b>{' '}
+                    подписчиков
+                  </button>
+                  <span>
+                    <b className="text-white">{formatCompactNumber(user.followings_count)}</b>{' '}
+                    подписок
+                  </span>
+                  {user.track_count !== undefined && (
+                    <span>
+                      <b className="text-white">{formatCompactNumber(user.track_count)}</b> треков
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {!isOwnProfile ? (
+                <>
+                  {onMessageUser && (
+                    <button
+                      type="button"
+                      onClick={() => onMessageUser(user)}
+                      className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 wc-accent-light" />
+                      Написать
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={followBusy}
+                    onClick={() => onToggleFollow(user.id, !isFollowing)}
+                    className={`h-9 px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 ${
+                      isFollowing
+                        ? 'bg-white/[0.1] hover:bg-rose-500/20 border border-white/15 hover:border-rose-500/35 text-white'
+                        : 'wc-accent-btn hover:brightness-110 text-white'
+                    }`}
+                  >
+                    {isFollowing ? (
+                      <>
+                        <UserCheck className="w-4 h-4 text-emerald-400" />
+                        Вы подписаны
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-4 h-4" />
+                        Подписаться
+                      </>
+                    )}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    title="Настройки профиля"
+                    aria-label="Настройки профиля"
+                    onClick={onOpenAuthModal}
+                    className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {user.description && (
+            <div className="relative z-10 px-6 pb-5 text-xs text-zinc-300/90 whitespace-pre-line line-clamp-3 border-t border-white/[0.06] pt-3">
+              {user.description}
+            </div>
+          )}
+        </div>
+
+        {/* Sub-navigation Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-white/[0.07] pb-3">
+          {tabs.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`h-8 px-3.5 rounded-xl text-xs font-medium flex items-center gap-2 transition cursor-pointer ${
+                  active
+                    ? 'wc-accent-btn text-white'
+                    : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.count !== undefined && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                      active ? 'bg-black/20 text-white' : 'bg-white/[0.07] text-zinc-300'
+                    }`}
+                  >
+                    {formatCompactNumber(item.count)}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content */}
+        {tab === 'tracks' && (
+          <>
+            <TrackList
+              rows={trackRows}
+              currentTrackId={currentTrackId}
+              isPlaying={isPlaying}
+              likedSet={likedSet}
+              repostedSet={repostedSet}
+              density={density}
+              accentColor={accentColor}
+              onPlayTrack={onPlayTrack}
+              onTogglePlayPause={onTogglePlayPause}
+              onToggleLike={onToggleLike}
+              onToggleRepost={onToggleRepost}
+              onAddToPlaylist={onAddToPlaylist}
+              onAddToQueue={onAddToQueue}
+              onOpenArtist={onOpenArtist}
+              onOpenLyrics={onOpenLyrics}
+              emptyTitle="У пользователя пока нет треков"
+              emptySubtitle="Загруженные артистом треки появятся здесь."
+            />
+            <InfiniteScrollSentinel
+              hasMore={Boolean(tracks.nextHref)}
+              loading={loadingMore}
+              onLoadMore={onLoadMoreTracks}
+            />
+          </>
+        )}
+
+        {tab === 'playlists' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {playlists.length === 0 ? (
+              <div className="col-span-full py-12 text-center text-xs text-zinc-500 rounded-2xl border border-white/[0.05] bg-white/[0.02]">
+                Плейлистов пока нет
+              </div>
+            ) : (
+              playlists.map((pl) => {
+                const cover = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                return (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    onClick={() => onOpenPlaylist(pl)}
+                    className="group p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] flex items-center gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0">
+                      {cover ? (
+                        <img
+                          src={cover}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ListMusic className="w-6 h-6 text-zinc-500" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                        <Play className="w-5 h-5 text-white fill-white ml-0.5" />
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-white truncate">{pl.title}</div>
+                      <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                        {pl.track_count} треков
+                        {pl.likes_count ? ` · ${formatCompactNumber(pl.likes_count)} ♥` : ''}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {tab === 'likes' && (
+          <>
+            <TrackList
+              rows={likeRows}
+              currentTrackId={currentTrackId}
+              isPlaying={isPlaying}
+              likedSet={likedSet}
+              repostedSet={repostedSet}
+              density={density}
+              accentColor={accentColor}
+              onPlayTrack={onPlayTrack}
+              onTogglePlayPause={onTogglePlayPause}
+              onToggleLike={onToggleLike}
+              onToggleRepost={onToggleRepost}
+              onAddToPlaylist={onAddToPlaylist}
+              onAddToQueue={onAddToQueue}
+              onOpenArtist={onOpenArtist}
+              onOpenLyrics={onOpenLyrics}
+              emptyTitle="Лайкнутых треков пока нет"
+              emptySubtitle="Лайкнутые этим пользователем треки отобразятся здесь."
+            />
+            <InfiniteScrollSentinel
+              hasMore={Boolean(likes.nextHref)}
+              loading={loadingMore}
+              onLoadMore={onLoadMoreLikes}
+            />
+          </>
+        )}
+
+        {tab === 'reposts' && (
+          <>
+            <TrackList
+              rows={repostRows}
+              currentTrackId={currentTrackId}
+              isPlaying={isPlaying}
+              likedSet={likedSet}
+              repostedSet={repostedSet}
+              density={density}
+              accentColor={accentColor}
+              onPlayTrack={onPlayTrack}
+              onTogglePlayPause={onTogglePlayPause}
+              onToggleLike={onToggleLike}
+              onToggleRepost={onToggleRepost}
+              onAddToPlaylist={onAddToPlaylist}
+              onAddToQueue={onAddToQueue}
+              onOpenArtist={onOpenArtist}
+              onOpenLyrics={onOpenLyrics}
+              emptyTitle="Репостов пока нет"
+              emptySubtitle="Репостнутые пользователем треки отобразятся здесь."
+            />
+            <InfiniteScrollSentinel
+              hasMore={Boolean(reposts.nextHref)}
+              loading={loadingMore}
+              onLoadMore={onLoadMoreReposts}
+            />
+          </>
+        )}
+
+        {tab === 'followers' && (
+          <div className="space-y-4">
+            {loadingFollowers && followers.items.length === 0 ? (
+              <div className="py-12 text-center text-xs text-zinc-400">
+                Загрузка подписчиков (до 80 за раз)…
+              </div>
+            ) : followers.items.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-white/[0.02]">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mb-3">
+                  <Users className="w-6 h-6 text-zinc-500" />
+                </div>
+                <h3 className="text-sm font-semibold text-zinc-200">Подписчиков пока нет</h3>
+                <p className="text-xs text-zinc-500 mt-1 max-w-sm">
+                  Пользователи, подписавшиеся на этот аккаунт, отобразятся здесь.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
+                  <span>Показано подписчиков: {followers.items.length}</span>
+                  {followers.nextHref && (
+                    <span>Дозагрузка порциями по 80 только по кнопке «Показать ещё»</span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {followers.items.map((follower) => {
+                    const fAvatar = getHighResArtwork(follower.avatar_url);
+                    const fLocation = [follower.city, follower.country_code]
+                      .filter(Boolean)
+                      .join(', ');
+                    const isFollowerFollowed = followingSet.has(follower.id);
+                    const isSelf = myUserId === follower.id;
+
+                    return (
+                      <div
+                        key={follower.id}
+                        onClick={() => onOpenArtist(follower.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onOpenArtist(follower.id);
+                          }
+                        }}
+                        className="track-row-opt p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] flex items-center justify-between gap-3 transition cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          {fAvatar ? (
+                            <img
+                              src={fAvatar}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="w-11 h-11 rounded-full object-cover shrink-0 bg-zinc-800"
+                            />
+                          ) : (
+                            <div className="w-11 h-11 rounded-full bg-zinc-800 flex items-center justify-center shrink-0 text-xs font-bold text-zinc-400">
+                              {follower.username.slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1">
+                              <span className="text-xs font-semibold text-white truncate">
+                                {follower.username}
+                              </span>
+                              {(follower.verified || follower.badges?.verified) && (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                              )}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 truncate mt-0.5 tabular-nums">
+                              {formatCompactNumber(follower.followers_count)} подп.
+                              {fLocation ? ` · ${fLocation}` : ''}
+                            </div>
+                          </div>
+                        </div>
+
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleFollow(follower.id, !isFollowerFollowed);
+                            }}
+                            title={isFollowerFollowed ? 'Отписаться' : 'Подписаться'}
+                            className={`h-7 px-2.5 rounded-lg text-[11px] font-medium shrink-0 flex items-center gap-1 transition cursor-pointer ${
+                              isFollowerFollowed
+                                ? 'bg-white/[0.08] text-emerald-300 hover:bg-rose-500/20 hover:text-rose-200'
+                                : 'wc-accent-soft-bg wc-accent-light hover:bg-[var(--wc-accent)] hover:text-white'
+                            }`}
+                          >
+                            {isFollowerFollowed ? (
+                              <UserCheck className="w-3.5 h-3.5" />
+                            ) : (
+                              <UserPlus className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Manual-only pagination button (never auto-loads on scroll) */}
+                {followers.nextHref && (
+                  <div className="pt-2 flex justify-center">
+                    <button
+                      type="button"
+                      disabled={loadingMoreFollowers}
+                      onClick={onLoadMoreFollowers}
+                      className="h-9 px-6 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                    >
+                      {loadingMoreFollowers ? (
+                        <>
+                          <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                          Загрузка…
+                        </>
+                      ) : (
+                        'Показать ещё'
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+);

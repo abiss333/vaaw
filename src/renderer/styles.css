@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sc-orange: #ff5500;
+    --sc-amber: #ff7700;
+    --wc-accent: #ff5500;
+    --wc-accent-light: #ff945c;
+    --wc-accent-soft: rgba(255, 85, 0, 0.16);
+    --wc-accent-border: rgba(255, 85, 0, 0.36);
+    --wc-accent-glow: rgba(255, 85, 0, 0.42);
+    --wc-row-border: rgba(255, 255, 255, 0.085);
+    --wc-row-border-hover: rgba(255, 255, 255, 0.18);
+    --wc-blur: 24px;
+    --bg-base: #09090d;
+    --bg-sidebar: rgba(12, 12, 18, 0.85);
+    --bg-elevated: #12121a;
+    --afterglow-color: rgba(255, 85, 0, 0.22);
+    --wc-btn-bg: rgba(255, 255, 255, 0.06);
+    --wc-btn-bg-hover: rgba(255, 255, 255, 0.13);
+    --wc-btn-border: rgba(255, 255, 255, 0.1);
+    --wc-btn-glow: none;
+    --wc-play-glow: 0 6px 18px rgba(255, 85, 0, 0.35);
+    --wc-play-border: transparent;
+  }
+
+
+
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--wc-accent);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI Variable", "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-base);
+    color: #f4f4f6;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Electron frameless drag regions */
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Dynamic accent helpers & crisp translucent white borders */
+.wc-glass {
+  backdrop-filter: blur(var(--wc-blur));
+  -webkit-backdrop-filter: blur(var(--wc-blur));
+}
+
+.wc-media-btn {
+  background-color: var(--wc-btn-bg);
+  border: 1px solid var(--wc-btn-border);
+  box-shadow: var(--wc-btn-glow);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.wc-media-btn:hover:not(:disabled) {
+  background-color: var(--wc-btn-bg-hover);
+}
+
+.wc-media-play-btn {
+  border: 1px solid var(--wc-play-border);
+  box-shadow: var(--wc-play-glow);
+  transition: filter 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.wc-row-border {
+  border-color: var(--wc-row-border);
+}
+
+.wc-row-border:hover {
+  border-color: var(--wc-row-border-hover);
+}
+
+.wc-accent-text {
+  color: var(--wc-accent);
+}
+
+.wc-accent-light {
+  color: var(--wc-accent-light);
+}
+
+.wc-accent-bg {
+  background-color: var(--wc-accent);
+}
+
+.wc-accent-soft-bg {
+  background-color: var(--wc-accent-soft);
+}
+
+.wc-accent-border {
+  border-color: var(--wc-accent-border);
+}
+
+.wc-accent-pill {
+  background-color: var(--wc-accent-soft);
+  border-color: var(--wc-accent-border);
+  color: var(--wc-accent-light);
+}
+
+.wc-accent-btn {
+  background-color: var(--wc-accent);
+  box-shadow: 0 4px 16px var(--wc-accent-glow);
+}
+
+.wc-accent-focus:focus {
+  border-color: var(--wc-accent-border);
+}
+
+.wc-accent-hover:hover {
+  color: var(--wc-accent-light);
+}
+
+/* Equalizer pulse animation for playing track row */
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  animation: eq-bar 0.75s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.eq-bar-2 {
+  animation: eq-bar 0.55s ease-in-out 0.18s infinite;
+  transform-origin: bottom;
+}
+.eq-bar-3 {
+  animation: eq-bar 0.68s ease-in-out 0.35s infinite;
+  transform-origin: bottom;
+}
+
+/* Keep track row clean without content-visibility compositor blanking in Electron 33 */
+.track-row-opt {
+  contain: layout style;
+}
+
+/* Vertical EQ range slider styling */
+input[type='range'].eq-vertical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 150px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].eq-vertical-slider::-webkit-slider-runnable-track {
+  width: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+input[type='range'].eq-vertical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--wc-accent);
+  border: 2px solid #ffffff;
+  margin-left: -5px;
+  box-shadow: 0 2px 8px var(--wc-accent-glow);
+  transition: transform 0.1s ease;
+}
+
+input[type='range'].eq-vertical-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+input[type='range'].eq-vertical-slider:disabled::-webkit-slider-thumb {
+  background: #71717a;
+  box-shadow: none;
+}
+
+/* Static layered lighting: no pulsing, no continuous repainting. */
+.wave-hero { background: #0d1018; border: 1px solid #ffffff0a; }
+.wave-aura { position:absolute; inset: 0; z-index:-1; opacity:.85;
+ background: radial-gradient(ellipse at 42% 54%, color-mix(in srgb, var(--wave-color), transparent 12%), transparent 48%), radial-gradient(ellipse at 66% 42%, #25d8be75, transparent 43%), radial-gradient(ellipse at 50% 85%, #5e48d855, transparent 55%);
+ filter:blur(26px); transform:scale(.95); pointer-events:none; }
+.wc-accent-btn { background-image:linear-gradient(145deg, #ffffff20, transparent 52%, #00000020); box-shadow:0 3px 12px color-mix(in srgb, var(--wc-accent), transparent 78%), inset 0 1px 0 #ffffff24; }
+button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+.track-drop-hover { outline:2px solid var(--wc-accent-light) !important; background:var(--wc-accent-glow) !important; }
+
+.track-drop-hover * { pointer-events: none; }
+.sidebar-compact { width:68px !important; }
+.sidebar-compact button { font-size:0 !important; justify-content:center; gap:0; }
+.sidebar-compact button span { font-size:0 !important; }
+.sidebar-compact button svg { width:18px; height:18px; flex-shrink:0; }
+.sidebar-compact button img { width:28px; height:28px; }
+.sidebar-compact .sidebar-size-toggle { display:flex; }
+.sidebar-compact > div:first-child { flex-direction:column; padding:8px; }
+.sidebar-compact > div:first-child > div { flex-direction:column; }
+.sidebar-compact h3 { display:none; }
+
+.sidebar-compact button > .min-w-0 { display:none; }
+.sidebar-compact > div:last-child > div:first-child > span { display:none; }
+.sidebar-compact > div:last-child > div:first-child { justify-content:center; padding:0 0 8px; }
+.sidebar-compact > div:last-child > div:last-child { padding-right:0; }
+.sidebar-compact button > span:last-child:not(:first-child) { display:none; }
+
+.sidebar-compact .sidebar-tools { width:220px; left:8px; right:auto; }
+.sidebar-compact .sidebar-tools button { font-size:12px !important; justify-content:flex-start; gap:8px; }
+
+.sidebar-compact > div:first-child { flex-direction:row; justify-content:center; padding:6px; border-bottom:0; }
+.sidebar-compact > div:first-child > div { display:none; }
+.sidebar-compact > div:nth-child(2) { padding:4px 8px; }
+.sidebar-compact > div:last-child p { display:none; }
+.sidebar-compact > div:last-child { padding:8px; }
+.sidebar-compact { scrollbar-width:thin; }
+
+.sidebar-compact .sidebar-playlist-icons { display:flex; flex-direction:column; gap:8px; }
+.sidebar-playlist-icons > button { height:44px; }
+.sidebar-compact .sidebar-playlist-icons > button { flex-shrink:0; }
+
+.sidebar-compact button { padding-left:0 !important; padding-right:0 !important; }
+.sidebar-compact button > span:first-child, .sidebar-compact button > span:first-child > span { display:flex; align-items:center; justify-content:center; gap:0 !important; }
+.sidebar-compact button svg { display:block; margin:0; }
+.sidebar-compact button > img { margin:0 auto; }
