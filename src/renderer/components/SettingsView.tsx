@@ -84,7 +84,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="settings-surface space-y-5">
       {/* Top Header + Save */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">

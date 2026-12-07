@@ -86,7 +86,7 @@ export const EqualizerModal: React.FC<EqualizerModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-[#111119] border border-white/10 shadow-2xl overflow-hidden"
+        className="app-dialog w-full max-w-2xl rounded-3xl bg-[#111119] border border-white/10 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

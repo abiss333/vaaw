@@ -76,6 +76,7 @@ import { QueueDrawer } from './components/QueueDrawer';
 import { SettingsView, type SettingsTab } from './components/SettingsView';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
+import { DesignToggle } from './components/DesignToggle';
 import { TrackList } from './components/TrackList';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
@@ -209,6 +210,13 @@ interface PlaybackSnapshot {
 }
 
 export const App: React.FC = () => {
+  const [modernMusicUI, setModernMusicUI] = useState(() => {
+    try { return localStorage.getItem('wavecloud-music-design') !== 'classic'; } catch { return true; }
+  });
+  const toggleMusicUI = () => setModernMusicUI(current => !current);
+  useEffect(() => {
+    try { localStorage.setItem('wavecloud-music-design', modernMusicUI ? 'modern' : 'classic'); } catch { /* storage may be unavailable */ }
+  }, [modernMusicUI]);
   const realBridge = useMemo(() => getBridge(), []);
   const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
 
@@ -2661,6 +2669,7 @@ export const App: React.FC = () => {
   if (miniPlayer) {
     return (
       <MiniPlayerView
+        modern={modernMusicUI}
         track={currentTrack}
         isPlaying={isPlaying}
         isLoading={isLoadingStream}
@@ -2707,7 +2716,7 @@ export const App: React.FC = () => {
   return (
     <div
       style={{ backgroundColor: 'var(--bg-base)' }}
-      className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative"
+      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'}`}
     >
       {!authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
         <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
@@ -2811,7 +2820,8 @@ export const App: React.FC = () => {
         />
 
         {/* Scrollable Content */}
-        <main ref={mainScrollRef} className="@container flex-1 min-w-0 overflow-y-auto px-6 py-5">
+        <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
+          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span><DesignToggle modern={modernMusicUI} onToggle={toggleMusicUI} /></div>
           {activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
@@ -2914,7 +2924,9 @@ export const App: React.FC = () => {
 
               {/* VIEW: MY WAVE */}
               {activeNav.type === 'wave' && (
+                <div>
                 <MyWaveView
+                  modern={modernMusicUI}
                   waveSettings={waveSettings}
                   waveTracks={waveTracks}
                   loading={waveLoading}
@@ -2942,6 +2954,7 @@ export const App: React.FC = () => {
                   onOpenArtist={openArtistProfile}
                   onOpenLyrics={openLyricsForTrack}
                 />
+                </div>
               )}
 
               {/* VIEW: FEED */}
@@ -3822,6 +3835,7 @@ export const App: React.FC = () => {
         </main>
 
         <QueueDrawer
+          modern={modernMusicUI} onToggleDesign={toggleMusicUI}
           open={showQueue} queue={queue} currentIndex={currentIndex} accentColor={effectiveAccent} isPlaying={isPlaying}
           likedSet={likedSet} repostedSet={repostedSet}
           onSelectIndex={(idx) => void playIndex(queueRef.current, idx)} onTogglePlay={handleTogglePlay}

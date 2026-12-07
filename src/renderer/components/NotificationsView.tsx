@@ -97,7 +97,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="notifications-surface space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium wc-accent-light mb-1">

@@ -56,7 +56,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       onClick={inline ? undefined : onClose}
     >
       <div
-        className="w-full rounded-3xl bg-[#111119] border border-white/15 shadow-2xl overflow-hidden"
+        className="app-dialog w-full rounded-3xl bg-[#111119] border border-white/15 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

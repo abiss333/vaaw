@@ -1,6 +1,6 @@
 # WaveCloud
 
-Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.8.0**.
+Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.9.0**.
 
 Стек: Electron, React, TypeScript, Vite. Репозиторий: https://github.com/abiss333/vaaw
 

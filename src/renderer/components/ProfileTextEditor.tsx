@@ -40,7 +40,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
   };
   const inputClass = 'w-full rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-orange-400 disabled:opacity-50';
   return <div className="fixed inset-0 z-[240] bg-black/75 backdrop-blur-md flex items-center justify-center p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="w-full max-w-lg max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
+    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
       <h2 id="profile-text-title" className="text-lg font-semibold">Редактирование профиля</h2>
       <p className="text-zinc-400 mt-1 mb-4">Аккаунт SoundCloud: @{user.permalink || user.username} · ID {user.id}</p>
       <form onSubmit={e => { e.preventDefault(); void save(); }}>

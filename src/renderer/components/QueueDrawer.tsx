@@ -4,9 +4,13 @@ import { Heart, Maximize2, Minimize2, MoreHorizontal, Music, Pause, Play, Thumbs
 import type { ScTrack } from '../../shared/types';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { TrackActionMenu } from './TrackActionMenu';
+import { QueueStudio } from './QueueStudio';
+import { DesignToggle } from './DesignToggle';
 
 const QUEUE_DRAG = 'application/x-wavecloud-queue-index';
-interface QueueDrawerProps {
+export interface QueueDrawerProps {
+  modern?: boolean;
+  onToggleDesign?: () => void;
   open: boolean; queue: ScTrack[]; currentIndex: number; accentColor: string; isPlaying: boolean;
   likedSet: Set<number>; repostedSet: Set<number>;
   onSelectIndex: (idx: number) => void; onTogglePlay: () => void;
@@ -16,7 +20,7 @@ interface QueueDrawerProps {
   onPlaylist: (track: ScTrack) => void; onArtist: (id: number) => void; onLyrics: (track: ScTrack) => void;
 }
 
-export const QueueDrawer: React.FC<QueueDrawerProps> = ({ open, queue, currentIndex, accentColor, isPlaying, likedSet, repostedSet, onSelectIndex, onTogglePlay, onRemoveIndex, onMove, onPlayNext, onClearUpcoming, onClose, onLike, onRepost, onDislike, onPlaylist, onArtist, onLyrics }) => {
+const ClassicQueue: React.FC<QueueDrawerProps> = ({ onToggleDesign, open, queue, currentIndex, accentColor, isPlaying, likedSet, repostedSet, onSelectIndex, onTogglePlay, onRemoveIndex, onMove, onPlayNext, onClearUpcoming, onClose, onLike, onRepost, onDislike, onPlaylist, onArtist, onLyrics }) => {
   const [ultraWide, setUltraWide] = useState(false);
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
@@ -27,6 +31,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ open, queue, currentIn
     <div className="h-12 px-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
       <span className="text-xs font-semibold uppercase tracking-wider text-zinc-200">Очередь воспроизведения</span>
       <div className="flex items-center gap-1.5">
+        {onToggleDesign && <DesignToggle modern={false} onToggle={onToggleDesign} />}
         {queue.length > currentIndex + 1 && <button type="button" onClick={onClearUpcoming} title="Удалить все следующие треки; автодобавление волны остановится" className="text-[11px] text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] cursor-pointer">Очистить далее</button>}
         <button type="button" onClick={() => setUltraWide(v => !v)} title={ultraWide ? 'Обычная ширина очереди' : 'Расширить очередь'} aria-label={ultraWide ? 'Обычная ширина очереди' : 'Расширить очередь'} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer">{ultraWide ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}</button>
         <button type="button" onClick={onClose} aria-label="Закрыть очередь" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"><X className="w-4 h-4" /></button>
@@ -58,3 +63,5 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ open, queue, currentIn
     {menu && menuTrack && <TrackActionMenu track={menuTrack} x={menu.x} y={menu.y} liked={likedSet.has(menuTrack.id)} reposted={repostedSet.has(menuTrack.id)} playing={menu.index === currentIndex && isPlaying} onClose={() => setMenu(null)} onPlay={() => play(menu.index)} onLike={() => onLike(menuTrack)} onRepost={() => onRepost(menuTrack)} onDislike={() => onDislike(menuTrack)} onPlaylist={() => onPlaylist(menuTrack)} onArtist={menuTrack.user?.id ? () => onArtist(menuTrack.user.id) : undefined} onLyrics={() => onLyrics(menuTrack)} onNext={menu.index !== currentIndex && currentIndex >= 0 ? () => onPlayNext(menu.index) : undefined} onRemoveQueue={menu.index !== currentIndex ? () => onRemoveIndex(menu.index) : undefined} />}
   </aside>;
 };
+
+export const QueueDrawer: React.FC<QueueDrawerProps> = (props) => props.modern ? <QueueStudio {...props} /> : <ClassicQueue {...props} />;

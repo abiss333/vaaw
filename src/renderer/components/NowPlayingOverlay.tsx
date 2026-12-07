@@ -132,7 +132,7 @@ export const NowPlayingOverlay: React.FC<NowPlayingOverlayProps> = memo(({
         background: '#0b0c11',
       }}
       data-testid="now-playing-overlay"
-      className="fixed top-12 inset-x-0 bottom-0 z-[70] flex flex-col overflow-hidden transition-colors duration-700"
+      className="app-now-playing fixed top-12 inset-x-0 bottom-0 z-[70] flex flex-col overflow-hidden transition-colors duration-700"
     >
       {/* Analytic gradients have no raster/filter boundaries at any window size. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{

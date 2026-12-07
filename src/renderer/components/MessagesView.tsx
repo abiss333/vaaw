@@ -134,7 +134,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="messages-surface space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium wc-accent-light mb-1">

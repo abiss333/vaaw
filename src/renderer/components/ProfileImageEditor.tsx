@@ -62,7 +62,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
   };
   const button = 'px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed';
   return <div className="fixed inset-0 z-[240] bg-black/75 backdrop-blur-md flex items-center justify-center p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-label="Изображения профиля" className="w-full max-w-3xl max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
+    <section role="dialog" aria-modal="true" aria-label="Изображения профиля" className="app-dialog w-full max-w-3xl max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
       <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-semibold">Изображения профиля</h2><button className={button} disabled={busy} onClick={onClose}>Закрыть</button></div>
       <p className="text-zinc-400 mb-4">Аккаунт SoundCloud: {accountName}</p>
       <div className="flex gap-2 mb-4">{(['avatar', 'banner'] as const).map(value => <button key={value} aria-pressed={kind === value} disabled={busy} className={`${button} ${kind === value ? 'ring-1 ring-orange-400 text-orange-300' : ''}`} onClick={() => { setKind(value); setZoom(1); setX(50); setY(50); setError(''); }}>{value === 'avatar' ? 'Аватарка' : 'Баннер'}</button>)}</div>

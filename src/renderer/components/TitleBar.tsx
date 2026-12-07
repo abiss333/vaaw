@@ -164,7 +164,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const isConnected = connectionStatus?.state === 'connected';
 
     return (
-      <header className="app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           <button

@@ -142,14 +142,14 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     };
 
     const activeRowStyle = {
-      background: `linear-gradient(90deg, ${accentColor}30 0%, ${accentColor}0d 100%)`,
-      borderColor: `${accentColor}66`,
+      background: `linear-gradient(90deg, color-mix(in srgb, ${accentColor} 19%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 100%)`,
+      borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)`,
     };
 
     const asideBody = (
       <aside
         style={{ backgroundColor: 'var(--bg-sidebar)' }}
-        className={(compact ? 'sidebar-compact ' : '') + (
+        className={'app-sidebar ' + (compact ? 'sidebar-compact ' : '') + (
           floating
             ? 'fixed top-14 left-3 bottom-[98px] w-[264px] z-40 flex flex-col rounded-2xl wc-glass border border-white/[0.14] shadow-2xl select-none overflow-hidden'
             : 'w-[248px] shrink-0 flex flex-col border-r border-white/[0.06] select-none'
@@ -326,7 +326,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <span
                 style={
                   isLikesActive
-                    ? { backgroundColor: `${accentColor}40`, color: '#fff' }
+                    ? { backgroundColor: `color-mix(in srgb, ${accentColor} 25%, transparent)`, color: '#fff' }
                     : undefined
                 }
                 className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${
@@ -364,8 +364,8 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   <span
                     style={
                       active
-                        ? { backgroundColor: `${accentColor}40`, color: '#fff' }
-                        : { backgroundColor: `${accentColor}26`, color: 'var(--wc-accent-light)' }
+                        ? { backgroundColor: `color-mix(in srgb, ${accentColor} 25%, transparent)`, color: '#fff' }
+                        : { backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`, color: 'var(--wc-accent-light)' }
                     }
                     className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md"
                   >

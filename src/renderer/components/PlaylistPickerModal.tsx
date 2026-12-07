@@ -67,7 +67,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101018] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div className="app-dialog w-full max-w-md rounded-2xl border border-white/10 bg-[#101018] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl wc-accent-soft-bg border wc-accent-border flex items-center justify-center shrink-0">
