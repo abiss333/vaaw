@@ -41,7 +41,10 @@ jobs:
             if (!(Test-Path $portable) -or !(Test-Path $app)) { throw 'Windows executables not found' }
             foreach ($file in @($portable, $app)) {
               $info = (Get-Item $file).VersionInfo
-              if ($info.FileVersion -ne $version -or $info.ProductVersion -ne $version) {
+              if ([version]$info.FileVersion -ne [version]$version -and [version]$info.FileVersion -ne [version]"$version.0") {
+                throw "File version mismatch in ${file}: $($info.FileVersion); expected=$version"
+              }
+              if ([version]$info.ProductVersion -ne [version]$version -and [version]$info.ProductVersion -ne [version]"$version.0") {
                 throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
               }
             }
@@ -58,7 +61,7 @@ jobs:
       - name: Upload portable executable
         uses: actions/upload-artifact@v4
         with:
-          name: WaveCloud-Portable-0.7.1-x64
-          path: release/WaveCloud-Portable-0.7.1-x64.exe
+          name: WaveCloud-Portable-0.7.2-x64
+          path: release/WaveCloud-Portable-0.7.2-x64.exe
           if-no-files-found: error
           retention-days: 14
