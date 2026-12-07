@@ -35,7 +35,7 @@ describe('Chrome companion least privilege and dormant renewal', () => {
     });
     const chrome = { runtime: { id: CHROME_EXTENSION_ID, sendNativeMessage: native, onMessage: event(), onInstalled: event(), onStartup: event() }, storage: { local, session }, cookies: { get: vi.fn(async () => ({ value: token })), onChanged: event() }, alarms: { create: vi.fn(), onAlarm: event() } };
     const renewal = vi.fn(); const fetcher = vi.fn();
-    const source = fs.readFileSync(root + 'background.js', 'utf8').replace(/^import .*;\n/, '');
+    const source = fs.readFileSync(root + 'background.js', 'utf8').replace(/^import .*;\r?\n/, '');
     runInNewContext(source, { chrome, crypto: webcrypto, TextEncoder, BACKGROUND_RENEWAL_ENABLED: false, tryBackgroundRenewal: renewal, fetch: fetcher });
     const listener = chrome.runtime.onMessage.addListener.mock.calls[0][0];
     await new Promise(resolve => listener({ action: 'pair', code: '12345678' }, { id: CHROME_EXTENSION_ID }, resolve));
