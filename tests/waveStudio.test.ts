@@ -14,7 +14,13 @@ it('uses actual wave settings and preserves tuning, playback and local exclusion
   expect(host.querySelector('.wave-chips')?.textContent).toContain('Спокойное');
   const click = (el: Element) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles:true })); });
   click(host.querySelector('.studio-primary')!); expect(onStartOrToggleWave).toHaveBeenCalledOnce();
-  click(host.querySelector('[aria-label="Не предлагать текущий трек в моей волне"]')!); expect(onDislikeWaveTrack).toHaveBeenCalledWith(track);
+  // Dislike now lives in the per-row context menu (hero keeps only play/pause and tuning).
+  expect(host.querySelector('.studio-primary-next')).toBeNull();
+  expect(host.querySelector('.wave-studio-buttons [aria-label="Не предлагать текущий трек в моей волне"]')).toBeNull();
+  const row = host.querySelector('.track-row-opt')!;
+  act(() => { row.dispatchEvent(new MouseEvent('contextmenu', { bubbles:true })); });
+  const dislikeMenuItem = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Не предлагать в моей волне')!;
+  click(dislikeMenuItem); expect(onDislikeWaveTrack).toHaveBeenCalledWith(track);
   // Mood renders as a clickable hashtag; opening it lists the mood options.
   const moodChip = [...host.querySelectorAll('.wave-chip')].find(button => button.textContent?.includes('Настроение'))!;
   click(moodChip);

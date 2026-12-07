@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, Headphones, Loader2, Pause, Play, RefreshCw, SlidersHorizontal, Sparkles, ThumbsDown, Waves, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Headphones, Loader2, Pause, Play, RefreshCw, SlidersHorizontal, Sparkles, Waves, X } from 'lucide-react';
 import type { MyWaveViewProps } from './MyWaveView';
 import { TrackList } from './TrackList';
 import { getHighResArtwork } from '../utils/format';
@@ -64,14 +64,12 @@ export function WaveStudio(p: WaveStudioProps) {
       <div className="wave-studio-intro">
         <div className="studio-eyebrow"><span className="studio-eyebrow-dot" /> ВАША МУЗЫКА · ВАШЕ НАСТРОЕНИЕ</div>
         <h1>Моя волна<span>.</span></h1>
-        <p>Музыка под ваш ритм. Знакомые любимые треки и новые находки в одном потоке.</p>
         <div className="wave-studio-buttons">
           <button type="button" className="studio-primary" onClick={p.onStartOrToggleWave}>
             {p.loading ? <Loader2 size={17} className="animate-spin" /> : p.isWavePlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
             {p.isWavePlaying ? 'Пауза' : p.isWaveMode && p.currentTrack ? 'Продолжить' : 'Слушать волну'}
           </button>
           <button type="button" className="studio-secondary" onClick={p.onOpenTuning}><SlidersHorizontal size={16} /> Настроить</button>
-          {p.isWaveMode && p.currentTrack && <button type="button" className="studio-secondary" onClick={() => p.onDislikeWaveTrack(p.currentTrack!)} aria-label="Не предлагать текущий трек в моей волне" title="Исключить из волны только на этом устройстве"><ThumbsDown size={16} /></button>}
         </div>
 
         {/* Mood / genre / activity / character as removable, clickable hashtags */}
@@ -134,7 +132,7 @@ export function WaveStudio(p: WaveStudioProps) {
       </div>
     </div>
     <div className="studio-list-heading">
-      <div><div className="studio-section-kicker"><Sparkles size={13} /> СОЗДАНО ДЛЯ ВАС</div><h2>Треки вашей волны</h2><p>Слушайте по порядку или выбирайте то, что хочется сейчас.</p></div>
+      <div><div className="studio-section-kicker"><Sparkles size={13} /> СОЗДАНО ДЛЯ ВАС</div><h2>Треки вашей волны</h2></div>
       <div className="studio-list-actions">
         <button type="button" onClick={p.onRefreshWave} disabled={p.loading} title="Обновить подборку"><RefreshCw size={15} className={p.loading ? 'animate-spin' : ''} /><span>Обновить</span></button>
         <button type="button" onClick={p.onToggleTracks} aria-expanded={p.showTracks} title={p.showTracks ? 'Скрыть треки' : 'Показать треки'}>{p.showTracks ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</button>

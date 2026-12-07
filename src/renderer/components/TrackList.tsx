@@ -189,7 +189,7 @@ const TrackRow = memo<TrackRowProps>(
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <span title="Прослушивания" className="flex items-center gap-1">
+            <span title="Прослушивания" className="flex items-center gap-1 w-16 justify-end">
               <Play className="w-3 h-3 text-zinc-500" />
               {formatCompactNumber(track.playback_count)}
             </span>
@@ -238,7 +238,7 @@ const TrackRow = memo<TrackRowProps>(
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.07]'
-              }`}
+              } min-w-[3.5rem] justify-center`}
             >
               <Repeat2 className="w-3.5 h-3.5" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
@@ -259,7 +259,7 @@ const TrackRow = memo<TrackRowProps>(
                   }
                 : undefined
             }
-            className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
+            className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer min-w-[3.75rem] justify-center ${
               isLiked ? '' : 'text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.07]'
             }`}
           >
