@@ -312,11 +312,11 @@ button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:
 .app-view-breadcrumb span { color:var(--wc-accent); margin:0 6px; }
 .app-modern .app-titlebar { background:rgba(13,14,22,.97); border-bottom-color:#ffffff0d; padding-left:18px; padding-right:18px; }
 .app-modern .app-titlebar input { border-radius:10px; background:#191a24; border-color:#ffffff0d; }
-.app-modern .app-sidebar { background:rgba(14,15,23,.96) !important; border-right-color:#ffffff0c; }
+.app-modern .app-sidebar { background:var(--bg-sidebar) !important; border-right-color:#ffffff0c; }
 .app-modern .app-sidebar > div:nth-child(2) > button { border-color:transparent; background-color:transparent; min-height:40px; }
 .app-modern .app-sidebar > div:nth-child(2) > button:hover { background-color:#ffffff0a; }
 .app-modern .app-sidebar .sidebar-playlist-icons > button { background-color:#ffffff06; border-color:#ffffff0a; }
-.app-modern .app-content { background:radial-gradient(ellipse at 75% -20%, color-mix(in srgb,var(--wc-accent) 7%,transparent), transparent 50%), #101119; }
+.app-modern .app-content { background:radial-gradient(ellipse at 75% -20%, color-mix(in srgb,var(--wc-accent) 7%,transparent), transparent 50%), var(--bg-base); }
 .app-modern .app-content h1:not(.wave-studio h1) { font-size:clamp(25px, 2.8vw, 36px); line-height:1.15; letter-spacing:-.035em; }
 .app-modern .app-content h2:not(.wave-studio h2) { letter-spacing:-.015em; }
 .app-modern .app-content .track-row-opt { background-color:#ffffff03; border-color:transparent; border-bottom-color:#ffffff0b; border-radius:9px; }
