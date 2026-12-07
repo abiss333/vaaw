@@ -243,6 +243,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             })}
           </div>
         </section>}
+        <section className="px-4 py-3 rounded-2xl border border-white/10 flex items-center justify-between gap-4">
+          <div><h2 className="text-sm font-medium">Поддерживать сессию SoundCloud</h2><p className="text-xs text-zinc-500 mt-1">Эксперимент, по умолчанию выключен. Открывает скрытую страницу soundcloud.com при 401 и раз в 6 часов, чтобы подхватить обновлённый токен. Не гарантирует продление входа; ничего не удаляет и не выходит из аккаунта.</p></div>
+          <button type="button" role="switch" aria-checked={draft.keepSessionAlive === true} aria-label="Поддерживать сессию SoundCloud" onClick={() => {
+            const next = { ...draft, keepSessionAlive: draft.keepSessionAlive !== true };
+            setDraft(next); void onSaveAndApply(next);
+          }} className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 ${draft.keepSessionAlive === true ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white ${draft.keepSessionAlive === true ? 'translate-x-4' : ''}`} /></button>
+        </section>
         <section className="px-4 py-3 rounded-2xl bg-white/[0.025] border border-white/10 flex items-center justify-between gap-4">
           <div><h2 className="text-sm font-medium">Показывать активность в Discord</h2><p className="text-xs text-zinc-500 mt-1">{discordStatus || 'Выключено'}</p></div>
           <button type="button" role="switch" aria-checked={draft.discordActivityEnabled !== false} aria-label="Показывать активность в Discord" onClick={() => {

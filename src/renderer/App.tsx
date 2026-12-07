@@ -245,6 +245,7 @@ export const App: React.FC = () => {
   }, [realBridge, demoFallbackBridge, authState.isDemoMode, authState.isAuthenticated]);
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [sessionBannerHidden, setSessionBannerHidden] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
 
@@ -2723,10 +2724,16 @@ export const App: React.FC = () => {
       style={{ backgroundColor: 'var(--bg-base)' }}
       className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}`}
     >
-      {!authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
+      {!sessionBannerHidden && !authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
         <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
-          <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
-          <button className="mt-3 rounded-lg bg-white/10 px-3 py-2" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
+            <button type="button" className="w-6 h-6 -mt-0.5 -mr-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer shrink-0" aria-label="Скрыть сообщение" title="Скрыть до перезапуска" onClick={() => setSessionBannerHidden(true)}>×</button>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <button className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/15 cursor-pointer" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
+            <button className="rounded-lg px-3 py-2 text-zinc-400 hover:text-white hover:bg-white/[0.07] cursor-pointer" onClick={() => { void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined); }}>Повторить проверку</button>
+          </div>
         </div>
       )}
       {/* Dynamic Ambient Afterglow Background */}
