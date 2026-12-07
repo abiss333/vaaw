@@ -116,20 +116,30 @@ function readWaveSettings(): WaveSettings {
   return createDefaultWaveSettings();
 }
 
-function readWaveDisliked(): { ids: number[]; fps: string[] } {
+function readWaveDisliked(): { ids: number[]; fps: string[]; artistIds: number[]; tags: string[] } {
   try {
     const raw = localStorage.getItem(WAVE_DISLIKED_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as { ids?: number[]; fps?: string[] };
+      const parsed = JSON.parse(raw) as { ids?: number[]; fps?: string[]; artistIds?: number[]; tags?: string[] };
       return {
         ids: Array.isArray(parsed.ids) ? parsed.ids : [],
         fps: Array.isArray(parsed.fps) ? parsed.fps : [],
+        artistIds: Array.isArray(parsed.artistIds) ? parsed.artistIds : [],
+        tags: Array.isArray(parsed.tags) ? parsed.tags : [],
       };
     }
   } catch {
     // ignore
   }
-  return { ids: [], fps: [] };
+  return { ids: [], fps: [], artistIds: [], tags: [] };
+}
+
+function trackTagHints(track: ScTrack): string[] {
+  const pieces = (track.tag_list || '').split(/[\s,]+/)
+    .map(part => part.replace(/"/g, '').trim().toLowerCase())
+    .filter(part => part.length >= 3 && part.length <= 24);
+  const genre = (track.genre || '').trim().toLowerCase();
+  return Array.from(new Set(genre ? [...pieces, genre] : pieces)).slice(0, 8);
 }
 
 function readSeenNotificationIds(): Set<string> {
@@ -312,6 +322,8 @@ export const App: React.FC = () => {
   waveModeActiveRef.current = waveModeActive;
   const waveSessionPlayedIdsRef = useRef<Set<number>>(new Set(readWaveDisliked().ids));
   const waveSessionPlayedFpsRef = useRef<Set<string>>(new Set(readWaveDisliked().fps));
+  /** Per artist skip counts within this session (bailing < 15s). */
+  const waveSkipCountsRef = useRef<Map<number, number>>(new Map());
   const waveAppendLockRef = useRef(false);
   const waveLoadSeqRef = useRef(0);
 
@@ -1421,6 +1433,16 @@ export const App: React.FC = () => {
       const track = targetQueue[index];
       if (!track || !audioRef.current) return;
 
+      // Skip telemetry: bailing on a wave track inside 15s down-votes its artist for this session.
+      const leavingTrack = currentTrackRef.current;
+      if (leavingTrack && waveModeActiveRef.current) {
+        const playedMs = currentMsRef.current;
+        if (playedMs < 15000 && leavingTrack.user?.id) {
+          const artistId = leavingTrack.user.id;
+          waveSkipCountsRef.current.set(artistId, (waveSkipCountsRef.current.get(artistId) || 0) + 1);
+        }
+      }
+
       const prevTrack = currentTrackRef.current;
       const prevQueue = queueRef.current;
       const prevIdx = currentIndexRef.current;
@@ -1912,10 +1934,22 @@ export const App: React.FC = () => {
           }
           return copy;
         };
+        // Weight seeds toward recent likes: the wave should drift with where your taste is now.
+        const recentLikedIds = new Set(
+          likesItems
+            .slice()
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+            .slice(0, 25)
+            .map((l) => l.track.id)
+        );
+        const recentFirst = (ids: number[]) => [
+          ...shuffleArr(ids.filter((id) => recentLikedIds.has(id))),
+          ...shuffleArr(ids.filter((id) => !recentLikedIds.has(id))),
+        ];
 
         const rawSeeds: number[] = [
-          ...shuffleArr(matchedLikedIds),
-          ...shuffleArr(otherLikedIds),
+          ...recentFirst(matchedLikedIds),
+          ...recentFirst(otherLikedIds),
         ];
         if (rawSeeds.length < 10) {
           for (const id of shuffleArr(Array.from(likedSetRef.current))) {
@@ -1951,6 +1985,13 @@ export const App: React.FC = () => {
           }
         }
 
+        const blockedForGeneration = readWaveDisliked();
+        const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const recentHistoryIds = historyItems
+          .filter((h) => (h.played_at || 0) >= sevenDaysAgo)
+          .map((h) => h.track_id);
+        const skippedArtistIds = Array.from(waveSkipCountsRef.current.entries())
+          .flatMap(([artistId, count]) => Array.from({ length: Math.min(3, count) }, () => artistId));
         const res = await dataBridgeRef.current.getMyWave({
           settings: settingsOverride,
           seedTrackIds: uniqueSeeds.slice(0, 10),
@@ -1958,10 +1999,14 @@ export const App: React.FC = () => {
           excludeFingerprints: Array.from(excludeFps),
           likedTrackIds: Array.from(likedSetRef.current),
           historyTrackIds: historyItems.map((h) => h.track_id),
+          recentHistoryTrackIds: recentHistoryIds,
           followingUserIds: authState.followingUserIds,
           likedArtistIds: Array.from(artistIdsSet),
           tasteGenres,
           tasteTags,
+          skippedArtistIds,
+          dislikedArtistIds: blockedForGeneration.artistIds,
+          dislikedTags: blockedForGeneration.tags,
           limit: append ? 50 : 100,
         });
 
@@ -2104,7 +2149,9 @@ export const App: React.FC = () => {
         const stored = readWaveDisliked();
         const ids = Array.from(new Set([...stored.ids, track.id]));
         const fps = Array.from(new Set([...stored.fps, fp]));
-        localStorage.setItem(WAVE_DISLIKED_KEY, JSON.stringify({ ids, fps }));
+        const artistIds = track.user?.id ? Array.from(new Set([...stored.artistIds, track.user.id])) : stored.artistIds;
+        const tags = Array.from(new Set([...stored.tags, ...trackTagHints(track)])).slice(0, 40);
+        localStorage.setItem(WAVE_DISLIKED_KEY, JSON.stringify({ ids, fps, artistIds, tags }));
       } catch {
         // ignore
       }
