@@ -103,6 +103,84 @@ const VOLUME_BACKUP_KEY = 'wavecloud_volume_v1';
 const SEEN_NOTIFS_KEY = 'wavecloud_seen_notifs_v1';
 const WAVE_SETTINGS_KEY = 'wavecloud_wave_settings_v1';
 const WAVE_DISLIKED_KEY = 'wavecloud_wave_disliked_v1';
+const WAVE_MEMORY_KEY = 'wavecloud_wave_memory_v1';
+/** Caps keep the persisted memory bounded; entries are refreshed on write (FIFO). */
+const WAVE_PLAYED_IDS_CAP = 600;
+const WAVE_PLAYED_FPS_CAP = 600;
+const WAVE_SKIPS_CAP = 240;
+
+interface WaveMemory {
+  /** Most recently played-in-wave track ids, oldest first. */
+  playedIds: number[];
+  /** Fingerprints of those same tracks (artwork-title-artist). */
+  playedFps: string[];
+  /** Skipped-artist ids repeated per skip (max 3 per artist), oldest first. */
+  skips: number[];
+}
+
+function readWaveMemory(): WaveMemory {
+  try {
+    const raw = localStorage.getItem(WAVE_MEMORY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<WaveMemory>;
+      return {
+        playedIds: Array.isArray(parsed.playedIds) ? parsed.playedIds.filter(Number.isFinite) : [],
+        playedFps: Array.isArray(parsed.playedFps) ? parsed.playedFps.filter((x) => typeof x === 'string') : [],
+        skips: Array.isArray(parsed.skips) ? parsed.skips.filter(Number.isFinite) : [],
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { playedIds: [], playedFps: [], skips: [] };
+}
+
+function writeWaveMemory(mem: WaveMemory): void {
+  try {
+    localStorage.setItem(WAVE_MEMORY_KEY, JSON.stringify(mem));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function refreshedTail(list: number[], value: number, cap: number): number[] {
+  const next = list.filter((x) => x !== value);
+  next.push(value);
+  return next.length > cap ? next.slice(next.length - cap) : next;
+}
+
+function refreshedTailStr(list: string[], value: string, cap: number): string[] {
+  const next = list.filter((x) => x !== value);
+  next.push(value);
+  return next.length > cap ? next.slice(next.length - cap) : next;
+}
+
+/** Write-through: remember a wave-played track so the next launch does not re-serve it. */
+function persistWavePlayed(trackId: number, fp: string): void {
+  const mem = readWaveMemory();
+  writeWaveMemory({
+    ...mem,
+    playedIds: refreshedTail(mem.playedIds, trackId, WAVE_PLAYED_IDS_CAP),
+    playedFps: refreshedTailStr(mem.playedFps, fp, WAVE_PLAYED_FPS_CAP),
+  });
+}
+
+/** Write-through: persist the current skip tally so it survives restarts (max 3 per artist). */
+function persistWaveSkips(counts: Map<number, number>): void {
+  const mem = readWaveMemory();
+  const skips = Array.from(counts.entries())
+    .sort((a, b) => a[0] - b[0])
+    .flatMap(([artistId, count]) => Array.from({ length: Math.min(3, count) }, () => artistId))
+    .slice(-WAVE_SKIPS_CAP);
+  writeWaveMemory({ ...mem, skips });
+}
+
+function readWaveSkipCounts(): Map<number, number> {
+  const mem = readWaveMemory();
+  const counts = new Map<number, number>();
+  for (const artistId of mem.skips) counts.set(artistId, (counts.get(artistId) || 0) + 1);
+  return counts;
+}
 
 function readWaveSettings(): WaveSettings {
   try {
@@ -320,10 +398,10 @@ export const App: React.FC = () => {
   const [waveModeActive, setWaveModeActive] = useState(false);
   const waveModeActiveRef = useRef(false);
   waveModeActiveRef.current = waveModeActive;
-  const waveSessionPlayedIdsRef = useRef<Set<number>>(new Set(readWaveDisliked().ids));
-  const waveSessionPlayedFpsRef = useRef<Set<string>>(new Set(readWaveDisliked().fps));
-  /** Per artist skip counts within this session (bailing < 15s). */
-  const waveSkipCountsRef = useRef<Map<number, number>>(new Map());
+  const waveSessionPlayedIdsRef = useRef<Set<number>>(new Set([...readWaveDisliked().ids, ...readWaveMemory().playedIds]));
+  const waveSessionPlayedFpsRef = useRef<Set<string>>(new Set([...readWaveDisliked().fps, ...readWaveMemory().playedFps]));
+  /** Per artist skip counts, persisted across launches (bailing < 15s). */
+  const waveSkipCountsRef = useRef<Map<number, number>>(readWaveSkipCounts());
   const waveAppendLockRef = useRef(false);
   const waveLoadSeqRef = useRef(0);
 
@@ -1440,6 +1518,7 @@ export const App: React.FC = () => {
         if (playedMs < 15000 && leavingTrack.user?.id) {
           const artistId = leavingTrack.user.id;
           waveSkipCountsRef.current.set(artistId, (waveSkipCountsRef.current.get(artistId) || 0) + 1);
+          persistWaveSkips(waveSkipCountsRef.current);
         }
       }
 
@@ -1480,7 +1559,9 @@ export const App: React.FC = () => {
       streamRetryStageRef.current = { trackId: track.id, stage: 0 };
       recordedPlayTrackIdRef.current = null;
       waveSessionPlayedIdsRef.current.add(track.id);
-      waveSessionPlayedFpsRef.current.add(buildFingerprintString(track));
+      const playedFp = buildFingerprintString(track);
+      waveSessionPlayedFpsRef.current.add(playedFp);
+      persistWavePlayed(track.id, playedFp);
 
       const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
       void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
@@ -2144,6 +2225,7 @@ export const App: React.FC = () => {
       const fp = buildFingerprintString(track);
       waveSessionPlayedIdsRef.current.add(track.id);
       waveSessionPlayedFpsRef.current.add(fp);
+      persistWavePlayed(track.id, fp);
 
       try {
         const stored = readWaveDisliked();
