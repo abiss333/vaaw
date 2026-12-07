@@ -1,3 +1,4 @@
+import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
@@ -92,7 +93,6 @@ import {
 } from './utils/format';
 import {
   createNavHistory,
-  pickShuffleIndex,
   pushNavHistory,
   stepNavHistory,
   type NavHistoryState,
@@ -352,6 +352,8 @@ export const App: React.FC = () => {
   const [lyricsData, setLyricsData] = useState<TrackLyricsResult | null>(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
   const lyricsCacheRef = useRef<Map<number, TrackLyricsResult>>(new Map());
+  const lyricsRequestRef = useRef(0);
+  const likePendingRef = useRef(new Set<number>());
   const [uiCustomization, setUiCustomization] = useState<UiCustomizationSettings>(() =>
     createDefaultUiCustomization()
   );
@@ -380,6 +382,7 @@ export const App: React.FC = () => {
   const playbackBackStackRef = useRef<PlaybackSnapshot[]>([]);
   const playbackForwardStackRef = useRef<PlaybackSnapshot[]>([]);
   const shufflePlayedIndicesRef = useRef<Set<number>>(new Set());
+  const nextPriorityRef = useRef<number | null>(null);
 
   const currentTrack = currentIndex >= 0 && currentIndex < queue.length ? queue[currentIndex] : null;
 
@@ -1386,6 +1389,7 @@ export const App: React.FC = () => {
       options: { historyMode?: 'push' | 'skip' } = { historyMode: 'push' }
     ) => {
       const requestId = ++playRequestRef.current;
+      nextPriorityRef.current = null;
       const track = targetQueue[index];
       if (!track || !audioRef.current) return;
 
@@ -1412,6 +1416,9 @@ export const App: React.FC = () => {
       }
       shufflePlayedIndicesRef.current.add(index);
 
+      queueRef.current = targetQueue;
+      currentIndexRef.current = index;
+      currentTrackRef.current = track;
       setQueue(targetQueue);
       setCurrentIndex(index);
       setIsLoadingStream(true);
@@ -1479,9 +1486,16 @@ export const App: React.FC = () => {
       return;
     }
 
+    const priority = nextPriorityRef.current;
+    if (priority !== null && priority !== idx && q[priority]) {
+      void playIndex(q, priority, { historyMode: 'push' });
+      return;
+    }
+
     if (shuf && q.length > 1) {
-      const nextIdx = pickShuffleIndex(q.length, idx, shufflePlayedIndicesRef.current);
-      void playIndex(q, nextIdx, { historyMode: 'push' });
+      const nextIdx = chooseShuffleNext(q.length, idx, shufflePlayedIndicesRef.current, rep === 'all');
+      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push' });
+      else { ++playRequestRef.current; audioRef.current?.pause(); setIsPlaying(false); setIsLoadingStream(false); }
       return;
     }
 
@@ -1491,7 +1505,10 @@ export const App: React.FC = () => {
     } else if (rep === 'all') {
       void playIndex(q, 0, { historyMode: 'push' });
     } else {
+      ++playRequestRef.current;
+      audioRef.current?.pause();
       setIsPlaying(false);
+      setIsLoadingStream(false);
     }
   }, [playIndex]);
 
@@ -1529,6 +1546,7 @@ export const App: React.FC = () => {
   }, [playIndex]);
 
   const fetchLyricsForTrack = useCallback(async (track: ScTrack) => {
+    const requestId = ++lyricsRequestRef.current;
     setLyricsTrack(track);
     const cached = lyricsCacheRef.current.get(track.id);
     if (cached) {
@@ -1541,8 +1559,9 @@ export const App: React.FC = () => {
     try {
       const res = await dataBridgeRef.current.getTrackLyrics(track);
       setCappedCache(lyricsCacheRef.current, track.id, res, 40);
-      setLyricsData(res);
+      if (requestId === lyricsRequestRef.current) setLyricsData(res);
     } catch {
+      if (requestId !== lyricsRequestRef.current) return;
       setLyricsData({
         trackId: track.id,
         source: 'none',
@@ -1551,7 +1570,7 @@ export const App: React.FC = () => {
         hasDescriptionLyrics: false,
       });
     } finally {
-      setLyricsLoading(false);
+      if (requestId === lyricsRequestRef.current) setLyricsLoading(false);
     }
   }, []);
 
@@ -1743,7 +1762,7 @@ export const App: React.FC = () => {
         return;
       }
 
-      if (isTextField) return;
+      if (isTextField || e.defaultPrevented || target?.closest('button, [role="button"], [role="menu"]')) return;
 
       if (e.code === 'Space' || (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyK')) {
         e.preventDefault();
@@ -1790,6 +1809,8 @@ export const App: React.FC = () => {
   const handlePlayTrackFromList = useCallback(
     (track: ScTrack, list: ScTrack[]) => {
       setWaveModeActive(false);
+      ++waveLoadSeqRef.current;
+      setWaveLoading(false);
       const idx = list.findIndex((t) => t.id === track.id);
       void playIndex(list, idx >= 0 ? idx : 0, { historyMode: 'push' });
     },
@@ -1927,7 +1948,7 @@ export const App: React.FC = () => {
           const freshItems = res.tracks.filter((w) => !existingSet.has(w.track.id));
           if (freshItems.length > 0) {
             setWaveTracks((prev) => [...prev, ...freshItems]);
-            setQueue((prev) => {
+            if (waveModeActiveRef.current) setQueue((prev) => {
               const qIds = new Set(prev.map((t) => t.id));
               return [...prev, ...freshItems.map((w) => w.track).filter((t) => !qIds.has(t.id))];
             });
@@ -2059,27 +2080,37 @@ export const App: React.FC = () => {
         // ignore
       }
 
-      setWaveTracks((prev) => prev.filter((w) => w.track.id !== track.id));
-      if (waveModeActive) {
-        const remaining = queueRef.current.filter(t => t.id !== track.id && buildFingerprintString(t) !== fp);
-        if (currentTrackRef.current && (currentTrackRef.current.id === track.id || buildFingerprintString(currentTrackRef.current) === fp)) {
-          playbackForwardStackRef.current = [];
-          if (remaining.length) void playIndex(remaining, 0, { historyMode: 'skip' });
-          else { setQueue([]); setIsPlaying(false); }
+      setWaveTracks(prev => prev.filter(w => w.track.id !== track.id && buildFingerprintString(w.track) !== fp));
+      if (waveModeActiveRef.current) {
+        const result = excludeQueueItems(queueRef.current, currentIndexRef.current,
+          item => item.id === track.id || buildFingerprintString(item) === fp);
+        playbackBackStackRef.current = [];
+        playbackForwardStackRef.current = [];
+        nextPriorityRef.current = null;
+        shufflePlayedIndicesRef.current = new Set(result.current >= 0 ? [result.current] : []);
+        if (result.removedCurrent && result.current >= 0) {
+          audioRef.current?.pause();
+          setIsPlaying(false);
+          void playIndex(result.items, result.current, { historyMode: 'skip' });
         } else {
-          const index = remaining.findIndex(t => t.id === currentTrackRef.current?.id);
-          queueRef.current = remaining; setQueue(remaining);
-          currentIndexRef.current = index; setCurrentIndex(index);
+          queueRef.current = result.items; currentIndexRef.current = result.current;
+          setQueue(result.items); setCurrentIndex(result.current);
+          if (result.removedCurrent) {
+            ++playRequestRef.current; audioRef.current?.stop(); setIsPlaying(false); setIsLoadingStream(false);
+            ++waveLoadSeqRef.current; setWaveModeActive(false); setWaveLoading(false);
+          }
         }
       }
       showToast(`Убрано из вашей волны: ${track.title}`);
     },
-    [waveModeActive, playIndex, showToast]
+    [playIndex, showToast]
   );
 
   // Two-way Like toggle synced to SoundCloud (with complete rollback on error)
   const handleToggleLike = useCallback(
     async (track: ScTrack) => {
+      if (likePendingRef.current.has(track.id)) return;
+      likePendingRef.current.add(track.id);
       const shouldLike = !likedSetRef.current.has(track.id);
       const delta = shouldLike ? 1 : -1;
 
@@ -2133,7 +2164,11 @@ export const App: React.FC = () => {
 
       try {
         const res = await dataBridgeRef.current.toggleLikeTrack(track.id, shouldLike);
-        setAuthState((prev) => ({ ...prev, likedTrackIds: res.likedTrackIds }));
+        setAuthState((prev) => {
+          const next = new Set(prev.likedTrackIds);
+          if (res.liked) next.add(track.id); else next.delete(track.id);
+          return { ...prev, likedTrackIds: Array.from(next) };
+        });
         scheduleSilentSync(['likes', 'profile']);
         showToast(
           shouldLike
@@ -2184,6 +2219,8 @@ export const App: React.FC = () => {
           err instanceof Error ? err.message : 'Не удалось синхронизировать лайк',
           'error'
         );
+      } finally {
+        likePendingRef.current.delete(track.id);
       }
     },
     [showToast, scheduleSilentSync]
@@ -2328,19 +2365,36 @@ export const App: React.FC = () => {
     setPlaylistPickerOpen(true);
   }, []);
 
-  const handleAddToQueue = useCallback(
-    (track: ScTrack) => {
-      setQueue((prev) => {
-        if (prev.length === 0) {
-          void playIndex([track], 0, { historyMode: 'push' });
-          return [track];
-        }
-        return [...prev, track];
-      });
-      showToast(`Добавлено в очередь: ${track.title}`);
-    },
-    [playIndex, showToast]
-  );
+  // History snapshots cannot restore an old queue after an edit. Remap shuffle
+  // and the manually queued next occurrence into the new order.
+  const applyQueueEdit = useCallback((next: ScTrack[], index: number, remap: (oldIndex: number) => number | null) => {
+    playbackBackStackRef.current = [];
+    playbackForwardStackRef.current = [];
+    const played = new Set<number>();
+    for (const oldIndex of shufflePlayedIndicesRef.current) {
+      const mapped = remap(oldIndex);
+      if (mapped !== null && mapped >= 0 && mapped < next.length) played.add(mapped);
+    }
+    if (index >= 0) played.add(index);
+    shufflePlayedIndicesRef.current = played;
+    nextPriorityRef.current = nextPriorityRef.current === null ? null : remap(nextPriorityRef.current);
+    queueRef.current = next; currentIndexRef.current = index;
+    setQueue(next); setCurrentIndex(index);
+  }, []);
+
+  const handleAddToQueue = useCallback((track: ScTrack, where: 'next' | 'last' = 'last') => {
+    const previous = queueRef.current;
+    if (!previous.length || currentIndexRef.current < 0) {
+      void playIndex([track], 0, { historyMode: 'push' });
+    } else {
+      const next = previous.slice();
+      const at = where === 'next' ? currentIndexRef.current + 1 : next.length;
+      next.splice(at, 0, track);
+      applyQueueEdit(next, currentIndexRef.current, i => i >= at ? i + 1 : i);
+      if (where === 'next') nextPriorityRef.current = currentIndexRef.current + 1;
+    }
+    showToast(where === 'next' ? `Следующим: ${track.title}` : `Добавлено в очередь: ${track.title}`);
+  }, [applyQueueEdit, playIndex, showToast]);
 
   const [discordStatus, setDiscordStatus] = useState('Выключено');
   const discordPlayback = useRef({ currentTrack, isPlaying, currentMs, durationMs });
@@ -2947,6 +3001,7 @@ export const App: React.FC = () => {
                   </div>
 
                   <TrackList
+                    onDislike={handleDislikeWaveTrack}
                     rows={feedRows}
                     currentTrackId={currentTrack?.id}
                     isPlaying={isPlaying}
@@ -3013,6 +3068,7 @@ export const App: React.FC = () => {
                       </div>
 
                       <TrackList
+                        onDislike={handleDislikeWaveTrack}
                         rows={tasteTrackRows}
                         currentTrackId={currentTrack?.id}
                         isPlaying={isPlaying}
@@ -3177,6 +3233,7 @@ export const App: React.FC = () => {
                     </div>
 
                     <TrackList
+                      onDislike={handleDislikeWaveTrack}
                       rows={trendingRows}
                       currentTrackId={currentTrack?.id}
                       isPlaying={isPlaying}
@@ -3237,10 +3294,8 @@ export const App: React.FC = () => {
                         disabled={filteredLikes.length === 0}
                         onClick={() => {
                           setShuffle(false);
-                          void playIndex(
-                            filteredLikes.map((i) => i.track),
-                            0
-                          );
+                          const list = filteredLikes.map(i => i.track);
+                          if (list.length) handlePlayTrackFromList(list[0], list);
                         }}
                         style={{
                           backgroundColor: effectiveAccent,
@@ -3258,7 +3313,7 @@ export const App: React.FC = () => {
                           setShuffle(true);
                           const list = filteredLikes.map((i) => i.track);
                           const rand = Math.floor(Math.random() * list.length);
-                          void playIndex(list, rand);
+                          if (list[rand]) handlePlayTrackFromList(list[rand], list);
                         }}
                         className="h-10 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
                       >
@@ -3280,6 +3335,7 @@ export const App: React.FC = () => {
                   </div>
 
                   <TrackList
+                    onDislike={handleDislikeWaveTrack}
                     rows={filteredLikesRows}
                     currentTrackId={currentTrack?.id}
                     isPlaying={isPlaying}
@@ -3319,6 +3375,7 @@ export const App: React.FC = () => {
 
                   {groupedHistory.length === 0 ? (
                     <TrackList
+                      onDislike={handleDislikeWaveTrack}
                       rows={[]}
                       currentTrackId={currentTrack?.id}
                       isPlaying={isPlaying}
@@ -3345,6 +3402,7 @@ export const App: React.FC = () => {
                             {groupName}
                           </h2>
                           <TrackList
+                            onDislike={handleDislikeWaveTrack}
                             rows={rows}
                             currentTrackId={currentTrack?.id}
                             isPlaying={isPlaying}
@@ -3442,6 +3500,7 @@ export const App: React.FC = () => {
 
                   }}
                   onEditProfile={() => { if (authState.user) setProfileTextEditorUser(authState.user); }}
+                  onDislike={handleDislikeWaveTrack}
                   onCreatePlaylist={() => openPlaylistPicker(null)}
                   onPlayTrack={handlePlayTrackFromList}
                   onTogglePlayPause={handleTogglePlay}
@@ -3516,7 +3575,7 @@ export const App: React.FC = () => {
                             disabled={!selectedPlaylist.tracks?.length}
                             onClick={() =>
                               selectedPlaylist.tracks?.length &&
-                              void playIndex(selectedPlaylist.tracks, 0)
+                              handlePlayTrackFromList(selectedPlaylist.tracks[0], selectedPlaylist.tracks)
                             }
                             style={{ backgroundColor: effectiveAccent }}
                             className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
@@ -3529,6 +3588,7 @@ export const App: React.FC = () => {
                       </div>
 
                       <TrackList
+                        onDislike={handleDislikeWaveTrack}
                         rows={playlistRows}
                         currentTrackId={currentTrack?.id}
                         isPlaying={isPlaying}
@@ -3643,6 +3703,7 @@ export const App: React.FC = () => {
                       Треки
                     </h2>
                     <TrackList
+                      onDislike={handleDislikeWaveTrack}
                       rows={searchTrackRows}
                       currentTrackId={currentTrack?.id}
                       isPlaying={isPlaying}
@@ -3761,20 +3822,28 @@ export const App: React.FC = () => {
         </main>
 
         <QueueDrawer
-          open={showQueue}
-          queue={queue}
-          currentIndex={currentIndex}
-          accentColor={effectiveAccent}
-          onSelectIndex={(idx) => void playIndex(queue, idx)}
-          onRemoveIndex={(idx) => {
-            setQueue((prev) => prev.filter((_, i) => i !== idx));
-            if (idx < currentIndex) setCurrentIndex((i) => i - 1);
+          open={showQueue} queue={queue} currentIndex={currentIndex} accentColor={effectiveAccent} isPlaying={isPlaying}
+          likedSet={likedSet} repostedSet={repostedSet}
+          onSelectIndex={(idx) => void playIndex(queueRef.current, idx)} onTogglePlay={handleTogglePlay}
+          onRemoveIndex={(idx) => { const result = removeQueueItem(queueRef.current, currentIndexRef.current, idx); if (result.items !== queueRef.current) applyQueueEdit(result.items, result.current, i => i === idx ? null : i > idx ? i - 1 : i); }}
+          onMove={(from, to) => { const result = moveQueueItem(queueRef.current, currentIndexRef.current, from, to); if (result.items !== queueRef.current) applyQueueEdit(result.items, result.current, i => movedIndex(i, from, to)); }}
+          onPlayNext={(from) => {
+            const current = currentIndexRef.current;
+            if (current < 0 || from === current) return;
+            const result = moveQueueItem(queueRef.current, current, from, current + (from > current ? 1 : 0));
+            const to = current + (from > current ? 1 : 0);
+            applyQueueEdit(result.items, result.current, i => movedIndex(i, from, to));
+            nextPriorityRef.current = result.current + 1;
           }}
           onClearUpcoming={() => {
-            if (currentIndex >= 0) {
-              setQueue((prev) => prev.slice(0, currentIndex + 1));
-            }
+            if (currentIndexRef.current < 0) return;
+            ++waveLoadSeqRef.current; setWaveLoading(false); setWaveModeActive(false);
+            const last = currentIndexRef.current;
+            applyQueueEdit(queueRef.current.slice(0, last + 1), last, i => i <= last ? i : null);
+            showToast('Следующие треки удалены; автодобавление волны остановлено');
           }}
+          onLike={handleToggleLikeSync} onRepost={handleToggleRepostSync} onDislike={handleDislikeWaveTrack}
+          onPlaylist={openPlaylistPicker} onArtist={openArtistProfile} onLyrics={openLyricsForTrack}
           onClose={() => setShowQueue(false)}
         />
       </div>

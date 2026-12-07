@@ -1,24 +1,17 @@
-import { createPortal } from 'react-dom';
-import { openTrackComments } from './CommentsModal';
+import { TrackActionMenu } from './TrackActionMenu';
 import { startTrackDrag } from '../utils/trackDrag';
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
-  Check,
   CheckCircle2,
-  Copy,
-  ExternalLink,
   FolderPlus,
   Heart,
-  ThumbsDown,
   ListPlus,
   Music,
-  MessageSquare,
+  MoreHorizontal,
   Pause,
   Play,
-  Quote,
   Repeat2,
   Trash2,
-  User,
 } from 'lucide-react';
 import type { ScTrack } from '../../shared/types';
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
@@ -45,7 +38,7 @@ interface TrackListProps {
   onToggleRepost?: (track: ScTrack) => void;
   onAddToPlaylist?: (track: ScTrack) => void;
   onRemoveFromPlaylist?: (track: ScTrack) => void;
-  onAddToQueue: (track: ScTrack) => void;
+  onAddToQueue: (track: ScTrack, where?: 'next' | 'last') => void;
   onOpenArtist?: (userId: number) => void;
   onOpenLyrics?: (track: ScTrack) => void;
   emptyTitle?: string;
@@ -68,7 +61,7 @@ interface TrackRowProps {
   onToggleRepost?: (track: ScTrack) => void;
   onAddToPlaylist?: (track: ScTrack) => void;
   onRemoveFromPlaylist?: (track: ScTrack) => void;
-  onAddToQueue: (track: ScTrack) => void;
+  onAddToQueue: (track: ScTrack, where?: 'next' | 'last') => void;
   onOpenArtist?: (userId: number) => void;
   onContextMenuTrack: (e: React.MouseEvent, track: ScTrack) => void;
 }
@@ -111,16 +104,17 @@ const TrackRow = memo<TrackRowProps>(
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
+            e.stopPropagation();
             handleRowClick();
           }
         }}
         style={
           isActive
             ? {
-                backgroundColor: `${accentColor}1a`,
-                borderColor: `${accentColor}66`,
+                backgroundColor: `color-mix(in srgb, ${accentColor} 10%, transparent)`,
+                borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)`,
               }
             : undefined
         }
@@ -260,7 +254,7 @@ const TrackRow = memo<TrackRowProps>(
               isLiked
                 ? {
                     color: accentColor,
-                    backgroundColor: `${accentColor}26`,
+                    backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
                   }
                 : undefined
             }
@@ -276,6 +270,8 @@ const TrackRow = memo<TrackRowProps>(
               <span className="hidden sm:inline">{formatCompactNumber(track.likes_count)}</span>
             )}
           </button>
+
+          <button type="button" aria-label={`Действия: ${track.title}`} title="Действия с треком" onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
 
           <span className="w-11 text-right text-xs text-zinc-400 tabular-nums">
             {formatDuration(track.duration)}
@@ -310,8 +306,6 @@ export const TrackList: React.FC<TrackListProps> = memo(
   }) => {
     const flatTracks = useMemo(() => rows.map((r) => r.track), [rows]);
     const [ctxMenu, setCtxMenu] = useState<{ track: ScTrack; x: number; y: number } | null>(null);
-    const [copiedId, setCopiedId] = useState<number | null>(null);
-    const ctxRef = useRef<HTMLDivElement | null>(null);
 
     const handleContextMenuTrack = useCallback((e: React.MouseEvent, track: ScTrack) => {
       e.preventDefault();
@@ -322,30 +316,6 @@ export const TrackList: React.FC<TrackListProps> = memo(
       const clampedY = Math.max(8, Math.min(e.clientY, window.innerHeight - menuH - 8));
       setCtxMenu({ track, x: clampedX, y: clampedY });
     }, []);
-
-    useEffect(() => {
-      if (!ctxMenu) return;
-      const handleOutside = (e: MouseEvent) => {
-        if (ctxRef.current && !ctxRef.current.contains(e.target as Node)) {
-          setCtxMenu(null);
-        }
-      };
-      const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setCtxMenu(null);
-      };
-      const handleScroll = (event: Event) => { if (ctxRef.current?.contains(event.target as Node)) return; setCtxMenu(null); };
-
-      document.addEventListener('mousedown', handleOutside);
-      window.addEventListener('keydown', handleKey);
-      window.addEventListener('scroll', handleScroll, true);
-      window.addEventListener('resize', handleScroll);
-      return () => {
-        document.removeEventListener('mousedown', handleOutside);
-        window.removeEventListener('keydown', handleKey);
-        window.removeEventListener('scroll', handleScroll, true);
-        window.removeEventListener('resize', handleScroll);
-      };
-    }, [ctxMenu]);
 
     if (rows.length === 0) {
       return (
@@ -395,196 +365,20 @@ export const TrackList: React.FC<TrackListProps> = memo(
           })}
         </div>
 
-        {/* Right-click track context menu */}
-        {ctxMenu && ctxTrack && createPortal(
-          <div
-            ref={(node) => {
-              ctxRef.current = node;
-              if (node) {
-                const rect = node.getBoundingClientRect();
-                node.style.top = `${Math.max(8, Math.min(ctxMenu.y, window.innerHeight - rect.height - 98))}px`;
-              }
-            }}
-            style={{ top: ctxMenu.y, left: ctxMenu.x }}
-            onContextMenu={(e) => e.preventDefault()}
-            className="fixed z-[300] max-h-[calc(100vh-110px)] overflow-y-auto w-[246px] rounded-2xl bg-[#13131d]/96 wc-glass border border-white/15 shadow-2xl p-1.5 select-none"
-          >
-            {/* Header preview */}
-            <div className="px-2.5 py-2 mb-1 border-b border-white/[0.08] flex items-center gap-2.5">
-              {getHighResArtwork(ctxTrack.artwork_url, ctxTrack.user?.avatar_url) ? (
-                <img
-                  src={getHighResArtwork(ctxTrack.artwork_url, ctxTrack.user?.avatar_url)}
-                  alt=""
-                  className="w-8 h-8 rounded-lg object-cover shrink-0 bg-zinc-800"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
-                  <Music className="w-3.5 h-3.5 text-zinc-500" />
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-white truncate">{ctxTrack.title}</div>
-                <div className="text-[11px] text-zinc-400 truncate">
-                  {ctxTrack.user?.username || 'SoundCloud'}
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCtxMenu(null);
-                if (ctxIsActive) onTogglePlayPause();
-                else onPlayTrack(ctxTrack, flatTracks);
-              }}
-              className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-100 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-            >
-              {ctxIsPlaying ? (
-                <Pause className="w-3.5 h-3.5" style={{ color: accentColor }} />
-              ) : (
-                <Play className="w-3.5 h-3.5" style={{ color: accentColor }} />
-              )}
-              <span>{ctxIsPlaying ? 'Пауза' : 'Воспроизвести'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCtxMenu(null);
-                onAddToQueue(ctxTrack);
-              }}
-              className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-            >
-              <ListPlus className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Добавить в очередь</span>
-            </button>
-            {onDislike && <button type="button" onClick={() => { setCtxMenu(null); onDislike(ctxTrack); }} className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"><ThumbsDown className="w-3.5 h-3.5" />Не предлагать в моей волне</button>}
-
-            <button
-              type="button"
-              onClick={() => {
-                setCtxMenu(null);
-                onToggleLike(ctxTrack);
-              }}
-              className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-            >
-              <Heart
-                className="w-3.5 h-3.5"
-                style={ctxIsLiked ? { color: accentColor, fill: accentColor } : { color: '#a1a1aa' }}
-              />
-              <span>{ctxIsLiked ? 'Убрать лайк' : 'Лайкнуть трек'}</span>
-            </button>
-
-            {onToggleRepost && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCtxMenu(null);
-                  onToggleRepost(ctxTrack);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-              >
-                <Repeat2
-                  className={`w-3.5 h-3.5 ${ctxIsReposted ? 'text-emerald-400' : 'text-zinc-400'}`}
-                />
-                <span>{ctxIsReposted ? 'Убрать репост' : 'Сделать репост'}</span>
-              </button>
-            )}
-
-            {onAddToPlaylist && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCtxMenu(null);
-                  onAddToPlaylist(ctxTrack);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-              >
-                <FolderPlus className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Добавить в плейлист</span>
-              </button>
-            )}
-
-            {onRemoveFromPlaylist && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCtxMenu(null);
-                  onRemoveFromPlaylist(ctxTrack);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 flex items-center gap-2.5 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Удалить из плейлиста</span>
-              </button>
-            )}
-
-            {ctxTrack.user?.id && onOpenArtist && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCtxMenu(null);
-                  onOpenArtist(ctxTrack.user.id);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-              >
-                <User className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Открыть артиста</span>
-              </button>
-            )}
-
-            <button type="button" onClick={() => { setCtxMenu(null); openTrackComments([ctxTrack]); }} className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"><MessageSquare className="w-3.5 h-3.5 text-zinc-400" /><span>Комментарии</span></button>
-            {onOpenLyrics && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCtxMenu(null);
-                  onOpenLyrics(ctxTrack);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-              >
-                <Quote className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Текст песни / описание</span>
-              </button>
-            )}
-
-            {ctxTrack.permalink_url && (
-              <>
-                <div className="my-1 border-t border-white/[0.08]" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(ctxTrack.permalink_url);
-                    setCopiedId(ctxTrack.id);
-                    setTimeout(() => {
-                      setCopiedId(null);
-                      setCtxMenu(null);
-                    }, 350);
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-                >
-                  {copiedId === ctxTrack.id ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                  )}
-                  <span>{copiedId === ctxTrack.id ? 'Ссылка скопирована' : 'Копировать ссылку'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCtxMenu(null);
-                    window.open(ctxTrack.permalink_url, '_blank');
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:bg-white/[0.09] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Открыть в SoundCloud</span>
-                </button>
-              </>
-            )}
-          </div>, document.body
-        )}
+        {ctxMenu && ctxTrack && <TrackActionMenu
+          track={ctxTrack} x={ctxMenu.x} y={ctxMenu.y} liked={ctxIsLiked} reposted={ctxIsReposted} playing={ctxIsPlaying}
+          onClose={() => setCtxMenu(null)}
+          onPlay={() => ctxIsActive ? onTogglePlayPause() : onPlayTrack(ctxTrack, flatTracks)}
+          onLike={() => onToggleLike(ctxTrack)}
+          onRepost={onToggleRepost ? () => onToggleRepost(ctxTrack) : undefined}
+          onNext={() => onAddToQueue(ctxTrack, 'next')}
+          onQueue={() => onAddToQueue(ctxTrack, 'last')}
+          onDislike={onDislike ? () => onDislike(ctxTrack) : undefined}
+          onPlaylist={onAddToPlaylist ? () => onAddToPlaylist(ctxTrack) : undefined}
+          onRemovePlaylist={onRemoveFromPlaylist ? () => onRemoveFromPlaylist(ctxTrack) : undefined}
+          onArtist={onOpenArtist && ctxTrack.user?.id ? () => onOpenArtist(ctxTrack.user.id) : undefined}
+          onLyrics={onOpenLyrics ? () => onOpenLyrics(ctxTrack) : undefined}
+        />}
       </>
     );
   }

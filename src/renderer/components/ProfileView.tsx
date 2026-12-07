@@ -38,6 +38,7 @@ interface ProfileViewProps {
   density?: 'comfortable' | 'compact';
   accentColor?: string;
   onToggleFollow: (userId: number, follow: boolean) => void;
+  onDislike: (track: ScTrack) => void;
   onOpenAuthModal: () => void;
   onEditProfile: () => void;
   onCreatePlaylist: () => void;
@@ -79,6 +80,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     density = 'comfortable',
     accentColor = '#ff5500',
     onToggleFollow,
+    onDislike,
     onOpenAuthModal,
     onEditProfile,
     onPlayTrack,
@@ -340,6 +342,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'tracks' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={trackRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}
@@ -417,6 +420,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'likes' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={likeRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}
@@ -446,6 +450,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'reposts' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={repostRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}
