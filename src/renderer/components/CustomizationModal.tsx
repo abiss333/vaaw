@@ -99,19 +99,19 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div className={`${inline ? 'px-3 py-2.5' : 'px-6 py-4'} border-b border-white/[0.08] flex items-center justify-between`}>
           <div className="flex items-center gap-2.5">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center border border-white/15"
+              className={`${inline ? 'w-7 h-7 rounded-lg' : 'w-9 h-9 rounded-xl'} flex items-center justify-center border border-white/15`}
               style={{ backgroundColor: `${value.accentColor}26`, color: value.accentColor }}
             >
               <Palette className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Студия кастомизации</h2>
-              <p className="text-xs text-zinc-400">
+              <h2 className={`${inline ? 'text-sm' : 'text-base'} font-bold text-white`}>Студия кастомизации</h2>
+              {!inline && <p className="text-xs text-zinc-400">
                 Темы фона, акцент, стиль волноформы, скругление, масштаб и панель навигации
-              </p>
+              </p>}
             </div>
           </div>
           <div className="flex items-center gap-1.5">
@@ -135,7 +135,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className={inline ? 'p-6 space-y-5' : 'p-6 space-y-5 max-h-[78vh] overflow-y-auto'}>
+        <div className={inline ? 'custom-inline p-3 space-y-2.5' : 'p-6 space-y-5 max-h-[78vh] overflow-y-auto'}>
           {/* Live preview of the chosen settings */}
           <div className="custom-preview" style={{ background: previewTheme.bgElevated, borderColor: previewBorder }} aria-label="Предпросмотр оформления">
             <div className="custom-preview-head">

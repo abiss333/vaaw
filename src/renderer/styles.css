@@ -525,3 +525,11 @@ button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:
 .app-minimal .sidebar-compact .sidebar-playlist-icons { gap:6px; }
 .app-minimal .sidebar-compact .sidebar-playlist-icons > button { min-height:44px; }
 .app-minimal .sidebar-compact .sidebar-playlist-icons .sidebar-playlist-details { display:none; }
+/* Compact inline studio customization (embedded in Settings) */
+.custom-inline .custom-preview { gap:8px; padding:9px 10px 10px; border-radius:14px; }
+.custom-inline .custom-preview-head { font-size:9px; }
+.custom-inline .custom-preview-track { gap:8px; padding-left:8px !important; padding-right:8px !important; }
+.custom-inline .custom-preview-art { width:30px; height:30px; }
+.custom-inline .custom-preview-wave { height:32px; }
+.custom-inline .custom-preview-controls { gap:6px; }
+.custom-inline button { font-size:11px; }

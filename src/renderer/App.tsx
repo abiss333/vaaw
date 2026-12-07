@@ -1290,6 +1290,20 @@ export const App: React.FC = () => {
     [realBridge]
   );
 
+  // Remember the level before muting so unmuting restores it exactly.
+  const lastNonZeroVolumeRef = useRef(readInitialVolume() > 0 ? readInitialVolume() : 0.85);
+  const handleToggleMute = useCallback(
+    (currentVolume: number) => {
+      if (currentVolume > 0) {
+        lastNonZeroVolumeRef.current = currentVolume;
+        handleVolumeChange(0);
+      } else {
+        handleVolumeChange(lastNonZeroVolumeRef.current > 0 ? lastNonZeroVolumeRef.current : 0.85);
+      }
+    },
+    [handleVolumeChange]
+  );
+
   const handleUiCustomizationChange = useCallback(
     (nextUi: UiCustomizationSettings) => {
       const normalized = normalizeUiCustomization(nextUi);
@@ -1640,6 +1654,7 @@ export const App: React.FC = () => {
   const seekByRef = useRef(handleSeekBy);
   const likeCurrentRef = useRef<(track: ScTrack) => Promise<void>>(async () => {});
   const volumeAdjustRef = useRef<(vol: number) => void>(() => {});
+  const toggleMuteRef = useRef<(currentVolume: number) => void>(() => {});
   const lastMediaCmdAtRef = useRef<{ cmd: string; ts: number }>({ cmd: '', ts: 0 });
   nextRef.current = handleNext;
   prevRef.current = handlePrev;
@@ -1810,7 +1825,7 @@ export const App: React.FC = () => {
         volumeAdjustRef.current(Math.max(0, volumeRef.current - 0.05));
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyM') {
         e.preventDefault();
-        volumeAdjustRef.current(volumeRef.current > 0 ? 0 : 0.85);
+        toggleMuteRef.current(volumeRef.current);
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyL') {
         e.preventDefault();
         if (currentTrackRef.current) void likeCurrentRef.current(currentTrackRef.current);
@@ -2242,6 +2257,7 @@ export const App: React.FC = () => {
 
   likeCurrentRef.current = handleToggleLike;
   volumeAdjustRef.current = handleVolumeChange;
+  toggleMuteRef.current = handleToggleMute;
 
   // Two-way Repost toggle synced to SoundCloud (with complete rollback on error)
   const handleToggleRepost = useCallback(
@@ -2710,7 +2726,7 @@ export const App: React.FC = () => {
           setCurrentMs(ms);
         }}
         onVolumeChange={handleVolumeChange}
-        onToggleMute={() => handleVolumeChange(volume > 0 ? 0 : 0.85)}
+        onToggleMute={() => handleToggleMute(volume)}
         onWindowControl={(action) => void realBridge.windowControl(action)}
         onGetWindowBounds={() => realBridge.getWindowBounds()}
         onResizeMiniWindow={(bounds) => realBridge.resizeMiniWindow(bounds)}
@@ -3907,6 +3923,7 @@ export const App: React.FC = () => {
           setCurrentMs(ms);
         }}
         onVolumeChange={handleVolumeChange}
+        onToggleMute={() => handleToggleMute(volume)}
         onToggleShuffle={() => setShuffle((s) => !s)}
         onCycleRepeat={() =>
           setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
@@ -3949,6 +3966,7 @@ export const App: React.FC = () => {
             setCurrentMs(ms);
           }}
           onVolumeChange={handleVolumeChange}
+        onToggleMute={() => handleToggleMute(volume)}
           onToggleShuffle={() => setShuffle((s) => !s)}
           onCycleRepeat={() =>
             setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))

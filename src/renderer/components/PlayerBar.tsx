@@ -52,6 +52,7 @@ interface PlayerBarProps {
   onPrev: () => void;
   onSeek: (ms: number) => void;
   onVolumeChange: (v: number) => void;
+  onToggleMute?: () => void;
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onDislike?: () => void;
@@ -91,6 +92,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     onPrev,
     onSeek,
     onVolumeChange,
+    onToggleMute,
     onToggleShuffle,
     onCycleRepeat,
     onDislike,
@@ -323,7 +325,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               widthClassName="w-24"
               compact
               onChange={onVolumeChange}
-              onToggleMute={() => onVolumeChange(volume > 0 ? 0 : 0.85)}
+              onToggleMute={onToggleMute ?? (() => onVolumeChange(volume > 0 ? 0 : 0.85))}
             />
 
             {onOpenLyrics && (

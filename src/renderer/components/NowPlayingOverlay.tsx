@@ -49,6 +49,7 @@ interface NowPlayingOverlayProps {
   onPrev: () => void;
   onSeek: (ms: number) => void;
   onVolumeChange: (v: number) => void;
+  onToggleMute?: () => void;
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onDislike: () => void;
@@ -82,6 +83,7 @@ export const NowPlayingOverlay: React.FC<NowPlayingOverlayProps> = memo(({
   onPrev,
   onSeek,
   onVolumeChange,
+  onToggleMute,
   onToggleShuffle,
   onCycleRepeat,
   onDislike,
@@ -298,7 +300,7 @@ export const NowPlayingOverlay: React.FC<NowPlayingOverlayProps> = memo(({
                 widthClassName="w-28"
                 showPercent
                 onChange={onVolumeChange}
-                onToggleMute={() => onVolumeChange(volume > 0 ? 0 : 0.85)}
+                onToggleMute={onToggleMute ?? (() => onVolumeChange(volume > 0 ? 0 : 0.85))}
               />
             </div>
 
