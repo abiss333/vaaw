@@ -34,26 +34,31 @@ jobs:
       - name: Verify version and packaged resources
         shell: pwsh
         run: |
-          $version = node -p "require('./package.json').version"
-          $portable = "release/WaveCloud-Portable-$version-x64.exe"
-          $app = 'release/win-unpacked/WaveCloud.exe'
-          if (!(Test-Path $portable) -or !(Test-Path $app)) { throw 'Windows executables not found' }
-          foreach ($file in @($portable, $app)) {
-            $info = (Get-Item $file).VersionInfo
-            if ($info.FileVersion -ne $version -or $info.ProductVersion -ne $version) {
-              throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
+          try {
+            $version = node -p "require('./package.json').version"
+            $portable = "release/WaveCloud-Portable-$version-x64.exe"
+            $app = 'release/win-unpacked/WaveCloud.exe'
+            if (!(Test-Path $portable) -or !(Test-Path $app)) { throw 'Windows executables not found' }
+            foreach ($file in @($portable, $app)) {
+              $info = (Get-Item $file).VersionInfo
+              if ($info.FileVersion -ne $version -or $info.ProductVersion -ne $version) {
+                throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
+              }
             }
+            foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png', 'chrome-extension/manifest.json', 'chrome-extension/background.js', 'chrome-extension/renewal-experiment.js', 'chrome-bridge/NativeHost.cs', 'chrome-bridge/Install.ps1', 'chrome-bridge/Uninstall.ps1')) {
+              if (!(Test-Path "release/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
+            }
+            node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== require('./package.json').version) throw Error('App package version mismatch'); console.log('Verified packaged version:', pkg.version);"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Get-FileHash $portable -Algorithm SHA256
+          } catch {
+            Write-Output "::error::$($_.Exception.Message)"
+            throw
           }
-          foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png', 'chrome-extension/manifest.json', 'chrome-extension/background.js', 'chrome-extension/renewal-experiment.js', 'chrome-bridge/NativeHost.cs', 'chrome-bridge/Install.ps1', 'chrome-bridge/Uninstall.ps1')) {
-            if (!(Test-Path "release/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
-          }
-          node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== require('./package.json').version) throw Error('App package version mismatch'); console.log('Verified packaged version:', pkg.version);"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-FileHash $portable -Algorithm SHA256
       - name: Upload portable executable
         uses: actions/upload-artifact@v4
         with:
-          name: WaveCloud-Portable-0.7.0-x64
-          path: release/WaveCloud-Portable-0.7.0-x64.exe
+          name: WaveCloud-Portable-0.7.1-x64
+          path: release/WaveCloud-Portable-0.7.1-x64.exe
           if-no-files-found: error
           retention-days: 14
