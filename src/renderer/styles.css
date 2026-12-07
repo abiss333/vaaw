@@ -339,3 +339,72 @@ button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:
 .app-modern .app-now-playing button { transition:background-color .2s,filter .2s; }
 .app-modern .app-content .profile-surface > div:first-child { background-color:#151620; }
 .app-modern .app-content .messages-surface > div:nth-child(2) { border-radius:18px; }
+
+/* Minimal layout inspired by the reference; studio and classic remain separate choices. */
+.app-design-picker { display:inline-flex; align-items:center; gap:8px; color:#8c8c96; font-size:11px; }
+.app-design-picker select { color:#d0d0d8; background:#19191e; border:1px solid #ffffff19; border-radius:8px; padding:6px 9px; cursor:pointer; }
+.app-minimal .app-titlebar { background:var(--bg-base); border-bottom-color:transparent; height:64px; padding-left:24px; }
+.app-minimal .app-titlebar > div:first-child { width:260px; }
+.app-minimal .app-titlebar > div:first-child > button:first-child,
+.app-minimal .app-titlebar > div:first-child > button:nth-child(2) { opacity:.5; }
+.app-minimal .app-titlebar > div:first-child > button:nth-child(3) > span:first-child { display:none; }
+.app-minimal .app-titlebar > div:first-child > button:nth-child(3) > span:nth-child(2) { font-size:18px; }
+.app-minimal .app-titlebar > div:nth-child(2) { margin-right:auto; }
+.app-minimal .app-titlebar input { background:#18181b; border:0; border-radius:9px; height:42px; font-size:14px; }
+.app-minimal .app-sidebar { background:var(--bg-sidebar) !important; width:284px; }
+.app-minimal .app-sidebar:not(.sidebar-compact) > div:nth-child(2) { display:flex; flex-direction:column; gap:2px; padding:8px 14px; }
+.app-minimal .app-sidebar:not(.sidebar-compact) > div:nth-child(2) > button { min-height:46px; border:0; border-radius:7px; font-size:15px; font-weight:400; padding:0 15px; color:#a4a4ab; }
+.app-minimal .app-sidebar:not(.sidebar-compact) > div:nth-child(2) > button[style] { background:#1d1d21 !important; color:#fff; }
+.app-minimal .app-sidebar:not(.sidebar-compact) > div:nth-child(2) > button > span:first-child svg { display:none; }
+.app-minimal .app-sidebar [data-nav=wave] { order:0; } .app-minimal .app-sidebar [data-nav=feed] { order:1; } .app-minimal .app-sidebar [data-nav=likes] { order:2; } .app-minimal .app-sidebar [data-nav=history] { order:3; } .app-minimal .app-sidebar [data-nav=messages] { order:4; } .app-minimal .app-sidebar [data-nav=notifications] { order:5; } .app-minimal .app-sidebar [data-nav=settings] { order:6; }
+.app-minimal .app-sidebar:not(.sidebar-compact) .sidebar-playlist-icons { display:flex; flex-direction:column; gap:2px; }
+.app-minimal .app-sidebar:not(.sidebar-compact) .sidebar-playlist-icons > button { border:0; background:transparent; justify-content:flex-start; gap:12px; padding:7px 14px; min-height:46px; }
+.app-minimal .app-sidebar:not(.sidebar-compact) .sidebar-playlist-details { display:block; min-width:0; }
+.app-minimal .app-sidebar:not(.sidebar-compact) .sidebar-playlist-details > div:first-child { font-size:14px; font-weight:400; }
+.app-minimal .app-sidebar:not(.sidebar-compact) .sidebar-playlist-details > div:last-child { display:none; }
+.app-minimal .sidebar-account { display:flex; align-items:center; text-align:left; gap:10px; margin:0 14px 15px; padding:14px 10px 0; border-top:1px solid #ffffff10; cursor:pointer; min-width:0; }
+.sidebar-account-avatar { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:#29292f; font-size:13px; font-weight:700; }
+.sidebar-account-text { min-width:0; } .sidebar-account-text strong,.sidebar-account-text small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sidebar-account-text strong { font-size:12px; } .sidebar-account-text small { font-size:11px; color:#888892; margin-top:3px; }
+.app-minimal .sidebar-compact .sidebar-account { margin:0 6px 12px; padding:12px 0 0; } .app-minimal .sidebar-compact .sidebar-account-text { display:none; }
+.app-minimal .app-content { background:var(--bg-base); padding:24px 48px; }
+.app-minimal .app-view-switch { margin-bottom:12px; } .app-minimal .app-view-breadcrumb { visibility:hidden; }
+.app-minimal .app-content > div.max-w-5xl,.app-minimal .app-view-switch { max-width:1200px; }
+.app-minimal .feed-heading h1 { font-size:40px !important; font-weight:700; letter-spacing:-.035em; }
+.feed-subtitle { margin-top:9px; color:#9b9ba4; font-size:15px; }
+.feed-controls { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px !important; }
+.feed-controls button { border-radius:999px; height:44px; padding:0 25px; display:flex; align-items:center; gap:9px; font-size:14px; font-weight:600; cursor:pointer; }
+.feed-controls button:first-child { background:var(--wc-accent); color:#111; } .feed-controls button:last-child { border:1px solid #ffffff25; color:#eee; } .feed-controls button:hover { filter:brightness(1.16); } .feed-controls button:disabled { opacity:.4; cursor:default; }
+.feed-table-head { display:flex; gap:14px; align-items:center; padding:12px 16px; color:#777781; font-size:12px; border-bottom:1px solid #ffffff10; margin-top:22px !important; }
+.feed-table-head span:first-child { flex:1; } .feed-table-head span:nth-child(2) { width:135px; } .feed-table-head span:last-child { width:85px; }
+.app-minimal .feed-minimal-list { container-type:inline-size; margin-top:0 !important; }
+.app-minimal .feed-minimal-list > div:first-child { display:flex; flex-direction:column; gap:2px; }
+.app-minimal .feed-minimal-list .track-row-opt { min-height:69px; border:0; background:transparent; padding:8px 12px; border-radius:6px; gap:16px; }
+.app-minimal .feed-minimal-list .track-row-opt:hover { background:#ffffff0b; }
+.app-minimal .feed-minimal-list .track-row-opt[data-active] { background:color-mix(in srgb,var(--wc-accent) 5%,transparent); }
+.app-minimal .feed-minimal-list .track-row-art { width:50px; height:50px; border-radius:5px; }
+.app-minimal .feed-minimal-list .track-row-info > div:first-child > span:first-child { font-size:15px; }
+.app-minimal .feed-minimal-list .track-row-info > div:nth-child(2) { font-size:13px; }
+.app-minimal .feed-minimal-list .track-row-stats { display:flex; width:135px; font-size:13px; color:#8a8a93; }
+.app-minimal .feed-minimal-list .track-row-stats svg { display:none; }
+.app-minimal .feed-minimal-list .track-row-actions { gap:9px; }
+.app-minimal .feed-minimal-list .track-row-actions > button:not([data-track-like]):not([aria-label]) { display:none; }
+.app-minimal .feed-minimal-list .track-row-actions > [data-track-like] { order:2; padding:0; width:30px; background:transparent !important; }
+.app-minimal .feed-minimal-list .track-row-actions > [data-track-like] svg { width:18px; height:18px; }
+.app-minimal .feed-minimal-list .track-row-actions > [data-track-like] span { display:none; }
+.app-minimal .feed-minimal-list .track-row-actions > [aria-label] { order:3; }
+.app-minimal .feed-minimal-list .track-row-duration { order:1; width:45px; font-size:13px; }
+.app-minimal .app-playerbar { background:var(--bg-base); box-shadow:none; }
+.app-minimal .app-playerbar > div { max-width:none; }
+.app-minimal .app-playerbar .wc-media-btn { background:transparent; border-color:transparent; box-shadow:none; }
+.app-minimal .app-playerbar .wc-media-play-btn { background:white !important; color:#111; box-shadow:none; }
+.app-minimal .app-playerbar .wc-media-play-btn svg { color:#111; fill:#111; }
+@container (max-width:700px) { .app-minimal .feed-minimal-list .track-row-stats { display:none; } }
+@media (max-width:900px) { .app-minimal .app-content { padding:20px; } .app-minimal .app-titlebar > div:first-child { width:auto; } }
+@container (max-width:700px) { .app-minimal .feed-table-head span:nth-child(2) { display:none; } }
+@media (max-width:1099px) { .app-minimal .studio-queue { top:64px; } }
+/* The account shortcut follows the playlist section only in minimal mode. */
+.app-minimal .sidebar-compact > div:nth-child(3) { padding:8px; }
+.app-minimal .sidebar-compact > div:nth-child(3) > div:first-child { justify-content:center; padding:0 0 8px; }
+.app-minimal .sidebar-compact > div:nth-child(3) > div:first-child > span,
+.app-minimal .sidebar-compact > div:nth-child(3) p { display:none; }
+.app-minimal .sidebar-compact > div:nth-child(3) > div:nth-child(2) { padding-right:0; }

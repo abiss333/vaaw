@@ -1,6 +1,6 @@
 {
   "name": "wavecloud",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "WaveCloud — десктопный клиент SoundCloud для Windows с синхронизацией аккаунта и встроенным прокси/VLESS",
   "author": "WaveCloud",

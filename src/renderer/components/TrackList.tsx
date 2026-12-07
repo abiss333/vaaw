@@ -97,6 +97,7 @@ const TrackRow = memo<TrackRowProps>(
 
     return (
       <div
+        data-active={isActive || undefined}
         draggable
         onDragStart={(event) => startTrackDrag(event, track)}
         onClick={handleRowClick}
@@ -128,7 +129,7 @@ const TrackRow = memo<TrackRowProps>(
       >
         {/* Cover + Play overlay */}
         <div
-          className={`relative ${
+          className={`track-row-art relative ${
             compact ? 'w-9 h-9' : 'w-11 h-11'
           } rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08]`}
         >
@@ -149,7 +150,7 @@ const TrackRow = memo<TrackRowProps>(
         </div>
 
         {/* Title & Artist */}
-        <div className="min-w-0 flex-1">
+        <div className="track-row-info min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
@@ -184,7 +185,7 @@ const TrackRow = memo<TrackRowProps>(
         </div>
 
         {/* Plays / Timestamp */}
-        <div className="hidden @[560px]:flex items-center gap-3 text-[11px] text-zinc-500 tabular-nums shrink-0 mr-1">
+        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-zinc-500 tabular-nums shrink-0 mr-1">
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
@@ -196,7 +197,7 @@ const TrackRow = memo<TrackRowProps>(
         </div>
 
         {/* Actions: Repost, Like, Playlist, Queue */}
-        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+        <div className="track-row-actions flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           {onAddToPlaylist && (
             <button
               type="button"
@@ -249,7 +250,7 @@ const TrackRow = memo<TrackRowProps>(
           <button
             type="button"
             onClick={() => onToggleLike(track)}
-            title={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
+            data-track-like title={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
             style={
               isLiked
                 ? {
@@ -273,7 +274,7 @@ const TrackRow = memo<TrackRowProps>(
 
           <button type="button" aria-label={`Действия: ${track.title}`} title="Действия с треком" onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
 
-          <span className="w-11 text-right text-xs text-zinc-400 tabular-nums">
+          <span className="track-row-duration w-11 text-right text-xs text-zinc-400 tabular-nums">
             {formatDuration(track.duration)}
           </span>
         </div>

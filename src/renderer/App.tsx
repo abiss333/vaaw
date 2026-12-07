@@ -76,7 +76,7 @@ import { QueueDrawer } from './components/QueueDrawer';
 import { SettingsView, type SettingsTab } from './components/SettingsView';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
-import { DesignToggle } from './components/DesignToggle';
+import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
@@ -210,13 +210,18 @@ interface PlaybackSnapshot {
 }
 
 export const App: React.FC = () => {
-  const [modernMusicUI, setModernMusicUI] = useState(() => {
-    try { return localStorage.getItem('wavecloud-music-design') !== 'classic'; } catch { return true; }
+  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic'>(() => {
+    try {
+      const saved = localStorage.getItem('wavecloud-design-v2');
+      if (saved === 'minimal' || saved === 'modern' || saved === 'classic') return saved;
+      return localStorage.getItem('wavecloud-music-design') === 'classic' ? 'classic' : 'minimal';
+    } catch { return 'minimal'; }
   });
-  const toggleMusicUI = () => setModernMusicUI(current => !current);
+  const modernMusicUI = design !== 'classic';
+  const toggleMusicUI = () => setDesign(current => current === 'classic' ? 'minimal' : 'classic');
   useEffect(() => {
-    try { localStorage.setItem('wavecloud-music-design', modernMusicUI ? 'modern' : 'classic'); } catch { /* storage may be unavailable */ }
-  }, [modernMusicUI]);
+    try { localStorage.setItem('wavecloud-design-v2', design); } catch { /* storage may be unavailable */ }
+  }, [design]);
   const realBridge = useMemo(() => getBridge(), []);
   const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
 
@@ -2716,7 +2721,7 @@ export const App: React.FC = () => {
   return (
     <div
       style={{ backgroundColor: 'var(--bg-base)' }}
-      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'}`}
+      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}`}
     >
       {!authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
         <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
@@ -2783,6 +2788,7 @@ export const App: React.FC = () => {
       {/* Main Workspace */}
       <div className="flex-1 min-h-0 flex relative z-10">
         <Sidebar
+          minimal={design === 'minimal'} accountName={authState.user?.username} isDemoMode={authState.isDemoMode}
           onDropTrack={(track, playlistId) => {
             if (playlistId !== undefined) {
               void handleAddTrackToPlaylist(playlistId, track.id).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось добавить трек', 'error'));
@@ -2821,7 +2827,7 @@ export const App: React.FC = () => {
 
         {/* Scrollable Content */}
         <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
-          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span><DesignToggle modern={modernMusicUI} onToggle={toggleMusicUI} /></div>
+          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span><label className="app-design-picker"><span>Оформление</span><select aria-label="Оформление приложения" value={design} onChange={event => setDesign(event.target.value as 'minimal' | 'modern' | 'classic')}><option value="minimal">Минимализм</option><option value="modern">Студия</option><option value="classic">Классика</option></select></label></div>
           {activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
@@ -2960,14 +2966,15 @@ export const App: React.FC = () => {
               {/* VIEW: FEED */}
               {activeNav.type === 'feed' && (
                 <>
-                  <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="feed-heading flex flex-wrap items-end justify-between gap-4">
                     <div>
                       <h1 className="text-2xl font-bold text-white">Лента</h1>
+                      {design === 'minimal' && <p className="feed-subtitle">Новые треки и репосты ваших подписок</p>}
                     </div>
                   </div>
-
-                  {/* Quick Stats Cards */}
-                  <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
+                  {design === 'minimal' && <FeedControls tracks={feedRows.map(row => row.track)} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />}
+                  {/* Quick Stats Cards retained in the studio and classic designs. */}
+                  {design !== 'minimal' && <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
                     <button
                       type="button"
                       onClick={() => navigateTo({ type: 'likes' })}
@@ -3011,9 +3018,10 @@ export const App: React.FC = () => {
                         {historyItems[0]?.track ? `${historyItems[0].track.user?.username || 'Неизвестный артист'} — ${historyItems[0].track.title}` : 'Пока пусто'}
                       </div>
                     </button>
-                  </div>
+                  </div>}
 
-                  <TrackList
+                  {design === 'minimal' && feedRows.length > 0 && <div className="feed-table-head"><span>Название</span><span>Прослушивания</span><span>Время</span></div>}
+                  <div className={design === 'minimal' ? 'feed-minimal-list' : undefined}><TrackList
                     onDislike={handleDislikeWaveTrack}
                     rows={feedRows}
                     currentTrackId={currentTrack?.id}
@@ -3032,7 +3040,7 @@ export const App: React.FC = () => {
                     onOpenLyrics={openLyricsForTrack}
                     emptyTitle="Лента подписок пуста"
                     emptySubtitle="Подпишитесь на артистов в SoundCloud, чтобы видеть новые релизы и репосты."
-                  />
+                  /></div>
 
                   <InfiniteScrollSentinel
                     hasMore={Boolean(feedCursor)}

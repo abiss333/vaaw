@@ -35,6 +35,9 @@ export type NavSection =
   | { type: 'playlist'; playlistKey: string | number };
 
 interface SidebarProps {
+  minimal?: boolean;
+  accountName?: string;
+  isDemoMode?: boolean;
   onDropTrack?: (track: ScTrack, playlistId?: number) => void;
   activeNav: NavSection;
   onSelectNav: (nav: NavSection) => void;
@@ -61,6 +64,10 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = memo(
   ({
     onDropTrack,
+    minimal = false,
+    accountName,
+    isDemoMode,
+    onOpenMyProfile,
     activeNav,
     onSelectNav,
     isWavePlaying = false,
@@ -81,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onCloseFloating,
     accentColor,
   }) => {
-    const [compact, setCompact] = useState(() => localStorage.getItem('wc-sidebar-compact') !== '0');
+    const [compact, setCompact] = useState(() => { const saved = localStorage.getItem('wc-sidebar-compact'); return saved === null ? !minimal : saved !== '0'; });
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -116,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     }
 
     const secondaryNavItems: Array<{
-      id: 'feed' | 'discover' | 'messages' | 'history' | 'settings';
+      id: 'feed' | 'discover' | 'messages' | 'history' | 'settings' | 'notifications';
       label: string;
       icon: React.ComponentType<{ className?: string }>;
       badge?: number;
@@ -129,6 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         badge: unreadMessagesCount,
       },
       { id: 'history', label: 'История', icon: Clock },
+      ...(minimal ? [{ id: 'notifications' as const, label: 'Уведомления', icon: Bell, badge: unreadNotificationsCount }] : []),
       { id: 'settings', label: 'Настройки', icon: Settings },
     ];
 
@@ -274,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           {/* 2. Моя волна */}
           <button
             type="button"
-            title="Моя волна"
+            data-nav="wave" title="Моя волна"
             onClick={() => handleNav({ type: 'wave' })}
             style={isWaveActive ? activeRowStyle : undefined}
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
@@ -306,7 +314,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-wavecloud-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
-            title="Мои лайки"
+            data-nav="likes" title="Мои лайки"
             onClick={() => handleNav({ type: 'likes' })}
             style={isLikesActive ? activeRowStyle : undefined}
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
@@ -344,6 +352,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             return (
               <button
                 key={item.id}
+                data-nav={item.id}
                 title={item.label}
                 type="button"
                 onClick={() => handleNav({ type: item.id })}
@@ -430,7 +439,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                         <ListMusic className="w-3.5 h-3.5 text-zinc-500" />
                       </div>
                     )}
-                    <div className="hidden">
+                    <div className="sidebar-playlist-details hidden">
                       <div className="text-xs font-medium truncate">{pl.title}</div>
                       <div className="text-[11px] text-zinc-500 truncate">
                         {pl.track_count} треков
@@ -442,6 +451,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             )}
           </div>
         </div>
+        {minimal && <button type="button" className="sidebar-account" title="Открыть профиль" onClick={onOpenMyProfile}><span className="sidebar-account-avatar">{(accountName || 'W').slice(0, 1).toUpperCase()}</span><span className="sidebar-account-text"><strong>{accountName || 'Профиль'}</strong><small>{isDemoMode ? 'Демо-режим' : 'SoundCloud'}</small></span></button>}
       </aside>
     );
 
