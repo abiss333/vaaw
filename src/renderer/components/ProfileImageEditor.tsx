@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Image as ImageIcon, Upload, X } from 'lucide-react';
 
 export function ProfileImageEditor({ onClose, onUpload, accountName }: {
   accountName: string;
@@ -8,77 +9,239 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
   const [kind, setKind] = useState<'avatar' | 'banner'>('avatar');
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [x, setX] = useState(50);
-  const [y, setY] = useState(50);
+  // Pan offset in canvas pixels (clamped so the image always covers the frame).
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dropActive, setDropActive] = useState(false);
   const [error, setError] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const dragState = useRef<{ pointerId: number; startX: number; startY: number; panX: number; panY: number; scale: number } | null>(null);
   const sequence = useRef(0);
   useEffect(() => () => { sequence.current++; }, []);
+
+  const frameSize = kind === 'avatar' ? { w: 1000, h: 1000 } : { w: 2480, h: 520 };
+
+  const metrics = useCallback(() => {
+    if (!image) return null;
+    const base = Math.max(frameSize.w / image.naturalWidth, frameSize.h / image.naturalHeight);
+    const scale = base * zoom;
+    const scaledW = image.naturalWidth * scale;
+    const scaledH = image.naturalHeight * scale;
+    return {
+      scale,
+      scaledW,
+      scaledH,
+      maxX: Math.max(0, (scaledW - frameSize.w) / 2),
+      maxY: Math.max(0, (scaledH - frameSize.h) / 2),
+    };
+  }, [image, zoom, frameSize.w, frameSize.h]);
+
+  useEffect(() => {
+    const m = metrics();
+    if (!m) return;
+    setPan((prev) => ({
+      x: Math.max(-m.maxX, Math.min(m.maxX, prev.x)),
+      y: Math.max(-m.maxY, Math.min(m.maxY, prev.y)),
+    }));
+  }, [metrics]);
+
   useEffect(() => {
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopImmediatePropagation(); if (!busy) onClose(); } };
     window.addEventListener('keydown', escape, true);
     return () => window.removeEventListener('keydown', escape, true);
   }, [busy, onClose]);
+
+  // Redraw the crop whenever the image, zoom or pan changes.
   useEffect(() => {
     const target = canvas.current;
-    if (!target || !image) return;
+    const m = metrics();
+    if (!target || !image || !m) return;
     const ctx = target.getContext('2d');
     if (!ctx) return;
-    const w = kind === 'avatar' ? 1000 : 2480;
-    const h = kind === 'avatar' ? 1000 : 520;
-    target.width = w; target.height = h;
-    const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight) * zoom;
-    const sw = w / scale, sh = h / scale;
-    ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, (image.naturalWidth - sw) * x / 100, (image.naturalHeight - sh) * y / 100, sw, sh, 0, 0, w, h);
-  }, [image, kind, zoom, x, y]);
-  const select = async (file?: File) => {
+    target.width = frameSize.w;
+    target.height = frameSize.h;
+    const dx = (frameSize.w - m.scaledW) / 2 + pan.x;
+    const dy = (frameSize.h - m.scaledH) / 2 + pan.y;
+    ctx.fillStyle = '#0c0c12';
+    ctx.fillRect(0, 0, frameSize.w, frameSize.h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, dx, dy, m.scaledW, m.scaledH);
+  }, [image, metrics, pan, frameSize.w, frameSize.h]);
+
+  // Wheel zoom (native listener so we can prevent page scroll).
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!image) return;
+      event.preventDefault();
+      const factor = Math.pow(1.0015, -event.deltaY);
+      setZoom((prev) => Math.min(4, Math.max(1, prev * factor)));
+    };
+    frame.addEventListener('wheel', onWheel, { passive: false });
+    return () => frame.removeEventListener('wheel', onWheel);
+  }, [image]);
+
+  const loadFile = useCallback(async (file: File | undefined) => {
     if (!file) return;
     const request = ++sequence.current;
     setError('');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) { setError('Выберите JPG, PNG или WebP до 20 МБ'); return; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) {
+      setError('Выберите JPG, PNG или WebP до 20 МБ');
+      return;
+    }
     const url = URL.createObjectURL(file);
     const next = new Image();
     try {
-      next.src = url; await next.decode();
-      if (next.naturalWidth > 16000 || next.naturalHeight > 16000 || next.naturalWidth * next.naturalHeight > 64000000) throw new Error('Слишком большое разрешение изображения');
-      if (request === sequence.current) { setImage(next); setZoom(1); setX(50); setY(50); }
-    } catch (err) { if (request === sequence.current) setError(err instanceof Error ? err.message : 'Не удалось открыть файл'); }
-    finally { URL.revokeObjectURL(url); }
+      next.src = url;
+      await next.decode();
+      if (next.naturalWidth > 16000 || next.naturalHeight > 16000 || next.naturalWidth * next.naturalHeight > 64_000_000) {
+        throw new Error('Слишком большое разрешение изображения');
+      }
+      if (request === sequence.current) {
+        setImage(next);
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+      }
+    } catch (err) {
+      if (request === sequence.current) setError(err instanceof Error ? err.message : 'Не удалось открыть файл');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }, []);
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!image || busy) return;
+    const m = metrics();
+    if (!m) return;
+    const rect = frameRef.current!.getBoundingClientRect();
+    const scale = frameSize.w / rect.width;
+    dragState.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      panX: pan.x,
+      panY: pan.y,
+      scale,
+    };
+    frameRef.current!.setPointerCapture(event.pointerId);
+    setDragging(true);
+    event.preventDefault();
   };
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragState.current;
+    const m = metrics();
+    if (!drag || drag.pointerId !== event.pointerId || !m) return;
+    setPan({
+      x: Math.max(-m.maxX, Math.min(m.maxX, drag.panX + (event.clientX - drag.startX) * drag.scale)),
+      y: Math.max(-m.maxY, Math.min(m.maxY, drag.panY + (event.clientY - drag.startY) * drag.scale)),
+    });
+  };
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragState.current?.pointerId !== event.pointerId) return;
+    dragState.current = null;
+    setDragging(false);
+    frameRef.current?.releasePointerCapture(event.pointerId);
+  };
+
   const save = async () => {
     if (!image || !canvas.current || busy) return;
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       let data = canvas.current.toDataURL('image/jpeg', 0.92);
       if (data.length > 2_790_000) data = canvas.current.toDataURL('image/jpeg', 0.78);
-      if (data.length > 2_790_000) throw new Error('Кадр превышает 2 МБ. Уменьшите детализацию изображения');
-      await onUpload(kind, data); onClose();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось загрузить изображение'); }
-    finally { setBusy(false); }
+      if (data.length > 2_790_000) throw new Error('Кадр превышает 2 МБ. Попробуйте менее детализированное изображение');
+      await onUpload(kind, data);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить изображение');
+    } finally {
+      setBusy(false);
+    }
   };
-  const button = 'px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed';
-  return <div className="fixed inset-0 z-[240] bg-black/75 backdrop-blur-md flex items-center justify-center p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-label="Изображения профиля" className="app-dialog w-full max-w-3xl max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
-      <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-semibold">Изображения профиля</h2><button className={button} disabled={busy} onClick={onClose}>Закрыть</button></div>
-      <p className="text-zinc-400 mb-4">Аккаунт SoundCloud: {accountName}</p>
-      <div className="flex gap-2 mb-4">{(['avatar', 'banner'] as const).map(value => <button key={value} aria-pressed={kind === value} disabled={busy} className={`${button} ${kind === value ? 'ring-1 ring-orange-400 text-orange-300' : ''}`} onClick={() => { setKind(value); setZoom(1); setX(50); setY(50); setError(''); }}>{value === 'avatar' ? 'Аватарка' : 'Баннер'}</button>)}</div>
-      <p className="text-zinc-400 mb-4">Кадр будет сохранён в SoundCloud. Обработка на сервере может занять некоторое время. {kind === 'avatar' ? 'Квадратный кадр; в профиле отображается кругом.' : '2480 × 520, JPEG до 2 МБ.'}</p>
-      <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={busy} onChange={e => { void select(e.target.files?.[0]); e.target.value = ''; }} />
-      <button className={button} disabled={busy} onClick={() => picker.current?.click()}>{image ? 'Другой файл' : 'Выбрать изображение'}</button>
-      {image && <>
-        <div className="my-5 flex justify-center bg-zinc-900 rounded-2xl p-3 overflow-hidden"><canvas ref={canvas} aria-label="Предпросмотр кадра" style={{ display: 'block', width: kind === 'avatar' ? 'min(100%, 300px)' : '100%', aspectRatio: kind === 'avatar' ? '1' : '2480 / 520', borderRadius: kind === 'avatar' ? '50%' : 8 }} /></div>
-        <div className="grid gap-3">{[
-          { label: 'Масштаб', value: zoom, min: 1, max: 4, step: 0.01, change: setZoom },
-          { label: 'По горизонтали', value: x, min: 0, max: 100, step: 1, change: setX },
-          { label: 'По вертикали', value: y, min: 0, max: 100, step: 1, change: setY },
-        ].map(item => <label key={item.label} className="grid grid-cols-[140px_1fr] gap-4 items-center text-zinc-400">{item.label}<input aria-label={item.label} type="range" disabled={busy} min={item.min} max={item.max} step={item.step} value={item.value} onChange={e => item.change(Number(e.target.value))} /></label>)}</div>
-      </>}
-      {error && <p role="alert" className="text-rose-300 mt-4 break-words">{error}</p>}
-      <div className="mt-6 flex justify-end"><button disabled={!image || busy} className={`${button} bg-orange-500/20 text-orange-200`} onClick={() => void save()}>{busy ? 'Загрузка и проверка профиля…' : 'Сохранить в SoundCloud'}</button></div>
-    </section>
-  </div>;
+
+  return (
+    <div className="fixed inset-0 z-[240] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+      <section role="dialog" aria-modal="true" aria-label="Изображение профиля" className="app-dialog w-full max-w-2xl max-h-[94vh] overflow-auto text-white">
+        <div className="wc-dialog-header">
+          <div className="wc-dialog-title">
+            <span className="wc-dialog-icon"><ImageIcon className="w-4 h-4" /></span>
+            <div className="min-w-0">
+              <h2>Изображение профиля</h2>
+              <p>Кадр для аккаунта @{accountName}</p>
+            </div>
+          </div>
+          <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label="Закрыть"><X className="w-4 h-4" /></button>
+        </div>
+
+        <div className="wc-dialog-body">
+          <div className="pic-tabs" role="tablist" aria-label="Тип изображения">
+            {(['avatar', 'banner'] as const).map((value) => (
+              <button
+                key={value}
+                role="tab"
+                aria-selected={kind === value}
+                disabled={busy}
+                className={`pic-tab ${kind === value ? 'is-active' : ''}`}
+                onClick={() => { setKind(value); setZoom(1); setPan({ x: 0, y: 0 }); setError(''); }}
+              >
+                {value === 'avatar' ? 'Аватарка' : 'Баннер'}
+              </button>
+            ))}
+          </div>
+
+          <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={busy}
+            onChange={(e) => { void loadFile(e.target.files?.[0]); e.target.value = ''; }} />
+
+          {!image ? (
+            <button
+              type="button"
+              className={`pic-dropzone ${dropActive ? 'is-drop' : ''}`}
+              onClick={() => picker.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDropActive(true); }}
+              onDragLeave={() => setDropActive(false)}
+              onDrop={(e) => { e.preventDefault(); setDropActive(false); void loadFile(e.dataTransfer.files?.[0]); }}
+            >
+              <Upload className="w-6 h-6" />
+              <strong>Выберите или перетащите изображение</strong>
+              <span>JPG, PNG или WebP до 20 МБ</span>
+            </button>
+          ) : (
+            <>
+              <div
+                ref={frameRef}
+                className={`pic-frame ${dragging ? 'is-dragging' : ''} ${kind === 'avatar' ? 'is-avatar' : 'is-banner'}`}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                role="application"
+                aria-label="Область предпросмотра: перетаскивайте, чтобы сдвинуть изображение, колесом масштабируйте"
+              >
+                <canvas ref={canvas} />
+              </div>
+              <div className="pic-frame-footer">
+                <span className="pic-hint">Тяните изображение мышью · колесо — масштаб</span>
+                <button type="button" className="wc-btn-ghost pic-change" disabled={busy} onClick={() => picker.current?.click()}>Выбрать другое</button>
+              </div>
+            </>
+          )}
+
+          {error && <p role="alert" className="pic-error">{error}</p>}
+        </div>
+
+        <div className="wc-dialog-footer">
+          <button type="button" className="wc-btn-ghost" disabled={busy} onClick={onClose}>Отмена</button>
+          <button type="button" className="wc-btn-primary" disabled={!image || busy} onClick={() => void save()}>
+            {busy ? 'Загрузка…' : 'Сохранить в SoundCloud'}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
 }

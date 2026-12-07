@@ -8,6 +8,7 @@ import {
   Heart,
   ListMusic,
   LogOut,
+  MoreHorizontal,
   MessageSquare,
   Palette,
   PanelLeft,
@@ -159,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         style={{ backgroundColor: 'var(--bg-sidebar)' }}
         className={'app-sidebar ' + (compact ? 'sidebar-compact ' : '') + (
           floating
-            ? 'fixed top-14 left-3 bottom-[98px] w-[264px] z-40 flex flex-col rounded-2xl wc-glass border border-white/[0.14] shadow-2xl select-none overflow-hidden'
+            ? 'sidebar-floating-panel fixed top-14 left-3 bottom-[98px] w-[264px] z-40 flex flex-col rounded-2xl border select-none overflow-hidden'
             : 'w-[248px] shrink-0 flex flex-col border-r border-white/[0.06] select-none'
         )}
       >
@@ -171,6 +172,17 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           <button title={compact ? 'Развернуть панель' : 'Компактная панель'} onClick={() => { setCompact(!compact); localStorage.setItem('wc-sidebar-compact', compact ? '0' : '1'); }} className="sidebar-size-toggle p-1 rounded hover:bg-white/10 cursor-pointer"><PanelLeft className="w-4 h-4" /></button>
 
           <div className="flex items-center gap-1">
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              title="Действия медиатеки"
+              aria-label="Действия медиатеки"
+              aria-expanded={menuOpen}
+              className="w-6 h-6 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
 
             <button
               type="button"
@@ -285,9 +297,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             data-nav="wave" title="Моя волна"
             onClick={() => handleNav({ type: 'wave' })}
             style={isWaveActive ? activeRowStyle : undefined}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
+            className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isWaveActive
-                ? 'text-white shadow-sm'
+                ? 'text-white shadow-sm is-active-nav'
                 : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
             }`}
           >
@@ -317,9 +329,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             data-nav="likes" title="Мои лайки"
             onClick={() => handleNav({ type: 'likes' })}
             style={isLikesActive ? activeRowStyle : undefined}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
+            className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isLikesActive
-                ? 'text-white shadow-sm'
+                ? 'text-white shadow-sm is-active-nav'
                 : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
             }`}
           >
@@ -357,9 +369,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 type="button"
                 onClick={() => handleNav({ type: item.id })}
                 style={active ? activeRowStyle : undefined}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
+                className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
                   active
-                    ? 'text-white shadow-sm'
+                    ? 'text-white shadow-sm is-active-nav'
                     : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
                 }`}
               >
@@ -458,7 +470,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     if (floating) {
       return (
         <>
-          <div className="fixed inset-0 z-30 bg-black/25" onClick={onCloseFloating} />
+          <div className="sidebar-floating-backdrop fixed inset-0 z-30" onClick={onCloseFloating} />
           {asideBody}
         </>
       );

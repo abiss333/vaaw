@@ -263,7 +263,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 onKeyDown={(event) => { if (event.key === 'Escape') setSuggestionsOpen(false); }}
                 onChange={(e) => { onSearchChange(e.target.value); setSuggestionsOpen(true); }}
                 placeholder="Поиск артистов, треков, альбомов, плейлистов…"
-                className="w-full h-8 pl-9 pr-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/[0.09] focus:border-white/30 outline-none text-xs text-zinc-100 placeholder:text-zinc-500 transition"
+                className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs transition"
               />
               {suggestionsOpen && <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />}
             </div>

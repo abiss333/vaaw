@@ -248,9 +248,9 @@ export const App: React.FC = () => {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
 
-  const [activeNav, setActiveNav] = useState<NavSection>({ type: 'feed' });
+  const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
-    createNavHistory<NavSection>({ type: 'feed' })
+    createNavHistory<NavSection>({ type: 'wave' })
   );
   const navHistoryRef = useRef<NavHistoryState<NavSection>>(navHistory);
   navHistoryRef.current = navHistory;
@@ -2827,7 +2827,7 @@ export const App: React.FC = () => {
 
         {/* Scrollable Content */}
         <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
-          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span><label className="app-design-picker"><span>Оформление</span><select aria-label="Оформление приложения" value={design} onChange={event => setDesign(event.target.value as 'minimal' | 'modern' | 'classic')}><option value="minimal">Минимализм</option><option value="modern">Студия</option><option value="classic">Классика</option></select></label></div>
+          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>
           {activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
@@ -2842,8 +2842,9 @@ export const App: React.FC = () => {
                 onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
                 onOpenAuthModal={() => setAuthModalOpen(true)}
                 onOpenMyProfile={openMyProfileOrAuth}
-                onOpenEqualizer={() => setEqualizerOpen(true)}
                 onOpenCustomization={() => setCustomizationOpen(true)}
+                design={design}
+                onDesignChange={setDesign}
               />
             </div>
           ) : !canLoadAccountData ? (

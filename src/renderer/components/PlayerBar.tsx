@@ -165,7 +165,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-white/10 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
                   <button
                     type="button"
                     onClick={onToggleLike}
@@ -195,6 +194,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   >
                     <Repeat2 className="w-4 h-4" />
                   </button>
+
+                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-white/10 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
 
                   <button
                     type="button"

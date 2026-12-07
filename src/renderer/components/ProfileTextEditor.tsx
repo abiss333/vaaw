@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PenLine, X } from 'lucide-react';
 import { changedProfileFields, normalizeProfileEdit, type ProfileEditFields, type ProfileEditKey } from '../../shared/profileEdit';
 import type { ScUser } from '../../shared/types';
 
@@ -8,7 +9,7 @@ const fields: Array<{ key: ProfileEditKey; label: string; hint?: string }> = [
   { key: 'last_name', label: 'Фамилия' },
   { key: 'description', label: 'О себе' },
   { key: 'city', label: 'Город' },
-  { key: 'country_code', label: 'Страна', hint: 'Двухбуквенный код страны, например DE. Оставьте пустым, чтобы очистить.' },
+  { key: 'country_code', label: 'Страна', hint: 'Двухбуквенный код, например DE. Пустое значение очистит поле.' },
 ];
 
 export function ProfileTextEditor({ user, onClose, onSave }: {
@@ -38,21 +39,31 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
     } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось сохранить профиль'); }
     finally { setBusy(false); }
   };
-  const inputClass = 'w-full rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2 text-white focus:outline-none focus:border-orange-400 disabled:opacity-50';
-  return <div className="fixed inset-0 z-[240] bg-black/75 backdrop-blur-md flex items-center justify-center p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] overflow-auto bg-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl text-sm text-white">
-      <h2 id="profile-text-title" className="text-lg font-semibold">Редактирование профиля</h2>
-      <p className="text-zinc-400 mt-1 mb-4">Аккаунт SoundCloud: @{user.permalink || user.username} · ID {user.id}</p>
+  const inputClass = 'wc-field';
+  return <div className="fixed inset-0 z-[240] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] overflow-auto text-sm text-white">
+      <div className="wc-dialog-header">
+        <div className="wc-dialog-title">
+          <span className="wc-dialog-icon"><PenLine className="w-4 h-4" /></span>
+          <div className="min-w-0">
+            <h2 id="profile-text-title">Редактирование профиля</h2>
+            <p>@{user.permalink || user.username} · ID {user.id}</p>
+          </div>
+        </div>
+        <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label="Закрыть"><X className="w-4 h-4" /></button>
+      </div>
       <form onSubmit={e => { e.preventDefault(); void save(); }}>
-        <div className="grid gap-3">{fields.map(({ key, label, hint }) => <label key={key} className="grid gap-1 text-zinc-300">
-          <span>{label}</span>
-          {key === 'description' ? <textarea className={inputClass} rows={4} maxLength={10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} /> : <input className={inputClass} maxLength={key === 'country_code' ? 2 : 10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} />}
-          {hint && <span className="text-xs text-zinc-500">{hint}</span>}
-        </label>)}</div>
-        {error && <p role="alert" className="text-rose-300 mt-4 break-words">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button type="button" disabled={busy} onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40">Отмена</button>
-          <button type="submit" disabled={busy} className="px-4 py-2 rounded-xl bg-orange-500/20 text-orange-200 hover:bg-orange-500/30 disabled:opacity-40">{busy ? 'Сохранение и проверка…' : 'Сохранить в SoundCloud'}</button>
+        <div className="wc-dialog-body">
+          <div className="grid gap-3">{fields.map(({ key, label, hint }) => <label key={key} className="grid gap-1.5 text-xs text-zinc-300">
+            <span className="font-medium text-zinc-400">{label}</span>
+            {key === 'description' ? <textarea className={inputClass} rows={4} maxLength={10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} /> : <input className={inputClass} maxLength={key === 'country_code' ? 2 : 10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} />}
+            {hint && <span className="text-[11px] text-zinc-500">{hint}</span>}
+          </label>)}</div>
+          {error && <p role="alert" className="pic-error">{error}</p>}
+        </div>
+        <div className="wc-dialog-footer">
+          <button type="button" disabled={busy} onClick={onClose} className="wc-btn-ghost">Отмена</button>
+          <button type="submit" disabled={busy} className="wc-btn-primary">{busy ? 'Сохранение…' : 'Сохранить в SoundCloud'}</button>
         </div>
       </form>
     </section>

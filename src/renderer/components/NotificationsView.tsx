@@ -224,9 +224,19 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   )}
 
                   {item.track && (
-                    <div className="text-xs font-medium wc-accent-light truncate mt-0.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const url = item.track?.permalink_url;
+                        if (url) window.open(url, '_blank');
+                        else if (item.track) onPlayTrack(item.track, playableTracks);
+                      }}
+                      title="Открыть трек в SoundCloud"
+                      className="notif-track-link text-xs font-medium truncate mt-0.5 block max-w-full text-left cursor-pointer"
+                    >
                       {item.track.title}
-                    </div>
+                    </button>
                   )}
                   {!item.track && item.playlist && (
                     <div className="text-xs font-medium text-sky-300 truncate mt-0.5">

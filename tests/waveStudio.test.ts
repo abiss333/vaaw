@@ -11,11 +11,20 @@ afterEach(() => { act(() => root.unmount()); host.remove(); });
 it('uses actual wave settings and preserves tuning, playback and local exclusion actions', () => {
   const onChangeSettings = vi.fn(), onStartOrToggleWave = vi.fn(), onDislikeWaveTrack = vi.fn();
   act(() => root.render(createElement(MyWaveView, { modern: true, waveSettings: { mood: 'calm', activity: 'any', character: 'balanced', genre: 'all' }, waveTracks: [{track, reason:'', score:1}], loading:false, loadingMore:false, isWavePlaying:true, isWaveMode:true, currentTrack:track, isPlaying:true, likedSet:new Set<number>(), repostedSet:new Set<number>(), density:'comfortable', accentColor:'rgb(80, 90, 100)', onChangeSettings, onStartOrToggleWave, onDislikeWaveTrack, onRefreshWave:vi.fn(), onLoadMoreWave:vi.fn(), onNextWaveTrack:vi.fn(), onPlayTrack:vi.fn(), onTogglePlayPause:vi.fn(), onToggleLike:vi.fn(), onToggleRepost:vi.fn(), onAddToPlaylist:vi.fn(), onAddToQueue:vi.fn(), onOpenArtist:vi.fn() })));
-  expect(host.querySelector('.studio-tuning-tags')?.textContent).toContain('Спокойное');
+  expect(host.querySelector('.wave-chips')?.textContent).toContain('Спокойное');
   const click = (el: Element) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles:true })); });
   click(host.querySelector('.studio-primary')!); expect(onStartOrToggleWave).toHaveBeenCalledOnce();
   click(host.querySelector('[aria-label="Не предлагать текущий трек в моей волне"]')!); expect(onDislikeWaveTrack).toHaveBeenCalledWith(track);
-  click(host.querySelector('.studio-tuning-tags button')!); expect(host.textContent).toContain('Настройка Моей волны');
-  const option = [...host.querySelectorAll('button')].find(button => button.textContent?.includes('Бодрое'))!; click(option);
+  // Mood renders as a clickable hashtag; opening it lists the mood options.
+  const moodChip = [...host.querySelectorAll('.wave-chip')].find(button => button.textContent?.includes('Настроение'))!;
+  click(moodChip);
+  const option = [...host.querySelectorAll('.wave-chip-option')].find(button => button.textContent === 'Бодрое')!;
+  click(option);
   expect(onChangeSettings).toHaveBeenCalledWith({ mood:'energetic', activity:'any', character:'balanced', genre:'all' });
+  // A non-default filter exposes a remove button that resets only that filter.
+  const moodChip2 = [...host.querySelectorAll('.wave-chip')].find(button => button.textContent?.includes('Настроение'))!;
+  const clear = moodChip2.parentElement?.querySelector('.wave-chip-clear');
+  expect(clear).toBeTruthy();
+  click(clear as Element);
+  expect(onChangeSettings).toHaveBeenLastCalledWith({ mood:'any', activity:'any', character:'balanced', genre:'all' });
 });

@@ -2,6 +2,9 @@ import { version } from '../../../package.json';
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  LayoutGrid,
+  ListMusic,
+  Minus,
   Settings,
   Shield,
   User,
@@ -33,8 +36,9 @@ interface SettingsViewProps {
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
   onOpenAuthModal: () => void;
   onOpenMyProfile: () => void;
-  onOpenEqualizer: () => void;
   onOpenCustomization: () => void;
+  design?: 'minimal' | 'modern' | 'classic';
+  onDesignChange?: (design: 'minimal' | 'modern' | 'classic') => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -49,7 +53,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onImportFromUrl,
   onOpenAuthModal,
   onOpenMyProfile,
-  onOpenEqualizer,
+  design,
+  onDesignChange,
 }) => {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -221,13 +226,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       )}
 
       {activeTab === 'player' && <div className="space-y-4">
-        <section className="px-4 py-3 rounded-2xl border border-white/10 flex items-center justify-between gap-4">
-          <div><h2 className="text-sm font-medium">Поддерживать сессию SoundCloud</h2><p className="text-xs text-zinc-500 mt-1">Эксперимент: скрытая страница при 401 и раз в 6 часов. Не гарантирует продление входа.</p></div>
-          <button type="button" role="switch" aria-checked={draft.keepSessionAlive === true} aria-label="Поддерживать сессию SoundCloud" onClick={() => {
-            const next = { ...draft, keepSessionAlive: draft.keepSessionAlive !== true };
-            setDraft(next); void onSaveAndApply(next);
-          }} className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 ${draft.keepSessionAlive === true ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white ${draft.keepSessionAlive === true ? 'translate-x-4' : ''}`} /></button>
-        </section>
+        {design && onDesignChange && <section className="p-5 rounded-2xl border border-white/10" aria-label="Оформление приложения">
+          <h2 className="text-sm font-medium">Оформление приложения</h2>
+          <p className="text-xs text-zinc-500 mt-1">Минимализм — спокойная лента референса, Студия — расширенный вид, Классика — прежний интерфейс.</p>
+          <div className="design-options" role="radiogroup" aria-label="Оформление">
+            {([
+              { id: 'minimal', name: 'Минимализм', description: 'Плоские строки, тихая навигация и точка входа — «Моя волна»', Icon: Minus },
+              { id: 'modern', name: 'Студия', description: 'Афиши, подсветка и расширенные панели «Моей волны» и очереди', Icon: LayoutGrid },
+              { id: 'classic', name: 'Классика', description: 'Старый добрый интерфейс WaveCloud', Icon: ListMusic },
+            ] as const).map(({ id, name, description, Icon }) => {
+              const selected = design === id;
+              return <button key={id} type="button" role="radio" aria-checked={selected} className={`design-option ${selected ? 'is-active' : ''}`} onClick={() => onDesignChange(id)}>
+                <span className="design-option-head"><Icon className="w-4 h-4" /><span className="design-option-name">{name}</span>{selected && <CheckCircle2 className="design-option-check w-4 h-4" />}</span>
+                <span className="design-option-desc">{description}</span>
+              </button>;
+            })}
+          </div>
+        </section>}
         <section className="px-4 py-3 rounded-2xl bg-white/[0.025] border border-white/10 flex items-center justify-between gap-4">
           <div><h2 className="text-sm font-medium">Показывать активность в Discord</h2><p className="text-xs text-zinc-500 mt-1">{discordStatus || 'Выключено'}</p></div>
           <button type="button" role="switch" aria-checked={draft.discordActivityEnabled !== false} aria-label="Показывать активность в Discord" onClick={() => {
@@ -235,7 +250,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             setDraft(next); void onSaveAndApply(next);
           }} className={`w-10 h-6 p-1 rounded-full flex items-center transition cursor-pointer ${draft.discordActivityEnabled !== false ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white transition-transform ${draft.discordActivityEnabled !== false ? 'translate-x-4' : ''}`} /></button>
         </section>
-        <button type="button" onClick={onOpenEqualizer} className="p-4 w-full rounded-2xl bg-white/5 border border-white/10 text-sm text-left cursor-pointer">Эквалайзер →</button>
         <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
       </div>}
       <section className="px-4 py-3 rounded-2xl border border-white/10 text-xs text-zinc-500" aria-label="Кредиты">WaveCloud {version} · Кредиты · <span className="text-zinc-300">Leather Robot</span></section>
