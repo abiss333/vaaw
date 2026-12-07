@@ -120,9 +120,8 @@ const bridge: WaveCloudBridge = {
   getTrackComments: (trackId, cursor) => ipcRenderer.invoke('sc:comments', trackId, cursor),
   postTrackComment: (trackId, body) => ipcRenderer.invoke('sc:postComment', trackId, body),
   updateDiscordPresence: (activity) => ipcRenderer.invoke('discord:update', activity),
-  closeProfileEditor: () => ipcRenderer.invoke('sc:closeProfileEditor'),
   uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
-  openProfileEditor: () => ipcRenderer.invoke('sc:editProfile'),
+  updateProfile: (expectedUserId, fields) => ipcRenderer.invoke('sc:updateProfile', expectedUserId, fields),
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),
 };
 

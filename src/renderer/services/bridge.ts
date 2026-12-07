@@ -619,9 +619,8 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
     getTrackComments: async () => ({ items: [], nextHref: null }),
     postTrackComment: async () => { throw new Error('Публикация комментариев доступна после входа в SoundCloud'); },
     updateDiscordPresence: async () => 'Доступно в приложении Windows',
-    closeProfileEditor: async () => undefined,
     uploadProfileImage: async () => { throw new Error('Загрузка доступна только в приложении с аккаунтом SoundCloud'); },
-    openProfileEditor: async () => { throw new Error('Редактирование профиля доступно в приложении Windows'); },
+    updateProfile: async () => { throw new Error('Редактирование профиля доступно после входа в SoundCloud в приложении Windows'); },
     getTrackLyrics: async (track) => {
       const { analyzeTrackDescription } = await import('../../shared/lyrics');
       const analyzed = analyzeTrackDescription(track.description);

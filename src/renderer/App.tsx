@@ -1,3 +1,4 @@
+import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
 import { CommentsModal, openTrackComments } from './components/CommentsModal';
@@ -273,6 +274,7 @@ export const App: React.FC = () => {
   const [playlists, setPlaylists] = useState<ScPlaylist[]>([]);
   const [selectedPlaylist, setSelectedPlaylist] = useState<ScPlaylist | null>(null);
   const [profileImageEditorOpen, setProfileImageEditorOpen] = useState(false);
+  const [profileTextEditorUser, setProfileTextEditorUser] = useState<ScUser | null>(null);
   const [profileData, setProfileData] = useState<ScUserProfileData | null>(null);
   const [profileFollowers, setProfileFollowers] = useState<PaginatedResult<ScUser>>({
     items: [],
@@ -3439,6 +3441,7 @@ export const App: React.FC = () => {
                     setProfileImageEditorOpen(true);
 
                   }}
+                  onEditProfile={() => { if (authState.user) setProfileTextEditorUser(authState.user); }}
                   onCreatePlaylist={() => openPlaylistPicker(null)}
                   onPlayTrack={handlePlayTrackFromList}
                   onTogglePlayPause={handleTogglePlay}
@@ -3919,6 +3922,18 @@ export const App: React.FC = () => {
           onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
         />
       )}
+
+      {profileTextEditorUser && <ProfileTextEditor
+        user={profileTextEditorUser}
+        onClose={() => setProfileTextEditorUser(null)}
+        onSave={async (userId, fields) => {
+          const user = await realBridge.updateProfile(userId, fields);
+          setAuthState(prev => prev.user?.id === user.id ? { ...prev, user } : prev);
+          profileCacheRef.current.delete(user.id);
+          setProfileData(prev => prev?.user.id === user.id ? { ...prev, user: { ...prev.user, ...user } } : prev);
+          showToast('Изменения профиля подтверждены SoundCloud');
+        }}
+      />}
 
       {profileImageEditorOpen && <ProfileImageEditor
         accountName={authState.user ? `@${authState.user.permalink || authState.user.username} · ID ${authState.user.id}` : ''}

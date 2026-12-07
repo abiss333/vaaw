@@ -1,3 +1,4 @@
+import type { ProfileEditFields } from '../shared/profileEdit';
 import { ChromeBridge } from './chrome/bridge';
 import { isLoginProvider } from '../shared/auth';
 import { decodeProfileImage } from './soundcloud/profileImages';
@@ -685,22 +686,27 @@ function registerIpcHandlers(): void {
   handleNetwork('sc:suggest', (_event, query: string) => api.getSearchSuggestions(query));
   handleNetwork('sc:comments', (_e, trackId: number, cursor?: string | null) => api.getTrackComments(trackId, cursor));
   handleNetwork('sc:postComment', (_e, trackId: number, body: string) => api.postTrackComment(trackId, body));
-  handleNetwork('sc:closeProfileEditor', () => undefined);
-  let profileImageBusy = false;
+  let profileUpdateBusy = false;
   handleNetwork('sc:uploadProfileImage', async (_event, kind: 'avatar' | 'banner', dataUrl: string) => {
-    if (profileImageBusy) throw new Error('Загрузка изображения уже выполняется');
+    if (profileUpdateBusy) throw new Error('Обновление профиля уже выполняется');
     const bytes = decodeProfileImage(kind, dataUrl);
     const image = nativeImage.createFromBuffer(bytes);
     const size = image.getSize();
     if (image.isEmpty() || size.width < 1 || size.height < 1 || size.width > 4096 || size.height > 4096) throw new Error('Не удалось прочитать изображение');
-    profileImageBusy = true;
+    profileUpdateBusy = true;
     try {
       const user = await api.uploadProfileImage(kind, dataUrl);
       store.setUserProfile(user);
       return user;
-    } finally { profileImageBusy = false; }
+    } finally { profileUpdateBusy = false; }
   });
-  handleNetwork('sc:editProfile', () => { throw new Error('Нативная загрузка изображений профиля пока не реализована'); });
+  handleNetwork('sc:updateProfile', async (_event, expectedUserId: number, fields: ProfileEditFields) => {
+    if (profileUpdateBusy) throw new Error('Обновление профиля уже выполняется');
+    profileUpdateBusy = true;
+    try {
+      return await api.updateProfile(expectedUserId, fields);
+    } finally { profileUpdateBusy = false; }
+  });
   handleNetwork('sc:lyrics' , (_e, track: ScTrack) => api.getTrackLyrics(track));
 }
 

@@ -5,6 +5,7 @@ import {
   MapPin,
   MessageSquare,
   Play,
+  Pencil,
   Settings,
   UserCheck,
   UserPlus,
@@ -38,6 +39,7 @@ interface ProfileViewProps {
   accentColor?: string;
   onToggleFollow: (userId: number, follow: boolean) => void;
   onOpenAuthModal: () => void;
+  onEditProfile: () => void;
   onCreatePlaylist: () => void;
   onPlayTrack: (track: ScTrack, list: ScTrack[]) => void;
   onTogglePlayPause: () => void;
@@ -78,6 +80,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     accentColor = '#ff5500',
     onToggleFollow,
     onOpenAuthModal,
+    onEditProfile,
     onPlayTrack,
     onTogglePlayPause,
     onToggleLike,
@@ -275,8 +278,17 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 <>
                   <button
                     type="button"
-                    title="Настройки профиля"
-                    aria-label="Настройки профиля"
+                    title="Редактировать профиль"
+                    aria-label="Редактировать профиль"
+                    onClick={onEditProfile}
+                    className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Изменить профиль
+                  </button>
+                  <button
+                    type="button"
+                    title="Изображения профиля"
+                    aria-label="Изображения профиля"
                     onClick={onOpenAuthModal}
                     className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
