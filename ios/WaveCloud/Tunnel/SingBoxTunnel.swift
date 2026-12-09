@@ -306,7 +306,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
     ret0_?.pointee = -1
   }
 
-  func packageName(byUid uid: Int32) throws -> String { "" }
+  func packageName(byUid uid: Int32, error: NSErrorPointer) -> String { "" }
 
   func uIDByPackageName(_ packageName: String?, ret0_: UnsafeMutablePointer<Int32>?) throws {
     ret0_?.pointee = -1
