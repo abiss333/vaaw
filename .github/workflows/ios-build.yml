@@ -1,0 +1,58 @@
+name: iOS unsigned build
+
+on:
+  push:
+    branches:
+      - arena/6f46758b-vaaw
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          cd ios
+          xcodebuild \
+            -project WaveCloud.xcodeproj \
+            -scheme WaveCloud \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package unsigned .ipa
+        run: |
+          cd ios
+          rm -rf Payload WaveCloud-unsigned.ipa
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/WaveCloud.app Payload/WaveCloud.app
+          zip -qry WaveCloud-unsigned.ipa Payload
+          ls -lh WaveCloud-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaveCloud-iOS-unsigned
+          path: ios/WaveCloud-unsigned.ipa
+          retention-days: 14
