@@ -282,7 +282,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
     self.logHandler = logHandler
   }
 
-  func usePlatformAutoDetectInterfaceControl() -> Bool { false }
+  func usePlatformAutoDetectControl() -> Bool { false }
 
   func autoDetectControl(_ fd: Int32) throws {}
 
@@ -306,7 +306,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
     ret0_?.pointee = -1
   }
 
-  func packageNameByUid(_ uid: Int32) throws -> String { "" }
+  func packageName(byUid uid: Int32) throws -> String { "" }
 
   func uIDByPackageName(_ packageName: String?, ret0_: UnsafeMutablePointer<Int32>?) throws {
     ret0_?.pointee = -1
