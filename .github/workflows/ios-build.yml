@@ -48,21 +48,21 @@ jobs:
       - name: Dump Libbox headers (temporary debug)
         if: always()
         run: |
-          mkdir -p /tmp/libbox-dump
-          find ios/Frameworks -name '*.h' | sort > /tmp/libbox-dump/files.txt || true
-          : > /tmp/libbox-dump/libbox-headers.txt
-          while IFS= read -r h; do
-            printf '===== %s =====\n' "$h" >> /tmp/libbox-dump/libbox-headers.txt
-            cat "$h" >> /tmp/libbox-dump/libbox-headers.txt
-          done < /tmp/libbox-dump/files.txt || true
-          wc -l /tmp/libbox-dump/libbox-headers.txt || true
-      - name: Upload Libbox headers (temporary debug)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: libbox-headers
-          path: /tmp/libbox-dump/libbox-headers.txt
-          if-no-files-found: warn
+          HEADER=$(find ios/Frameworks -name '*.h' | sort | head -1)
+          echo "header: $HEADER ($(wc -c < "$HEADER") bytes)"
+          {
+            awk '/@protocol LibboxPlatformInterfaceProtocol/,/@end/' "$HEADER"
+            awk '/@protocol LibboxNetworkInterfaceIteratorProtocol/,/@end/' "$HEADER"
+            awk '/@interface LibboxNotification/,/@end/' "$HEADER"
+            awk '/@interface LibboxNetworkInterface /,/@end/' "$HEADER"
+          } > /tmp/libbox-dump.txt || true
+          wc -c /tmp/libbox-dump.txt || true
+          B64=$(base64 -w0 /tmp/libbox-dump.txt)
+          LEN=${#B64}; CHUNK=900; i=0; n=0
+          while [ "$i" -lt "$LEN" ] && [ "$n" -lt 9 ]; do
+            printf '::error::hdr[%d/%d]=%s\n' "$n" "$LEN" "${B64:$i:$CHUNK}"
+            i=$((i+CHUNK)); n=$((n+1))
+          done
 
       - name: Install XcodeGen
         run: brew install xcodegen
