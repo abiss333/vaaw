@@ -246,7 +246,7 @@ actor SoundCloudClient {
 
   func trackStation(seedId: Int) async throws -> [ScTrack] {
     let urn = "soundcloud:system-playlists:track-stations:\(seedId)"
-    let encoded = urn.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? urn
+    let encoded = urn.replacingOccurrences(of: ":", with: "%3A")
     let data = try await perform("/system-playlists/\(encoded)")
     let playlist: ScSystemPlaylist = try decode(data, "track-station")
     return (playlist.tracks ?? []).compactMap { $0.value }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct NowPlayingView: View {
   @EnvironmentObject var store: WaveCloudStore

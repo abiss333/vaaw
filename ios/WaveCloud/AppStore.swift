@@ -409,7 +409,8 @@ final class WaveCloudStore: ObservableObject {
   private func playQueueItem(at index: Int, startPlaying: Bool) {
     guard queue.indices.contains(index) else { return }
     // Skip telemetry: bailing on a wave track inside 15s down-votes its artist.
-    if let leaving = currentTrack, leavePlayedTooEarly() {
+    // Gate on player.currentTrack so programmatic queue swaps (e.g. after a dislike) don't log phantom skips.
+    if let leaving = currentTrack, leavePlayedTooEarly(), player.currentTrack?.id == leaving.id {
       if let artistId = leaving.user?.id {
         memory.recordSkip(artistId: artistId)
       }

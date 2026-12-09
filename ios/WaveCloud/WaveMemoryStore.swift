@@ -20,9 +20,9 @@ struct WaveMemory: Codable {
 }
 
 @MainActor
-final class WaveMemoryStore: ObservableObject {
+final class WaveMemoryStore {
   private let key = "wavecloud_wave_memory_v1"
-  @Published private(set) var memory: WaveMemory
+  private(set) var memory: WaveMemory
 
   init() {
     memory = WaveMemoryStore.load(key: key)
