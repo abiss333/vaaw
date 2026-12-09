@@ -45,6 +45,25 @@ jobs:
         run: ios/scripts/build-libbox.sh
         timeout-minutes: 25
 
+      - name: Dump Libbox headers (temporary debug)
+        if: always()
+        run: |
+          mkdir -p /tmp/libbox-dump
+          find ios/Frameworks -name '*.h' | sort > /tmp/libbox-dump/files.txt || true
+          : > /tmp/libbox-dump/libbox-headers.txt
+          while IFS= read -r h; do
+            printf '===== %s =====\n' "$h" >> /tmp/libbox-dump/libbox-headers.txt
+            cat "$h" >> /tmp/libbox-dump/libbox-headers.txt
+          done < /tmp/libbox-dump/files.txt || true
+          wc -l /tmp/libbox-dump/libbox-headers.txt || true
+      - name: Upload Libbox headers (temporary debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: libbox-headers
+          path: /tmp/libbox-dump/libbox-headers.txt
+          if-no-files-found: warn
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
