@@ -284,7 +284,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
 
   func usePlatformAutoDetectInterfaceControl() -> Bool { false }
 
-  func autoDetectInterfaceControl(_ fd: Int32) throws {}
+  func autoDetectControl(_ fd: Int32) throws {}
 
   func openTun(_ options: (any LibboxTunOptionsProtocol)?, ret0_: UnsafeMutablePointer<Int32>?) throws {
     throw NSError(domain: "WaveCloud.SingBox", code: 1, userInfo: [
@@ -316,7 +316,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
 
   func closeDefaultInterfaceMonitor(_ listener: (any LibboxInterfaceUpdateListenerProtocol)?) throws {}
 
-  func getInterfaces() throws -> (any LibboxNetworkInterfaceIteratorProtocol)? {
+  func getInterfaces() throws -> LibboxNetworkInterfaceIteratorProtocol {
     EmptyNetworkInterfaceIterator()
   }
 
@@ -328,7 +328,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
 
   func clearDNSCache() {}
 
-  func sendNotification(_ notification: LibboxNotification?) throws {}
+  func send(_ notification: LibboxNotification?) throws {}
 }
 
 private final class EmptyNetworkInterfaceIterator: NSObject, LibboxNetworkInterfaceIteratorProtocol {

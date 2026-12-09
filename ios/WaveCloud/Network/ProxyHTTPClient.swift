@@ -63,8 +63,7 @@ final class ProxyHTTPClient {
     let promise = group.any().makePromise(of: ProxyHTTPResponse.self)
     let bootstrap = ClientBootstrap(group: group)
       .connectTimeout(.seconds(15))
-      .channelOption(ChannelOptions.tcpNoDelay, value: true)
-      .channelInitializer { channel in
+            .channelInitializer { channel in
         channel.pipeline.addHandler(ProxyConnectHandler(host: host, port: targetPort, request: request, promise: promise), name: "wavecloud-connect")
       }
 
@@ -185,7 +184,7 @@ private final class ProxyConnectHandler: ChannelInboundHandler {
     }.flatMap {
       channel.pipeline.addHandler(HTTPRequestEncoder(), name: "wavecloud-http-encoder")
     }.flatMap {
-      channel.pipeline.addHandler(HTTPResponseDecoder(), name: "wavecloud-http-decoder")
+      channel.pipeline.addHandler(ByteToMessageHandler(HTTPResponseDecoder()), name: "wavecloud-http-decoder")
     }.flatMap {
       channel.pipeline.addHandler(collector, name: "wavecloud-collector")
     }.whenComplete { result in

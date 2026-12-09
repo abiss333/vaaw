@@ -73,7 +73,7 @@ final class ProxyResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
   func resourceLoader(
     _ resourceLoader: AVAssetResourceLoader,
-    didCancelLoadingRequest loadingRequest: AVAssetResourceLoadingRequest
+    didCancel loadingRequest: AVAssetResourceLoadingRequest
   ) {}
 
   private var isM3U8: Bool {
@@ -91,7 +91,7 @@ final class ProxyResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         let response = try await rangeRequest(range: "bytes=0-0")
         let total = contentRangeTotal(from: response.headers["content-range"]) ?? Int64(response.body.count)
         infoRequest.contentLength = total
-        infoRequest.byteRangeAccessSupported = true
+        infoRequest.isByteRangeAccessSupported = true
         infoRequest.contentType = uti(forContentType: response.headers["content-type"])
       }
       if let dataRequest = loadingRequest.dataRequest {
@@ -121,7 +121,7 @@ final class ProxyResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
     if let infoRequest = loadingRequest.contentInformationRequest {
       infoRequest.contentLength = Int64(playlist.count)
-      infoRequest.byteRangeAccessSupported = false
+      infoRequest.isByteRangeAccessSupported = false
       infoRequest.contentType = "public.m3u-playlist"
     }
     if let dataRequest = loadingRequest.dataRequest {

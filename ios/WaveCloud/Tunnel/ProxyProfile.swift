@@ -413,7 +413,7 @@ enum ProxyProfile {
       if let transport { value["transport"] = transport }
       outbound = value
 
-    case .shadowsocks:
+    case .ss:
       outbound = [
         "type": "shadowsocks",
         "tag": "proxy",
