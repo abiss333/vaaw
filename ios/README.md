@@ -23,12 +23,45 @@
   и из Центра управления (play/pause/next/prev/перемотка, обложка и прогресс).
 - Сброс памяти волны и отключение аккаунта — в «Ещё → Настройки».
 
-## Чего нет (намеренно)
+## Встроенный туннель (эксперимент)
 
-- Нет встроенного обхода РФ/РБ-блокировок. Приложение само не туннелирует трафик:
-  в РФ/РБ включи **системный VPN** (sing-box, WireGuard и т.п.) — через него пойдут
-  и API, и музыка, и вход. Встраивать свой туннель в бесплатно-подписанную сборку
-  смысла нет: сетевые расширения iOS вешаются на платные entitlement.
+В приложении есть **встроенный туннель sing-box** (v1.11.0, собирается в CI из исходников).
+Это не VPN-профиль: расширения iOS (`NEPacketTunnelProvider`) требуют платного
+entitlement — бесплатная личная подпись их не выдаёт, и iOS отказывается запускать
+расширение. Поэтому туннель работает **внутри процесса приложения**:
+
+- sing-box поднимает только `mixed` inbound на `127.0.0.1:<порт>` (без TUN);
+- весь трафик api-v2.soundcloud.com, bootstrap `client_id`, лайки/поиск/стримы и
+  **загрузка аудио** (через `AVAssetResourceLoaderDelegate` + собственный HTTP/1.1-клиент
+  с `CONNECT` + TLS через туннель, swift-nio) идут внутри туннеля;
+- обложки Now Playing тоже тянутся через туннель; бесплатные `AsyncImage`-превью
+  в списках — нет (закрываются заглушкой ноты, если CDN недоступен);
+- другие приложения и сам iOS через туннель **не** ходят — только WaveCloud.
+
+Настройка: «Ещё → Настройки → ВСТРОЕННЫЙ ТУННЕЛЬ»:
+
+1. Вставь ссылку узла (`vless://`, `ss://`, `trojan://` или `vmess://`) или URL подписки
+   (Base64/plain со списком ссылок — выберешь узел из списка);
+2. Импортируй — узел сохранится в Keychain (только выбранный, не вся подписка);
+3. Включи «Туннель включён» — статус и last-150 строк лога sing-box видны там же.
+
+Важные ограничения:
+
+- **Вход через WebView на заблокированной сети не заработает** (WKWebView ходит мимо
+  встроенного туннеля). Войди по токену: на экране входа → «У меня есть токен» →
+  вставь `oauth_token` из cookies soundcloud.com (браузер → DevTools →
+  Application → Cookies). Либо включи встроенный туннель **после** входа на незаблокированной сети.
+- Протоколы, которые не понимает парсер (hysteria2/tuic/snell и т.п.), не поддерживаются:
+  импортируй VLESS/SS/Trojan/VMess из той же подписки.
+- `client_id` и токен ходят через туннель только когда он включён; выключение возвращает
+  системную сеть/VPN.
+- sing-box и весь трафик туннеля находятся строго на устройстве; ничего никуда не отправляется,
+  кроме как на выбранный тобой сервер.
+
+## Чего нет
+
+- Нет системного VPN-режима. Полноценный туннель iOS требует платного Apple Developer
+  ($99/год) и `NetworkExtension` — бесплатная подпись на 7 дней его не выдаёт.
 - Нет сообщений, уведомлений, плейлистов, текстов песен, эквалайзера, профиля —
   только волна, поиск и настройки.
 - Нет демо-режима: нужен живой аккаунт SoundCloud.
@@ -58,9 +91,14 @@
 
 ## Сборка в CI
 
-`.github/workflows/ios-build.yml` на каждый пуш в `ios/**` прогоняет
-`xcodegen generate → xcodebuild (CODE_SIGNING_ALLOWED=NO) → zip → artifact`.
+`.github/workflows/ios-build.yml` на каждый пуш в `ios/**`:
+
+1. собирает `Libbox.xcframework` из pinned sing-box v1.11.0 (`ios/scripts/build-libbox.sh`,
+   Go + gomobile) с кэшем по версии скриптов;
+2. `xcodegen generate → xcodebuild (CODE_SIGNING_ALLOWED=NO) → zip → artifact`.
+
 Подписи в CI нет намеренно: `.ipa` из артефакта подписывает твоё ПК-приложение.
+Локально на macOS: `ios/scripts/build-libbox.sh` один раз, дальше как обычно.
 
 ## Локальная сборка (macOS + Xcode)
 
@@ -80,14 +118,21 @@ Xcode подпишет сам — Sideloadly не понадобится, но �
 ```
 ios/
   project.yml              — XcodeGen-спецификация (генерирует .xcodeproj)
+  scripts/build-libbox.sh  — сборка Libbox.xcframework (iOS) из pinned sing-box
   WaveCloud/
     WaveCloudApp.swift     — точка входа, переключение loading/login/main
     Models.swift           — модели api-v2 (tolerant Decoding)
-    KeychainStore.swift    — oauth_token в Keychain
-    SoundCloudClient.swift — client_id bootstrap + все запросы
+    KeychainStore.swift    — oauth_token и URI узла в Keychain
+    SoundCloudClient.swift — client_id bootstrap + все запросы (через туннель при его работе)
     WaveEngine.swift       — порт «Моей волны» (скоринг, фильтры, квоты)
     WaveMemoryStore.swift  — память волны (персистентная)
     PlayerEngine.swift     — AVPlayer + Control Center / экран блокировки
     AppStore.swift         — оркестрация: лайки, история, волна, очередь
+    Tunnel/
+      ProxyProfile.swift       — парсер vless/ss/trojan/vmess + подписок, генератор конфига sing-box
+      SingBoxTunnel.swift      — жизненный цикл libbox (mixed inbound), платформа, логи
+      ProxyResourceLoader.swift — AVAssetResourceLoaderDelegate: аудио/HLS через туннель
+    Network/
+      ProxyHTTPClient.swift    — HTTP/1.1 через CONNECT+TLS (swift-nio) для запросов к SoundCloud/CDN
     Views/                 — WaveView / SearchView / NowPlayingView / SettingsView / LoginView
 ```

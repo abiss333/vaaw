@@ -74,6 +74,8 @@ final class WaveCloudStore: ObservableObject {
   // MARK: Bootstrap & auth
 
   private func bootstrap() async {
+    // Bring the embedded tunnel up first so the session refresh rides it.
+    await SingBoxTunnel.shared.autoStartIfEnabled()
     guard let token = KeychainStore.loadToken(), !token.isEmpty else {
       phase = .signedOut
       return

@@ -390,7 +390,7 @@ func dedupeAndRankWaveTracks(
         let fmt = ISO8601DateFormatter()
         fmt.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let date = fmt.date(from: created) {
-          ageDays = max(0, Date().timeIntervalSince(date) / 86_400_000)
+          ageDays = max(0, Date().timeIntervalSince(date) / 86_400)
         }
       }
       if ageDays <= 60 { score += 16 } else if ageDays <= 180 { score += 8 }

@@ -33,8 +33,8 @@ func trackTagHints(_ track: ScTrack) -> [String] {
 }
 
 /// SoundCloud web API client (api-v2.soundcloud.com), ported from the desktop app.
-/// On iOS the app itself has no proxy: when SoundCloud is unreachable on the network,
-/// enable a system VPN (sing-box / WireGuard / etc.) — the app then rides that tunnel.
+/// When the embedded tunnel (Settings → Встроенный туннель) is running, every request
+/// goes through sing-box (CONNECT + TLS); otherwise through URLSession/system network.
 actor SoundCloudClient {
   private let session: URLSession
   private var cachedClientId: String?
@@ -44,6 +44,30 @@ actor SoundCloudClient {
     self.cachedClientId = UserDefaults.standard.string(forKey: "wavecloud.client_id")
   }
 
+  /// Fetches via the embedded sing-box proxy when it is running (iOS has no per-request
+  /// proxy API), otherwise via URLSession (system network / system VPN).
+  private func httpFetch(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    if SingBoxTunnel.shared.isRunning {
+      let headers: [(String, String)] = (request.allHTTPHeaderFields ?? [:]).map { ($0.key, $0.value) }
+      let proxyRequest = ProxyHTTPRequest(
+        method: request.httpMethod ?? "GET",
+        url: request.url!,
+        headers: headers,
+        body: request.httpBody
+      )
+      let proxyResponse = try await SingBoxTunnel.shared.proxyRequest(proxyRequest)
+      guard let http = HTTPURLResponse(url: request.url!, statusCode: proxyResponse.status, httpVersion: "HTTP/1.1", headerFields: proxyResponse.headers) else {
+        throw SoundCloudError.message("Не удалось сформировать ответ через туннель")
+      }
+      return (proxyResponse.body, http)
+    }
+    let (data, response) = try await session.data(for: request)
+    guard let http = response as? HTTPURLResponse else {
+      throw SoundCloudError.message("Пустой ответ от SoundCloud")
+    }
+    return (data, http)
+  }
+
   // MARK: client_id bootstrap
 
   func clientId() async throws -> String {
@@ -51,8 +75,8 @@ actor SoundCloudClient {
 
     var homeRequest = URLRequest(url: URL(string: "https://soundcloud.com/")!)
     homeRequest.setValue(SOUNDCLOUD_USER_AGENT, forHTTPHeaderField: "User-Agent")
-    let (homeData, homeResponse) = try await session.data(for: homeRequest)
-    guard let http = homeResponse as? HTTPURLResponse, (200..<400).contains(http.statusCode) else {
+    let (homeData, homeResponse) = try await httpFetch(homeRequest)
+    guard (200..<400).contains(homeResponse.statusCode) else {
       throw SoundCloudError.message("Не удалось загрузить soundcloud.com — проверьте VPN/сеть")
     }
     let html = String(data: homeData, encoding: .utf8) ?? ""
@@ -83,8 +107,8 @@ actor SoundCloudClient {
       var scriptRequest = URLRequest(url: scriptURL)
       scriptRequest.setValue(SOUNDCLOUD_USER_AGENT, forHTTPHeaderField: "User-Agent")
       scriptRequest.timeoutInterval = 10
-      guard let (data, response) = try? await session.data(for: scriptRequest),
-            let http = response as? HTTPURLResponse, (200..<400).contains(http.statusCode),
+      guard let (data, scriptResponse) = try? await httpFetch(scriptRequest),
+            (200..<400).contains(scriptResponse.statusCode),
             let text = String(data: data, encoding: .utf8) else { continue }
       let fullRange = NSRange(text.startIndex..<text.endIndex, in: text)
       for pattern in clientIdPatterns {
@@ -108,9 +132,8 @@ actor SoundCloudClient {
     var request = URLRequest(url: url)
     request.setValue(SOUNDCLOUD_USER_AGENT, forHTTPHeaderField: "User-Agent")
     request.timeoutInterval = 8
-    guard let (_, response) = try? await session.data(for: request),
-          let http = response as? HTTPURLResponse else { return false }
-    return (200..<400).contains(http.statusCode)
+    guard let (_, response) = try? await httpFetch(request) else { return false }
+    return (200..<400).contains(response.statusCode)
   }
 
   // MARK: Generic request helpers
@@ -161,10 +184,7 @@ actor SoundCloudClient {
     omitAuth: Bool = false
   ) async throws -> Data {
     let request = try await authorizedRequest(path, method: method, tokenOverride: tokenOverride, omitAuth: omitAuth)
-    let (data, response) = try await session.data(for: request)
-    guard let http = response as? HTTPURLResponse else {
-      throw SoundCloudError.message("Пустой ответ от SoundCloud")
-    }
+    let (data, http) = try await httpFetch(request)
     guard (200..<300).contains(http.statusCode) else {
       let body = String(data: data, encoding: .utf8)?.prefix(300) ?? ""
       if http.statusCode == 401 {
@@ -278,8 +298,11 @@ actor SoundCloudClient {
     let unencrypted = transcodings.filter {
       $0.format?.protocol == "hls" || $0.format?.protocol == "progressive"
     }
+    // Progressive MP3 works with byte ranges in the AVAssetResourceLoader path; prefer it.
+    let progressive = unencrypted.filter { $0.format?.protocol == "progressive" }
     let nonSnipped = unencrypted.filter { !($0.snipped ?? false) }
-    guard let chosen = nonSnipped.first ?? unencrypted.first else {
+    let nonSnippedProgressive = progressive.filter { !($0.snipped ?? false) }
+    guard let chosen = nonSnippedProgressive.first ?? progressive.first ?? nonSnipped.first ?? unencrypted.first else {
       throw SoundCloudError.message("Трек недоступен для стриминга (только зашифрованные версии)")
     }
     var urlString = chosen.url

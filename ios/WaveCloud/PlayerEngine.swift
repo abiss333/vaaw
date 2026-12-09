@@ -74,7 +74,7 @@ final class PlayerEngine: ObservableObject {
   func load(track: ScTrack, url: URL, autoplay: Bool = true) {
     stopObservers()
 
-    let item = AVPlayerItem(url: url)
+    let item = ProxyResourceLoader.makePlayerItem(for: url) ?? AVPlayerItem(url: url)
     let player = AVPlayer(playerItem: item)
     player.automaticallyWaitsToMinimizeStalling = true
     self.player = player
@@ -176,9 +176,19 @@ final class PlayerEngine: ObservableObject {
       info[MPMediaItemPropertyArtwork] = Self.placeholderArtwork
       // Load the real artwork lazily and patch the dictionary when it arrives.
       Task { [weak self] in
-        guard let url = URL(string: artworkURL),
-              let (data, _) = try? await URLSession.shared.data(from: url),
-              let image = UIImage(data: data) else { return }
+        guard let url = URL(string: artworkURL) else { return }
+        let artworkData: Data?
+        if SingBoxTunnel.shared.isRunning {
+          artworkData = try? await SingBoxTunnel.shared.proxyRequest(
+            ProxyHTTPRequest(method: "GET", url: url, headers: [
+              ("User-Agent", SOUNDCLOUD_USER_AGENT),
+              ("Accept", "image/*"),
+            ], body: nil)
+          ).body
+        } else {
+          artworkData = try? await URLSession.shared.data(from: url).0
+        }
+        guard let data = artworkData, let image = UIImage(data: data) else { return }
         await MainActor.run {
           guard self?.currentTrack?.id == track.id else { return }
           var updated = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? info

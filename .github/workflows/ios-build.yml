@@ -15,11 +15,35 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: gomod-singbox-1.11.0-v2
+
+      - name: Cache Libbox.xcframework
+        id: libbox-cache
+        uses: actions/cache@v4
+        with:
+          path: ios/Frameworks/Libbox.xcframework
+          key: libbox-1.11.0-ios-v1-${{ hashFiles('ios/scripts/build-libbox.sh') }}
+
+      - name: Build Libbox.xcframework (sing-box, iOS)
+        if: steps.libbox-cache.outputs.cache-hit != 'true'
+        run: ios/scripts/build-libbox.sh
+        timeout-minutes: 25
 
       - name: Install XcodeGen
         run: brew install xcodegen
