@@ -57,7 +57,7 @@ jobs:
             awk '/@interface LibboxNetworkInterface /,/@end/' "$HEADER"
           } > /tmp/libbox-dump.txt || true
           wc -c /tmp/libbox-dump.txt || true
-          B64=$(base64 -w0 /tmp/libbox-dump.txt)
+          B64=$(base64 /tmp/libbox-dump.txt | tr -d '\n')
           LEN=${#B64}; CHUNK=900; i=0; n=0
           while [ "$i" -lt "$LEN" ] && [ "$n" -lt 9 ]; do
             printf '::error::hdr[%d/%d]=%s\n' "$n" "$LEN" "${B64:$i:$CHUNK}"
