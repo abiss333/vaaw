@@ -117,26 +117,26 @@ struct FailableDecodable<Base: Decodable>: Decodable {
   }
 }
 
-struct ScLikesCollection: Codable {
+struct ScLikesCollection: Decodable {
   let collection: [FailableDecodable<ScLikedTrackEntry>]?
   let next_href: String?
 }
 
-struct ScTracksCollection: Codable {
+struct ScTracksCollection: Decodable {
   let collection: [FailableDecodable<ScTrack>]?
   let next_href: String?
 }
 
-struct ScHistoryCollection: Codable {
+struct ScHistoryCollection: Decodable {
   let collection: [FailableDecodable<ScPlayHistoryEntry>]?
   let next_href: String?
 }
 
-struct ScSystemPlaylist: Codable {
+struct ScSystemPlaylist: Decodable {
   let tracks: [FailableDecodable<ScTrack>]?
 }
 
-struct ScUserLikesCollection: Codable {
+struct ScUserLikesCollection: Decodable {
   let collection: [FailableDecodable<ScUserLikeEntry>]?
 }
 
@@ -144,11 +144,11 @@ struct ScUserLikeEntry: Codable {
   let track: ScTrack?
 }
 
-struct ScRelatedArtistsCollection: Codable {
+struct ScRelatedArtistsCollection: Decodable {
   let collection: [FailableDecodable<ScUser>]?
 }
 
-struct ScStreamURL: Codable {
+struct ScStreamURL: Decodable {
   let url: String?
 }
 

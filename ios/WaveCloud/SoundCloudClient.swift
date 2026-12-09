@@ -199,8 +199,8 @@ actor SoundCloudClient {
       guard let current = path else { break }
       let data = try await perform(current, tokenOverride: tokenOverride)
       let page: ScLikesCollection = try decode(data, "track_likes")
-      for entry in page.collection ?? [] {
-        guard let entry, !seen.contains(entry.track.id) else { continue }
+      for wrapped in page.collection ?? [] {
+        guard let entry = wrapped.value, !seen.contains(entry.track.id) else { continue }
         seen.insert(entry.track.id)
         entries.append(entry)
       }
