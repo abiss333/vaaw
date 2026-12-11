@@ -48,20 +48,18 @@ jobs:
       - name: Dump Libbox headers (temporary debug)
         if: always()
         run: |
-          HEADER=$(find ios/Frameworks -name '*.h' | sort | head -1)
+          HEADER=$(find ios/Frameworks -name '*.h' -path '*Headers*' | head -1)
+          if [ -z "$HEADER" ]; then HEADER=$(find ios/Frameworks -name '*.h' | head -1); fi
           echo "header: $HEADER ($(wc -c < "$HEADER") bytes)"
+          LIST=$(find ios/Frameworks -name '*.h' | tr '\n' ' ')
+          printf '::error::hdr-list=%s\n' "$LIST"
           {
             awk '/@protocol LibboxPlatformInterfaceProtocol/,/@end/' "$HEADER"
             awk '/@protocol LibboxNetworkInterfaceIteratorProtocol/,/@end/' "$HEADER"
-            awk '/@interface LibboxNotification/,/@end/' "$HEADER"
-            awk '/@interface LibboxNetworkInterface /,/@end/' "$HEADER"
-          } > /tmp/libbox-dump.txt || true
-          wc -c /tmp/libbox-dump.txt || true
-          B64=$(base64 /tmp/libbox-dump.txt | tr -d '\n')
-          LEN=${#B64}; CHUNK=900; i=0; n=0
-          while [ "$i" -lt "$LEN" ] && [ "$n" -lt 9 ]; do
-            printf '::error::hdr[%d/%d]=%s\n' "$n" "$LEN" "${B64:$i:$CHUNK}"
-            i=$((i+CHUNK)); n=$((n+1))
+          } > /tmp/libbox-dump.txt
+          echo "sect bytes=$(wc -c < /tmp/libbox-dump.txt)"
+          nl -ba /tmp/libbox-dump.txt | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
           done
 
       - name: Install XcodeGen
