@@ -45,22 +45,6 @@ jobs:
         run: ios/scripts/build-libbox.sh
         timeout-minutes: 25
 
-      - name: Dump Libbox headers (temporary debug)
-        if: always()
-        run: |
-          HEADER=$(find ios/Frameworks -name '*.h' -path '*Headers*' | head -1)
-          if [ -z "$HEADER" ]; then HEADER=$(find ios/Frameworks -name '*.h' | head -1); fi
-          echo "header: $HEADER ($(wc -c < "$HEADER") bytes)"
-          LIST=$(find ios/Frameworks -name '*.h' | tr '\n' ' ')
-          printf '::error::hdr-list=%s\n' "$LIST"
-          {
-            awk '/@protocol LibboxPlatformInterfaceProtocol/,/@end/' "$HEADER"
-            awk '/@protocol LibboxNetworkInterfaceIteratorProtocol/,/@end/' "$HEADER"
-          } > /tmp/libbox-dump.txt
-          echo "sect bytes=$(wc -c < /tmp/libbox-dump.txt)"
-          nl -ba /tmp/libbox-dump.txt | while IFS= read -r line; do
-            printf '::error::%s\n' "$line"
-          done
 
       - name: Install XcodeGen
         run: brew install xcodegen
