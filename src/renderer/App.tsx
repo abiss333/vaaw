@@ -433,6 +433,7 @@ export const App: React.FC = () => {
   const [showQueue, setShowQueue] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
+  const [updateReady, setUpdateReady] = useState<{ version: string; secondsLeft: number } | null>(null);
 
   // Audio Player State
   const [queue, setQueue] = useState<ScTrack[]>([]);
@@ -674,13 +675,30 @@ export const App: React.FC = () => {
     return unsubscribe;
   }, [realBridge, showToast]);
 
-  // Новая версия найдена — скачивание уже идёт само в фоне; остаётся дождаться диалога перезапуска.
+  // Новая версия найдена — скачивание уже идёт само в фоне; установка тоже произойдёт сама.
   useEffect(() => {
     const unsubscribe = realBridge.onUpdateDownloading((version) => {
       if (version) showToast(`Загружаю обновление Driftune ${version} в фоне…`, 'info');
     });
     return unsubscribe;
   }, [realBridge, showToast]);
+
+  // Обновление скачано — показываем обратный отсчёт; перезапуск и установка происходят сами.
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateDownloaded(({ version, restartInSeconds }) => {
+      if (version) setUpdateReady({ version, secondsLeft: restartInSeconds });
+    });
+    return unsubscribe;
+  }, [realBridge]);
+
+  useEffect(() => {
+    if (!updateReady || updateReady.secondsLeft <= 0) return;
+    const t = setTimeout(
+      () => setUpdateReady((prev) => (prev ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : prev)),
+      1000
+    );
+    return () => clearTimeout(t);
+  }, [updateReady]);
 
   // Initialize settings, connection status & auth (refreshing remote if logged in)
   useEffect(() => {
@@ -4309,6 +4327,38 @@ export const App: React.FC = () => {
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
       />
+
+      {/* Update ready: countdown to automatic restart */}
+      {updateReady && (
+        <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 backdrop-blur-xl shadow-2xl text-xs text-zinc-100">
+          <div className="text-[13px] font-semibold mb-0.5">Driftune {updateReady.version} загружен</div>
+          <div className="text-zinc-400 mb-2">
+            {updateReady.secondsLeft > 0
+              ? `Приложение перезапустится через ${updateReady.secondsLeft} с — можно продолжать слушать`
+              : 'Перезапускаю для установки…'}
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void realBridge.installUpdateNow()}
+              className="h-8 px-3 rounded-lg wc-accent-btn text-[11px] font-semibold text-white cursor-pointer"
+            >
+              Перезапустить сейчас
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUpdateReady(null);
+                void realBridge.installUpdateLater();
+                showToast('Обновление установится при следующем закрытии приложения', 'info');
+              }}
+              className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
+            >
+              Отложить
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

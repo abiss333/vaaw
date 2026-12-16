@@ -49,3 +49,7 @@ ios/*.ipa
 ios/build/
 ios/Payload/
 ios/*.xcodeproj/
+
+# Private working files — never commit
+design/
+screenshots/

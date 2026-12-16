@@ -1,4 +1,4 @@
-import { app, dialog, BrowserWindow } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { checkForUpdates } from './updateCheck';
 import type { UpdateStatus } from '../shared/update';
@@ -10,12 +10,13 @@ import type { UpdateStatus } from '../shared/update';
  * electron-builder generates next to the installer). Flow:
  *   startup (~5s, packaged builds only, setting `autoUpdateCheck` on) or the manual
  *   «Проверить сейчас» button → update is found → download starts automatically
- *   (SHA-512 from latest.yml verified) → «Перезапустить» dialog → silent
- *   quitAndInstall (/S) → relaunch.
- * If the user closes the app without restarting after the download completed,
- * the update is installed on quit (autoInstallOnAppQuit). If the updater itself
- * fails (offline, missing latest.yml…), we silently fall back to the API-based
- * check and only toast when an update exists.
+ *   (SHA-512 from latest.yml verified) → the renderer shows a countdown banner
+ *   («Отложить» / «Перезапустить сейчас») → after UPDATE_AUTO_RESTART_SECONDS the
+ *   app restarts itself and the update installs silently (quitAndInstall /S).
+ * If the user chooses «Отложить» (or closes the app before the timer fires),
+ * the update is installed on quit instead (autoInstallOnAppQuit). If the updater
+ * itself fails (offline, missing latest.yml…), we silently fall back to the
+ * API-based check and only toast when an update exists.
  * Works only for the NSIS-installed copy (it replaces the files in-place).
  */
 interface AutoUpdaterOptions {
@@ -25,9 +26,16 @@ interface AutoUpdaterOptions {
   sendFallbackNotification: (status: UpdateStatus) => void;
   /** Called when a new version was found and the background download starts by itself. */
   notifyDownloading?: (version: string) => void;
+  /** Called when the update binary is ready; the renderer shows a countdown banner. */
+  notifyDownloaded?: (version: string) => void;
 }
 
+/** Секунд между «обновление скачано» и автоматическим перезапуском для установки. */
+export const UPDATE_AUTO_RESTART_SECONDS = 15;
+
 let initialized = false;
+let downloadedVersion: string | null = null;
+let autoRestartTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function initAutoUpdater(options: AutoUpdaterOptions): void {
   if (!app.isPackaged || initialized) return;
@@ -38,13 +46,6 @@ export function initAutoUpdater(options: AutoUpdaterOptions): void {
   autoUpdater.allowDowngrade = false;
   autoUpdater.logger = console;
 
-  const showMessage = (messageOptions: Electron.MessageBoxOptions): Promise<Electron.MessageBoxReturnValue> => {
-    const win = options.getWindow();
-    return win && !win.isDestroyed()
-      ? dialog.showMessageBox(win, messageOptions)
-      : dialog.showMessageBox(messageOptions);
-  };
-
   autoUpdater.on('update-available', (info) => {
     // Скачивание начнётся само; сообщаем рендереру тостом, без блокирующих диалогов.
     console.log(`[driftune] update ${info.version} available; starting background download`);
@@ -52,19 +53,17 @@ export function initAutoUpdater(options: AutoUpdaterOptions): void {
   });
 
   autoUpdater.on('update-downloaded', (info) => {
-    void showMessage({
-      type: 'info',
-      buttons: ['Перезапустить сейчас', 'Позже'],
-      defaultId: 0,
-      cancelId: 1,
-      noLink: true,
-      title: 'Обновление скачано',
-      message: `Driftune ${info.version} готов к установке`,
-      detail: 'Установка произойдёт при выходе из приложения. Можно перезапустить сейчас.',
-    }).then(({ response }) => {
-      // Silent (/S) assisted install; the app relaunches afterwards.
-      if (response === 0) autoUpdater.quitAndInstall(true, true);
-    });
+    // Перезапускаемся сами: баннер с обратным отсчётом в рендерере + таймер здесь —
+    // установка произойдёт и без единого клика. «Отложить» отменяет таймер
+    // (обновление всё равно встанет при следующем закрытии приложения).
+    downloadedVersion = info.version;
+    if (autoRestartTimer) clearTimeout(autoRestartTimer);
+    console.log(`[driftune] update ${info.version} downloaded; auto-restart in ${UPDATE_AUTO_RESTART_SECONDS}s`);
+    options.notifyDownloaded?.(info.version);
+    autoRestartTimer = setTimeout(() => {
+      autoRestartTimer = null;
+      autoUpdater.quitAndInstall(true, true);
+    }, UPDATE_AUTO_RESTART_SECONDS * 1000);
   });
 
   autoUpdater.on('error', (error) => {
@@ -84,6 +83,25 @@ export function initAutoUpdater(options: AutoUpdaterOptions): void {
     });
   }, 5_000);
   timer.unref?.();
+}
+
+/** Немедленно перезапуститься и поставить скачанное обновление. No-op, если оно ещё не скачано. */
+export function installDownloadedUpdateNow(): void {
+  if (!downloadedVersion) return;
+  if (autoRestartTimer) {
+    clearTimeout(autoRestartTimer);
+    autoRestartTimer = null;
+  }
+  autoUpdater.quitAndInstall(true, true);
+}
+
+/** Отменить автоперезапуск; обновление установится при следующем закрытии приложения. */
+export function postponeDownloadedUpdate(): void {
+  if (autoRestartTimer) {
+    clearTimeout(autoRestartTimer);
+    autoRestartTimer = null;
+  }
+  console.log(`[driftune] auto-restart for ${downloadedVersion ?? 'pending update'} postponed; will install on quit`);
 }
 
 /**

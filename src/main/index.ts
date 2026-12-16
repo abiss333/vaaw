@@ -39,7 +39,8 @@ import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage } from './updateCheck';
-import { checkForUpdatesInteractive, initAutoUpdater } from './autoUpdater';
+import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate, UPDATE_AUTO_RESTART_SECONDS } from './autoUpdater';
+
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -486,6 +487,8 @@ function registerIpcHandlers(): void {
   });
   ipcMain.handle('update:getStatus', () => getUpdateStatus());
   ipcMain.handle('update:openPage', () => openUpdatePage());
+  ipcMain.handle('update:install', () => installDownloadedUpdateNow());
+  ipcMain.handle('update:installLater', () => postponeDownloadedUpdate());
 
   ipcMain.handle('network:status', () => proxyManager.getStatus());
 
@@ -863,6 +866,11 @@ app.whenReady().then(async () => {
     notifyDownloading: (version) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('update:downloading', { version });
+      }
+    },
+    notifyDownloaded: (version) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:downloaded', { version, restartInSeconds: UPDATE_AUTO_RESTART_SECONDS });
       }
     },
   });

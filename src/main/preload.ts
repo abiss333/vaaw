@@ -138,6 +138,14 @@ const bridge: DriftuneBridge = {
     ipcRenderer.on('update:downloading', handler);
     return () => ipcRenderer.removeListener('update:downloading', handler);
   },
+  onUpdateDownloaded: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string; restartInSeconds?: number }) =>
+      cb({ version: payload?.version ?? '', restartInSeconds: payload?.restartInSeconds ?? 15 });
+    ipcRenderer.on('update:downloaded', handler);
+    return () => ipcRenderer.removeListener('update:downloaded', handler);
+  },
+  installUpdateNow: () => ipcRenderer.invoke('update:install'),
+  installUpdateLater: () => ipcRenderer.invoke('update:installLater'),
 };
 
 contextBridge.exposeInMainWorld('driftune', bridge);

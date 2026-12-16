@@ -372,7 +372,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex items-center justify-between gap-4 border-t border-white/5 pt-2.5">
           <label htmlFor="auto-update-check" className="text-xs text-zinc-300">
             Автоматически проверять обновления при запуске<br />
-            <span className="text-[11px] text-zinc-500">Приложение само скачает обновление в фоне и установит его при перезапуске.</span>
+            <span className="text-[11px] text-zinc-500">Приложение само скачает обновление в фоне и установит его автоматически — с перезапуском.</span>
           </label>
           <button
             id="auto-update-check"
