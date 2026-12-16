@@ -1,6 +1,6 @@
 {
   "name": "driftune",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "private": true,
   "description": "Driftune — десктопный клиент SoundCloud для Windows с синхронизацией аккаунта и встроенным прокси/VLESS",
   "author": "Leather Robot",
