@@ -1,0 +1,83 @@
+name: Windows portable build
+
+on:
+  push:
+    branches:
+      - arena/6f46758b-vaaw
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck and test
+        run: |
+          npm run typecheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Download proxy binary
+        run: ./scripts/download-sing-box.ps1
+      - name: Build Windows portable executable
+        run: npm run build:win
+      - name: Verify version and packaged resources
+        shell: pwsh
+        run: |
+          try {
+            $version = node -p "require('./package.json').version"
+            $portable = "release/WaveCloud-Portable-$version-x64.exe"
+            $app = 'release/win-unpacked/WaveCloud.exe'
+            if (!(Test-Path $portable) -or !(Test-Path $app)) { throw 'Windows executables not found' }
+            foreach ($file in @($portable, $app)) {
+              $info = (Get-Item $file).VersionInfo
+              if ([version]$info.FileVersion -ne [version]$version -and [version]$info.FileVersion -ne [version]"$version.0") {
+                throw "File version mismatch in ${file}: $($info.FileVersion); expected=$version"
+              }
+              if ([version]$info.ProductVersion -ne [version]$version -and [version]$info.ProductVersion -ne [version]"$version.0") {
+                throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
+              }
+            }
+            foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png', 'chrome-extension/manifest.json', 'chrome-extension/background.js', 'chrome-extension/renewal-experiment.js', 'chrome-bridge/NativeHost.cs', 'chrome-bridge/Install.ps1', 'chrome-bridge/Uninstall.ps1')) {
+              if (!(Test-Path "release/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
+            }
+            node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== require('./package.json').version) throw Error('App package version mismatch'); console.log('Verified packaged version:', pkg.version);"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Get-FileHash $portable -Algorithm SHA256
+          } catch {
+            Write-Output "::error::$($_.Exception.Message)"
+            throw
+          }
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $exe = "release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $name = Split-Path $exe -Leaf
+          "$hash  $name" | Out-File -FilePath "release/SHA256SUMS.txt" -Encoding ascii -NoNewline
+          Write-Output "SHA256SUMS.txt: $hash  $name"
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64
+          path: |
+            release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

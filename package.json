@@ -1,6 +1,6 @@
 {
   "name": "wavecloud",
-  "version": "0.6.2",
+  "version": "0.11.1",
   "private": true,
   "description": "WaveCloud — десктопный клиент SoundCloud для Windows с синхронизацией аккаунта и встроенным прокси/VLESS",
   "author": "WaveCloud",
@@ -31,6 +31,7 @@
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8",
     "hls.js": "^1.5.17",
+    "jsdom": "^26.1.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -62,6 +63,14 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "legal",
+        "to": "legal"
+      },
+      {
+        "from": "LICENSE",
+        "to": "legal/LICENSE"
       },
       {
         "from": "resources/icon.png",

@@ -258,6 +258,8 @@ export class AudioEngine {
   private hls: Hls | null = null;
   private demoPlayer: DemoSynthPlayer;
   private mode: 'html' | 'demo' = 'html';
+  private loadGeneration = 0;
+  private wantsPlayback = false;
   private volume = 0.85;
   private callbacks: AudioStateCallbacks;
 
@@ -355,6 +357,8 @@ export class AudioEngine {
   }
 
   async loadAndPlay(track: ScTrack, stream: StreamResolveResult): Promise<void> {
+    const generation = ++this.loadGeneration;
+    this.wantsPlayback = true;
     this.destroyHls();
     this.audio.pause();
     this.demoPlayer.stop();
@@ -380,15 +384,17 @@ export class AudioEngine {
       hls.loadSource(stream.url);
       hls.attachMedia(this.audio);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (generation !== this.loadGeneration || !this.wantsPlayback || this.hls !== hls) return;
         if (this.htmlCtx?.state === 'suspended') {
           void this.htmlCtx.resume();
         }
         void this.audio.play().catch((err) => {
+          if (generation !== this.loadGeneration || !this.wantsPlayback || (err instanceof DOMException && err.name === 'AbortError')) return;
           this.callbacks.onError(`Ошибка запуска потока: ${String(err)}`);
         });
       });
       hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
+        if (generation === this.loadGeneration && this.hls === hls && this.wantsPlayback && data.fatal) {
           this.callbacks.onError(`Ошибка HLS-потока (${data.details})`);
         }
       });
@@ -402,10 +408,11 @@ export class AudioEngine {
       }
     }
 
-    this.updateMediaSession(track);
+    if (generation === this.loadGeneration && this.wantsPlayback) this.updateMediaSession(track);
   }
 
   pause(): void {
+    this.wantsPlayback = false;
     if (this.mode === 'demo') {
       this.demoPlayer.pause();
       this.setMediaPlaybackState('paused');
@@ -415,6 +422,7 @@ export class AudioEngine {
   }
 
   async resume(): Promise<void> {
+    this.wantsPlayback = true;
     if (this.mode === 'demo') {
       this.demoPlayer.resume();
       this.setMediaPlaybackState('playing');
@@ -471,6 +479,7 @@ export class AudioEngine {
   }
 
   stop(): void {
+    this.wantsPlayback = false;
     if (this.mode === 'demo') {
       this.demoPlayer.pause();
       this.demoPlayer.seek(0);
@@ -539,6 +548,8 @@ export class AudioEngine {
   }
 
   destroy(): void {
+    ++this.loadGeneration;
+    this.wantsPlayback = false;
     this.destroyHls();
     this.demoPlayer.stop();
     this.audio.pause();

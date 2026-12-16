@@ -468,8 +468,7 @@ export interface WaveCloudBridge {
   getTrackComments: (trackId: number, cursor?: string | null) => Promise<PaginatedResult<ScComment>>;
   postTrackComment: (trackId: number, body: string) => Promise<ScComment>;
   uploadProfileImage: (kind: 'avatar' | 'banner', dataUrl: string) => Promise<ScUser>;
-  openProfileEditor: () => Promise<ScUser | null>;
-  closeProfileEditor: () => Promise<void>;
+  updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string } | null) => Promise<string>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 }

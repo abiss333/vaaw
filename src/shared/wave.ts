@@ -36,6 +36,16 @@ export interface WaveGenerationParams {
   tasteGenres?: string[];
   tasteTags?: string[];
   likedArtistIds?: number[];
+  /** Session skip signals: artist ids of tracks skipped within ~15s, repeated per skip. */
+  skippedArtistIds?: number[];
+  /** Artists of locally disliked tracks; other tracks by them are penalized. */
+  dislikedArtistIds?: number[];
+  /** Lower-cased tag hints from disliked tracks; sharing a tag costs points. */
+  dislikedTags?: string[];
+  /** History plays from the last 7 days: hard-excluded like history used to be. */
+  recentHistoryTrackIds?: number[];
+  /** When false, disables the novel-artist exploration slots. Default true. */
+  allowExploration?: boolean;
   limit?: number;
 }
 
@@ -403,6 +413,34 @@ export interface ScoredCandidateInput {
   coOccurrenceCount?: number;
 }
 
+
+/** Greedy diversity pass: at most `maxPerGenre` tracks with the same leading genre token per sliding window. */
+export function enforceGenreSpread<T extends { track: { genre?: string | null } }>(
+  items: T[],
+  windowSize: number,
+  maxPerGenre: number
+): T[] {
+  const keyOf = (item: T): string => {
+    const genre = (item.track.genre || '').toLowerCase().trim();
+    if (!genre) return '';
+    return genre.split(/[\s/,_-]+/)[0] || '';
+  };
+  const out: T[] = [];
+  const deferred: T[] = [];
+  for (const item of items) {
+    const key = keyOf(item);
+    if (key) {
+      const recent = out.slice(-windowSize);
+      if (recent.filter((r) => keyOf(r) === key).length >= maxPerGenre) {
+        deferred.push(item);
+        continue;
+      }
+    }
+    out.push(item);
+  }
+  return [...out, ...deferred];
+}
+
 export function dedupeAndRankWaveTracks(
   candidates: ScoredCandidateInput[],
   params: WaveGenerationParams,
@@ -418,6 +456,11 @@ export function dedupeAndRankWaveTracks(
     tasteGenres = [],
     tasteTags = [],
     likedArtistIds = [],
+    skippedArtistIds = [],
+    dislikedArtistIds = [],
+    dislikedTags = [],
+    recentHistoryTrackIds = [],
+    allowExploration = true,
     limit = 100,
   } = params;
 
@@ -429,6 +472,11 @@ export function dedupeAndRankWaveTracks(
   const likedArtistSet = new Set<number>(likedArtistIds);
   const tasteGenreSet = new Set(tasteGenres.map((g) => g.toLowerCase().trim()).filter(Boolean));
   const tasteTagSet = new Set(tasteTags.map((t) => t.toLowerCase().trim()).filter((t) => t.length >= 3));
+  const recentHistorySet = new Set<number>(recentHistoryTrackIds);
+  const skipWeight = new Map<number, number>();
+  for (const id of skippedArtistIds) skipWeight.set(id, (skipWeight.get(id) || 0) + 1);
+  const dislikedArtistSet = new Set<number>(dislikedArtistIds);
+  const dislikedTagSet = new Set(dislikedTags.map((t) => t.toLowerCase().trim()).filter((t) => t.length >= 3));
 
   const moodMeta = findOption(WAVE_MOODS, settings.mood);
   const actMeta = findOption(WAVE_ACTIVITIES, settings.activity);
@@ -471,7 +519,7 @@ export function dedupeAndRankWaveTracks(
       continue;
     }
 
-    if (settings.character !== 'favorite' && historySet.has(t.id)) {
+    if (settings.character !== 'favorite' && recentHistorySet.has(t.id)) {
       filteredDuplicatesCount++;
       continue;
     }
@@ -552,6 +600,29 @@ export function dedupeAndRankWaveTracks(
       score -= 8;
     }
 
+    // Older history no longer blocks: it is a soft demotion so the pool stays large.
+    if (settings.character !== 'favorite' && historySet.has(t.id)) {
+      score -= 12;
+    }
+
+    // Session skip telemetry: one skip is a nudge, repeats are a strong downvote.
+    const skipCount = skipWeight.get(artistId) || 0;
+    if (skipCount > 0) {
+      score -= skipCount === 1 ? 12 : skipCount === 2 ? 25 : 36;
+    }
+
+    // Disliked-track siblings: down-weight the artist and shared tags.
+    if (artistId && dislikedArtistSet.has(artistId)) {
+      score -= 15;
+    }
+    if (dislikedTagSet.size > 0) {
+      let tagHits = 0;
+      for (const tag of dislikedTagSet) {
+        if (textBlob.includes(tag)) tagHits++;
+      }
+      if (tagHits > 0) score -= 8;
+    }
+
     if (settings.character === 'discovery') {
       const ageDays = t.created_at
         ? Math.max(0, (Date.now() - new Date(t.created_at).getTime()) / 86_400_000)
@@ -590,9 +661,32 @@ export function dedupeAndRankWaveTracks(
     quotaFiltered.push({ track: item.track, reason: item.reason, score: item.score });
   }
 
+  // Reserve ~10% of the batch for genuinely unheard artists to widen the discovery loop.
+  if (allowExploration && quotaFiltered.length > limit) {
+    const exploreSlots = Math.max(1, Math.floor(limit * 0.1));
+    const headLimit = limit - exploreSlots;
+    const head = quotaFiltered.slice(0, headLimit);
+    const tail = quotaFiltered.slice(headLimit);
+    const fresh = tail.filter((item) => {
+      const artistId = item.track.user?.id || 0;
+      return (
+        artistId !== 0 &&
+        !likedArtistSet.has(artistId) &&
+        !followingSet.has(artistId) &&
+        !likedSet.has(item.track.id) &&
+        !historySet.has(item.track.id)
+      );
+    });
+    const chosen = fresh.slice(0, exploreSlots);
+    const chosenIds = new Set(chosen.map((item) => item.track.id));
+    quotaFiltered.length = 0;
+    quotaFiltered.push(...head, ...chosen, ...tail.filter((item) => !chosenIds.has(item.track.id)));
+  }
+
   const spaced = enforceArtistSpacing(quotaFiltered, 3, (item) => item.track.user?.id);
+  const spread = enforceGenreSpread(spaced, 5, 2);
   return {
-    tracks: spaced.slice(0, limit),
+    tracks: spread.slice(0, limit),
     filteredDuplicatesCount,
     poolSize: candidates.length,
   };

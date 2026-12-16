@@ -5,6 +5,7 @@ import {
   MapPin,
   MessageSquare,
   Play,
+  Pencil,
   Settings,
   UserCheck,
   UserPlus,
@@ -37,7 +38,9 @@ interface ProfileViewProps {
   density?: 'comfortable' | 'compact';
   accentColor?: string;
   onToggleFollow: (userId: number, follow: boolean) => void;
+  onDislike: (track: ScTrack) => void;
   onOpenAuthModal: () => void;
+  onEditProfile: () => void;
   onCreatePlaylist: () => void;
   onPlayTrack: (track: ScTrack, list: ScTrack[]) => void;
   onTogglePlayPause: () => void;
@@ -77,7 +80,9 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     density = 'comfortable',
     accentColor = '#ff5500',
     onToggleFollow,
+    onDislike,
     onOpenAuthModal,
+    onEditProfile,
     onPlayTrack,
     onTogglePlayPause,
     onToggleLike,
@@ -161,7 +166,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     ];
 
     return (
-      <div className="space-y-6">
+      <div className="profile-surface space-y-6">
         {/* Profile Hero */}
         <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#101018]">
           {banner ? (
@@ -275,8 +280,17 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 <>
                   <button
                     type="button"
-                    title="Настройки профиля"
-                    aria-label="Настройки профиля"
+                    title="Редактировать профиль"
+                    aria-label="Редактировать профиль"
+                    onClick={onEditProfile}
+                    className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Изменить профиль
+                  </button>
+                  <button
+                    type="button"
+                    title="Изображения профиля"
+                    aria-label="Изображения профиля"
                     onClick={onOpenAuthModal}
                     className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
@@ -328,6 +342,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'tracks' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={trackRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}
@@ -405,6 +420,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'likes' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={likeRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}
@@ -434,6 +450,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'reposts' && (
           <>
             <TrackList
+              onDislike={onDislike}
               rows={repostRows}
               currentTrackId={currentTrackId}
               isPlaying={isPlaying}

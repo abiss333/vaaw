@@ -66,25 +66,17 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101018] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl wc-accent-soft-bg border wc-accent-border flex items-center justify-center shrink-0">
-              <FolderPlus className="w-4 h-4 wc-accent-light" />
-            </div>
+    <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-md flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="app-dialog w-full max-w-md flex flex-col max-h-[85vh]" role="dialog" aria-modal="true" aria-label={track ? 'Добавить в плейлист' : 'Новый плейлист'}>
+        <div className="wc-dialog-header">
+          <div className="wc-dialog-title">
+            <span className="wc-dialog-icon"><FolderPlus className="w-4 h-4" /></span>
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-white truncate">
-                {track ? 'Добавить в плейлист' : 'Новый плейлист'}
-              </h2>
-              {track && <p className="text-[11px] text-zinc-400 truncate">{track.title}</p>}
+              <h2>{track ? 'Добавить в плейлист' : 'Новый плейлист'}</h2>
+              {track && <p>{track.title}</p>}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
-          >
+          <button type="button" onClick={onClose} className="wc-dialog-close" aria-label="Закрыть">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -190,7 +182,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
               <button
                 type="submit"
                 disabled={creating || !newTitle.trim()}
-                className="h-8 px-4 rounded-xl wc-accent-btn hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white cursor-pointer"
+                className="wc-btn-primary h-8 px-4 text-xs rounded-xl"
               >
                 {creating ? 'Создание…' : 'Создать'}
               </button>

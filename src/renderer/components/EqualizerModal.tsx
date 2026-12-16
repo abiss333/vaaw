@@ -1,10 +1,13 @@
-import React, { useEffect } from 'react';
-import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import React, { useEffect, useMemo } from 'react';
+import { Power, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import {
   clampEqualizerBands,
+  computeEqualizerResponse,
   EQUALIZER_BANDS,
   EQUALIZER_PRESETS,
   getEqualizerPreset,
+  EQ_RESPONSE_MAX_HZ,
+  EQ_RESPONSE_MIN_HZ,
 } from '../../shared/equalizer';
 import type { EqualizerSettings } from '../../shared/types';
 
@@ -13,6 +16,16 @@ interface EqualizerModalProps {
   value: EqualizerSettings;
   onChange: (next: EqualizerSettings, persist?: boolean) => void;
   onClose: () => void;
+}
+
+const CHART_W = 640;
+const CHART_H = 150;
+const PAD_X = 6;
+const PAD_Y = 14;
+const DB_RANGE = 14;
+
+function formatFreq(freq: number): string {
+  return freq >= 1000 ? `${freq / 1000}k` : String(freq);
 }
 
 export const EqualizerModal: React.FC<EqualizerModalProps> = ({
@@ -27,113 +40,88 @@ export const EqualizerModal: React.FC<EqualizerModalProps> = ({
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [open, onClose]);
-  if (!open) return null;
 
-  const bands = clampEqualizerBands(value.bands);
+  const bands = useMemo(() => clampEqualizerBands(value.bands), [value.bands]);
   const activePreset = getEqualizerPreset(value.presetId);
 
-  const handleToggleEnabled = () => {
-    onChange(
-      {
-        ...value,
-        enabled: !value.enabled,
-        bands,
-      },
-      true
-    );
-  };
+  const curve = useMemo(() => {
+    const { freqs, db } = computeEqualizerResponse(bands, value.enabled);
+    const xFor = (freq: number) =>
+      PAD_X + (Math.log(freq / EQ_RESPONSE_MIN_HZ) / Math.log(EQ_RESPONSE_MAX_HZ / EQ_RESPONSE_MIN_HZ)) * (CHART_W - PAD_X * 2);
+    const yFor = (gain: number) => {
+      const clamped = Math.max(-DB_RANGE, Math.min(DB_RANGE, gain));
+      return PAD_Y + ((DB_RANGE - clamped) / (DB_RANGE * 2)) * (CHART_H - PAD_Y * 2);
+    };
+    const points = freqs.map((freq, i) => `${xFor(freq).toFixed(2)},${yFor(db[i]).toFixed(2)}`);
+    const zero = yFor(0);
+    return {
+      line: `M${points.join(' L')}`,
+      area: `M${xFor(freqs[0]).toFixed(2)},${zero.toFixed(2)} L${points.join(' L')} L${xFor(freqs[freqs.length - 1]).toFixed(2)},${zero.toFixed(2)} Z`,
+      zero,
+    };
+  }, [bands, value.enabled]);
+
+  if (!open) return null;
+
+  const handleToggleEnabled = () =>
+    onChange({ ...value, enabled: !value.enabled, bands }, true);
 
   const handleSelectPreset = (presetId: string) => {
     const preset = getEqualizerPreset(presetId);
     if (!preset) return;
-    onChange(
-      {
-        enabled: true,
-        presetId: preset.id,
-        bands: [...preset.bands],
-      },
-      true
-    );
+    onChange({ enabled: true, presetId: preset.id, bands: [...preset.bands] }, true);
   };
 
   const handleBandInput = (index: number, db: number, persist: boolean) => {
     const nextBands = [...bands];
     nextBands[index] = Math.round(Math.max(-12, Math.min(12, db)) * 10) / 10;
-    onChange(
-      {
-        enabled: true,
-        presetId: 'custom',
-        bands: nextBands,
-      },
-      persist
-    );
+    onChange({ enabled: true, presetId: 'custom', bands: nextBands }, persist);
   };
 
-  const handleReset = () => {
-    onChange(
-      {
-        ...value,
-        presetId: 'flat',
-        bands: [...EQUALIZER_PRESETS[0].bands],
-      },
-      true
-    );
-  };
+  const handleReset = () =>
+    onChange({ ...value, presetId: 'flat', bands: [...EQUALIZER_PRESETS[0].bands] }, true);
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
+      onWheel={(e) => e.stopPropagation()}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-[#111119] border border-white/10 shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Эквалайзер"
+        className="app-dialog eq-dialog w-full max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center border transition ${
-                value.enabled
-                  ? 'wc-accent-pill'
-                  : 'bg-white/[0.05] border-white/10 text-zinc-400'
-              }`}
-            >
+        <div className="wc-dialog-header">
+          <div className="wc-dialog-title">
+            <span className="wc-dialog-icon">
               <SlidersHorizontal className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-white">Эквалайзер</h2>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300">
-                  {activePreset ? activePreset.name : 'Свой пресет'}
-                </span>
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-0.5">
-                {activePreset?.description || 'Индивидуальная настройка частотных полос (-12 … +12 дБ)'}
-              </p>
+            </span>
+            <div className="min-w-0">
+              <h2>Эквалайзер</h2>
+              <p>{activePreset ? activePreset.name : 'Свой пресет'} · 10 полос</p>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleToggleEnabled}
-              className={`h-8 px-3 rounded-full text-xs font-semibold border transition cursor-pointer flex items-center gap-2 ${
-                value.enabled
-                  ? 'wc-accent-btn wc-accent-border text-white'
-                  : 'bg-white/[0.05] border-white/10 text-zinc-400 hover:text-white'
-              }`}
+              role="switch"
+              aria-checked={value.enabled}
+              aria-label="Включить или выключить эквалайзер"
+              className={`eq-power ${value.enabled ? 'is-on' : ''}`}
+              title={value.enabled ? 'Выключить эквалайзер' : 'Включить эквалайзер'}
             >
-              <span
-                className={`w-2 h-2 rounded-full ${value.enabled ? 'bg-white' : 'bg-zinc-500'}`}
-              />
-              {value.enabled ? 'Включён' : 'Выключен'}
+              <Power className="w-3.5 h-3.5" />
+              {value.enabled ? 'Вкл' : 'Выкл'}
             </button>
-
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+              className="wc-dialog-close"
               aria-label="Закрыть эквалайзер"
             >
               <X className="w-4 h-4" />
@@ -141,104 +129,80 @@ export const EqualizerModal: React.FC<EqualizerModalProps> = ({
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
-          {/* Genre Presets */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                Пресеты
-              </span>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                Сбросить
+        {/* Frequency response curve */}
+        <div className="eq-curve-wrap" aria-hidden="true">
+          <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="eq-curve" preserveAspectRatio="none">
+            <line x1={PAD_X} x2={CHART_W - PAD_X} y1={curve.zero} y2={curve.zero} className="eq-curve-zero" />
+            {[32, 125, 1000, 8000].map((f) => {
+              const x = PAD_X + (Math.log(f / EQ_RESPONSE_MIN_HZ) / Math.log(EQ_RESPONSE_MAX_HZ / EQ_RESPONSE_MIN_HZ)) * (CHART_W - PAD_X * 2);
+              return <line key={f} x1={x} x2={x} y1={PAD_Y - 4} y2={CHART_H - PAD_Y + 4} className="eq-curve-grid" />;
+            })}
+            <path d={curve.area} className="eq-curve-area" />
+            <path d={curve.line} className="eq-curve-line" />
+          </svg>
+          <div className="eq-curve-labels">
+            <span>32</span><span>125</span><span>1k</span><span>8k</span><span>16k</span>
+          </div>
+        </div>
+
+        {/* Presets */}
+        <div className="eq-body">
+          <div className="eq-section">
+            <div className="eq-section-head">
+              <span>Пресеты</span>
+              <button type="button" onClick={handleReset} className="eq-reset">
+                <RotateCcw className="w-3 h-3" /> Сбросить
               </button>
             </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {EQUALIZER_PRESETS.map((preset) => {
-                const isSelected = value.presetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => handleSelectPreset(preset.id)}
-                    className={`h-8 px-3 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                      isSelected
-                        ? 'wc-accent-pill'
-                        : 'bg-white/[0.04] border-white/[0.07] text-zinc-300 hover:bg-white/[0.08] hover:text-white'
-                    }`}
-                  >
-                    {preset.name}
-                  </button>
-                );
-              })}
-              {value.presetId === 'custom' && (
-                <span className="h-8 px-3 rounded-xl text-xs font-medium border bg-indigo-500/20 border-indigo-400/40 text-indigo-200 flex items-center">
-                  Свой пресет
-                </span>
-              )}
+            <div className="eq-presets">
+              {EQUALIZER_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  title={preset.description}
+                  aria-pressed={value.presetId === preset.id}
+                  onClick={() => handleSelectPreset(preset.id)}
+                  className={`eq-preset ${value.presetId === preset.id ? 'is-active' : ''}`}
+                >
+                  {preset.name}
+                </button>
+              ))}
+              {value.presetId === 'custom' && <span className="eq-preset is-custom">Свой пресет</span>}
             </div>
           </div>
 
-          {/* 10-band Vertical Sliders */}
-          <div className="p-4 rounded-2xl bg-black/30 border border-white/[0.06]">
-            <div className="grid grid-cols-10 gap-1.5 items-center">
-              {EQUALIZER_BANDS.map((meta, idx) => {
-                const db = bands[idx] ?? 0;
-                const formatted = db > 0 ? `+${db}` : `${db}`;
-                return (
-                  <div key={meta.freq} className="flex flex-col items-center gap-2">
-                    <span
-                      className={`text-[10px] tabular-nums font-medium ${
-                        !value.enabled
-                          ? 'text-zinc-600'
-                          : db > 0
-                            ? 'wc-accent-light'
-                            : db < 0
-                              ? 'text-sky-400'
-                              : 'text-zinc-400'
-                      }`}
-                    >
-                      {formatted}
-                    </span>
-
-                    <div className="relative flex items-center justify-center py-1">
-                      <div className="pointer-events-none absolute left-1 right-1 top-1/2 h-px bg-white/10" />
-                      <input
-                        type="range"
-                        min={-12}
-                        max={12}
-                        step={0.5}
-                        value={db}
-                        disabled={!value.enabled}
-                        onDoubleClick={() => handleBandInput(idx, 0, true)}
-                        onChange={(e) => handleBandInput(idx, Number(e.target.value), true)}
-                        onMouseUp={(e) =>
-                          handleBandInput(idx, Number((e.target as HTMLInputElement).value), true)
-                        }
-                        onTouchEnd={(e) =>
-                          handleBandInput(idx, Number((e.target as HTMLInputElement).value), true)
-                        }
-                        onKeyUp={(e) =>
-                          handleBandInput(idx, Number((e.target as HTMLInputElement).value), true)
-                        }
-                        className="eq-vertical-slider"
-                        aria-label={`${meta.label} Hz`}
-                      />
-                    </div>
-
-                    <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
-                      {meta.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+          {/* 10 band sliders */}
+          <div className="eq-bands" data-disabled={value.enabled ? undefined : ''}>
+            {EQUALIZER_BANDS.map((meta, idx) => {
+              const db = bands[idx] ?? 0;
+              const formatted = `${db > 0 ? '+' : ''}${db}`;
+              return (
+                <div key={meta.freq} className="eq-band">
+                  <span className={`eq-band-gain ${db > 0 ? 'is-boost' : db < 0 ? 'is-cut' : ''}`}>{formatted}</span>
+                  <input
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.5}
+                    value={db}
+                    disabled={!value.enabled}
+                    onDoubleClick={() => handleBandInput(idx, 0, true)}
+                    onWheel={(event) => {
+                      if (!value.enabled) return;
+                      event.preventDefault();
+                      handleBandInput(idx, db + (event.deltaY < 0 ? 0.5 : -0.5), true);
+                    }}
+                    onChange={(e) => handleBandInput(idx, Number(e.target.value), true)}
+                    className="eq-vertical-slider"
+                    aria-label={`Полоса ${formatFreq(meta.freq)} Гц`}
+                    title={`${formatFreq(meta.freq)} Гц · двойной щелчок — сброс`}
+                  />
+                  <span className="eq-band-freq">{formatFreq(meta.freq)}</span>
+                </div>
+              );
+            })}
           </div>
+          <p className="eq-hint">Двойной щелчок или колесо над полосой — точная настройка. Изменения слышны сразу.</p>
         </div>
       </div>
     </div>

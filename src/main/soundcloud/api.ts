@@ -1,3 +1,4 @@
+import { changedProfileFields, normalizeProfileEdit, type ProfileEditFields } from '../../shared/profileEdit';
 import { decodeProfileImage, prepareVisualUpload, profileImageKey, type ProfileImageKind } from './profileImages';
 import type { Agent } from 'node:http';
 import type {
@@ -507,6 +508,35 @@ export class SoundCloudApi {
     }
 
     return Array.from(seen);
+  }
+
+  async updateProfile(expectedUserId: number, fields: ProfileEditFields): Promise<ScUser> {
+    const normalized = normalizeProfileEdit(fields);
+    if (!Number.isSafeInteger(expectedUserId) || expectedUserId <= 0) throw new Error('Некорректный аккаунт');
+    await this.bypassHooks?.ensureSession?.();
+    const token = this.getToken();
+    if (!token) throw new Error('Сначала войдите в SoundCloud');
+    const before = await this.getMe(token);
+    if (this.getToken() !== token || before.id !== expectedUserId) throw new Error('Аккаунт изменился. Откройте редактор заново');
+    const changes = changedProfileFields(before, normalized);
+    if (!Object.keys(changes).length) return before;
+    const response = await this.request<{ error?: unknown; errors?: unknown } | undefined>('/me', {
+      method: 'PUT', body: changes, tokenOverride: token, preferSessionFetch: true,
+    });
+    if (response?.error || (response?.errors && (!Array.isArray(response.errors) || response.errors.length))) {
+      throw new Error('SoundCloud вернул ошибку сохранения профиля');
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 1000));
+      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Проверьте профиль на сайте SoundCloud');
+      const user = await this.request<ScUser>(`/me?_wc_profile=${Date.now()}-${attempt}`, { tokenOverride: token });
+      if (this.getToken() !== token || user.id !== before.id) throw new Error('Аккаунт изменился. Сохранение не подтверждено');
+      if (!Object.keys(changedProfileFields(user, changes)).length) {
+        this.onUserRefreshed?.(user);
+        return user;
+      }
+    }
+    throw new Error('SoundCloud не подтвердил изменения профиля. Проверьте профиль на сайте SoundCloud');
   }
 
   async uploadProfileImage(kind: ProfileImageKind, dataUrl: string): Promise<ScUser> {

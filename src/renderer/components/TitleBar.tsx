@@ -164,7 +164,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const isConnected = connectionStatus?.state === 'connected';
 
     return (
-      <header className="app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           <button
@@ -263,7 +263,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 onKeyDown={(event) => { if (event.key === 'Escape') setSuggestionsOpen(false); }}
                 onChange={(e) => { onSearchChange(e.target.value); setSuggestionsOpen(true); }}
                 placeholder="Поиск артистов, треков, альбомов, плейлистов…"
-                className="w-full h-8 pl-9 pr-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/[0.09] focus:border-white/30 outline-none text-xs text-zinc-100 placeholder:text-zinc-500 transition"
+                className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs transition"
               />
               {suggestionsOpen && <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />}
             </div>

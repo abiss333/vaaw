@@ -24,8 +24,10 @@ import {
   type WaveTrackItem,
 } from '../../shared/wave';
 import { TrackList } from './TrackList';
+import { WaveStudio } from './WaveStudio';
 
-interface MyWaveViewProps {
+export interface MyWaveViewProps {
+  modern?: boolean;
   waveSettings: WaveSettings;
   waveTracks: WaveTrackItem[];
   loading: boolean;
@@ -55,6 +57,9 @@ interface MyWaveViewProps {
 }
 
 export const MyWaveView: React.FC<MyWaveViewProps> = ({
+  modern = false,
+  isWaveMode,
+  onNextWaveTrack,
   waveSettings,
   waveTracks,
   loading,
@@ -117,6 +122,17 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
 
   return (
     <div className="space-y-4">
+      {modern ? <WaveStudio
+        modern waveSettings={waveSettings} waveTracks={waveTracks} loading={loading} loadingMore={loadingMore}
+        isWavePlaying={isWavePlaying} isWaveMode={isWaveMode} currentTrack={currentTrack} isPlaying={isPlaying}
+        likedSet={likedSet} repostedSet={repostedSet} density={density} accentColor={accentColor}
+        onChangeSettings={onChangeSettings} onStartOrToggleWave={onStartOrToggleWave} onRefreshWave={onRefreshWave}
+        onLoadMoreWave={onLoadMoreWave} onNextWaveTrack={onNextWaveTrack} onDislikeWaveTrack={onDislikeWaveTrack}
+        onPlayTrack={onPlayTrack} onTogglePlayPause={onTogglePlayPause} onToggleLike={onToggleLike}
+        onToggleRepost={onToggleRepost} onAddToPlaylist={onAddToPlaylist} onAddToQueue={onAddToQueue}
+        onOpenArtist={onOpenArtist} onOpenLyrics={onOpenLyrics} showTracks={showTrackList}
+        onToggleTracks={() => setShowTrackList(v => !v)} onOpenTuning={() => setTuningMenuOpen(true)}
+      /> : <>
       <section className="wave-hero relative overflow-hidden rounded-3xl min-h-[310px] flex flex-col items-center justify-center gap-5 isolate" style={{ '--wave-color': accentColor } as React.CSSProperties}>
         {backgroundArt && <div aria-hidden="true" className="absolute inset-[-15px] -z-10 opacity-65 blur-md bg-cover bg-center pointer-events-none" style={{ backgroundImage: `url("${backgroundArt}")` }} />}
         {!backgroundArt && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-800/30 to-black" />}
@@ -198,7 +214,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                 type="button"
                 onClick={onLoadMoreWave}
                 disabled={loading || loadingMore}
-                style={{ borderColor: `${accentColor}55` }}
+                style={{ borderColor: `color-mix(in srgb, ${accentColor} 33%, transparent)` }}
                 className="h-10 px-6 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
@@ -209,6 +225,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
         </div>
       )}
 
+      </>}
+
       {/* Modal Menu for Mood, Genre, Activity & Character */}
       {tuningMenuOpen && (
         <div
@@ -216,7 +234,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
           onClick={() => setTuningMenuOpen(false)}
         >
           <div
-            className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-white/15 bg-[#10101a]/95 shadow-2xl overflow-hidden"
+            className="app-dialog w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-white/15 bg-[#10101a]/95 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -277,8 +295,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         style={
                           active
                             ? {
-                                backgroundColor: `${accentColor}2b`,
-                                borderColor: `${accentColor}99`,
+                                backgroundColor: `color-mix(in srgb, ${accentColor} 17%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${accentColor} 60%, transparent)`,
                                 color: '#ffffff',
                               }
                             : undefined
@@ -312,8 +330,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         style={
                           active
                             ? {
-                                backgroundColor: `${accentColor}2b`,
-                                borderColor: `${accentColor}99`,
+                                backgroundColor: `color-mix(in srgb, ${accentColor} 17%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${accentColor} 60%, transparent)`,
                                 color: '#ffffff',
                               }
                             : undefined
@@ -347,8 +365,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         style={
                           active
                             ? {
-                                backgroundColor: `${accentColor}2b`,
-                                borderColor: `${accentColor}99`,
+                                backgroundColor: `color-mix(in srgb, ${accentColor} 17%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${accentColor} 60%, transparent)`,
                                 color: '#ffffff',
                               }
                             : undefined
@@ -382,8 +400,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         style={
                           active
                             ? {
-                                backgroundColor: `${accentColor}24`,
-                                borderColor: `${accentColor}99`,
+                                backgroundColor: `color-mix(in srgb, ${accentColor} 14%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${accentColor} 60%, transparent)`,
                               }
                             : undefined
                         }

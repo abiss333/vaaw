@@ -52,6 +52,7 @@ interface PlayerBarProps {
   onPrev: () => void;
   onSeek: (ms: number) => void;
   onVolumeChange: (v: number) => void;
+  onToggleMute?: () => void;
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onDislike?: () => void;
@@ -91,6 +92,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     onPrev,
     onSeek,
     onVolumeChange,
+    onToggleMute,
     onToggleShuffle,
     onCycleRepeat,
     onDislike,
@@ -108,11 +110,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer className="h-[92px] shrink-0 border-t border-white/[0.08] bg-[#0b0b10]/92 wc-glass px-4 flex items-center justify-center z-30 select-none">
+      <footer className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] bg-[#0b0b10]/92 wc-glass px-4 flex items-center justify-center z-30 select-none">
         {/* Centered unified cluster: cover + title, transport controls + waveform, and volume/tools */}
         <div className="w-full max-w-[1200px] mx-auto flex items-center justify-center gap-4 lg:gap-6">
           {/* Active Track Info (pulled toward center) */}
-          <div className="w-[250px] lg:w-[330px] shrink-0 flex items-center gap-2.5 min-w-0">
+          <div className="player-track w-[250px] lg:w-[330px] shrink-0 flex items-center gap-2.5 min-w-0">
             {track ? (
               <>
                 <button
@@ -165,7 +167,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-white/10 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
                   <button
                     type="button"
                     onClick={onToggleLike}
@@ -196,6 +197,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     <Repeat2 className="w-4 h-4" />
                   </button>
 
+                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-white/10 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
+
                   <button
                     type="button"
                     onClick={onAddToPlaylist}
@@ -220,7 +223,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Center: Controls + SoundCloud Waveform */}
-          <div className="flex-1 max-w-[440px] flex flex-col items-center gap-1 min-w-[260px]">
+          <div className="player-transport flex-1 max-w-[440px] flex flex-col items-center gap-1 min-w-[260px]">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -313,7 +316,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Right cluster (pulled toward center): Volume, Lyrics, Mini-player, Equalizer, Queue */}
-          <div className="shrink-0 flex items-center gap-2">
+          <div className="player-tools shrink-0 flex items-center gap-2">
             <VolumeSlider
               volume={volume}
               isMuted={volume === 0}
@@ -322,7 +325,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               widthClassName="w-24"
               compact
               onChange={onVolumeChange}
-              onToggleMute={() => onVolumeChange(volume > 0 ? 0 : 0.85)}
+              onToggleMute={onToggleMute ?? (() => onVolumeChange(volume > 0 ? 0 : 0.85))}
             />
 
             {onOpenLyrics && (
