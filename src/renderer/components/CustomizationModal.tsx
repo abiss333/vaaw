@@ -142,7 +142,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               <span>Предпросмотр</span>
               <span className="custom-preview-hex">{value.accentColor.toUpperCase()}</span>
             </div>
-            <div className="custom-preview-track" style={{ padding: previewPad, borderColor: previewBorder, fontSize: previewFont, background: hexToRgba(value.accentColor, 0.055) }}>
+            <div className="custom-preview-track" style={{ padding: previewPad, borderColor: previewBorder, fontSize: previewFont, background: hexToRgba(value.accentColor, 0.16) }}>
               <div className="custom-preview-art" style={{ background: `linear-gradient(135deg, ${value.accentColor}, ${hexToRgba(value.accentColor, 0.35)})` }}><Pause className="w-4 h-4" /></div>
               <div className="min-w-0 flex-1">
                 <div className="custom-preview-title">Midnight Drift — Lena</div>

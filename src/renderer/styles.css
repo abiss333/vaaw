@@ -12,8 +12,8 @@
     --wc-accent-glow: rgba(255, 85, 0, 0.42);
     --wc-row-border: rgba(255, 255, 255, 0.085);
     --wc-row-border-hover: rgba(255, 255, 255, 0.18);
-    --wc-row-bg: rgba(255, 255, 255, 0.015);
-    --wc-row-bg-hover: rgba(255, 255, 255, 0.05);
+    --wc-row-bg: rgba(255, 85, 0, 0.16);
+    --wc-row-bg-hover: rgba(255, 85, 0, 0.24);
     --wc-blur: 24px;
     --bg-base: #09090d;
     --bg-sidebar: rgba(12, 12, 18, 0.85);
