@@ -29,8 +29,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Download proxy binary
         run: ./scripts/download-sing-box.ps1
+      - name: Build renderer and main
+        run: npm run build
       - name: Build Windows portable executable
-        run: npm run build:win
+        run: npx electron-builder --win portable --publish never
+      - name: Build NSIS installer
+        run: npx electron-builder --win nsis --publish never
       - name: Verify version and packaged resources
         shell: pwsh
         run: |
