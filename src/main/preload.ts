@@ -8,6 +8,7 @@ import type {
   StreamResolveOptions,
   DriftuneBridge,
 } from '../shared/types';
+import type { UpdateStatus } from '../shared/update';
 import type { WaveGenerationParams } from '../shared/wave';
 
 const bridge: DriftuneBridge = {
@@ -123,6 +124,15 @@ const bridge: DriftuneBridge = {
   uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
   updateProfile: (expectedUserId, fields) => ipcRenderer.invoke('sc:updateProfile', expectedUserId, fields),
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),
+
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
+  openUpdatePage: () => ipcRenderer.invoke('update:openPage'),
+  onUpdateAvailable: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => cb(status);
+    ipcRenderer.on('update:available', handler);
+    return () => ipcRenderer.removeListener('update:available', handler);
+  },
 };
 
 contextBridge.exposeInMainWorld('driftune', bridge);

@@ -2,9 +2,11 @@ import { version } from '../../../package.json';
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   LayoutGrid,
   ListMusic,
   Minus,
+  RefreshCw,
   Settings,
   Shield,
   User,
@@ -19,6 +21,8 @@ import type {
   NetworkDiagnostics,
   ScAuthState,
 } from '../../shared/types';
+import type { UpdateStatus } from '../../shared/update';
+import { getBridge } from '../services/bridge';
 import { getHighResArtwork } from '../utils/format';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
 
@@ -59,6 +63,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab === 'shortcuts' ? 'player' : initialTab);
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
 
   React.useEffect(() => {
     setDraft(settings);
@@ -67,6 +73,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   React.useEffect(() => {
     setActiveTab(initialTab === 'shortcuts' ? 'player' : initialTab);
   }, [initialTab]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    getBridge()
+      .getUpdateStatus()
+      .then((status) => {
+        if (mounted) setUpdateStatus(status);
+      })
+      .catch(() => undefined);
+    const unsubscribe = getBridge().onUpdateAvailable((status) => setUpdateStatus(status));
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const handleCheckForUpdates = async () => {
+    setCheckingUpdate(true);
+    try {
+      setUpdateStatus(await getBridge().checkForUpdates());
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleOpenUpdatePage = () => {
+    void getBridge().openUpdatePage();
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -259,6 +293,72 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </section>
         <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
       </div>}
+      {/* Updates */}
+      <section className="px-4 py-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2.5" aria-label="Обновление Driftune">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-medium text-zinc-100 flex items-center gap-2"><RefreshCw className="w-4 h-4 text-zinc-400" />Обновление Driftune</h2>
+            <p className="text-xs text-zinc-500 mt-1">
+              {!updateStatus || !updateStatus.checkedAt
+                ? `Версия ${version}. Ещё не проверялась.`
+                : updateStatus.updateAvailable
+                  ? `Доступна новая версия ${updateStatus.latestVersion} (у вас ${updateStatus.currentVersion}).`
+                  : updateStatus.error
+                    ? `Не удалось проверить: ${updateStatus.error}`
+                    : `У вас актуальная версия (${updateStatus.currentVersion}).`}
+            </p>
+            {updateStatus?.updateAvailable && updateStatus.assetName && (
+              <p className="text-[11px] text-zinc-600 mt-0.5">
+                {updateStatus.assetName}
+                {updateStatus.assetSize ? ` · ${(updateStatus.assetSize / 1024 / 1024).toFixed(0)} МБ` : ''}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {updateStatus?.updateAvailable && (
+              <button
+                type="button"
+                onClick={handleOpenUpdatePage}
+                style={{ backgroundColor: accentColor }}
+                className="h-8 px-3.5 rounded-xl hover:brightness-110 text-xs font-semibold text-white cursor-pointer inline-flex items-center gap-2"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Скачать
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleCheckForUpdates()}
+              disabled={checkingUpdate}
+              className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-xs font-medium text-zinc-200 disabled:opacity-50 cursor-pointer"
+            >
+              {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-white/5 pt-2.5">
+          <label htmlFor="auto-update-check" className="text-xs text-zinc-300">
+            Автоматически проверять обновления при запуске<br />
+            <span className="text-[11px] text-zinc-500">Тихой установки нет: приложение только сообщает о новой версии.</span>
+          </label>
+          <button
+            id="auto-update-check"
+            type="button"
+            role="switch"
+            aria-checked={draft.autoUpdateCheck !== false}
+            aria-label="Автоматически проверять обновления при запуске"
+            onClick={() => {
+              const next = { ...draft, autoUpdateCheck: draft.autoUpdateCheck === false };
+              setDraft(next);
+              void onSaveAndApply(next);
+            }}
+            className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 transition cursor-pointer ${draft.autoUpdateCheck !== false ? 'wc-accent-btn' : 'bg-white/15'}`}
+          >
+            <span className={`h-4 w-4 rounded-full bg-white ${draft.autoUpdateCheck !== false ? 'translate-x-4' : ''}`} />
+          </button>
+        </div>
+      </section>
+
       <section className="px-4 py-3 rounded-2xl border border-white/10 text-xs text-zinc-500 space-y-1.5" aria-label="Правовая информация">
         <p className="text-zinc-300 font-medium">Правовая информация</p>
         <p>Driftune — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>

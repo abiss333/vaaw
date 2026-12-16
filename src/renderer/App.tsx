@@ -656,6 +656,17 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Background update check: the main process reports here ~5s after launch (packaged builds only)
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateAvailable((status) => {
+      showToast(
+        `Доступна новая версия Driftune ${status.latestVersion} — см. «Настройки → Обновление Driftune»`,
+        'info'
+      );
+    });
+    return unsubscribe;
+  }, [realBridge, showToast]);
+
   // Initialize settings, connection status & auth (refreshing remote if logged in)
   useEffect(() => {
     let mounted = true;

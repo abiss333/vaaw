@@ -38,6 +38,7 @@ import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
+import { checkForUpdates, getUpdateStatus, initAutoUpdateCheck, openUpdatePage } from './updateCheck';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -52,6 +53,28 @@ function logStartup(message: string, error?: unknown): void {
 
 let savedNormalBounds: Electron.Rectangle | null = null;
 let isMiniMode = false;
+
+/**
+ * One-time migration for the pre-rename era: the per-user data folder used to be
+ * %APPDATA%/WaveCloud (old productName). If the new Driftune folder does not exist yet,
+ * move the whole folder so settings, window state and the persist:soundcloud session carry over.
+ * If both exist, nothing is touched.
+ */
+(function migrateLegacyUserDataFolder(): void {
+  try {
+    if (process.platform !== 'win32') return;
+    const appData = process.env.APPDATA;
+    if (!appData) return;
+    const legacyDir = path.join(appData, 'WaveCloud');
+    const newDir = path.join(appData, 'Driftune');
+    if (fs.existsSync(legacyDir) && !fs.existsSync(newDir)) {
+      fs.renameSync(legacyDir, newDir);
+      console.log('[driftune] migrated userData folder from legacy WaveCloud');
+    }
+  } catch (error) {
+    console.warn('[driftune] legacy userData migration skipped:', error instanceof Error ? error.message : error);
+  }
+})();
 
 app.setName('Driftune');
 if (process.platform === 'win32') {
@@ -456,6 +479,10 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
+  ipcMain.handle('update:check', () => checkForUpdates({ manual: true }));
+  ipcMain.handle('update:getStatus', () => getUpdateStatus());
+  ipcMain.handle('update:openPage', () => openUpdatePage());
+
   ipcMain.handle('network:status', () => proxyManager.getStatus());
 
   ipcMain.handle('network:apply', async (_e, profileId?: string) => {
@@ -821,6 +848,14 @@ app.whenReady().then(async () => {
 
   setupCdnCorsHeaders();
   registerIpcHandlers();
+  initAutoUpdateCheck({
+    isEnabled: () => store.getSettings().autoUpdateCheck !== false,
+    send: (status) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:available', status);
+      }
+    },
+  });
 
   const settings = store.getSettings();
   setCloudflareDnsEnabled(Boolean(settings.useCloudflareDns));

@@ -5,6 +5,8 @@ import {
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../../shared/equalizer';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import { matchesBilingualQuery, stripSearchHashtags } from '../../shared/translit';
+import { version as appVersion } from '../../../package.json';
+import type { UpdateStatus } from '../../shared/update';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -80,6 +82,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   audioQuality: 'auto',
   minimizeToTray: true,
   globalShortcuts: true,
+    autoUpdateCheck: true,
     volume: 0.85,
     autoConnectProxy: true,
     autoBypassGeoBlocked: true,
@@ -600,6 +603,37 @@ export function createBrowserDemoBridge(): DriftuneBridge {
         Number(c.otherUser?.id) === Number(otherUserId) ? { ...c, read } : c
       );
     },
+
+    checkForUpdates: async (): Promise<UpdateStatus> => ({
+      currentVersion: appVersion,
+      latestVersion: null,
+      updateAvailable: false,
+      releaseUrl: 'https://github.com/abiss333/vaaw/releases',
+      releaseName: null,
+      assetUrl: null,
+      assetName: null,
+      assetSize: null,
+      checkedAt: new Date().toISOString(),
+      error: null,
+    }),
+    getUpdateStatus: async (): Promise<UpdateStatus> => ({
+      currentVersion: appVersion,
+      latestVersion: null,
+      updateAvailable: false,
+      releaseUrl: 'https://github.com/abiss333/vaaw/releases',
+      releaseName: null,
+      assetUrl: null,
+      assetName: null,
+      assetSize: null,
+      checkedAt: null,
+      error: null,
+    }),
+    openUpdatePage: async () => {
+      if (typeof window !== 'undefined') {
+        window.open('https://github.com/abiss333/vaaw/releases', '_blank', 'noopener');
+      }
+    },
+    onUpdateAvailable: () => () => undefined,
 
     resolveTrackStream: async (track, options) => ({
       url: `demo://synth/${track.id}`,

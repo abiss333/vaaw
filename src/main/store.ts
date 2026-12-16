@@ -53,6 +53,7 @@ export function createDefaultSettings(): AppSettings {
     audioQuality: 'auto',
     minimizeToTray: true,
     globalShortcuts: true,
+    autoUpdateCheck: true,
     volume: 0.85,
     autoConnectProxy: true,
     autoBypassGeoBlocked: true,

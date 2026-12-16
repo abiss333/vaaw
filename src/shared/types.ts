@@ -2,6 +2,7 @@ import type { ChromeBridgeStatus } from './chromeBridge';
 import type { LoginProvider } from './auth';
 import type { UiCustomizationSettings } from './customization';
 import type { WaveGenerationParams, WaveGenerationResult } from './wave';
+import type { UpdateStatus } from './update';
 
 export type ProxyMode = 'direct' | 'proxy' | 'singbox-uri';
 
@@ -302,6 +303,8 @@ export interface AppSettings {
   autoBypassGeoBlocked?: boolean;
   equalizer?: EqualizerSettings;
   ui?: UiCustomizationSettings;
+  /** Проверять наличие новых версий при запуске. По умолчанию включено. */
+  autoUpdateCheck?: boolean;
 }
 
 export interface StreamResolveOptions {
@@ -471,4 +474,9 @@ export interface DriftuneBridge {
   updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string } | null) => Promise<string>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
+
+  checkForUpdates: () => Promise<UpdateStatus>;
+  getUpdateStatus: () => Promise<UpdateStatus>;
+  openUpdatePage: () => Promise<void>;
+  onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
 }
