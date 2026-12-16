@@ -481,4 +481,5 @@ export interface DriftuneBridge {
   getUpdateStatus: () => Promise<UpdateStatus>;
   openUpdatePage: () => Promise<void>;
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
+  onUpdateDownloading: (cb: (version: string) => void) => () => void;
 }

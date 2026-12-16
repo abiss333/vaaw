@@ -672,6 +672,14 @@ export const App: React.FC = () => {
     return unsubscribe;
   }, [realBridge, showToast]);
 
+  // Новая версия найдена — скачивание уже идёт само в фоне; остаётся дождаться диалога перезапуска.
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateDownloading((version) => {
+      if (version) showToast(`Загружаю обновление Driftune ${version} в фоне…`, 'info');
+    });
+    return unsubscribe;
+  }, [realBridge, showToast]);
+
   // Initialize settings, connection status & auth (refreshing remote if logged in)
   useEffect(() => {
     let mounted = true;

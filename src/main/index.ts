@@ -39,7 +39,7 @@ import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage } from './updateCheck';
-import { initAutoUpdater } from './autoUpdater';
+import { checkForUpdatesInteractive, initAutoUpdater } from './autoUpdater';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -480,7 +480,10 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
-  ipcMain.handle('update:check', () => checkForUpdates({ manual: true }));
+  ipcMain.handle('update:check', () => {
+    void checkForUpdatesInteractive();
+    return checkForUpdates({ manual: true });
+  });
   ipcMain.handle('update:getStatus', () => getUpdateStatus());
   ipcMain.handle('update:openPage', () => openUpdatePage());
 
@@ -855,6 +858,11 @@ app.whenReady().then(async () => {
     sendFallbackNotification: (status) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('update:available', status);
+      }
+    },
+    notifyDownloading: (version) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:downloading', { version });
       }
     },
   });
