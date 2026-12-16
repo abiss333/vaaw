@@ -2,7 +2,7 @@
 
 ## Baseline
 
-Windows x64 SoundCloud client (NSIS installer), currently 0.12.4. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
+Windows x64 SoundCloud client (NSIS installer), currently 0.12.5. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
 ## Layout
 
