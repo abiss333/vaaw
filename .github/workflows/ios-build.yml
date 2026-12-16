@@ -84,9 +84,16 @@ jobs:
           zip -qry WaveCloud-unsigned.ipa Payload
           ls -lh WaveCloud-unsigned.ipa
 
+      - name: Write SHA256SUMS.txt
+        run: |
+          cd ios
+          shasum -a 256 WaveCloud-unsigned.ipa > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: WaveCloud-iOS-unsigned
-          path: ios/WaveCloud-unsigned.ipa
+          path: |
+            ios/WaveCloud-unsigned.ipa
+            ios/SHA256SUMS.txt
           retention-days: 14

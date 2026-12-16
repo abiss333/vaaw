@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/abiss333/vaaw/security/advisories/new
+    about: Please report security issues privately via a security advisory, not in public issues.
+  - name: Legal and privacy
+    url: https://github.com/abiss333/vaaw/blob/arena/6f46758b-vaaw/legal/TERMS.md
+    about: Terms of use, privacy policy and third-party notices.

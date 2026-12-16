@@ -64,10 +64,20 @@ jobs:
         run: |
           $version = node -p "require('./package.json').version"
           "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $exe = "release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $name = Split-Path $exe -Leaf
+          "$hash  $name" | Out-File -FilePath "release/SHA256SUMS.txt" -Encoding ascii -NoNewline
+          Write-Output "SHA256SUMS.txt: $hash  $name"
       - name: Upload portable executable
         uses: actions/upload-artifact@v4
         with:
           name: WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64
-          path: release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe
+          path: |
+            release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe
+            release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
