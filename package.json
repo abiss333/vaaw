@@ -18,6 +18,7 @@
     "prebuild": "node scripts/verify-resources.cjs"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "https-proxy-agent": "^7.0.6",
     "socks-proxy-agent": "^8.0.5"
   },
@@ -89,10 +90,23 @@
         "to": "chrome-bridge"
       }
     ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "abiss333",
+        "repo": "vaaw"
+      }
+    ],
     "win": {
       "target": [
         {
           "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
           "arch": [
             "x64"
           ]
@@ -106,8 +120,12 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "shortcutName": "Driftune",
+      "artifactName": "Driftune-Setup-${version}-x64.exe",
+      "deleteAppDataOnUninstall": false
     }
   }
 }

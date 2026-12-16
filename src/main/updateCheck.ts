@@ -162,22 +162,3 @@ export async function openUpdatePage(): Promise<void> {
   await shell.openExternal(url);
 }
 
-/**
- * Silent check ~5s after startup. Only runs for packaged builds and only when the
- * user keeps the setting enabled. Manual checks from Settings always work.
- */
-export function initAutoUpdateCheck(options: {
-  isEnabled: () => boolean;
-  send: (status: UpdateStatus) => void;
-}): void {
-  if (!app.isPackaged && process.env.DRIFTUNE_UPDATE_CHECK !== '1') return;
-  const timer = setTimeout(() => {
-    if (!options.isEnabled()) return;
-    checkForUpdates()
-      .then((status) => {
-        if (status.updateAvailable) options.send(status);
-      })
-      .catch(() => undefined);
-  }, 5_000);
-  timer.unref?.();
-}

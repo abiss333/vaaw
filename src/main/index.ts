@@ -38,7 +38,8 @@ import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
-import { checkForUpdates, getUpdateStatus, initAutoUpdateCheck, openUpdatePage } from './updateCheck';
+import { checkForUpdates, getUpdateStatus, openUpdatePage } from './updateCheck';
+import { initAutoUpdater } from './autoUpdater';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -848,9 +849,10 @@ app.whenReady().then(async () => {
 
   setupCdnCorsHeaders();
   registerIpcHandlers();
-  initAutoUpdateCheck({
+  initAutoUpdater({
     isEnabled: () => store.getSettings().autoUpdateCheck !== false,
-    send: (status) => {
+    getWindow: () => mainWindow,
+    sendFallbackNotification: (status) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('update:available', status);
       }
