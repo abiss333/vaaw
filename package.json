@@ -100,23 +100,13 @@
     "win": {
       "target": [
         {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
           "target": "nsis",
           "arch": [
             "x64"
           ]
         }
       ],
-      "artifactName": "Driftune-Portable-${version}-x64.${ext}",
       "icon": "resources/icon.ico"
-    },
-    "portable": {
-      "artifactName": "Driftune-Portable-${version}-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,

@@ -4,7 +4,7 @@ import {
   compareVersions,
   normalizeVersion,
   parseLatestRelease,
-  pickPortableAsset,
+  pickInstallerAsset,
 } from '../src/shared/update';
 
 describe('normalizeVersion', () => {
@@ -35,10 +35,17 @@ describe('compareVersions', () => {
   });
 });
 
-describe('pickPortableAsset', () => {
+describe('pickInstallerAsset', () => {
   const asset = (name: string) => ({ name, size: 1, url: `https://example.invalid/${name}` });
+  it('prefers the Driftune Setup installer', () => {
+    const picked = pickInstallerAsset([
+      asset('Driftune-Portable-0.12.0-x64.exe'),
+      asset('Driftune-Setup-0.12.0-x64.exe'),
+    ]);
+    expect(picked?.name).toBe('Driftune-Setup-0.12.0-x64.exe');
+  });
   it('prefers the Driftune portable exe', () => {
-    const picked = pickPortableAsset([
+    const picked = pickInstallerAsset([
       asset('SHA256SUMS.txt'),
       asset('Driftune-iOS-unsigned.ipa'),
       asset('Driftune-Portable-0.12.0-x64.exe'),
@@ -46,13 +53,13 @@ describe('pickPortableAsset', () => {
     expect(picked?.name).toBe('Driftune-Portable-0.12.0-x64.exe');
   });
   it('falls back to the legacy WaveCloud portable exe during transition', () => {
-    const picked = pickPortableAsset([asset('SHA256SUMS.txt'), asset('WaveCloud-Portable-0.11.1-x64.exe')]);
+    const picked = pickInstallerAsset([asset('SHA256SUMS.txt'), asset('WaveCloud-Portable-0.11.1-x64.exe')]);
     expect(picked?.name).toBe('WaveCloud-Portable-0.11.1-x64.exe');
   });
   it('falls back to any exe, then null', () => {
-    expect(pickPortableAsset([asset('setup-tool.exe')])?.name).toBe('setup-tool.exe');
-    expect(pickPortableAsset([asset('SHA256SUMS.txt')])).toBeNull();
-    expect(pickPortableAsset([])).toBeNull();
+    expect(pickInstallerAsset([asset('setup-tool.exe')])?.name).toBe('setup-tool.exe');
+    expect(pickInstallerAsset([asset('SHA256SUMS.txt')])).toBeNull();
+    expect(pickInstallerAsset([])).toBeNull();
   });
 });
 

@@ -14,7 +14,7 @@ import type { UpdateStatus } from '../shared/update';
  * If the user closes the app without restarting, the update is installed on quit
  * (autoInstallOnAppQuit). If the updater itself fails (offline, missing latest.yml…),
  * we silently fall back to the API-based check and only toast when an update exists.
- * Portable copies are not touched by this module — they keep manual update UX.
+ * Works only for the NSIS-installed copy (it replaces the files in-place).
  */
 interface AutoUpdaterOptions {
   isEnabled: () => boolean;

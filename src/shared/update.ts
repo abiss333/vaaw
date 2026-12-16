@@ -58,11 +58,13 @@ export function compareVersions(a: string, b: string): number {
 
 /**
  * Choose the asset to offer for download. Preference order:
- * portable Windows exe for Driftune (current brand), then legacy WaveCloud portable exe
- * (transitional releases), then any .exe, then any downloadable asset.
+ * the Driftune NSIS installer (single distribution), then legacy portable exes
+ * (transitional releases), then any .exe.
  */
-export function pickPortableAsset(assets: ReleaseAsset[]): ReleaseAsset | null {
+export function pickInstallerAsset(assets: ReleaseAsset[]): ReleaseAsset | null {
   if (!Array.isArray(assets) || assets.length === 0) return null;
+  const setup = assets.find((asset) => /driftune[-_ ]?setup[^/]*\.exe$/i.test(asset.name));
+  if (setup) return setup;
   const portableDriftune = assets.find((asset) => /driftune[-_ ]?portable[^/]*\.exe$/i.test(asset.name));
   if (portableDriftune) return portableDriftune;
   const portableLegacy = assets.find((asset) => /wavecloud[-_ ]?portable[^/]*\.exe$/i.test(asset.name));
@@ -130,7 +132,7 @@ export function buildUpdateStatus(
       error,
     };
   }
-  const asset = pickPortableAsset(release.assets);
+  const asset = pickInstallerAsset(release.assets);
   return {
     currentVersion,
     latestVersion: release.version,

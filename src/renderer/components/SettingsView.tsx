@@ -339,7 +339,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex items-center justify-between gap-4 border-t border-white/5 pt-2.5">
           <label htmlFor="auto-update-check" className="text-xs text-zinc-300">
             Автоматически проверять обновления при запуске<br />
-            <span className="text-[11px] text-zinc-500">Установленная через Driftune-Setup копия сама предложит скачать обновление и поставит его при перезапуске. Portable только уведомит.</span>
+            <span className="text-[11px] text-zinc-500">Приложение само предложит скачать обновление и поставит его при перезапуске.</span>
           </label>
           <button
             id="auto-update-check"

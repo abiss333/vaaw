@@ -12,7 +12,7 @@ import {
  *
  * The latest *published* release is used (drafts are ignored automatically).
  * Nothing is downloaded silently in this version: the app reports availability and
- * opens the release page (or the portable asset) in the user's browser on demand.
+ * opens the release page (or the installer asset) in the user's browser on demand.
  */
 const GITHUB_REPO = 'abiss333/vaaw';
 const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
@@ -156,7 +156,7 @@ export async function checkForUpdates(options: { manual?: boolean } = {}): Promi
   return inFlight;
 }
 
-/** Open the release page (or the portable asset direct link) in the default browser. */
+/** Open the release page (or the installer asset direct link) in the default browser. */
 export async function openUpdatePage(): Promise<void> {
   const url = cached?.status.assetUrl ?? cached?.status.releaseUrl ?? RELEASES_PAGE;
   await shell.openExternal(url);
