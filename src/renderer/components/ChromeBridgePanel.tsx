@@ -14,7 +14,7 @@ export function ChromeBridgePanel() {
     try { setStatus(await action()); } catch (err) { setError(err instanceof Error ? err.message : 'Ошибка Chrome-помощника'); }
     finally { setBusy(false); }
   };
-  const button = 'rounded-lg px-3 py-2 text-xs border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-40';
+  const button = 'rounded-lg px-3 py-2 text-xs border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] disabled:opacity-40';
   return <section className="rounded-xl border border-orange-400/20 bg-orange-400/[0.03] p-4 space-y-3">
     <div className="flex justify-between gap-3"><h3 className="text-sm font-semibold">Сессия из Chrome</h3><span className="text-[10px] text-orange-200">Локально · без сервера</span></div>
     <p className="text-xs text-zinc-400 leading-relaxed">Войди в SoundCloud в обычном Chrome. Помощник передаст сессию в Driftune и подхватит изменения cookies. Пароль и токен копировать не нужно.</p>

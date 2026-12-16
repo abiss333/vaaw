@@ -72,7 +72,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="app-dialog w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#101018] shadow-2xl overflow-hidden">
+      <div className="app-dialog w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)] shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl wc-accent-soft-bg border wc-accent-border flex items-center justify-center">
@@ -85,7 +85,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -95,7 +95,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {isElectron && <ChromeBridgePanel />}
           {authState.isAuthenticated && authState.user ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08]">
                 <img
                   src={getHighResArtwork(authState.user.avatar_url)}
                   alt=""
@@ -139,7 +139,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     { id: 'apple', label: 'Apple', glyph: '●', color: '#f4f4f5' },
                     { id: 'facebook', label: 'Facebook', glyph: 'f', color: '#74a8ff' },
                     { id: 'email', label: 'Почта', glyph: '@', color: '#ff914d' },
-                  ] as const).map(method => <button key={method.id} type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin(method.id)} className="h-12 rounded-xl border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] text-sm font-medium flex items-center justify-center gap-3 transition disabled:opacity-40">
+                  ] as const).map(method => <button key={method.id} type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin(method.id)} className="h-12 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-sm font-medium flex items-center justify-center gap-3 transition disabled:opacity-40">
                     <span style={{ color: method.color }} className="text-xl font-bold">{method.glyph}</span>{method.label}
                   </button>)}
                 </div>
@@ -170,7 +170,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={busy || !tokenInput.trim()}
-                  className="w-full h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-40"
+                  className="w-full h-9 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-40"
                 >
                   Подключить токен
                 </button>
@@ -191,7 +191,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClose();
                     onOpenNetwork();
                   }}
-                  className="h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 text-emerald-400" />
                   Настроить прокси / VLESS

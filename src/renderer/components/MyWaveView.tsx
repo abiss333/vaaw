@@ -138,17 +138,17 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
         {!backgroundArt && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-800/30 to-black" />}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/30" />
         <button type="button" onClick={onStartOrToggleWave}
-          className="relative flex items-center gap-3 text-3xl sm:text-4xl font-bold tracking-tight text-white px-7 py-4 rounded-full hover:bg-white/5 transition cursor-pointer">
+          className="relative flex items-center gap-3 text-3xl sm:text-4xl font-bold tracking-tight text-white px-7 py-4 rounded-full hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition cursor-pointer">
           {loading ? <Loader2 className="w-8 h-8 animate-spin" /> : isWavePlaying ? <Pause className="w-8 h-8 fill-white" /> : <Play className="w-8 h-8 fill-white" />}
           Моя волна
         </button>
         <div className="relative flex items-center justify-center flex-wrap gap-2 px-5">
           <button type="button" onClick={() => setTuningMenuOpen(true)} title="Настроить волну" aria-label="Настроить волну"
-            className="h-10 w-10 flex items-center justify-center rounded-full border border-white/15 bg-white/10 hover:bg-white/20 transition cursor-pointer">
+            className="h-10 w-10 flex items-center justify-center rounded-full border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] transition cursor-pointer">
             <SlidersHorizontal className="w-4 h-4" />
           </button>
-          {currentTrack && <button type="button" onClick={() => onDislikeWaveTrack(currentTrack)} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="h-10 w-10 flex items-center justify-center rounded-full border border-white/15 bg-white/10 hover:text-rose-300 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
-          {activeTags.map((tag) => <button key={tag} onClick={() => setTuningMenuOpen(true)} className="px-4 h-10 text-xs rounded-full bg-white/10 border border-white/10 hover:bg-white/20 cursor-pointer">{tag}</button>)}
+          {currentTrack && <button type="button" onClick={() => onDislikeWaveTrack(currentTrack)} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="h-10 w-10 flex items-center justify-center rounded-full border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] hover:text-rose-300 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
+          {activeTags.map((tag) => <button key={tag} onClick={() => setTuningMenuOpen(true)} className="px-4 h-10 text-xs rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/10 hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] cursor-pointer">{tag}</button>)}
         </div>
       </section>
 
@@ -157,7 +157,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
         <button
           type="button"
           onClick={() => setShowTrackList((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.05] hover:text-zinc-200 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:text-zinc-200 transition cursor-pointer"
         >
           <ListMusic className="w-3.5 h-3.5" style={showTrackList ? { color: accentColor } : undefined} />
           <span>Треки волны</span>
@@ -173,7 +173,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
             type="button"
             onClick={onRefreshWave}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.05] hover:text-zinc-200 transition cursor-pointer disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:text-zinc-200 transition cursor-pointer disabled:opacity-40"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Обновить песни</span>
@@ -215,7 +215,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                 onClick={onLoadMoreWave}
                 disabled={loading || loadingMore}
                 style={{ borderColor: `color-mix(in srgb, ${accentColor} 33%, transparent)` }}
-                className="h-10 px-6 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                className="h-10 px-6 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
                 {loadingMore ? 'Загрузка следующих треков…' : 'Загрузить ещё под вайб'}
@@ -234,7 +234,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
           onClick={() => setTuningMenuOpen(false)}
         >
           <div
-            className="app-dialog w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-white/15 bg-[#10101a]/95 shadow-2xl overflow-hidden"
+            className="app-dialog w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#10101a)]/95 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -261,7 +261,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         genre: 'all',
                       })
                     }
-                    className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition cursor-pointer"
+                    className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Сбросить
@@ -270,7 +270,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setTuningMenuOpen(false)}
-                  className="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -304,7 +304,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                           active
                             ? 'shadow-sm'
-                            : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.09] hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border-white/[0.08] text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)] hover:text-white'
                         }`}
                       >
                         {m.label}
@@ -339,7 +339,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                           active
                             ? 'shadow-sm'
-                            : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.09] hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border-white/[0.08] text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)] hover:text-white'
                         }`}
                       >
                         {g.label}
@@ -374,7 +374,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                           active
                             ? 'shadow-sm'
-                            : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.09] hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border-white/[0.08] text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)] hover:text-white'
                         }`}
                       >
                         {a.label}
@@ -408,7 +408,7 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
                         className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                           active
                             ? 'text-white'
-                            : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:bg-white/[0.08]'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)]'
                         }`}
                       >
                         <div className="text-xs font-semibold text-white">{c.label}</div>

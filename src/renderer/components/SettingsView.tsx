@@ -155,7 +155,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Compact Account Bar */}
-      <section className="px-4 py-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+      <section className="px-4 py-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {authState.user?.avatar_url ? (
             <img
@@ -193,7 +193,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={onOpenMyProfile}
-              className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-xs font-medium text-zinc-200 cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/[0.09] text-xs font-medium text-zinc-200 cursor-pointer"
             >
               Профиль
             </button>
@@ -214,7 +214,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Clean Segmented Tabs */}
-      <div className="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] gap-1">
+      <div className="inline-flex p-1 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] gap-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -235,7 +235,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className={`h-8 px-3.5 rounded-xl border text-xs font-medium flex items-center gap-2 transition cursor-pointer ${
                 active
                   ? 'shadow-sm'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* TAB 1: Network & Proxy */}
       {activeTab === 'network' && (
-        <section className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+        <section className="p-5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)] border border-white/[0.08]">
           <label className="flex items-center justify-between gap-4 mb-4 text-xs text-zinc-300"><span>Cloudflare DNS при ошибке системного DNS<br /><span className="text-zinc-500">Только прямые запросы приложения. Не устраняет блокировки и таймауты сервера.</span></span><input type="checkbox" checked={Boolean(draft.useCloudflareDns)} onChange={(event) => setDraft({ ...draft, useCloudflareDns: event.target.checked })} /></label>
           <NetworkSettingsPanel
             draft={draft}
@@ -283,14 +283,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button type="button" role="switch" aria-checked={draft.keepSessionAlive === true} aria-label="Поддерживать сессию SoundCloud" onClick={() => {
             const next = { ...draft, keepSessionAlive: draft.keepSessionAlive !== true };
             setDraft(next); void onSaveAndApply(next);
-          }} className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 ${draft.keepSessionAlive === true ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white ${draft.keepSessionAlive === true ? 'translate-x-4' : ''}`} /></button>
+          }} className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 ${draft.keepSessionAlive === true ? 'wc-accent-btn' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'}`}><span className={`h-4 w-4 rounded-full bg-white ${draft.keepSessionAlive === true ? 'translate-x-4' : ''}`} /></button>
         </section>
-        <section className="px-4 py-3 rounded-2xl bg-white/[0.025] border border-white/10 flex items-center justify-between gap-4">
+        <section className="px-4 py-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_5%,transparent)] border border-white/10 flex items-center justify-between gap-4">
           <div><h2 className="text-sm font-medium">Показывать активность в Discord</h2><p className="text-xs text-zinc-500 mt-1">{discordStatus || 'Выключено'}</p></div>
           <button type="button" role="switch" aria-checked={draft.discordActivityEnabled !== false} aria-label="Показывать активность в Discord" onClick={() => {
             const next = { ...draft, discordActivityEnabled: draft.discordActivityEnabled === false };
             setDraft(next); void onSaveAndApply(next);
-          }} className={`w-10 h-6 p-1 rounded-full flex items-center transition cursor-pointer ${draft.discordActivityEnabled !== false ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white transition-transform ${draft.discordActivityEnabled !== false ? 'translate-x-4' : ''}`} /></button>
+          }} className={`w-10 h-6 p-1 rounded-full flex items-center transition cursor-pointer ${draft.discordActivityEnabled !== false ? 'wc-accent-btn' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'}`}><span className={`h-4 w-4 rounded-full bg-white transition-transform ${draft.discordActivityEnabled !== false ? 'translate-x-4' : ''}`} /></button>
         </section>
         <section className="px-4 py-3 rounded-2xl border border-white/10 flex items-center justify-between gap-4" aria-label="Кроссфейд между треками">
           <div>
@@ -315,7 +315,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className={`h-8 min-w-9 px-2 rounded-lg text-xs font-medium border transition cursor-pointer ${
                     active
                       ? 'wc-accent-btn text-white border-transparent'
-                      : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/[0.09] text-zinc-300'
+                      : 'bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border-white/[0.09] text-zinc-300'
                   }`}
                 >
                   {sec === 0 ? 'Выкл' : `${sec} с`}
@@ -327,7 +327,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
       </div>}
       {/* Updates */}
-      <section className="px-4 py-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2.5" aria-label="Обновление Driftune">
+      <section className="px-4 py-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)] border border-white/[0.08] space-y-2.5" aria-label="Обновление Driftune">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-medium text-zinc-100 flex items-center gap-2"><RefreshCw className="w-4 h-4 text-zinc-400" />Обновление Driftune</h2>
@@ -363,7 +363,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={() => void handleCheckForUpdates()}
               disabled={checkingUpdate}
-              className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-xs font-medium text-zinc-200 disabled:opacity-50 cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/[0.09] text-xs font-medium text-zinc-200 disabled:opacity-50 cursor-pointer"
             >
               {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
             </button>
@@ -385,7 +385,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               setDraft(next);
               void onSaveAndApply(next);
             }}
-            className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 transition cursor-pointer ${draft.autoUpdateCheck !== false ? 'wc-accent-btn' : 'bg-white/15'}`}
+            className={`w-10 h-6 p-1 rounded-full flex items-center shrink-0 transition cursor-pointer ${draft.autoUpdateCheck !== false ? 'wc-accent-btn' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'}`}
           >
             <span className={`h-4 w-4 rounded-full bg-white ${draft.autoUpdateCheck !== false ? 'translate-x-4' : ''}`} />
           </button>

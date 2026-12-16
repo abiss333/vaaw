@@ -95,7 +95,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       onClick={inline ? undefined : onClose}
     >
       <div
-        className="app-dialog w-full rounded-3xl bg-[#111119] border border-white/15 shadow-2xl overflow-hidden"
+        className="app-dialog w-full rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#111119)] border border-white/15 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -119,7 +119,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               type="button"
               onClick={() => onChange(createDefaultUiCustomization())}
               title="Сбросить оформление"
-              className="h-8 px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-2.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Сбросить
@@ -127,7 +127,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             {!inline && (            <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-300 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] flex items-center justify-center text-zinc-300 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>)}
@@ -198,7 +198,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                           }
                         : undefined
                     }
-                    className="p-2.5 rounded-xl border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.07] text-left transition cursor-pointer"
+                    className="p-2.5 rounded-xl border border-white/[0.09] bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-left transition cursor-pointer"
                   >
                     <div className="text-xs font-semibold text-white truncate">{bundle.name}</div>
                     <div className="text-[10px] text-zinc-400 mt-0.5 line-clamp-1">
@@ -226,8 +226,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     style={selected ? { borderColor: value.accentColor } : undefined}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       selected
-                        ? 'bg-white/[0.1] text-white'
-                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.08] text-zinc-300'
+                        ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white'
+                        : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border-white/[0.08] text-zinc-300'
                     }`}
                   >
                     <span
@@ -269,8 +269,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     onClick={() => update({ accentColor: preset.color })}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       selected
-                        ? 'bg-white/[0.1] border-white/30 text-white'
-                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.08] text-zinc-300'
+                        ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border-white/30 text-white'
+                        : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border-white/[0.08] text-zinc-300'
                     }`}
                   >
                     <span
@@ -310,8 +310,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                       style={active ? { borderColor: value.accentColor } : undefined}
                       className={`h-9 rounded-xl border text-xs font-medium transition cursor-pointer ${
                         active
-                          ? 'bg-white/[0.1] text-white'
-                          : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                          ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white'
+                          : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                       }`}
                     >
                       {label}
@@ -346,8 +346,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                       style={active ? { borderColor: value.accentColor } : undefined}
                       className={`h-9 rounded-xl border text-xs font-medium transition cursor-pointer ${
                         active
-                          ? 'bg-white/[0.1] text-white'
-                          : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                          ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white'
+                          : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                       }`}
                     >
                       {label}
@@ -360,7 +360,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
 
           {/* Toggles */}
           <div className="grid sm:grid-cols-3 gap-3">
-            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.09] cursor-pointer hover:bg-white/[0.05] transition">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] cursor-pointer hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
@@ -379,7 +379,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.09] cursor-pointer hover:bg-white/[0.05] transition">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] cursor-pointer hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                   <LayoutTemplate className="w-3.5 h-3.5 text-zinc-300" />
@@ -398,7 +398,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               />
             </label>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.09] cursor-pointer hover:bg-white/[0.05] transition">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] cursor-pointer hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-white">Матовое стекло</div>
                 <div className="text-[10px] text-zinc-400 mt-0.5">
@@ -437,8 +437,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                       style={active ? { borderColor: value.accentColor } : undefined}
                       className={`h-9 rounded-xl border text-xs font-medium transition cursor-pointer ${
                         active
-                          ? 'bg-white/[0.1] text-white'
-                          : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                          ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white'
+                          : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                       }`}
                     >
                       {label}
@@ -469,8 +469,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                       style={active ? { borderColor: value.accentColor } : undefined}
                       className={`h-9 rounded-xl border text-xs font-medium transition cursor-pointer ${
                         active
-                          ? 'bg-white/[0.1] text-white'
-                          : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                          ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white'
+                          : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                       }`}
                     >
                       {label}
@@ -482,7 +482,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
           </div>
 
           {/* Multimedia Player Buttons Customization */}
-          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] space-y-3.5">
+          <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] space-y-3.5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
@@ -539,7 +539,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                         className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                           active
                             ? 'text-white'
-                            : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                         }`}
                       >
                         {label}
@@ -577,7 +577,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                         className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                           active
                             ? 'text-white'
-                            : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                         }`}
                       >
                         {label}
@@ -616,7 +616,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                         className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                           active
                             ? 'text-white'
-                            : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
                         }`}
                       >
                         {label}

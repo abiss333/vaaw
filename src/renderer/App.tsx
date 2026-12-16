@@ -2972,11 +2972,11 @@ export const App: React.FC = () => {
         <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
-            <button type="button" className="w-6 h-6 -mt-0.5 -mr-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer shrink-0" aria-label="Скрыть сообщение" title="Скрыть до перезапуска" onClick={() => setSessionBannerHidden(true)}>×</button>
+            <button type="button" className="w-6 h-6 -mt-0.5 -mr-1 rounded-md text-zinc-500 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center cursor-pointer shrink-0" aria-label="Скрыть сообщение" title="Скрыть до перезапуска" onClick={() => setSessionBannerHidden(true)}>×</button>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <button className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/15 cursor-pointer" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
-            <button className="rounded-lg px-3 py-2 text-zinc-400 hover:text-white hover:bg-white/[0.07] cursor-pointer" onClick={() => { void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined); }}>Повторить проверку</button>
+            <button className="rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] px-3 py-2 hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] cursor-pointer" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
+            <button className="rounded-lg px-3 py-2 text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] cursor-pointer" onClick={() => { void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined); }}>Повторить проверку</button>
           </div>
         </div>
       )}
@@ -3099,7 +3099,7 @@ export const App: React.FC = () => {
               />
             </div>
           ) : !canLoadAccountData ? (
-            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[#101018]/90 backdrop-blur-xl shadow-2xl space-y-6">
+            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
                 Driftune для Windows
@@ -3118,7 +3118,7 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigateTo({ type: 'settings' })}
-                  className="p-4 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-left transition cursor-pointer"
+                  className="p-4 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Shield className="w-4 h-4 text-emerald-400" />
@@ -3154,7 +3154,7 @@ export const App: React.FC = () => {
                       setAuthState(st);
                     })
                   }
-                  className="h-9 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white cursor-pointer"
+                  className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-semibold text-white cursor-pointer"
                 >
                   Запустить Демо-режим
                 </button>
@@ -3260,7 +3260,7 @@ export const App: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigateTo({ type: 'history' })}
-                      className="p-4 rounded-2xl bg-white/[0.03] border wc-row-border text-left hover:bg-white/[0.06] transition cursor-pointer"
+                      className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border wc-row-border text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
                         <span>История прослушивания</span>
@@ -3332,7 +3332,7 @@ export const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSeedIndex((i) => i + 1)}
-                            className="h-7 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+                            className="h-7 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
                           >
                             <Shuffle className="w-3 h-3" style={{ color: effectiveAccent }} />
                             Сменить основу
@@ -3382,7 +3382,7 @@ export const App: React.FC = () => {
                                   onClick={() =>
                                     navigateTo({ type: 'playlist', playlistKey: card.key })
                                   }
-                                  className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                                  className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
                                 >
                                   <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                     {art ? (
@@ -3438,7 +3438,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: card.key })
                               }
-                              className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                              className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
                             >
                               <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                 {art ? (
@@ -3495,7 +3495,7 @@ export const App: React.FC = () => {
                               className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer ${
                                 active
                                   ? 'text-white'
-                                  : 'bg-white/[0.04] wc-row-border text-zinc-300 hover:bg-white/[0.1]'
+                                  : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] wc-row-border text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]'
                               }`}
                             >
                               {g.label}
@@ -3588,7 +3588,7 @@ export const App: React.FC = () => {
                           const rand = Math.floor(Math.random() * list.length);
                           if (list[rand]) handlePlayTrackFromList(list[rand], list);
                         }}
-                        className="h-10 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+                        className="h-10 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
                       >
                         <Shuffle className="w-4 h-4" />
                         Перемешать
@@ -3603,7 +3603,7 @@ export const App: React.FC = () => {
                       value={likesFilter}
                       onChange={(e) => setLikesFilter(e.target.value)}
                       placeholder="Фильтр по названию, артисту или жанру…"
-                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-white/[0.05] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
+                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
                     />
                   </div>
 
@@ -3798,7 +3798,7 @@ export const App: React.FC = () => {
                 <>
                   {selectedPlaylist ? (
                     <>
-                      <div className="p-6 rounded-3xl bg-white/[0.04] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="p-6 rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0">
                           {getHighResArtwork(
                             selectedPlaylist.artwork_url,
@@ -3856,7 +3856,7 @@ export const App: React.FC = () => {
                             <Play className="w-4 h-4 fill-white" />
                             Запустить плейлист
                           </button>
-                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs cursor-pointer">Комментарии</button>
+                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">Комментарии</button>
                         </div>
                       </div>
 
@@ -3922,7 +3922,7 @@ export const App: React.FC = () => {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Артист, трек, альбом или плейлист (RU / EN)…"
-                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-white/[0.06] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
+                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
                         />
                       </div>
                       <button
@@ -3947,7 +3947,7 @@ export const App: React.FC = () => {
                             key={u.id}
                             type="button"
                             onClick={() => openArtistProfile(u.id)}
-                            className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
+                            className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
                             <img
                               src={getHighResArtwork(u.avatar_url)}
@@ -4013,7 +4013,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: alb.id })
                               }
-                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                              className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
                                 <img
@@ -4059,7 +4059,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: pl.id })
                               }
-                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                              className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
                                 <img
@@ -4352,7 +4352,7 @@ export const App: React.FC = () => {
                 void realBridge.installUpdateLater();
                 showToast('Обновление установится при следующем закрытии приложения', 'info');
               }}
-              className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
+              className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
             >
               Отложить
             </button>

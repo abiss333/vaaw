@@ -106,7 +106,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                         className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border text-left transition cursor-pointer ${
                           hasTrack
                             ? 'wc-accent-soft-bg wc-accent-border text-white'
-                            : 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.07] text-zinc-200'
+                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-200'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -129,7 +129,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                           className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
                             hasTrack
                               ? 'wc-accent-bg text-white'
-                              : 'bg-white/[0.06] text-zinc-400'
+                              : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-400'
                           }`}
                         >
                           {hasTrack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -145,7 +145,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
           {/* Create new playlist */}
           <form
             onSubmit={handleCreate}
-            className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-3"
+            className="p-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3"
           >
             <div className="text-xs font-semibold text-white">
               {track ? 'Создать новый плейлист и добавить трек' : 'Название нового плейлиста'}
@@ -163,7 +163,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                   type="button"
                   onClick={() => setIsPublic(true)}
                   className={`px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1 cursor-pointer ${
-                    isPublic ? 'bg-white/[0.12] text-white' : 'text-zinc-400'
+                    isPublic ? 'bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-white' : 'text-zinc-400'
                   }`}
                 >
                   <Globe className="w-3 h-3" /> Публичный
@@ -172,7 +172,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                   type="button"
                   onClick={() => setIsPublic(false)}
                   className={`px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1 cursor-pointer ${
-                    !isPublic ? 'bg-white/[0.12] text-white' : 'text-zinc-400'
+                    !isPublic ? 'bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-white' : 'text-zinc-400'
                   }`}
                 >
                   <Lock className="w-3 h-3" /> Приватный

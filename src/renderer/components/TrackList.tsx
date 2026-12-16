@@ -159,7 +159,7 @@ const TrackRow = memo<TrackRowProps>(
               {track.title}
             </span>
             {badgeText && (
-              <span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-white/[0.07] text-zinc-300">
+              <span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
                 {badgeText}
               </span>
             )}
@@ -203,7 +203,7 @@ const TrackRow = memo<TrackRowProps>(
               type="button"
               onClick={() => onAddToPlaylist(track)}
               title="Добавить в плейлист"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.08] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
@@ -224,7 +224,7 @@ const TrackRow = memo<TrackRowProps>(
             type="button"
             onClick={() => onAddToQueue(track)}
             title="Добавить в очередь"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.08] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
           >
             <ListPlus className="w-3.5 h-3.5" />
           </button>
@@ -237,7 +237,7 @@ const TrackRow = memo<TrackRowProps>(
               className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
-                  : 'text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.07]'
+                  : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
               } min-w-[3.5rem] justify-center`}
             >
               <Repeat2 className="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@ const TrackRow = memo<TrackRowProps>(
                 : undefined
             }
             className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer min-w-[3.75rem] justify-center ${
-              isLiked ? '' : 'text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.07]'
+              isLiked ? '' : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
             <Heart
@@ -272,7 +272,7 @@ const TrackRow = memo<TrackRowProps>(
             )}
           </button>
 
-          <button type="button" aria-label={`Действия: ${track.title}`} title="Действия с треком" onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
+          <button type="button" aria-label={`Действия: ${track.title}`} title="Действия с треком" onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
 
           <span className="track-row-duration w-11 text-right text-xs text-zinc-400 tabular-nums">
             {formatDuration(track.duration)}
@@ -320,8 +320,8 @@ export const TrackList: React.FC<TrackListProps> = memo(
 
     if (rows.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border wc-row-border bg-white/[0.02]">
-          <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mb-3">
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border wc-row-border bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+          <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
             <Music className="w-6 h-6 text-zinc-500" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">{emptyTitle}</h3>

@@ -170,7 +170,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   return (
     <div className="flex flex-col md:flex-row gap-5 min-h-0">
       {/* Left sidebar: Connections */}
-      <aside className="w-full md:w-60 shrink-0 rounded-2xl border border-white/[0.07] bg-[#0c0c13] p-4 flex flex-col gap-3">
+      <aside className="w-full md:w-60 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0c0c13)] p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           Подключения ({draft.profiles.length})
         </div>
@@ -187,7 +187,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 className={`group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
                   selected
                     ? 'wc-accent-soft-bg wc-accent-border text-white'
-                    : 'bg-white/[0.02] border-transparent hover:bg-white/[0.06] text-zinc-300'
+                    : 'bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)] border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-300'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -239,7 +239,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           <button
             type="button"
             onClick={addProfile}
-            className="w-full h-8 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            className="w-full h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Пустой профиль
@@ -284,7 +284,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => void handlePasteClipboard()}
-                className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+                className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 Вставить из буфера
@@ -320,7 +320,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         )}
 
         {/* Selected Profile Editor */}
-        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-4">
+        <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="flex-1">
               <label className="block text-[11px] font-medium text-zinc-400 mb-1">
@@ -339,7 +339,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 type="button"
                 disabled={importing}
                 onClick={() => void handleImportSubmit(activeProfile.subscriptionUrl)}
-                className="h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${importing ? 'animate-spin' : ''}`} />
                 Обновить подписку
@@ -362,7 +362,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
                       active
                         ? 'wc-accent-bg text-white shadow'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)]'
                     }`}
                   >
                     {opt.label}
@@ -421,7 +421,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+              <div className="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06]">
                 <span className="flex items-center gap-2 text-zinc-300">
                   <Server className="w-3.5 h-3.5 text-zinc-400" />
                   Ядро <code className="text-zinc-200">sing-box</code>:
@@ -480,7 +480,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         </div>
 
         {/* 4-Step Diagnostics */}
-        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-3">
+        <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-xs font-semibold text-white">Диагностика доступа к SoundCloud</h3>
@@ -492,7 +492,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               type="button"
               onClick={handleDiagnose}
               disabled={diagnosing}
-              className="h-8 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              className="h-8 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
               <Activity className={`w-3.5 h-3.5 ${diagnosing ? 'animate-spin' : 'text-emerald-400'}`} />
               {diagnosing ? 'Проверка…' : 'Проверить связь'}
@@ -542,7 +542,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
         {/* Network automation preferences */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer">
+          <label className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer">
             <span className="text-xs text-zinc-200">Автозапуск прокси при старте</span>
             <input
               type="checkbox"
@@ -555,7 +555,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
           <label
             title="Автоматически обходит BLOCK/SNIP треки в РФ и РБ через резервный прокси-туннель, виджет SoundCloud и поиск доступных версий"
-            className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer"
+            className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer"
           >
             <span className="text-xs text-zinc-200">Умный обход BLOCK/SNIP в РФ и РБ</span>
             <input

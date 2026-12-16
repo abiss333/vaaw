@@ -110,7 +110,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] bg-[#0b0b10]/92 wc-glass px-4 flex items-center justify-center z-30 select-none">
+      <footer className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)]/92 wc-glass px-4 flex items-center justify-center z-30 select-none">
         {/* Centered unified cluster: cover + title, transport controls + waveform, and volume/tools */}
         <div className="w-full max-w-[1200px] mx-auto flex items-center justify-center gap-4 lg:gap-6">
           {/* Active Track Info (pulled toward center) */}
@@ -173,8 +173,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     style={isLiked ? { color: accentColor } : undefined}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
                       isLiked
-                        ? 'hover:bg-white/[0.09]'
-                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.07]'
+                        ? 'hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)]'
+                        : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
                     title={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
                   >
@@ -190,19 +190,19 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
                       isReposted
                         ? 'text-emerald-400 hover:bg-emerald-500/15'
-                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.07]'
+                        : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
                     title={isReposted ? 'Убрать репост' : 'Сделать репост'}
                   >
                     <Repeat2 className="w-4 h-4" />
                   </button>
 
-                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-white/10 cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
+                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
 
                   <button
                     type="button"
                     onClick={onAddToPlaylist}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.07] transition cursor-pointer"
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] transition cursor-pointer"
                     title="Добавить в плейлист"
                   >
                     <FolderPlus className="w-4 h-4" />
@@ -211,7 +211,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               </>
             ) : (
               <div className="flex items-center gap-3 text-zinc-500">
-                <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] flex items-center justify-center">
                   <Music className="w-5 h-5 text-zinc-600" />
                 </div>
                 <div>

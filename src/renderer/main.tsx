@@ -32,7 +32,7 @@ class AppErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="h-screen w-screen bg-[#09090d] text-zinc-100 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-3xl bg-[#12121a] border border-white/10 p-6 shadow-2xl space-y-4">
+          <div className="max-w-md w-full rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121a)] border border-white/10 p-6 shadow-2xl space-y-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-rose-400">
               Восстановление интерфейса Driftune
             </div>
@@ -51,7 +51,7 @@ class AppErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="h-9 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-zinc-200 cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-zinc-200 cursor-pointer"
               >
                 Перезагрузить окно
               </button>
