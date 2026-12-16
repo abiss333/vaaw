@@ -39,7 +39,7 @@ import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage } from './updateCheck';
-import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate, UPDATE_AUTO_RESTART_SECONDS } from './autoUpdater';
+import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
 
 
 let mainWindow: BrowserWindow | null = null;
@@ -868,9 +868,14 @@ app.whenReady().then(async () => {
         mainWindow.webContents.send('update:downloading', { version });
       }
     },
+    notifyProgress: (version, percent) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:progress', { version, percent });
+      }
+    },
     notifyDownloaded: (version) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('update:downloaded', { version, restartInSeconds: UPDATE_AUTO_RESTART_SECONDS });
+        mainWindow.webContents.send('update:downloaded', { version });
       }
     },
   });

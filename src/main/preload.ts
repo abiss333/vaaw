@@ -138,9 +138,15 @@ const bridge: DriftuneBridge = {
     ipcRenderer.on('update:downloading', handler);
     return () => ipcRenderer.removeListener('update:downloading', handler);
   },
+  onUpdateProgress: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string; percent: number }) =>
+      cb({ version: payload?.version ?? '', percent: Number(payload?.percent) || 0 });
+    ipcRenderer.on('update:progress', handler);
+    return () => ipcRenderer.removeListener('update:progress', handler);
+  },
   onUpdateDownloaded: (cb) => {
-    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string; restartInSeconds?: number }) =>
-      cb({ version: payload?.version ?? '', restartInSeconds: payload?.restartInSeconds ?? 15 });
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string }) =>
+      cb({ version: payload?.version ?? '' });
     ipcRenderer.on('update:downloaded', handler);
     return () => ipcRenderer.removeListener('update:downloaded', handler);
   },

@@ -638,6 +638,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     },
     onUpdateAvailable: () => () => undefined,
     onUpdateDownloading: () => () => undefined,
+    onUpdateProgress: () => () => undefined,
     onUpdateDownloaded: () => () => undefined,
     installUpdateNow: async () => undefined,
     installUpdateLater: async () => undefined,

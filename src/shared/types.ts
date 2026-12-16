@@ -482,7 +482,8 @@ export interface DriftuneBridge {
   openUpdatePage: () => Promise<void>;
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
   onUpdateDownloading: (cb: (version: string) => void) => () => void;
-  onUpdateDownloaded: (cb: (info: { version: string; restartInSeconds: number }) => void) => () => void;
+  onUpdateProgress: (cb: (info: { version: string; percent: number }) => void) => () => void;
+  onUpdateDownloaded: (cb: (info: { version: string }) => void) => () => void;
   installUpdateNow: () => Promise<void>;
   installUpdateLater: () => Promise<void>;
 }

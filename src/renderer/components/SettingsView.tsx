@@ -22,7 +22,7 @@ import type {
   NetworkDiagnostics,
   ScAuthState,
 } from '../../shared/types';
-import type { UpdateStatus } from '../../shared/update';
+import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from '../../shared/update';
 import { getBridge } from '../services/bridge';
 import { getHighResArtwork } from '../utils/format';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
@@ -44,6 +44,9 @@ interface SettingsViewProps {
   onOpenCustomization: () => void;
   design?: 'minimal' | 'modern' | 'classic';
   onDesignChange?: (design: 'minimal' | 'modern' | 'classic') => void;
+  /** Состояние установки обновления: скачивается или готово к установке. */
+  updateInstall?: UpdateInstallState | null;
+  onInstallUpdate?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -60,6 +63,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenMyProfile,
   design,
   onDesignChange,
+  updateInstall,
+  onInstallUpdate,
 }) => {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -331,55 +336,77 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-medium text-zinc-100 flex items-center gap-2"><RefreshCw className="w-4 h-4 text-zinc-400" />Обновление Driftune</h2>
-            <p className="text-xs text-zinc-500 mt-1">
-              {!updateStatus || !updateStatus.checkedAt
-                ? `Версия ${version}. Ещё не проверялась.`
-                : updateStatus.updateAvailable
-                  ? `Доступна новая версия ${updateStatus.latestVersion} (у вас ${updateStatus.currentVersion}).`
-                  : updateStatus.error
-                    ? `Не удалось проверить: ${updateStatus.error}`
-                    : `У вас актуальная версия (${updateStatus.currentVersion}).`}
+            <p className="text-xs text-zinc-400 mt-1" aria-live="polite">
+              {updateInstall?.phase === 'ready'
+                ? `Версия ${updateInstall.version} скачана. Она установится, когда вы закроете приложение, или сразу — по кнопке.`
+                : updateInstall?.phase === 'downloading'
+                  ? `Скачиваю версию ${updateInstall.version}… ${updateInstall.percent}%. Музыку это не прервёт.`
+                  : !updateStatus || !updateStatus.checkedAt
+                    ? `Сейчас установлена версия ${version}. Нажмите «Проверить сейчас», чтобы узнать, есть ли новая.`
+                    : updateStatus.error
+                      ? humanizeUpdateError(updateStatus.error)
+                      : updateStatus.updateAvailable
+                        ? `Вышла новая версия ${updateStatus.latestVersion} (у вас ${updateStatus.currentVersion}).`
+                        : `У вас последняя версия (${updateStatus.currentVersion}).`}
             </p>
-            {updateStatus?.updateAvailable && updateStatus.assetName && (
+            {updateInstall?.phase === 'downloading' && (
+              <div className="mt-2 h-1.5 w-56 max-w-full rounded-full bg-white/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateInstall.percent}>
+                <div className="h-full rounded-full" style={{ width: `${updateInstall.percent}%`, backgroundColor: accentColor }} />
+              </div>
+            )}
+            {!updateInstall && updateStatus?.checkedAt && !updateStatus.error && (
               <p className="text-[11px] text-zinc-600 mt-0.5">
-                {updateStatus.assetName}
-                {updateStatus.assetSize ? ` · ${(updateStatus.assetSize / 1024 / 1024).toFixed(0)} МБ` : ''}
+                Проверено в {new Date(updateStatus.checkedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                {updateStatus.updateAvailable && updateStatus.assetSize ? ` · ${(updateStatus.assetSize / 1024 / 1024).toFixed(0)} МБ` : ''}
               </p>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {updateStatus?.updateAvailable && (
+            {updateInstall?.phase === 'ready' && (
               <button
                 type="button"
-                onClick={handleOpenUpdatePage}
+                onClick={() => onInstallUpdate?.()}
                 style={{ backgroundColor: accentColor }}
                 className="h-8 px-3.5 rounded-xl hover:brightness-110 text-xs font-semibold text-white cursor-pointer inline-flex items-center gap-2"
               >
-                <Download className="w-3.5 h-3.5" />
-                Скачать
+                <RefreshCw className="w-3.5 h-3.5" />
+                Перезапустить и обновить
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => void handleCheckForUpdates()}
-              disabled={checkingUpdate}
-              className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/[0.09] text-xs font-medium text-zinc-200 disabled:opacity-50 cursor-pointer"
-            >
-              {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
-            </button>
+            {!updateInstall && updateStatus?.updateAvailable && (
+              <button
+                type="button"
+                onClick={handleOpenUpdatePage}
+                className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/[0.09] text-xs font-medium text-zinc-200 cursor-pointer inline-flex items-center gap-2"
+                title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Скачать вручную
+              </button>
+            )}
+            {!updateInstall && (
+              <button
+                type="button"
+                onClick={() => void handleCheckForUpdates()}
+                disabled={checkingUpdate}
+                className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/[0.09] text-xs font-medium text-zinc-200 disabled:opacity-50 cursor-pointer"
+              >
+                {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
+              </button>
+            )}
           </div>
         </div>
         <div className="flex items-center justify-between gap-4 border-t border-white/5 pt-2.5">
           <label htmlFor="auto-update-check" className="text-xs text-zinc-300">
-            Автоматически проверять обновления при запуске<br />
-            <span className="text-[11px] text-zinc-500">Приложение само скачает обновление в фоне и установит его автоматически — с перезапуском.</span>
+            Искать и скачивать обновления автоматически<br />
+            <span className="text-[11px] text-zinc-500">При запуске Driftune проверяет новую версию и скачивает её в фоне. Устанавливается она, когда вы закроете приложение; само оно не перезапускается.</span>
           </label>
           <button
             id="auto-update-check"
             type="button"
             role="switch"
             aria-checked={draft.autoUpdateCheck !== false}
-            aria-label="Автоматически проверять обновления при запуске"
+            aria-label="Искать и скачивать обновления автоматически"
             onClick={() => {
               const next = { ...draft, autoUpdateCheck: draft.autoUpdateCheck === false };
               setDraft(next);

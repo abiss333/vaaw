@@ -147,6 +147,23 @@ export function buildUpdateStatus(
   };
 }
 
+/** Состояние установки обновления в этой сессии (его знает только главный процесс, поэтому приходит событиями). */
+export type UpdateInstallState =
+  | { phase: 'downloading'; version: string; percent: number }
+  | { phase: 'ready'; version: string };
+
+/** Превращает техническую ошибку проверки обновлений в понятное сообщение. */
+export function humanizeUpdateError(message: string | null | undefined): string {
+  const text = (message ?? '').toLowerCase();
+  if (!text) return 'Не удалось проверить обновления. Попробуйте ещё раз.';
+  if (text.includes('not published yet')) return 'Опубликованных версий пока нет.';
+  if (/timed out|timeout|etimedout|econnreset|econnrefused|enotfound|eai_again|socket|network|offline/.test(text)) {
+    return 'Нет связи с GitHub. Проверьте интернет или настройки прокси и попробуйте ещё раз.';
+  }
+  if (/http 403|http 429|rate limit/.test(text)) return 'GitHub временно ограничил запросы. Попробуйте через несколько минут.';
+  return 'Не удалось проверить обновления. Попробуйте ещё раз.';
+}
+
 export function initialUpdateStatus(currentVersion: string): UpdateStatus {
   return {
     currentVersion,
