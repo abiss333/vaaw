@@ -13,6 +13,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { CustomizationModal } from './CustomizationModal';
+import { CROSSFADE_OPTIONS, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { createDefaultUiCustomization, type UiCustomizationSettings } from '../../shared/customization';
 import type {
   AppSettings,
@@ -290,6 +291,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             const next = { ...draft, discordActivityEnabled: draft.discordActivityEnabled === false };
             setDraft(next); void onSaveAndApply(next);
           }} className={`w-10 h-6 p-1 rounded-full flex items-center transition cursor-pointer ${draft.discordActivityEnabled !== false ? 'wc-accent-btn' : 'bg-white/15'}`}><span className={`h-4 w-4 rounded-full bg-white transition-transform ${draft.discordActivityEnabled !== false ? 'translate-x-4' : ''}`} /></button>
+        </section>
+        <section className="px-4 py-3 rounded-2xl border border-white/10 flex items-center justify-between gap-4" aria-label="Кроссфейд между треками">
+          <div>
+            <h2 className="text-sm font-medium">Кроссфейд между треками</h2>
+            <p className="text-xs text-zinc-500 mt-1">Плавное наложение: конец текущего трека растворяется, следующий наплывает. Выключен по умолчанию; не действует для демо-треков.</p>
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap justify-end shrink-0" role="radiogroup" aria-label="Длительность кроссфейда">
+            {CROSSFADE_OPTIONS.map((sec) => {
+              const active = normalizeCrossfadeSec(draft.crossfadeSec) === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={sec === 0 ? 'Кроссфейд выключен' : `Кроссфейд ${sec} секунд`}
+                  onClick={() => {
+                    const next = { ...draft, crossfadeSec: sec };
+                    setDraft(next);
+                    void onSaveAndApply(next);
+                  }}
+                  className={`h-8 min-w-9 px-2 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                    active
+                      ? 'wc-accent-btn text-white border-transparent'
+                      : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/[0.09] text-zinc-300'
+                  }`}
+                >
+                  {sec === 0 ? 'Выкл' : `${sec} с`}
+                </button>
+              );
+            })}
+          </div>
         </section>
         <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
       </div>}

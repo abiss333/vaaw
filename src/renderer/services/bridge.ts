@@ -3,6 +3,7 @@ import {
   normalizeUiCustomization,
 } from '../../shared/customization';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../../shared/equalizer';
+import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import { matchesBilingualQuery, stripSearchHashtags } from '../../shared/translit';
 import { version as appVersion } from '../../../package.json';
@@ -88,6 +89,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
     autoBypassGeoBlocked: true,
     equalizer: createDefaultEqualizerSettings(),
   ui: createDefaultUiCustomization(),
+  crossfadeSec: 0,
 };
 
 const STORAGE_KEY = 'driftune_browser_settings_v1';
@@ -107,6 +109,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
           bands: clampEqualizerBands(parsed.equalizer?.bands),
         },
         ui: normalizeUiCustomization(parsed.ui),
+        crossfadeSec: normalizeCrossfadeSec(parsed.crossfadeSec),
       };
     }
   } catch {

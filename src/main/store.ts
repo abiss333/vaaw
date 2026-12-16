@@ -6,6 +6,7 @@ import {
   normalizeUiCustomization,
 } from '../shared/customization';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
+import { normalizeCrossfadeSec } from '../shared/crossfade';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
 
 export interface PersistedStoreData {
@@ -59,6 +60,7 @@ export function createDefaultSettings(): AppSettings {
     autoBypassGeoBlocked: true,
     equalizer: createDefaultEqualizerSettings(),
     ui: createDefaultUiCustomization(),
+    crossfadeSec: 0,
   };
 }
 
@@ -115,6 +117,7 @@ export class AppStore {
               bands: clampEqualizerBands(parsed.settings?.equalizer?.bands),
             },
             ui: normalizeUiCustomization(parsed.settings?.ui),
+            crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
           },
         };
       }
@@ -152,6 +155,7 @@ export class AppStore {
       globalShortcuts: true,
       volume: safeVol,
       ui: normalizeUiCustomization(settings.ui),
+      crossfadeSec: normalizeCrossfadeSec(settings.crossfadeSec),
     };
     this.save();
     return this.data.settings;

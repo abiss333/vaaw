@@ -305,6 +305,8 @@ export interface AppSettings {
   ui?: UiCustomizationSettings;
   /** Проверять наличие новых версий при запуске. По умолчанию включено. */
   autoUpdateCheck?: boolean;
+  /** Кроссфейд между треками, секунд (0 — выключен, 5–12 — включён). */
+  crossfadeSec?: number;
 }
 
 export interface StreamResolveOptions {

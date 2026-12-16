@@ -1,4 +1,5 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
+import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
 import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
@@ -506,6 +507,10 @@ export const App: React.FC = () => {
   const currentTrackRef = useRef(currentTrack);
   const currentMsRef = useRef(currentMs);
   const durationMsRef = useRef(durationMs);
+  const crossfadeSecRef = useRef(0);
+  const crossfadeStateRef = useRef<{ trackId: number | null }>({ trackId: null });
+  /** true, пока во время кроссфейда резолвится/грузится следующий стрим (страховка от двойного срабатывания). */
+  const crossfadeInFlightRef = useRef(false);
   const isPlayingRef = useRef(isPlaying);
   const shuffleRef = useRef(shuffle);
   const repeatRef = useRef(repeat);
@@ -692,6 +697,8 @@ export const App: React.FC = () => {
             : readInitialVolume();
 
         setSettings({ ...s, ui: normalizedUi, volume: persistedVol });
+        crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
+        audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
         setUiCustomization(normalizedUi);
         volumeRef.current = persistedVol;
         setVolume(persistedVol);
@@ -1515,7 +1522,7 @@ export const App: React.FC = () => {
     async (
       targetQueue: ScTrack[],
       index: number,
-      options: { historyMode?: 'push' | 'skip' } = { historyMode: 'push' }
+      options: { historyMode?: 'push' | 'skip'; crossfade?: boolean } = { historyMode: 'push' }
     ) => {
       const requestId = ++playRequestRef.current;
       nextPriorityRef.current = null;
@@ -1559,6 +1566,7 @@ export const App: React.FC = () => {
       queueRef.current = targetQueue;
       currentIndexRef.current = index;
       currentTrackRef.current = track;
+      crossfadeStateRef.current = { trackId: null };
       setQueue(targetQueue);
       setCurrentIndex(index);
       setIsLoadingStream(true);
@@ -1596,19 +1604,31 @@ export const App: React.FC = () => {
         } else if (stream.snipped) {
           setBypassBadge(stream.bypassNote || 'Отрывок 30 сек.');
         }
-        await audioRef.current.loadAndPlay(track, stream);
+        const engine = audioRef.current;
+        const fading = options.crossfade && engine ? await engine.crossfadeTo(track, stream) : false;
+        if (!fading) {
+          // Пауза/стоп, нажатый во время резолва кроссфейда, не должен сам запускать звук:
+          // загружаем трек и тут же ставим на паузу — UI остаётся консистентным.
+          const stillWanted = engine?.isPlaybackWanted() ?? true;
+          await engine?.loadAndPlay(track, stream);
+          if (options.crossfade && engine && !stillWanted) {
+            engine.pause();
+          }
+        }
       } catch (err) {
         if (requestId !== playRequestRef.current) return;
         showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
         setIsPlaying(false);
       } finally {
+        crossfadeInFlightRef.current = false;
         if (requestId === playRequestRef.current) setIsLoadingStream(false);
       }
     },
     [showToast]
   );
 
-  const handleNext = useCallback(() => {
+  const handleNext = useCallback((opts?: { crossfade?: boolean }) => {
+    const crossfade = opts?.crossfade === true;
     const q = queueRef.current;
     const idx = currentIndexRef.current;
     const rep = repeatRef.current;
@@ -1624,28 +1644,35 @@ export const App: React.FC = () => {
       const fwdValid = fwd.queue[fwd.index]?.id === fwd.track.id;
       void playIndex(fwdValid ? fwd.queue : [fwd.track], fwdValid ? fwd.index : 0, {
         historyMode: 'skip',
+        crossfade,
       });
       return;
     }
 
     const priority = nextPriorityRef.current;
     if (priority !== null && priority !== idx && q[priority]) {
-      void playIndex(q, priority, { historyMode: 'push' });
+      void playIndex(q, priority, { historyMode: 'push', crossfade });
       return;
     }
 
     if (shuf && q.length > 1) {
       const nextIdx = chooseShuffleNext(q.length, idx, shufflePlayedIndicesRef.current, rep === 'all');
-      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push' });
-      else { ++playRequestRef.current; audioRef.current?.pause(); setIsPlaying(false); setIsLoadingStream(false); }
+      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
+      else if (crossfade) {
+        // Ничего не осталось — пусть трек доиграет до конца естественно (onEnded разберётся).
+        crossfadeInFlightRef.current = false;
+      } else { ++playRequestRef.current; audioRef.current?.pause(); setIsPlaying(false); setIsLoadingStream(false); }
       return;
     }
 
     const nextIdx = idx + 1;
     if (nextIdx < q.length) {
-      void playIndex(q, nextIdx, { historyMode: 'push' });
+      void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
     } else if (rep === 'all') {
-      void playIndex(q, 0, { historyMode: 'push' });
+      void playIndex(q, 0, { historyMode: 'push', crossfade });
+    } else if (crossfade) {
+      // Конец очереди — не глушим трек за crossfadeSec секунд до конца.
+      crossfadeInFlightRef.current = false;
     } else {
       ++playRequestRef.current;
       audioRef.current?.pause();
@@ -1758,6 +1785,35 @@ export const App: React.FC = () => {
       handleNext();
     }
   }, [handleNext, playIndex]);
+
+  // Кроссфейд: вызывается из onTimeUpdate; один раз на трек, когда до конца осталось
+  // не больше crossfadeSec секунд. Либо стартуем fade-повтор (repeat=one), либо обычный Next.
+  const crossfadeCheck = useCallback(
+    (curMs: number, durMs: number) => {
+      const xf = crossfadeSecRef.current;
+      if (xf <= 0) return;
+      const track = currentTrackRef.current;
+      if (!track) return;
+      // Демо-треки не кроссфадим: движок отклонит fade, лучше естественный переход.
+      if (track.demoSynth) return;
+      // Стрим следующего трека уже резолвится — не стреляем повторно.
+      if (crossfadeInFlightRef.current) return;
+      if (crossfadeStateRef.current.trackId === track.id) return;
+      if (!shouldTriggerCrossfade(curMs, durMs, xf)) return;
+      crossfadeStateRef.current = { trackId: track.id };
+      crossfadeInFlightRef.current = true;
+      const q = queueRef.current;
+      const idx = currentIndexRef.current;
+      if (repeatRef.current === 'one' && idx >= 0 && q[idx]) {
+        void playIndex(q, idx, { historyMode: 'skip', crossfade: true });
+        return;
+      }
+      handleNext({ crossfade: true });
+    },
+    [handleNext, playIndex]
+  );
+  const crossfadeCheckRef = useRef(crossfadeCheck);
+  crossfadeCheckRef.current = crossfadeCheck;
   const trackEndedRef = useRef(handleTrackEnded);
   trackEndedRef.current = handleTrackEnded;
 
@@ -1799,6 +1855,7 @@ export const App: React.FC = () => {
         setCurrentMs(cur);
         if (dur > 0) setDurationMs(dur);
         setBufferedRatio(buf);
+        crossfadeCheckRef.current(cur, dur);
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
       onEnded: () => trackEndedRef.current(),
@@ -1847,6 +1904,7 @@ export const App: React.FC = () => {
 
     audioRef.current = engine;
     engine.setVolume(volumeRef.current);
+    engine.setCrossfadeSeconds(crossfadeSecRef.current);
     engine.setEqualizer(equalizer);
     const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
       dispatchMediaCommandRef.current(cmd);
@@ -2628,6 +2686,8 @@ export const App: React.FC = () => {
   const handleSaveSettings = async (next: AppSettings) => {
     const saved = await realBridge.saveSettings(next);
     setSettings(saved);
+    crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
+    audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
     showToast('Настройки сохранены и применены');
