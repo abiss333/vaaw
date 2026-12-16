@@ -552,6 +552,8 @@ export const App: React.FC = () => {
     root.style.setProperty('--wc-accent-glow', hexToRgba(accent, 0.45));
     root.style.setProperty('--wc-row-border', rowBorder);
     root.style.setProperty('--wc-row-border-hover', rowHover);
+    root.style.setProperty('--wc-row-bg', hexToRgba(accent, 0.055));
+    root.style.setProperty('--wc-row-bg-hover', hexToRgba(accent, 0.115));
     root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '24px' : '0px');
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);

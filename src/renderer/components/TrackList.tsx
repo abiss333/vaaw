@@ -124,7 +124,7 @@ const TrackRow = memo<TrackRowProps>(
         } rounded-xl border transition select-none cursor-pointer ${
           isActive
             ? ''
-            : 'bg-white/[0.015] hover:bg-white/[0.05] wc-row-border'
+            : 'wc-track-row wc-row-border'
         }`}
       >
         {/* Cover + Play overlay */}

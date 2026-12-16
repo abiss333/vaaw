@@ -46,7 +46,7 @@ const ClassicQueue: React.FC<QueueDrawerProps> = ({ onToggleDesign, open, queue,
           onDragOver={e => { if (e.dataTransfer.types.includes(QUEUE_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropIndex(idx); } }}
           onDrop={e => { if (!e.dataTransfer.types.includes(QUEUE_DRAG)) return; e.preventDefault(); const raw = e.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(raw)) onMove(Number(raw), idx); setDropIndex(null); setMenu(null); }}
           onContextMenu={openMenu} style={active ? { backgroundColor: `color-mix(in srgb, ${accentColor} 12%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)` } : undefined}
-          className={`group flex items-center gap-2 px-3 py-2 rounded-xl border transition ${active ? '' : 'bg-white/[0.015] hover:bg-white/[0.05] wc-row-border'} ${dropIndex === idx ? 'ring-1 ring-orange-400' : ''}`}>
+          className={`group flex items-center gap-2 px-3 py-2 rounded-xl border transition ${active ? '' : 'wc-track-row wc-row-border'} ${dropIndex === idx ? 'ring-1 ring-orange-400' : ''}`}>
           <button type="button" onClick={() => play(idx)} aria-label={`${active && isPlaying ? 'Пауза' : 'Воспроизвести'}: ${track.title}`} className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08] cursor-pointer">
             {art ? <img src={art} alt="" loading="lazy" className="w-full h-full object-cover" /> : <Music className="w-4 h-4 text-zinc-500 m-auto" />}
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center">{active && isPlaying ? <Pause className="w-4 h-4 text-white fill-white" /> : <Play className="w-4 h-4 text-white fill-white" />}</div>

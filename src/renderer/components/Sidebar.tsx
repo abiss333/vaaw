@@ -300,7 +300,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isWaveActive
                 ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -332,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isLikesActive
                 ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -372,7 +372,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
                   active
                     ? 'text-white shadow-sm is-active-nav'
-                    : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                    : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -435,7 +435,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     className={`w-full flex items-center justify-center p-1.5 rounded-xl text-left border transition cursor-pointer ${
                       active
                         ? 'text-white'
-                        : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                        : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
                     }`}
                   >
                     {cover ? (
