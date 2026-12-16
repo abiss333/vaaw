@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WebKit
 
 @MainActor
 final class WaveCloudStore: ObservableObject {
@@ -100,8 +101,22 @@ final class WaveCloudStore: ObservableObject {
     await reloadLibrary()
   }
 
+  /// Removes the soundcloud.com web session kept by the login WKWebView. Without
+  /// this the login screen would pick the old `oauth_token` cookie up again and
+  /// it would be impossible to sign in as another account after signing out.
+  private func clearWebSession() {
+    let dataStore = WKWebsiteDataStore.default()
+    let types = WKWebsiteDataStore.allWebsiteDataTypes()
+    dataStore.fetchDataRecords(ofTypes: types) { records in
+      let mine = records.filter { $0.displayName.lowercased().contains("soundcloud") }
+      guard !mine.isEmpty else { return }
+      dataStore.removeData(ofTypes: types, for: mine) {}
+    }
+  }
+
   func signOut() {
     KeychainStore.deleteToken()
+    clearWebSession()
     player.stop()
     me = nil
     waveTracks = []

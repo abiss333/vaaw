@@ -58,10 +58,16 @@ jobs:
             Write-Output "::error::$($_.Exception.Message)"
             throw
           }
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Upload portable executable
         uses: actions/upload-artifact@v4
         with:
-          name: WaveCloud-Portable-0.11.0-x64
-          path: release/WaveCloud-Portable-0.11.0-x64.exe
+          name: WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64
+          path: release/WaveCloud-Portable-${{ steps.ver.outputs.version }}-x64.exe
           if-no-files-found: error
           retention-days: 14

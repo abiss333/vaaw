@@ -259,6 +259,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </section>
         <CustomizationModal inline open value={draft.ui || createDefaultUiCustomization()} onChange={(ui) => { const next = { ...draft, ui }; setDraft(next); onUiCustomizationChange?.(ui); }} onClose={() => undefined} />
       </div>}
+      <section className="px-4 py-3 rounded-2xl border border-white/10 text-xs text-zinc-500 space-y-1.5" aria-label="Правовая информация">
+        <p className="text-zinc-300 font-medium">Правовая информация</p>
+        <p>WaveCloud — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>
+        <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>
+      </section>
       <section className="px-4 py-3 rounded-2xl border border-white/10 text-xs text-zinc-500" aria-label="Кредиты">WaveCloud {version} · Кредиты · <span className="text-zinc-300">Leather Robot</span></section>
     </div>
   );
