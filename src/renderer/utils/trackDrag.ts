@@ -1,5 +1,5 @@
 import type { ScTrack } from '../../shared/types';
-export const TRACK_DRAG_TYPE = 'application/x-wavecloud-track';
+export const TRACK_DRAG_TYPE = 'application/x-driftune-track';
 let draggedTrack: ScTrack | null = null;
 export function startTrackDrag(event: React.DragEvent, track: ScTrack): void {
   draggedTrack = track;

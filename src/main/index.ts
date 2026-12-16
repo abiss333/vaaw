@@ -53,9 +53,9 @@ function logStartup(message: string, error?: unknown): void {
 let savedNormalBounds: Electron.Rectangle | null = null;
 let isMiniMode = false;
 
-app.setName('WaveCloud');
+app.setName('Driftune');
 if (process.platform === 'win32') {
-  app.setAppUserModelId('app.wavecloud.desktop');
+  app.setAppUserModelId('app.driftune.desktop');
 }
 
 // Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
@@ -234,7 +234,7 @@ function createMainWindow(): void {
     height: 820,
     minWidth: 940,
     minHeight: 620,
-    title: 'WaveCloud',
+    title: 'Driftune',
     frame: false,
     backgroundColor: '#09090d',
     show: true,
@@ -282,7 +282,7 @@ function createMainWindow(): void {
   });
 
   mainWindow.webContents.on('render-process-gone', (_e, details) => {
-    console.error('[WaveCloud] Main renderer exited:', details.reason, details.exitCode);
+    console.error('[Driftune] Main renderer exited:', details.reason, details.exitCode);
     if (details.reason !== 'clean-exit' && mainWindow) {
       recoverMainWindow(mainWindow);
     }
@@ -300,11 +300,11 @@ function createMainWindow(): void {
 
 function createTray(): void {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip('WaveCloud — SoundCloud для Windows');
+  tray.setToolTip('Driftune — SoundCloud для Windows');
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Открыть WaveCloud',
+      label: 'Открыть Driftune',
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -712,7 +712,7 @@ function registerIpcHandlers(): void {
 
 app.on('child-process-gone', (_event, details) => {
   if (details.type === 'GPU' && details.reason !== 'clean-exit') {
-    console.error('[WaveCloud] GPU process gone:', details.reason, details.exitCode);
+    console.error('[Driftune] GPU process gone:', details.reason, details.exitCode);
     if (mainWindow && !mainWindow.isDestroyed()) {
       recoverMainWindow(mainWindow);
     }
@@ -847,7 +847,7 @@ app.whenReady().then(async () => {
   });
 }).catch((error) => {
   logStartup('Fatal startup error', error);
-  dialog.showErrorBox('WaveCloud — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
+  dialog.showErrorBox('Driftune — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
   app.exit(1);
 });
 

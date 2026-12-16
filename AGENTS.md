@@ -1,4 +1,4 @@
-# WaveCloud: instructions for coding agents
+# Driftune: instructions for coding agents
 
 ## Baseline
 

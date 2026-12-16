@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WaveView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @EnvironmentObject var player: PlayerEngine
   @State private var tuningOpen = false
 

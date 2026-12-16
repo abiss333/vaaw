@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, RefreshCw, Send, X } from 'lucide-react';
-import type { ScComment, ScTrack, WaveCloudBridge } from '../../shared/types';
+import type { ScComment, ScTrack, DriftuneBridge } from '../../shared/types';
 
 export function openTrackComments(tracks: ScTrack[], title?: string) {
-  window.dispatchEvent(new CustomEvent('wavecloud:comments', { detail: { tracks, title } }));
+  window.dispatchEvent(new CustomEvent('driftune:comments', { detail: { tracks, title } }));
 }
-export function CommentsModal({ bridge }: { bridge: WaveCloudBridge }) {
+export function CommentsModal({ bridge }: { bridge: DriftuneBridge }) {
   const [target, setTarget] = useState<{ tracks: ScTrack[]; title?: string } | null>(null);
   const [trackId, setTrackId] = useState(0);
   const [items, setItems] = useState<ScComment[]>([]);
@@ -23,8 +23,8 @@ export function CommentsModal({ bridge }: { bridge: WaveCloudBridge }) {
       generation.current++; setTarget(detail); setTrackId(detail.tracks[0].id); setBody('');
     };
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { generation.current++; setTarget(null); } };
-    window.addEventListener('wavecloud:comments', open); window.addEventListener('keydown', key);
-    return () => { window.removeEventListener('wavecloud:comments', open); window.removeEventListener('keydown', key); };
+    window.addEventListener('driftune:comments', open); window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('driftune:comments', open); window.removeEventListener('keydown', key); };
   }, []);
   async function load(append = false) {
     const seq = ++generation.current;

@@ -7,7 +7,7 @@ import { TrackActionMenu } from './TrackActionMenu';
 import { QueueStudio } from './QueueStudio';
 import { DesignToggle } from './DesignToggle';
 
-const QUEUE_DRAG = 'application/x-wavecloud-queue-index';
+const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export interface QueueDrawerProps {
   modern?: boolean;
   onToggleDesign?: () => void;

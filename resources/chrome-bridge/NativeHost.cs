@@ -34,6 +34,6 @@ class NativeHost {
         var answer=Task.Run(()=>Line(pipe)); if(!answer.Wait(90000)) throw new Exception();
         Reply(Json.DeserializeObject(answer.Result));
       }
-    } catch { try { Reply(new { ok=false, code="app_unavailable", message="Откройте WaveCloud и проверьте связь с помощником." }); } catch {} }
+    } catch { try { Reply(new { ok=false, code="app_unavailable", message="Откройте Driftune и проверьте связь с помощником." }); } catch {} }
   }
 }

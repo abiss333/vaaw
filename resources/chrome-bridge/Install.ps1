@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Target,[Parameter(Mandatory=$true)][string]$ExtensionId)
 $ErrorActionPreference = 'Stop'
 if ($ExtensionId -notmatch '^[a-p]{32}$') { throw 'Invalid extension ID' }
-$native = Join-Path $Target 'WaveCloudChromeHost.exe'
+$native = Join-Path $Target 'DriftuneChromeHost.exe'
 # Restrict bridge files (including its local authentication key) to this user and SYSTEM.
 $acl = New-Object System.Security.AccessControl.DirectorySecurity
 $acl.SetAccessRuleProtection($true,$false)
@@ -13,10 +13,10 @@ $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRul
 Set-Acl -LiteralPath $Target -AclObject $acl
 if (Test-Path -LiteralPath $native) { Remove-Item -LiteralPath $native -Force }
 Add-Type -Path (Join-Path $Target 'NativeHost.cs') -ReferencedAssemblies 'System.dll','System.Web.Extensions.dll','System.Core.dll','System.Security.dll' -OutputAssembly $native -OutputType ConsoleApplication
-$manifest = @{name='app.wavecloud.chrome_bridge';description='WaveCloud local Chrome companion';path=$native;type='stdio';allowed_origins=@("chrome-extension://$ExtensionId/")}
+$manifest = @{name='app.driftune.chrome_bridge';description='Driftune local Chrome companion';path=$native;type='stdio';allowed_origins=@("chrome-extension://$ExtensionId/")}
 $manifestPath = Join-Path $Target 'native-host.json'
 [IO.File]::WriteAllText($manifestPath,($manifest | ConvertTo-Json -Depth 5),(New-Object Text.UTF8Encoding($false)))
-$key = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\app.wavecloud.chrome_bridge'
+$key = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\app.driftune.chrome_bridge'
 New-Item -Path $key -Force | Out-Null
 Set-Item -Path $key -Value $manifestPath
-Write-Output 'WaveCloud Chrome host registered for current user.'
+Write-Output 'Driftune Chrome host registered for current user.'

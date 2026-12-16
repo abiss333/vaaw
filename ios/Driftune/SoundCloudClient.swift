@@ -41,7 +41,7 @@ actor SoundCloudClient {
 
   init(session: URLSession = .shared) {
     self.session = session
-    self.cachedClientId = UserDefaults.standard.string(forKey: "wavecloud.client_id")
+    self.cachedClientId = UserDefaults.standard.string(forKey: "driftune.client_id")
   }
 
   /// Fetches via the embedded sing-box proxy when it is running (iOS has no per-request
@@ -118,7 +118,7 @@ actor SoundCloudClient {
           let candidate = String(text[range])
           if await testClientId(candidate) {
             cachedClientId = candidate
-            UserDefaults.standard.set(candidate, forKey: "wavecloud.client_id")
+            UserDefaults.standard.set(candidate, forKey: "driftune.client_id")
             return candidate
           }
         }

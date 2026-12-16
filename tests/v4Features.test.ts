@@ -51,7 +51,7 @@ import {
   stepNavHistory,
 } from '../src/renderer/utils/playbackHistory';
 
-describe('WaveCloud v4 features', () => {
+describe('Driftune v4 features', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });

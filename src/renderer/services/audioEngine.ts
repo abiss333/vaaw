@@ -541,7 +541,7 @@ export class AudioEngine {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.user?.username || 'SoundCloud',
-      album: track.genre || 'WaveCloud',
+      album: track.genre || 'Driftune',
       artwork: art ? [{ src: art, sizes: '500x500', type: 'image/png' }] : [],
     });
     this.setMediaPlaybackState('playing');

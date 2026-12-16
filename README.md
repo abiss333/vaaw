@@ -1,10 +1,10 @@
-# WaveCloud
+# Driftune
 
 Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.11.1**.
 
 Стек: Electron, React, TypeScript, Vite. Репозиторий: https://github.com/abiss333/vaaw
 
-> **Неофициальный клиент.** WaveCloud не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Подробности: [условия](legal/TERMS.md), [конфиденциальность](legal/PRIVACY.md), [сторонние компоненты](legal/THIRD_PARTY_NOTICES.md). Лицензия: MIT ([LICENSE](LICENSE)); iOS-версия содержит компонент под GPL-3.0, см. THIRD_PARTY_NOTICES.
+> **Неофициальный клиент.** Driftune не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Подробности: [условия](legal/TERMS.md), [конфиденциальность](legal/PRIVACY.md), [сторонние компоненты](legal/THIRD_PARTY_NOTICES.md). Лицензия: MIT ([LICENSE](LICENSE)); iOS-версия содержит компонент под GPL-3.0, см. THIRD_PARTY_NOTICES.
 
 ## Возможности
 

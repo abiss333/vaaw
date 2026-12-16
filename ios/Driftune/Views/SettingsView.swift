@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @StateObject private var tunnel = SingBoxTunnel.shared
   @State private var confirmReset = false
   @State private var confirmSignOut = false
@@ -218,7 +218,7 @@ struct SettingsView: View {
 
           Spacer(minLength: 8)
           VStack(spacing: 4) {
-            Text("WaveCloud iOS · 0.1.0 (личная сборка)")
+            Text("Driftune iOS · 0.1.0 (личная сборка)")
               .font(.system(size: 11))
               .foregroundStyle(.tertiary)
             Text("Leather Robot")

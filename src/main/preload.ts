@@ -6,11 +6,11 @@ import type {
   ScAuthState,
   ScTrack,
   StreamResolveOptions,
-  WaveCloudBridge,
+  DriftuneBridge,
 } from '../shared/types';
 import type { WaveGenerationParams } from '../shared/wave';
 
-const bridge: WaveCloudBridge = {
+const bridge: DriftuneBridge = {
   isElectron: true,
 
   windowControl: (action) => ipcRenderer.invoke('window:control', action),
@@ -125,4 +125,4 @@ const bridge: WaveCloudBridge = {
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),
 };
 
-contextBridge.exposeInMainWorld('wavecloud', bridge);
+contextBridge.exposeInMainWorld('driftune', bridge);

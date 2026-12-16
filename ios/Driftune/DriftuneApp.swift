@@ -1,8 +1,8 @@
 import SwiftUI
 
 @main
-struct WaveCloudApp: App {
-  @StateObject private var store = WaveCloudStore()
+struct DriftuneApp: App {
+  @StateObject private var store = DriftuneStore()
 
   var body: some Scene {
     WindowGroup {
@@ -38,7 +38,7 @@ struct WaveCloudApp: App {
             .font(.system(size: 36, weight: .bold))
             .foregroundStyle(.white)
         }
-        Text("WaveCloud")
+        Text("Driftune")
           .font(.system(size: 30, weight: .heavy))
           .foregroundStyle(.white)
         ProgressView().tint(.white)

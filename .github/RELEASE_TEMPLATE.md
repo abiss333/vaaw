@@ -1,6 +1,6 @@
 # <App name> vX.Y.Z
 
-> WaveCloud is an unofficial client for SoundCloud. Not affiliated with or endorsed by SoundCloud Ltd.
+> Driftune is an unofficial client for SoundCloud. Not affiliated with or endorsed by SoundCloud Ltd.
 
 ## What's new
 - 

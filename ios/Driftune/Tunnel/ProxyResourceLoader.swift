@@ -53,7 +53,7 @@ final class ProxyResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     guard SingBoxTunnel.shared.isRunning, remote.scheme?.lowercased() == "https" else { return nil }
     let asset = AVURLAsset(url: proxyURL(for: remote))
     let loader = ProxyResourceLoader(sourceURL: remote)
-    asset.resourceLoader.setDelegate(loader, queue: DispatchQueue(label: "wavecloud.proxy-loader"))
+    asset.resourceLoader.setDelegate(loader, queue: DispatchQueue(label: "driftune.proxy-loader"))
     // Keep the loader alive as long as the asset lives.
     objc_setAssociatedObject(asset, &ProxyResourceLoader.associationKey, loader, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     return AVPlayerItem(asset: asset)

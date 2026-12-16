@@ -32,7 +32,7 @@ export class SoundCloudLoginWindow {
     ses.setUserAgent(SOUNDCLOUD_USER_AGENT);
     this.win = new BrowserWindow({
       width: 1000, height: 840, minWidth: 780, minHeight: 650, show: false,
-      parent: options.parent ?? undefined, title: 'Вход в SoundCloud — WaveCloud',
+      parent: options.parent ?? undefined, title: 'Вход в SoundCloud — Driftune',
       icon: options.iconPath || undefined, backgroundColor: '#101014', autoHideMenuBar: true,
       webPreferences: { preload: path.join(__dirname, '..', 'loginPreload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false },
     });
@@ -47,7 +47,7 @@ export class SoundCloudLoginWindow {
     this.win.webContents.on('will-navigate', event => event.preventDefault());
     this.protectContents(this.view.webContents);
     this.view.webContents.on('did-fail-load', (_event, code, _message, _url, isMainFrame) => {
-      if (isMainFrame && code !== -3) this.status('Не удалось загрузить страницу входа. Проверьте прокси в WaveCloud и нажмите «Обновить».');
+      if (isMainFrame && code !== -3) this.status('Не удалось загрузить страницу входа. Проверьте прокси в Driftune и нажмите «Обновить».');
     });
     this.view.webContents.on('render-process-gone', () => this.status('Страница входа закрылась. Нажмите «Обновить» или откройте вход заново.'));
     this.win.webContents.on('did-finish-load', () => this.status(this.text));

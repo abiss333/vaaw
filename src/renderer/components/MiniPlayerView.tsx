@@ -355,7 +355,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
           >
             <Waves className="w-2.5 h-2.5 text-white" />
           </span>
-          <span>WaveCloud</span>
+          <span>Driftune</span>
         </div>
 
         <div className="app-no-drag relative flex items-center gap-1">
@@ -573,7 +573,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 style={{ fontSize: artistPx }}
                 className="text-zinc-300/85 truncate mt-0.5"
               >
-                {track ? track.user?.username : 'Выберите трек в WaveCloud'}
+                {track ? track.user?.username : 'Выберите трек в Driftune'}
               </div>
             </div>
 

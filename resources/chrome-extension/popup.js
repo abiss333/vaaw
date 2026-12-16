@@ -1,7 +1,7 @@
 const text = document.getElementById('status');
 async function render() {
   const data = await chrome.storage.local.get(['status', 'linkKey']);
-  text.textContent = data.status || 'Введите код из WaveCloud.';
+  text.textContent = data.status || 'Введите код из Driftune.';
   document.getElementById('pair-form').hidden = Boolean(data.linkKey);
   document.getElementById('sync').disabled = !data.linkKey;
   document.getElementById('disconnect').disabled = !data.linkKey;

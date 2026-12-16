@@ -1870,7 +1870,7 @@ export class SoundCloudApi {
             snipped: false,
             bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
             bypassNote: options?.forceProxyRelay
-              ? 'CDN-ретранслятор WaveCloud (обход сетевой ошибки)'
+              ? 'CDN-ретранслятор Driftune (обход сетевой ошибки)'
               : undefined,
           };
         }
@@ -2104,7 +2104,7 @@ export class SoundCloudApi {
           {
             headers: {
               Accept: 'application/json',
-              'User-Agent': 'WaveCloud/0.1.0 (https://github.com/wavecloud)',
+              'User-Agent': 'Driftune/0.1.0 (https://github.com/driftune)',
             },
             agent: this.getAgent(),
             timeoutMs: 6500,

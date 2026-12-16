@@ -99,11 +99,11 @@ import {
   type NavHistoryState,
 } from './utils/playbackHistory';
 
-const VOLUME_BACKUP_KEY = 'wavecloud_volume_v1';
-const SEEN_NOTIFS_KEY = 'wavecloud_seen_notifs_v1';
-const WAVE_SETTINGS_KEY = 'wavecloud_wave_settings_v1';
-const WAVE_DISLIKED_KEY = 'wavecloud_wave_disliked_v1';
-const WAVE_MEMORY_KEY = 'wavecloud_wave_memory_v1';
+const VOLUME_BACKUP_KEY = 'driftune_volume_v1';
+const SEEN_NOTIFS_KEY = 'driftune_seen_notifs_v1';
+const WAVE_SETTINGS_KEY = 'driftune_wave_settings_v1';
+const WAVE_DISLIKED_KEY = 'driftune_wave_disliked_v1';
+const WAVE_MEMORY_KEY = 'driftune_wave_memory_v1';
 /** Caps keep the persisted memory bounded; entries are refreshed on write (FIFO). */
 const WAVE_PLAYED_IDS_CAP = 600;
 const WAVE_PLAYED_FPS_CAP = 600;
@@ -300,15 +300,15 @@ interface PlaybackSnapshot {
 export const App: React.FC = () => {
   const [design, setDesign] = useState<'minimal' | 'modern' | 'classic'>(() => {
     try {
-      const saved = localStorage.getItem('wavecloud-design-v2');
+      const saved = localStorage.getItem('driftune-design-v2');
       if (saved === 'minimal' || saved === 'modern' || saved === 'classic') return saved;
-      return localStorage.getItem('wavecloud-music-design') === 'classic' ? 'classic' : 'minimal';
+      return localStorage.getItem('driftune-music-design') === 'classic' ? 'classic' : 'minimal';
     } catch { return 'minimal'; }
   });
   const modernMusicUI = design !== 'classic';
   const toggleMusicUI = () => setDesign(current => current === 'classic' ? 'minimal' : 'classic');
   useEffect(() => {
-    try { localStorage.setItem('wavecloud-design-v2', design); } catch { /* storage may be unavailable */ }
+    try { localStorage.setItem('driftune-design-v2', design); } catch { /* storage may be unavailable */ }
   }, [design]);
   const realBridge = useMemo(() => getBridge(), []);
   const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
@@ -1806,7 +1806,7 @@ export const App: React.FC = () => {
             .then(async (fallbackStream) => {
               if (currentTrackRef.current?.id !== active.id) return;
               setBypassBadge(
-                fallbackStream.bypassNote || 'Резервный канал воспроизведения WaveCloud'
+                fallbackStream.bypassNote || 'Резервный канал воспроизведения Driftune'
               );
               await audioRef.current?.loadAndPlay(active, fallbackStream);
             })
@@ -2979,7 +2979,7 @@ export const App: React.FC = () => {
 
         {/* Scrollable Content */}
         <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
-          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>
+          <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>
           {activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
@@ -3003,7 +3003,7 @@ export const App: React.FC = () => {
             <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[#101018]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
-                WaveCloud для Windows
+                Driftune для Windows
               </div>
 
               <div>

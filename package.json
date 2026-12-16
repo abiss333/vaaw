@@ -1,9 +1,9 @@
 {
-  "name": "wavecloud",
+  "name": "driftune",
   "version": "0.11.1",
   "private": true,
-  "description": "WaveCloud — десктопный клиент SoundCloud для Windows с синхронизацией аккаунта и встроенным прокси/VLESS",
-  "author": "WaveCloud",
+  "description": "Driftune — десктопный клиент SoundCloud для Windows с синхронизацией аккаунта и встроенным прокси/VLESS",
+  "author": "Leather Robot",
   "license": "MIT",
   "main": "dist-electron/main/index.js",
   "scripts": {
@@ -43,8 +43,8 @@
     "wait-on": "^8.0.1"
   },
   "build": {
-    "appId": "app.wavecloud.desktop",
-    "productName": "WaveCloud",
+    "appId": "app.driftune.desktop",
+    "productName": "Driftune",
     "directories": {
       "output": "release"
     },
@@ -98,11 +98,11 @@
           ]
         }
       ],
-      "artifactName": "WaveCloud-Portable-${version}-x64.${ext}",
+      "artifactName": "Driftune-Portable-${version}-x64.${ext}",
       "icon": "resources/icon.ico"
     },
     "portable": {
-      "artifactName": "WaveCloud-Portable-${version}-x64.${ext}"
+      "artifactName": "Driftune-Portable-${version}-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,

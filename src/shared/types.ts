@@ -374,7 +374,7 @@ export interface WindowBounds {
   height: number;
 }
 
-export interface WaveCloudBridge {
+export interface DriftuneBridge {
   isElectron: boolean;
   windowControl: (action: 'minimize' | 'maximize' | 'close' | 'quit') => Promise<void>;
   setMiniPlayerMode: (enabled: boolean) => Promise<void>;

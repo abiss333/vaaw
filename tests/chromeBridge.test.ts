@@ -8,7 +8,7 @@ import type { ScAuthState, ScUser } from '../src/shared/types';
 const roots: string[] = [];
 afterEach(() => { roots.splice(0).forEach(root => fs.rmSync(root, { recursive: true, force: true })); vi.useRealTimers(); });
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecloud-bridge-test-')); roots.push(root);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'driftune-bridge-test-')); roots.push(root);
   let user: ScUser | null = null; let token: string | null = null;
   const validate = vi.fn(async (_token: string) => ({ id: 1, username: 'Chrome User' } as ScUser));
   const adopt = vi.fn(async (next: string, active: () => boolean) => {

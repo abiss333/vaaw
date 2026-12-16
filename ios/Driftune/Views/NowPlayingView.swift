@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct NowPlayingView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @EnvironmentObject var player: PlayerEngine
   @Environment(\.dismiss) private var dismiss
 

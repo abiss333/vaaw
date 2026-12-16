@@ -6,7 +6,7 @@ import { DesignToggle } from './DesignToggle';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
 
-const QUEUE_DRAG = 'application/x-wavecloud-queue-index';
+const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
   const [wide, setWide] = useState(false);
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);

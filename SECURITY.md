@@ -1,6 +1,6 @@
 # Security Policy
 
-WaveCloud is a free, unofficial SoundCloud client. It has no server of its own, no analytics, no telemetry. This policy describes how to report security problems and which versions receive fixes.
+Driftune is a free, unofficial SoundCloud client. It has no server of its own, no analytics, no telemetry. This policy describes how to report security problems and which versions receive fixes.
 
 ## Supported versions
 

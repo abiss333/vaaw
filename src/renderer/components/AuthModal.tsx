@@ -130,7 +130,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-semibold text-white">Добро пожаловать в WaveCloud</h3>
+                  <h3 className="text-xl font-semibold text-white">Добро пожаловать в Driftune</h3>
                   <p className="text-xs text-zinc-400 mt-2 leading-relaxed">Выбери способ входа. Аккаунт подключится автоматически — копировать токены не нужно.</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -144,7 +144,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>)}
                 </div>
                 <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin()} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? 'Ожидание завершения входа…' : 'Открыть окно входа'}</button>
-                <p className="text-[11px] text-zinc-500 leading-relaxed">Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси WaveCloud. Google может ограничить вход из встроенных браузеров.</p>
+                <p className="text-[11px] text-zinc-500 leading-relaxed">Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси Driftune. Google может ограничить вход из встроенных браузеров.</p>
               </div>
 
               <details className="rounded-xl border border-white/[0.07] p-3">

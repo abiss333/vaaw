@@ -19,7 +19,7 @@ import type {
   ScPlaylist,
   ScTrack,
   ScUserProfileData,
-  WaveCloudBridge,
+  DriftuneBridge,
 } from '../../shared/types';
 import {
   createDemoConversations,
@@ -45,7 +45,7 @@ import {
 
 declare global {
   interface Window {
-    wavecloud?: WaveCloudBridge;
+    driftune?: DriftuneBridge;
   }
 }
 
@@ -87,9 +87,9 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   ui: createDefaultUiCustomization(),
 };
 
-const STORAGE_KEY = 'wavecloud_browser_settings_v1';
+const STORAGE_KEY = 'driftune_browser_settings_v1';
 
-export function createBrowserDemoBridge(): WaveCloudBridge {
+export function createBrowserDemoBridge(): DriftuneBridge {
   let settings: AppSettings = DEFAULT_BROWSER_SETTINGS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -114,7 +114,7 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
   let repostedIds = [...INITIAL_DEMO_REPOSTED_IDS];
   let followingIds = [...INITIAL_DEMO_FOLLOWING_IDS];
   let likesEntries: ScLikedTrackEntry[] = createInitialDemoLikes();
-  const DEMO_HISTORY_STORAGE_KEY = 'wavecloud_demo_history_v1';
+  const DEMO_HISTORY_STORAGE_KEY = 'driftune_demo_history_v1';
   let historyEntries: ScPlayHistoryEntry[] = (() => {
     try {
       const raw = localStorage.getItem(DEMO_HISTORY_STORAGE_KEY);
@@ -644,12 +644,12 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
   };
 }
 
-let singletonBridge: WaveCloudBridge | null = null;
+let singletonBridge: DriftuneBridge | null = null;
 
-export function getBridge(): WaveCloudBridge {
+export function getBridge(): DriftuneBridge {
   if (singletonBridge) return singletonBridge;
-  if (typeof window !== 'undefined' && window.wavecloud) {
-    singletonBridge = window.wavecloud;
+  if (typeof window !== 'undefined' && window.driftune) {
+    singletonBridge = window.driftune;
   } else {
     singletonBridge = createBrowserDemoBridge();
   }

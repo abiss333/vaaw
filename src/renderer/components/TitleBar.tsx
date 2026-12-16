@@ -195,7 +195,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 ? floatingSidebarOpen
                   ? 'Скрыть медиатеку'
                   : 'Открыть медиатеку'
-                : 'WaveCloud — Моя волна'
+                : 'Driftune — Моя волна'
             }
             style={
               floatingSidebar
@@ -224,7 +224,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             >
               <Waves className="w-3 h-3 text-white" />
             </span>
-            <span className="font-semibold text-xs tracking-tight text-white">WaveCloud</span>
+            <span className="font-semibold text-xs tracking-tight text-white">Driftune</span>
             {floatingSidebar && (
               <ChevronDown
                 className={`w-3 h-3 text-zinc-400 transition-transform ${

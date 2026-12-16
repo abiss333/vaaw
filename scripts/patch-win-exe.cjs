@@ -7,7 +7,7 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
   const exe = resedit.NtExecutable.from(exeBuf, { ignoreCert: true });
   const res = resedit.NtExecutableResource.from(exe);
 
-  // 1. Replace executable icon group with WaveCloud multi-size ICO
+  // 1. Replace executable icon group with Driftune multi-size ICO
   if (fs.existsSync(icoPath)) {
     const iconFile = resedit.Data.IconFile.from(fs.readFileSync(icoPath));
     const existingGroups = resedit.Resource.IconGroupEntry.fromEntries(res.entries);
@@ -20,7 +20,7 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
     );
   }
 
-  // 2. Patch VersionInfo so Task Manager shows "WaveCloud" instead of "Electron"
+  // 2. Patch VersionInfo so Task Manager shows "Driftune" instead of "Electron"
   const verParts = versionStr
     .split('.')
     .map((n) => Number.parseInt(n, 10) || 0)
@@ -34,13 +34,13 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
   vi.setStringValues(
     { lang: 1033, codepage: 1200 },
     {
-      CompanyName: 'WaveCloud',
-      FileDescription: 'WaveCloud',
+      CompanyName: 'Driftune',
+      FileDescription: 'Driftune',
       FileVersion: versionStr,
-      InternalName: 'WaveCloud',
-      LegalCopyright: 'Copyright © WaveCloud',
-      OriginalFilename: 'WaveCloud.exe',
-      ProductName: 'WaveCloud',
+      InternalName: 'Driftune',
+      LegalCopyright: 'Copyright © Driftune',
+      OriginalFilename: 'Driftune.exe',
+      ProductName: 'Driftune',
       ProductVersion: versionStr,
     }
   );
@@ -53,7 +53,7 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
 
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName !== 'win32') return;
-  const productFilename = context.packager.appInfo.productFilename || 'WaveCloud';
+  const productFilename = context.packager.appInfo.productFilename || 'Driftune';
   const exePath = path.join(context.appOutDir, `${productFilename}.exe`);
   const icoPath = path.join(context.packager.projectDir, 'resources', 'icon.ico');
   const pkgVersion = context.packager.appInfo.version || '0.1.0';

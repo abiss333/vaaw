@@ -61,7 +61,7 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
                 Сеть, подписки и обход блокировок в РФ
               </h2>
               <p className="text-xs text-zinc-400">
-                Изолированный маршрут только для WaveCloud — остальные приложения Windows не затрагиваются
+                Изолированный маршрут только для Driftune — остальные приложения Windows не затрагиваются
               </p>
             </div>
           </div>

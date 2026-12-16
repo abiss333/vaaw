@@ -281,7 +281,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     className="w-full px-2.5 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    Закрыть WaveCloud
+                    Закрыть Driftune
                   </button>
                 </>
               )}
@@ -323,7 +323,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           <button
             type="button"
             onDragOver={allowTrackDrop}
-            onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-wavecloud-track')) event.currentTarget.classList.add('track-drop-hover'); }}
+            onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
             data-nav="likes" title="Мои лайки"
@@ -425,7 +425,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   <button
                     key={pl.id}
                     title={pl.title}
-                    onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-wavecloud-track')) event.currentTarget.classList.add('track-drop-hover'); }}
+                    onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
                     onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
                     onDragOver={(!myUserId || pl.user?.id === myUserId) ? allowTrackDrop : undefined}
                     onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}

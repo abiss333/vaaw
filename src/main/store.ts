@@ -61,6 +61,18 @@ export function createDefaultSettings(): AppSettings {
   };
 }
 
+/** One-time rename of the pre-rename config file ('wavecloud-config.json'). Keeps existing settings. */
+function migrateLegacyConfigFile(dir: string, newFilePath: string): void {
+  try {
+    const legacyFilePath = path.join(dir, 'wavecloud-config.json');
+    if (!fs.existsSync(newFilePath) && fs.existsSync(legacyFilePath)) {
+      fs.renameSync(legacyFilePath, newFilePath);
+    }
+  } catch {
+    // best effort — load() falls back to defaults if anything goes wrong
+  }
+}
+
 export class AppStore {
   private filePath: string;
   private data: PersistedStoreData;
@@ -68,7 +80,8 @@ export class AppStore {
   constructor(customDir?: string) {
     const dir = customDir || app.getPath('userData');
     fs.mkdirSync(dir, { recursive: true });
-    this.filePath = path.join(dir, 'wavecloud-config.json');
+    this.filePath = path.join(dir, 'driftune-config.json');
+    migrateLegacyConfigFile(dir, this.filePath);
     this.data = this.load();
   }
 
