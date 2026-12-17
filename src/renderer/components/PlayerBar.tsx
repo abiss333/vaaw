@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import {
   FolderPlus,
   Heart,
@@ -119,6 +119,17 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     onSetSleepTimer,
   }) => {
     const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
+  const sleepButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [sleepMenuPos, setSleepMenuPos] = useState<{ bottom: number; right: number } | null>(null);
+  const toggleSleepMenu = () => {
+    const button = sleepButtonRef.current;
+    if (button) {
+      const rect = button.getBoundingClientRect();
+      // Место под меню есть только вверх от панели; ширина меню фиксирована справа по кнопке.
+      setSleepMenuPos({ bottom: Math.max(8, Math.round(window.innerHeight - rect.top + 8)), right: Math.max(8, Math.round(window.innerWidth - rect.right)) });
+    }
+    setSleepMenuOpen((v) => !v);
+  };
     const art = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
@@ -374,7 +385,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setSleepMenuOpen((v) => !v)}
+                  ref={sleepButtonRef}
+                  onClick={toggleSleepMenu}
                   title={sleepSetting === null ? 'Таймер сна' : sleepSetting === 'track' ? 'Таймер сна: после окончания трека' : `Таймер сна: ${sleepSetting} мин`}
                   aria-label="Таймер сна"
                   aria-expanded={sleepMenuOpen}
@@ -405,7 +417,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       className="fixed inset-0 z-40 cursor-default"
                       onClick={() => setSleepMenuOpen(false)}
                     />
-                    <div className="absolute right-0 bottom-10 z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5">
+                    <div className="fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
                       <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">Таймер сна</div>
                       {SLEEP_TIMER_MINUTES.map((minutes) => (
                         <button
