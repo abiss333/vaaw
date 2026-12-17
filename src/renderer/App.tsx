@@ -37,6 +37,12 @@ import {
   type WaveTrackItem,
 } from '../shared/wave';
 import { matchesBilingualQuery } from '../shared/translit';
+import {
+  readLongTrackMemory,
+  restoreLongTrackPosition,
+  writeLongTrackMemory,
+} from '../shared/longTrackMemory';
+import type { SleepTimerSetting } from '../shared/sleepTimer';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -435,6 +441,10 @@ export const App: React.FC = () => {
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>(null);
+  const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
+  const [sleepNow, setSleepNow] = useState(() => Date.now());
+  const sleepSettingRef = useRef<SleepTimerSetting>(null);
   const [equalizerOpen, setEqualizerOpen] = useState(false);
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
@@ -1681,6 +1691,22 @@ export const App: React.FC = () => {
           // загружаем трек и тут же ставим на паузу — UI остаётся консистентным.
           const stillWanted = engine?.isPlaybackWanted() ?? true;
           await engine?.loadAndPlay(track, stream);
+          if (!fading && requestId === playRequestRef.current) {
+            try {
+              const resumeMs = restoreLongTrackPosition(
+                readLongTrackMemory(localStorage),
+                track.id,
+                track.duration || 0
+              );
+              if (resumeMs !== null) {
+                audioRef.current?.seek(resumeMs);
+                setCurrentMs(resumeMs);
+                showToast(`Продолжаем с ${formatDuration(resumeMs)}`);
+              }
+            } catch {
+              // localStorage недоступен — играем с начала
+            }
+          }
           if (options.crossfade && engine && !stillWanted) {
             engine.pause();
           }
@@ -1855,6 +1881,14 @@ export const App: React.FC = () => {
   }, []);
 
   const handleTrackEnded = useCallback(() => {
+    if (sleepSettingRef.current === 'track') {
+      setSleepSetting(null);
+      audioRef.current?.pause();
+      setCurrentMs(0);
+      setIsPlaying(false);
+      showToast('Таймер сна: воспроизведение остановлено');
+      return;
+    }
     const q = queueRef.current;
     const idx = currentIndexRef.current;
     if (repeatRef.current === 'one' && idx >= 0 && q[idx]) {
@@ -1862,7 +1896,7 @@ export const App: React.FC = () => {
     } else {
       handleNext();
     }
-  }, [handleNext, playIndex]);
+  }, [handleNext, playIndex, showToast]);
 
   // Кроссфейд: вызывается из onTimeUpdate; один раз на трек, когда до конца осталось
   // не больше crossfadeSec секунд. Либо стартуем fade-повтор (repeat=one), либо обычный Next.
@@ -2772,6 +2806,56 @@ export const App: React.FC = () => {
     setConnectionStatus(status);
     showToast('Настройки сохранены и применены');
   };
+
+  // --- Таймер сна ---
+  sleepSettingRef.current = sleepSetting;
+  const applySleepSetting = (setting: SleepTimerSetting) => {
+    setSleepSetting(setting);
+    if (setting === null) {
+      setSleepDeadline(null);
+      showToast('Таймер сна выключен');
+      return;
+    }
+    if (setting === 'track') {
+      setSleepDeadline(null);
+      showToast('Таймер сна: остановим после окончания трека');
+      return;
+    }
+    setSleepDeadline(Date.now() + setting * 60_000);
+    setSleepNow(Date.now());
+    showToast(`Таймер сна: остановим через ${setting} мин`);
+  };
+
+  useEffect(() => {
+    if (sleepDeadline === null) return;
+    const timer = setInterval(() => setSleepNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [sleepDeadline]);
+
+  useEffect(() => {
+    if (sleepDeadline !== null && sleepNow >= sleepDeadline) {
+      audioRef.current?.pause();
+      setIsPlaying(false);
+      setSleepSetting(null);
+      setSleepDeadline(null);
+      showToast('Таймер сна: воспроизведение остановлено');
+    }
+  }, [sleepNow, sleepDeadline, showToast]);
+
+  // Позиция длинных треков (>20 мин) хранится локально
+  useEffect(() => {
+    const timer = setInterval(() => {
+      try {
+        const track = currentTrackRef.current;
+        const dur = durationMsRef.current || 0;
+        if (!track?.id || dur <= 0) return;
+        writeLongTrackMemory(localStorage, track.id, currentMsRef.current, dur, Date.now());
+      } catch {
+        // localStorage недоступен — не мешаем воспроизведению
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
 
   const completeOnboarding = async (interests: string[] | null) => {
     try {
@@ -4310,6 +4394,10 @@ export const App: React.FC = () => {
         onOpenNowPlaying={() => currentTrack && setNowPlayingOpen(true)}
         onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
         onOpenLyrics={() => currentTrack && openLyricsForTrack(currentTrack)}
+        onStartMyWave={handleStartOrToggleWave}
+        sleepSetting={sleepSetting}
+        sleepRemainingMs={sleepDeadline !== null ? Math.max(0, sleepDeadline - sleepNow) : null}
+        onSetSleepTimer={applySleepSetting}
       />
 
       {/* Fullscreen Now Playing Overlay */}

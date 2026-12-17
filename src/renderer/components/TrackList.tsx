@@ -238,7 +238,7 @@ const TrackRow = memo<TrackRowProps>(
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
-              } min-w-[3.5rem] justify-center`}
+              } w-14 justify-center tabular-nums`}
             >
               <Repeat2 className="w-3.5 h-3.5" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
@@ -259,7 +259,7 @@ const TrackRow = memo<TrackRowProps>(
                   }
                 : undefined
             }
-            className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer min-w-[3.75rem] justify-center ${
+            className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-14 justify-center ${
               isLiked ? '' : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >

@@ -1,10 +1,11 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import {
   FolderPlus,
   Heart,
   ThumbsDown,
   ListOrdered,
   Maximize2,
+  Moon,
   Music,
   Pause,
   PictureInPicture2,
@@ -22,6 +23,7 @@ import type { WaveformStyle } from '../../shared/customization';
 import type { ScTrack, ScWaveformData } from '../../shared/types';
 import type { ArtworkPalette } from '../utils/color';
 import { formatDuration, getHighResArtwork } from '../utils/format';
+import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
 import { WaveformBar } from './WaveformBar';
 
@@ -65,6 +67,12 @@ interface PlayerBarProps {
   onOpenNowPlaying: () => void;
   onEnterMiniPlayer: () => void;
   onOpenLyrics?: () => void;
+  /** Пустое состояние: показать кнопку «Включить мою волну» вместо заглушки. */
+  onStartMyWave?: () => void;
+  /** Таймер сна: выбранное значение и оставшееся время (для минутного режима). */
+  sleepSetting?: SleepTimerSetting;
+  sleepRemainingMs?: number | null;
+  onSetSleepTimer?: (setting: SleepTimerSetting) => void;
 }
 
 export const PlayerBar: React.FC<PlayerBarProps> = memo(
@@ -105,7 +113,12 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     onOpenNowPlaying,
     onEnterMiniPlayer,
     onOpenLyrics,
+    onStartMyWave,
+    sleepSetting = null,
+    sleepRemainingMs = null,
+    onSetSleepTimer,
   }) => {
+    const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
     const art = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
@@ -210,15 +223,23 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-3 text-zinc-500">
-                <div className="w-12 h-12 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] flex items-center justify-center">
-                  <Music className="w-5 h-5 text-zinc-600" />
+              <button
+                type="button"
+                onClick={onStartMyWave}
+                disabled={!onStartMyWave}
+                className="group flex items-center gap-3 h-16 pl-2 pr-3 rounded-2xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition disabled:opacity-60 cursor-pointer text-left"
+              >
+                <div
+                  className="w-12 h-12 rounded-xl border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center shrink-0"
+                  style={{ background: `color-mix(in srgb, ${accentColor} 16%, transparent)` }}
+                >
+                  <Play className="w-5 h-5 ml-0.5" style={{ color: accentColor, fill: accentColor }} />
                 </div>
-                <div>
-                  <div className="text-xs font-medium text-zinc-400">Ничего не играет</div>
-                  <div className="text-[11px] text-zinc-600">Выберите трек</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">Включить мою волну</div>
+                  <div className="text-[11px] text-zinc-500 whitespace-nowrap">Подборка под ваш вкус</div>
                 </div>
-              </div>
+              </button>
             )}
           </div>
 
@@ -348,6 +369,81 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             >
               <PictureInPicture2 className="w-3.5 h-3.5" />
             </button>
+
+            {onSetSleepTimer && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setSleepMenuOpen((v) => !v)}
+                  title={sleepSetting === null ? 'Таймер сна' : sleepSetting === 'track' ? 'Таймер сна: после окончания трека' : `Таймер сна: ${sleepSetting} мин`}
+                  aria-label="Таймер сна"
+                  aria-expanded={sleepMenuOpen}
+                  style={
+                    sleepSetting !== null
+                      ? { borderColor: `${accentColor}77`, color: accentColor }
+                      : undefined
+                  }
+                  className={`h-8 ${sleepSetting !== null && sleepRemainingMs != null ? 'px-2' : 'w-8'} rounded-lg wc-media-btn flex items-center gap-1.5 justify-center cursor-pointer ${
+                    sleepSetting !== null ? '' : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" fill={sleepSetting !== null ? accentColor : 'none'} />
+                  {sleepSetting !== null && typeof sleepSetting === 'number' && sleepRemainingMs != null && (
+                    <span className="text-[10px] font-semibold tabular-nums leading-none">
+                      {formatSleepRemaining(sleepRemainingMs)}
+                    </span>
+                  )}
+                  {sleepSetting === 'track' && (
+                    <span className="text-[10px] font-semibold leading-none">трек</span>
+                  )}
+                </button>
+                {sleepMenuOpen && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Закрыть таймер сна"
+                      className="fixed inset-0 z-40 cursor-default"
+                      onClick={() => setSleepMenuOpen(false)}
+                    />
+                    <div className="absolute right-0 bottom-10 z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5">
+                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">Таймер сна</div>
+                      {SLEEP_TIMER_MINUTES.map((minutes) => (
+                        <button
+                          key={minutes}
+                          type="button"
+                          onClick={() => { onSetSleepTimer(minutes); setSleepMenuOpen(false); }}
+                          className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${
+                            sleepSetting === minutes ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          Через {minutes} мин
+                          {sleepSetting === minutes && <span className="text-[10px] text-zinc-500">включён</span>}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => { onSetSleepTimer('track'); setSleepMenuOpen(false); }}
+                        className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${
+                          sleepSetting === 'track' ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                        }`}
+                      >
+                        После окончания трека
+                        {sleepSetting === 'track' && <span className="text-[10px] text-zinc-500">включён</span>}
+                      </button>
+                      {sleepSetting !== null && (
+                        <button
+                          type="button"
+                          onClick={() => { onSetSleepTimer(null); setSleepMenuOpen(false); }}
+                          className="w-full h-9 px-3 rounded-xl text-left text-xs text-rose-300 hover:bg-rose-500/10 cursor-pointer transition border-t border-white/[0.06]"
+                        >
+                          Выключить таймер
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             <button
               type="button"
