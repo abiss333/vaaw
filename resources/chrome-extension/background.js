@@ -1,13 +1,13 @@
 import { BACKGROUND_RENEWAL_ENABLED, tryBackgroundRenewal } from './renewal-experiment.js';
-const HOST = 'app.wavecloud.chrome_bridge';
+const HOST = 'app.driftune.chrome_bridge';
 const COOKIE_URL = 'https://soundcloud.com/';
 let running = false;
 const messages = {
-  app_unavailable: 'Откройте WaveCloud. Повторим связь автоматически.',
-  not_paired: 'Связь отключена. Получите новый код в WaveCloud.',
-  pairing_denied: 'Неверный или просроченный код. Получите новый код в WaveCloud.',
-  account_confirmation_required: 'В Chrome другой аккаунт. Подтвердите переключение в WaveCloud.',
-  validation_failed: 'WaveCloud не смог проверить сессию. Проверьте вход и подключение.',
+  app_unavailable: 'Откройте Driftune. Повторим связь автоматически.',
+  not_paired: 'Связь отключена. Получите новый код в Driftune.',
+  pairing_denied: 'Неверный или просроченный код. Получите новый код в Driftune.',
+  account_confirmation_required: 'В Chrome другой аккаунт. Подтвердите переключение в Driftune.',
+  validation_failed: 'Driftune не смог проверить сессию. Проверьте вход и подключение.',
   busy: 'Проверка уже выполняется. Повторим позже.',
 };
 async function status(text) { await chrome.storage.local.set({ status: text }); }
@@ -27,7 +27,7 @@ async function synchronize(force = false) {
     if (!linkKey) return { ok: false, code: 'not_paired' };
     const connection = await native({ action: 'status', linkKey });
     if (!connection.ok) {
-      await status(messages[connection.code] || 'Связь с WaveCloud недоступна.');
+      await status(messages[connection.code] || 'Связь с Driftune недоступна.');
       if (connection.code === 'not_paired') await chrome.storage.local.remove('linkKey');
       return connection;
     }
@@ -47,7 +47,7 @@ async function synchronize(force = false) {
     const reply = await native({ action: 'sync', linkKey, token: cookie.value });
     if (reply.ok) {
       await chrome.storage.session.set({ sentHash: hash, bootId: reply.bootId });
-      await status(`Подключено: ${reply.username}. Сессия передана локально в WaveCloud.`);
+      await status(`Подключено: ${reply.username}. Сессия передана локально в Driftune.`);
     } else {
       await status(messages[reply.code] || 'Синхронизация не подтверждена.');
       // Prepared but inactive in this build, including the rejected-token case.
@@ -83,8 +83,8 @@ chrome.cookies.onChanged.addListener(change => {
   if (change.cookie.name === 'oauth_token' && change.cookie.domain.replace(/^\./, '') === 'soundcloud.com') void synchronize().catch(() => undefined);
 });
 chrome.runtime.onInstalled.addListener(() => {
-  void chrome.alarms.create('wavecloud-connection', { periodInMinutes: 1 });
-  void status('Свяжите расширение с WaveCloud с помощью одноразового кода.');
+  void chrome.alarms.create('driftune-connection', { periodInMinutes: 1 });
+  void status('Свяжите расширение с Driftune с помощью одноразового кода.');
 });
-chrome.runtime.onStartup.addListener(() => { void chrome.alarms.create('wavecloud-connection', { periodInMinutes: 1 }); void synchronize().catch(() => undefined); });
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'wavecloud-connection') void synchronize().catch(() => undefined); });
+chrome.runtime.onStartup.addListener(() => { void chrome.alarms.create('driftune-connection', { periodInMinutes: 1 }); void synchronize().catch(() => undefined); });
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'driftune-connection') void synchronize().catch(() => undefined); });

@@ -5,6 +5,7 @@ import {
   EQUALIZER_BANDS,
 } from '../../shared/equalizer';
 import type { EqualizerSettings, ScTrack, StreamResolveResult } from '../../shared/types';
+import { computeFadeSec, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { getHighResArtwork } from '../utils/format';
 
 export interface AudioStateCallbacks {
@@ -255,60 +256,82 @@ class DemoSynthPlayer {
 
 export class AudioEngine {
   private audio: HTMLAudioElement;
+  private shadowAudio: HTMLAudioElement;
   private hls: Hls | null = null;
+  private hlsShadow: Hls | null = null;
   private demoPlayer: DemoSynthPlayer;
   private mode: 'html' | 'demo' = 'html';
   private loadGeneration = 0;
   private wantsPlayback = false;
   private volume = 0.85;
   private callbacks: AudioStateCallbacks;
+  /** Длительность кроссфейда в секундах (0 — выключен). */
+  private crossfadeSec = 0;
+  private crossfadeActive = false;
+  private crossfadeTimer: number | null = null;
 
   private htmlCtx: AudioContext | null = null;
   private htmlSource: MediaElementAudioSourceNode | null = null;
+  private htmlSourceShadow: MediaElementAudioSourceNode | null = null;
   private htmlEqBank: EqFilterBank | null = null;
+  /** Gain-ветка текущего элемента (this.audio) во вход EQ-банка. */
+  private gainForCurrent: GainNode | null = null;
+  /** Gain-ветка теневого элемента (this.shadowAudio) во вход EQ-банка. */
+  private gainForShadow: GainNode | null = null;
   private eqSettings: EqualizerSettings = createDefaultEqualizerSettings();
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
-    this.audio = new Audio();
-    this.audio.crossOrigin = 'anonymous';
-    this.audio.preload = 'auto';
-    this.audio.volume = this.volume;
+    this.audio = this.createMediaElement();
+    this.shadowAudio = this.createMediaElement();
     this.demoPlayer = new DemoSynthPlayer(callbacks);
+    this.attachMediaListeners(this.audio);
+    this.attachMediaListeners(this.shadowAudio);
+  }
 
-    this.audio.addEventListener('timeupdate', () => {
-      if (this.mode !== 'html') return;
-      const currentMs = (this.audio.currentTime || 0) * 1000;
-      const durationMs = Number.isFinite(this.audio.duration) ? this.audio.duration * 1000 : 0;
+  private createMediaElement(): HTMLAudioElement {
+    const el = new Audio();
+    el.crossOrigin = 'anonymous';
+    el.preload = 'auto';
+    el.volume = this.volume;
+    return el;
+  }
+
+  private attachMediaListeners(el: HTMLAudioElement): void {
+    el.addEventListener('timeupdate', () => {
+      // События уходящего трека не должны перетирать прогресс входящего во время fade.
+      if (this.mode !== 'html' || el !== this.audio) return;
+      const currentMs = (el.currentTime || 0) * 1000;
+      const durationMs = Number.isFinite(el.duration) ? el.duration * 1000 : 0;
       let bufferedRatio = 0;
-      if (this.audio.buffered.length > 0 && durationMs > 0) {
-        const endSec = this.audio.buffered.end(this.audio.buffered.length - 1);
+      if (el.buffered.length > 0 && durationMs > 0) {
+        const endSec = el.buffered.end(el.buffered.length - 1);
         bufferedRatio = Math.min(1, (endSec * 1000) / durationMs);
       }
       this.callbacks.onTimeUpdate(currentMs, durationMs, bufferedRatio);
       this.syncMediaPosition(currentMs, durationMs);
     });
 
-    this.audio.addEventListener('play', () => {
-      if (this.mode === 'html') {
+    el.addEventListener('play', () => {
+      if (this.mode === 'html' && el === this.audio) {
         this.setMediaPlaybackState('playing');
         this.callbacks.onPlayStateChange(true);
       }
     });
 
-    this.audio.addEventListener('pause', () => {
-      if (this.mode === 'html') {
+    el.addEventListener('pause', () => {
+      if (this.mode === 'html' && el === this.audio) {
         this.setMediaPlaybackState('paused');
         this.callbacks.onPlayStateChange(false);
       }
     });
 
-    this.audio.addEventListener('ended', () => {
-      if (this.mode === 'html') this.callbacks.onEnded();
+    el.addEventListener('ended', () => {
+      if (this.mode === 'html' && el === this.audio) this.callbacks.onEnded();
     });
 
-    this.audio.addEventListener('error', () => {
-      if (this.mode === 'html') {
+    el.addEventListener('error', () => {
+      if (this.mode === 'html' && el === this.audio) {
         this.callbacks.onError('Не удалось воспроизвести аудиопоток (проверьте прокси для CDN)');
       }
     });
@@ -323,9 +346,17 @@ export class AudioEngine {
 
       if (!this.htmlCtx) {
         this.htmlCtx = new AudioCtx();
+        this.gainForCurrent = this.htmlCtx.createGain();
+        this.gainForCurrent.gain.value = 1;
+        this.gainForShadow = this.htmlCtx.createGain();
+        this.gainForShadow.gain.value = 0;
         this.htmlSource = this.htmlCtx.createMediaElementSource(this.audio);
+        this.htmlSourceShadow = this.htmlCtx.createMediaElementSource(this.shadowAudio);
         this.htmlEqBank = new EqFilterBank(this.htmlCtx, this.eqSettings);
-        this.htmlSource.connect(this.htmlEqBank.input);
+        this.htmlSource.connect(this.gainForCurrent);
+        this.gainForCurrent.connect(this.htmlEqBank.input);
+        this.htmlSourceShadow.connect(this.gainForShadow);
+        this.gainForShadow.connect(this.htmlEqBank.input);
         this.htmlEqBank.output.connect(this.htmlCtx.destination);
       }
 
@@ -356,10 +387,209 @@ export class AudioEngine {
     }
   }
 
+  private destroyShadowHls(): void {
+    if (this.hlsShadow) {
+      this.hlsShadow.destroy();
+      this.hlsShadow = null;
+    }
+  }
+
+  /** Обрывает теневой пайплайн: останавливает уходящий трек и обнуляет его gain. */
+  private cancelShadowPipeline(): void {
+    if (this.crossfadeTimer !== null) {
+      window.clearTimeout(this.crossfadeTimer);
+      this.crossfadeTimer = null;
+    }
+    this.crossfadeActive = false;
+    this.destroyShadowHls();
+    const shadow = this.shadowAudio;
+    shadow.pause();
+    shadow.removeAttribute('src');
+    try {
+      shadow.load();
+    } catch {
+      // Ignore reset failures on detached elements
+    }
+    if (this.gainForShadow) {
+      const now = this.htmlCtx?.currentTime ?? 0;
+      this.gainForShadow.gain.cancelScheduledValues(now);
+      this.gainForShadow.gain.value = 0;
+    }
+  }
+
+  /** Завершает fade и снимает со сцены уходящий трек. */
+  private finishCrossfade(): void {
+    this.crossfadeTimer = null;
+    this.crossfadeActive = false;
+    const outgoing = this.shadowAudio;
+    outgoing.pause();
+    outgoing.removeAttribute('src');
+    try {
+      outgoing.load();
+    } catch {
+      // Ignore reset failures
+    }
+    this.destroyShadowHls();
+    if (this.gainForShadow) {
+      const now = this.htmlCtx?.currentTime ?? 0;
+      this.gainForShadow.gain.cancelScheduledValues(now);
+      this.gainForShadow.gain.value = 0;
+    }
+  }
+
+  setCrossfadeSeconds(sec: number): void {
+    this.crossfadeSec = normalizeCrossfadeSec(sec);
+  }
+
+  /** true, если движок должен играть (пользователь не ставил паузу/стоп). */
+  isPlaybackWanted(): boolean {
+    return this.wantsPlayback;
+  }
+
+  /**
+   * Кроссфейд в следующий трек: текущий играющий трек остаётся на месте,
+   * теневой элемент загружает stream, затем роли меняются местами и gain'ы
+   * линейно перекрёстно уходят (уходящий → 0, входящий → 1).
+   *
+   * @returns true — входящий трек загружается/играет и fade пойдет или идёт;
+   *          false — кроссфейд невозможен (демо, нет Web Audio, выключен),
+   *                  вызывающий код должен откатиться на обычный loadAndPlay.
+   */
+  async crossfadeTo(track: ScTrack, stream: StreamResolveResult): Promise<boolean> {
+    if (this.mode !== 'html') return false;
+    const ctx = this.htmlCtx;
+    if (!ctx || !this.htmlEqBank || !this.gainForCurrent || !this.gainForShadow) return false;
+    if (this.crossfadeActive) return false;
+    if (!stream || !stream.url || stream.url.startsWith('demo://')) return false;
+    const xf = this.crossfadeSec;
+    if (xf <= 0) return false;
+
+    const remainingMs =
+      Number.isFinite(this.audio.duration) && this.audio.duration > 0
+        ? this.audio.duration * 1000 - this.audio.currentTime * 1000
+        : xf * 1000;
+    const fadeSec = computeFadeSec(remainingMs, xf);
+
+    const generation = ++this.loadGeneration;
+    this.wantsPlayback = true;
+    this.demoPlayer.stop();
+    this.cancelShadowPipeline();
+
+    const shadow = this.shadowAudio;
+    shadow.volume = this.volume;
+
+    if (stream.protocol === 'hls' && Hls.isSupported()) {
+      // Ждём разбора манифеста и старта входящего трека, прежде чем отдавать управление:
+      // так вызывающий код понимает, получилось ли вообще. Уходящий трек играет как есть.
+      return new Promise<boolean>((resolve) => {
+        let settled = false;
+        const finish = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(ok);
+        };
+        const fail = () => {
+          if (generation !== this.loadGeneration) {
+            // Страница уже на другом треке — тихо отпускаем без шума.
+            finish(true);
+            return;
+          }
+          this.cancelShadowPipeline();
+          finish(false);
+        };
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+        });
+        this.hlsShadow = hls;
+        const timer = window.setTimeout(fail, 12000);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (generation !== this.loadGeneration || this.hlsShadow !== hls) {
+            finish(true);
+            return;
+          }
+          if (!this.wantsPlayback) {
+            // Пользователь поставил паузу, пока грузился HLS — не стартуем сами.
+            fail();
+            return;
+          }
+          if (ctx.state === 'suspended') {
+            void ctx.resume();
+          }
+          shadow.play().then(
+            () => {
+              this.beginFade(track, fadeSec, generation);
+              finish(true);
+            },
+            () => fail()
+          );
+        });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (generation === this.loadGeneration && this.hlsShadow === hls && data.fatal) {
+            this.cancelShadowPipeline();
+            this.callbacks.onError(`Ошибка HLS-потока (${data.details})`);
+            finish(false);
+          }
+        });
+        hls.loadSource(stream.url);
+        hls.attachMedia(shadow);
+      });
+    }
+
+    shadow.src = stream.url;
+    if (!this.wantsPlayback) {
+      // Пауза/стоп успели нажать до старта входящего трека.
+      this.cancelShadowPipeline();
+      return false;
+    }
+    try {
+      await shadow.play();
+    } catch {
+      if (generation === this.loadGeneration) this.cancelShadowPipeline();
+      return false;
+    }
+    this.beginFade(track, fadeSec, generation);
+    return true;
+  }
+
+  private beginFade(track: ScTrack, fadeSec: number, generation: number): void {
+    if (generation !== this.loadGeneration || !this.htmlCtx || !this.htmlEqBank) return;
+    if (!this.gainForCurrent || !this.gainForShadow) return;
+    // Входящий трек сразу становится основным: контролы, события, Media Session.
+    const outgoingAudio = this.audio;
+    this.audio = this.shadowAudio;
+    this.shadowAudio = outgoingAudio;
+    const incomingGain = this.gainForShadow;
+    this.gainForShadow = this.gainForCurrent;
+    this.gainForCurrent = incomingGain;
+    const outgoingHls = this.hls;
+    this.hls = this.hlsShadow;
+    this.hlsShadow = outgoingHls;
+
+    const now = this.htmlCtx.currentTime;
+    if (this.htmlCtx.state === 'suspended') {
+      void this.htmlCtx.resume();
+    }
+    const from = this.gainForShadow;
+    const to = this.gainForCurrent;
+    from.gain.cancelScheduledValues(now);
+    from.gain.setValueAtTime(Math.max(0, Math.min(1, from.gain.value)), now);
+    from.gain.linearRampToValueAtTime(0, now + fadeSec);
+    to.gain.cancelScheduledValues(now);
+    to.gain.setValueAtTime(Math.max(0, Math.min(1, to.gain.value)), now);
+    to.gain.linearRampToValueAtTime(1, now + fadeSec);
+
+    this.crossfadeActive = true;
+    this.updateMediaSession(track);
+    this.crossfadeTimer = window.setTimeout(() => this.finishCrossfade(), fadeSec * 1000 + 150);
+  }
+
   async loadAndPlay(track: ScTrack, stream: StreamResolveResult): Promise<void> {
     const generation = ++this.loadGeneration;
     this.wantsPlayback = true;
     this.destroyHls();
+    this.cancelShadowPipeline();
     this.audio.pause();
     this.demoPlayer.stop();
 
@@ -418,6 +648,8 @@ export class AudioEngine {
       this.setMediaPlaybackState('paused');
     } else {
       this.audio.pause();
+      // Уходящий трек во время fade тоже должен замолчать.
+      this.shadowAudio.pause();
     }
   }
 
@@ -445,6 +677,7 @@ export class AudioEngine {
   setVolume(vol: number): void {
     this.volume = Math.max(0, Math.min(1, vol));
     this.audio.volume = this.volume;
+    this.shadowAudio.volume = this.volume;
     this.demoPlayer.setVolume(this.volume);
   }
 
@@ -480,6 +713,7 @@ export class AudioEngine {
 
   stop(): void {
     this.wantsPlayback = false;
+    this.cancelShadowPipeline();
     if (this.mode === 'demo') {
       this.demoPlayer.pause();
       this.demoPlayer.seek(0);
@@ -541,7 +775,7 @@ export class AudioEngine {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.user?.username || 'SoundCloud',
-      album: track.genre || 'WaveCloud',
+      album: track.genre || 'Driftune',
       artwork: art ? [{ src: art, sizes: '500x500', type: 'image/png' }] : [],
     });
     this.setMediaPlaybackState('playing');
@@ -550,6 +784,7 @@ export class AudioEngine {
   destroy(): void {
     ++this.loadGeneration;
     this.wantsPlayback = false;
+    this.cancelShadowPipeline();
     this.destroyHls();
     this.demoPlayer.stop();
     this.audio.pause();

@@ -10,7 +10,7 @@ labels: bug
 
 ## Environment
 - Version (see Настройки → about): 
-- Platform: Windows portable / from source / iOS sideload
+- Platform: Windows (NSIS installer) / from source / iOS sideload
 - Network: direct / system VPN / custom proxy in settings
 
 ## Steps to reproduce

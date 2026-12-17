@@ -1,4 +1,4 @@
-# WaveCloud iOS (личная сборка)
+# Driftune iOS (личная сборка)
 
 Нативное SwiftUI-приложение: реальная авторизация SoundCloud, «Моя волна»
 с тем же алгоритмом подбора, плеер, поиск, лайки и дизлайки.
@@ -18,7 +18,7 @@
   ~10% слотов исследования, мягкая история (−12) и свежая история (<7 дней) жёстким фильтром,
   сид-ы с приоритетом свежих лайков.
 - Память волны переживает перезапуск (скипы, сыгранные, дизлайки) —
-  `UserDefaults` (`wavecloud_wave_memory_v1`).
+  `UserDefaults` (`driftune_wave_memory_v1`).
 - Фоновое воспроизведение (`UIBackgroundModes: audio`), управление с экрана блокировки
   и из Центра управления (play/pause/next/prev/перемотка, обложка и прогресс).
 - Сброс памяти волны и отключение аккаунта — в «Ещё → Настройки».
@@ -36,7 +36,7 @@ entitlement — бесплатная личная подпись их не вы�
   с `CONNECT` + TLS через туннель, swift-nio) идут внутри туннеля;
 - обложки Now Playing тоже тянутся через туннель; бесплатные `AsyncImage`-превью
   в списках — нет (закрываются заглушкой ноты, если CDN недоступен);
-- другие приложения и сам iOS через туннель **не** ходят — только WaveCloud.
+- другие приложения и сам iOS через туннель **не** ходят — только Driftune.
 
 Настройка: «Ещё → Настройки → ВСТРОЕННЫЙ ТУННЕЛЬ»:
 
@@ -73,7 +73,7 @@ entitlement — бесплатная личная подпись их не вы�
 ### Вариант A — Sideloadly (проще всего)
 
 1. Установи Sideloadly (sideloadly.io) на ПК.
-2. Скачай артефакт сборки `WaveCloud-iOS-unsigned.ipa`
+2. Скачай артефакт сборки `Driftune-iOS-unsigned.ipa`
    (Actions → «iOS unsigned build» → Artifacts, или собери локально: `xcodegen && xcodebuild ...` на маке).
 3. Подключи iPhone по кабелю, открой Sideloadly, перетащи `.ipa`, войди со своим **бесплатным Apple ID**.
 4. На iPhone: Настройки → Основные → VPN и управление устройством → доверяй профилю разработчика.
@@ -81,7 +81,7 @@ entitlement — бесплатная личная подпись их не вы�
 ### Вариант B — AltStore / SideStore
 
 1. Установи AltStore на ПК + приложение AltStore на iPhone.
-2. В AltStore «My Apps → +» выбери `WaveCloud-iOS-unsigned.ipa`.
+2. В AltStore «My Apps → +» выбери `Driftune-iOS-unsigned.ipa`.
 
 ### Важно про бесплатный Apple ID
 
@@ -106,7 +106,7 @@ entitlement — бесплатная личная подпись их не вы�
 brew install xcodegen
 cd ios
 xcodegen generate
-open WaveCloud.xcodeproj
+open Driftune.xcodeproj
 ```
 
 Дальше: выбери свой iPhone, подпиши личным team (Xcode → Settings → Accounts →
@@ -129,8 +129,8 @@ Xcode подпишет сам — Sideloadly не понадобится, но �
 ios/
   project.yml              — XcodeGen-спецификация (генерирует .xcodeproj)
   scripts/build-libbox.sh  — сборка Libbox.xcframework (iOS) из pinned sing-box
-  WaveCloud/
-    WaveCloudApp.swift     — точка входа, переключение loading/login/main
+  Driftune/
+    DriftuneApp.swift     — точка входа, переключение loading/login/main
     Models.swift           — модели api-v2 (tolerant Decoding)
     KeychainStore.swift    — oauth_token и URI узла в Keychain
     SoundCloudClient.swift — client_id bootstrap + все запросы (через туннель при его работе)

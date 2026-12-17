@@ -1,0 +1,417 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Pause,
+  Play,
+  RefreshCw,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import type { ScPlayHistoryEntry, ScTrack } from '../../shared/types';
+import {
+  WAVE_ACTIVITIES,
+  WAVE_CHARACTERS,
+  WAVE_GENRES,
+  WAVE_MOODS,
+  type WaveSettings,
+  type WaveTrackItem,
+  waveHasCustomFilter,
+} from '../../shared/wave';
+import { TrackList } from './TrackList';
+import { formatDuration, getHighResArtwork } from '../utils/format';
+
+export interface ImmersiveWaveProps {
+  accentColor: string;
+  waveSettings: WaveSettings;
+  waveTracks: WaveTrackItem[];
+  loading: boolean;
+  loadingMore: boolean;
+  isPlaying: boolean;
+  isWavePlaying: boolean;
+  isWaveMode: boolean;
+  likedSet: Set<number>;
+  repostedSet: Set<number>;
+  density?: 'comfortable' | 'compact';
+  /** Недавние прослушивания для блока «Продолжить слушать». */
+  history: ScPlayHistoryEntry[];
+  onChangeSettings: (next: WaveSettings) => void;
+  onStartOrToggleWave: () => void;
+  onRefreshWave: () => void;
+  onLoadMoreWave: () => void;
+  onPlayTrack: (track: ScTrack, list: ScTrack[]) => void;
+  onTogglePlayPause: () => void;
+  onToggleLike: (track: ScTrack) => void;
+  onToggleRepost: (track: ScTrack) => void;
+  onAddToPlaylist: (track: ScTrack) => void;
+  onAddToQueue: (track: ScTrack) => void;
+  onDislikeWaveTrack: (track: ScTrack) => void;
+  onOpenArtist: (userId: number) => void;
+  onOpenLyrics?: (track: ScTrack) => void;
+  /** Id текущего играющего трека (подсветка активной строки). */
+  currentTrackId?: number;
+}
+
+const relTime = (ts: number): string => {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return 'только что';
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} мин назад`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} ч назад`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d} дн назад`;
+  return new Date(ts).toLocaleDateString('ru-RU');
+};
+
+/** «Свежесть» прослушивания: 1 — играли сегодня, затухает до 0.08 за 21 день. */
+const freshness = (ts: number): number => {
+  const days = (Date.now() - ts) / 86_400_000;
+  return Math.max(0.08, Math.min(1, 1 - days / 21));
+};
+
+export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
+  accentColor,
+  waveSettings,
+  waveTracks,
+  loading,
+  loadingMore,
+  isPlaying,
+  isWavePlaying,
+  likedSet,
+  repostedSet,
+  density = 'comfortable',
+  history,
+  onChangeSettings,
+  onStartOrToggleWave,
+  onRefreshWave,
+  onLoadMoreWave,
+  onPlayTrack,
+  onTogglePlayPause,
+  onToggleLike,
+  onToggleRepost,
+  onAddToPlaylist,
+  onAddToQueue,
+  onDislikeWaveTrack,
+  onOpenArtist,
+  onOpenLyrics,
+  currentTrackId,
+}) => {
+  const [tuningOpen, setTuningOpen] = useState(false);
+  const [showTracks, setShowTracks] = useState(true);
+
+  const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
+  const rows = useMemo(() => waveTracks.map((item) => ({ track: item.track })), [waveTracks]);
+
+  const continueListening = useMemo(() => {
+    const seen = new Set<number>();
+    const picks: ScPlayHistoryEntry[] = [];
+    for (const entry of history) {
+      const id = entry?.track?.id;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      picks.push(entry);
+      if (picks.length >= 3) break;
+    }
+    return picks;
+  }, [history]);
+
+  const ctaGradient = `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 82%, #ffb03a), ${accentColor})`;
+  const playingWave = isWavePlaying;
+
+  return (
+    <div className="bg-black text-zinc-100 @container">
+      <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-7">
+        {/* ===== Hero: «Моя волна» ===== */}
+        <section
+          className="relative overflow-hidden rounded-[28px] border border-white/[0.06] px-8 py-10 xl:px-12 xl:py-12"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, #17100c 0%, #100d0f 55%, #0c0b0d 100%)',
+          }}
+        >
+          {/* Декоративные «плитки» альбомов, как на макете */}
+          <div aria-hidden="true" className="hidden md:block absolute right-8 xl:right-14 top-1/2 -translate-y-1/2 select-none">
+            <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+              <div
+                className="absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg] shadow-2xl shadow-purple-900/40"
+                style={{ background: 'linear-gradient(150deg,#8a63ff 0%,#5b3df0 70%,#3c2a8a 100%)' }}
+              />
+              <div
+                className="absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg] shadow-2xl shadow-rose-900/40"
+                style={{ background: 'linear-gradient(160deg,#ff5f7a 0%,#d63a63 60%,#7a1f3c 100%)' }}
+              />
+              <div
+                className="absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg] shadow-2xl shadow-orange-950/50 flex items-center justify-center"
+                style={{ background: 'linear-gradient(155deg,#ffb03a 0%,#ff6a00 55%,#c2410c 100%)' }}
+              >
+                <span className="text-4xl xl:text-6xl font-black text-[#2a0e00] tracking-tight">SS</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 max-w-2xl">
+            <p
+              className="text-[11px] font-bold tracking-[0.22em] uppercase"
+              style={{ color: accentColor }}
+            >
+              Ваша музыка · Ваше настроение
+            </p>
+            <h1 className="mt-4 text-6xl xl:text-7xl font-black leading-[1.02] tracking-tight text-white">
+              Моя волна<span style={{ color: accentColor }}>.</span>
+            </h1>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onStartOrToggleWave}
+                className="h-12 pl-5 pr-7 rounded-full inline-flex items-center gap-2.5 text-[15px] font-extrabold text-[#1a0d00] shadow-lg transition hover:brightness-110 cursor-pointer"
+                style={{ background: ctaGradient, boxShadow: `0 10px 32px -8px ${accentColor}66` }}
+              >
+                {playingWave ? <Pause className="w-5 h-5 fill-[#1a0d00]" /> : <Play className="w-5 h-5 fill-[#1a0d00] ml-0.5" />}
+                {playingWave ? 'Пауза' : 'Слушать волну'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTuningOpen(true)}
+                className="h-12 px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+                Настроить
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Продолжить слушать ===== */}
+        {continueListening.length > 0 && (
+          <section>
+            <h2 className="text-[15px] font-extrabold text-zinc-100 tracking-tight mb-3">Продолжить слушать</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {continueListening.map((entry) => {
+                const track = entry.track;
+                const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+                const pct = Math.round(freshness(entry.played_at) * 100);
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => onPlayTrack(track, flatTracks.length ? flatTracks : [track])}
+                    title={`Слушали ${relTime(entry.played_at)}`}
+                    className="group text-left flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-4 transition cursor-pointer"
+                  >
+                    {art ? (
+                      <img src={art} alt="" className="w-16 h-16 rounded-xl object-cover shrink-0" />
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold text-zinc-500 bg-gradient-to-br from-violet-700/60 to-indigo-950/80">
+                        {(track.title || '?').slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
+                        {track.title}
+                      </span>
+                      <span className="block mt-0.5 text-[12px] text-zinc-500 truncate">
+                        {track.user?.username || 'Unknown Artist'}
+                      </span>
+                      <span className="block mt-2 h-[3px] rounded-full bg-[#1d1d24] overflow-hidden">
+                        <span
+                          className="block h-full rounded-full"
+                          style={{ width: `${pct}%`, background: accentColor }}
+                        />
+                      </span>
+                    </span>
+                    <span className="text-[11px] text-zinc-500 tabular-nums shrink-0 self-start">
+                      {formatDuration(track.duration)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ===== Треки вашей волны ===== */}
+        <section>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="text-[17px] font-extrabold tracking-tight text-zinc-100">Треки вашей волны</h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onRefreshWave}
+                disabled={loading}
+                className="h-8 px-3.5 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-300 border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                Обновить
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTracks((v) => !v)}
+                aria-label={showTracks ? 'Скрыть список' : 'Показать список'}
+                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-zinc-400 border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer"
+              >
+                {showTracks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {showTracks && (
+            <>
+              {rows.length > 0 ? (
+                <TrackList
+                  rows={rows}
+                  isPlaying={isPlaying}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  density={density}
+                  accentColor={accentColor}
+                  currentTrackId={currentTrackId}
+                  onPlayTrack={onPlayTrack}
+                  onTogglePlayPause={onTogglePlayPause}
+                  onToggleLike={onToggleLike}
+                  onToggleRepost={onToggleRepost}
+                  onAddToPlaylist={onAddToPlaylist}
+                  onAddToQueue={onAddToQueue}
+                  onDislike={onDislikeWaveTrack}
+                  onOpenArtist={onOpenArtist}
+                  onOpenLyrics={onOpenLyrics}
+                  emptyTitle="Собираем вашу волну…"
+                  emptySubtitle="Нажмите «Обновить» или измените настройки волны"
+                />
+              ) : loading ? (
+                <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] p-6 space-y-3">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="flex items-center gap-3 animate-pulse">
+                      <div className="w-11 h-11 rounded-lg bg-white/[0.05]" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-3 rounded bg-white/[0.06] w-2/5" />
+                        <div className="h-2.5 rounded bg-white/[0.04] w-1/4" />
+                      </div>
+                      <Loader2 className="w-4 h-4 animate-spin text-zinc-600" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] px-6 py-12 text-center">
+                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков, и волна подстроится под вас'}</p>
+                  <p className="mt-1 text-xs text-zinc-500">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
+                  <button
+                    type="button"
+                    onClick={onRefreshWave}
+                    className="mt-4 h-9 px-5 rounded-xl text-xs font-bold text-[#1a0d00] cursor-pointer hover:brightness-110"
+                    style={{ background: ctaGradient }}
+                  >
+                    Обновить волну
+                  </button>
+                </div>
+              )}
+              {rows.length > 0 && (
+                <div className="flex justify-center pt-4">
+                  <button
+                    type="button"
+                    onClick={onLoadMoreWave}
+                    disabled={loadingMore}
+                    className="h-10 px-6 rounded-xl border text-xs font-semibold text-zinc-200 bg-white/[0.05] hover:bg-white/[0.09] transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+                    style={{ borderColor: `color-mix(in srgb, ${accentColor} 35%, transparent)` }}
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
+                    {loadingMore ? 'Загрузка следующих треков…' : 'Загрузить ещё под вайб'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+
+      {/* ===== Модалка «Настроить» (те же параметры волны, что и раньше) ===== */}
+      {tuningOpen && (
+        <div
+          className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setTuningOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#101014] p-6 space-y-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-white">Настроить волну</h3>
+              <button
+                type="button"
+                onClick={() => setTuningOpen(false)}
+                aria-label="Закрыть"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {(
+              [
+                { title: 'Настроение', options: WAVE_MOODS, value: waveSettings.mood, apply: (id: string) => onChangeSettings({ ...waveSettings, mood: id as WaveSettings['mood'] }) },
+                { title: 'Жанр', options: WAVE_GENRES, value: waveSettings.genre, apply: (id: string) => onChangeSettings({ ...waveSettings, genre: id as WaveSettings['genre'] }) },
+                { title: 'Активность', options: WAVE_ACTIVITIES, value: waveSettings.activity, apply: (id: string) => onChangeSettings({ ...waveSettings, activity: id as WaveSettings['activity'] }) },
+              ] as const
+            ).map((group) => (
+              <div key={group.title}>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">{group.title}</p>
+                <div className="flex flex-wrap gap-2">
+                  {group.options.map((opt) => {
+                    const active = group.value === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => group.apply(opt.id)}
+                        className="h-8 px-3.5 rounded-full text-[12px] font-medium border transition cursor-pointer"
+                        style={
+                          active
+                            ? {
+                                backgroundColor: `color-mix(in srgb, ${accentColor} 22%, transparent)`,
+                                borderColor: accentColor,
+                                color: '#fff',
+                              }
+                            : { borderColor: 'rgba(255,255,255,0.09)', color: '#c4c4cc', background: 'rgba(255,255,255,0.03)' }
+                        }
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Характер</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {WAVE_CHARACTERS.map((opt) => {
+                  const active = waveSettings.character === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onChangeSettings({ ...waveSettings, character: opt.id })}
+                      className="rounded-2xl border p-3 text-left transition cursor-pointer"
+                      style={
+                        active
+                          ? { borderColor: accentColor, background: `color-mix(in srgb, ${accentColor} 14%, transparent)` }
+                          : { borderColor: 'rgba(255,255,255,0.09)', background: 'rgba(255,255,255,0.03)' }
+                      }
+                    >
+                      <span className="block text-[12px] font-bold text-zinc-100">{opt.label}</span>
+                      <span className="block mt-1 text-[10px] leading-snug text-zinc-500">{opt.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p className="text-[11px] text-zinc-600">Новая настройка применится к следующей выдаче волны (кнопка «Обновить»).</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

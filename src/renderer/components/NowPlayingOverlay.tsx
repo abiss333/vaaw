@@ -151,7 +151,7 @@ export const NowPlayingOverlay: React.FC<NowPlayingOverlayProps> = memo(({
             type="button"
             onClick={onClose}
             aria-label="Свернуть большой плеер"
-            className="h-8 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
+            className="h-8 px-3 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
           >
             <ChevronDown className="w-4 h-4" />
             Свернуть

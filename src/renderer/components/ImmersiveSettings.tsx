@@ -1,0 +1,595 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  AudioWaveform,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Heart,
+  LayoutGrid,
+  ListMusic,
+  Minus,
+  Music,
+  RefreshCw,
+  Shield,
+  SlidersHorizontal,
+  User,
+  Volume2,
+  Palette,
+  Sparkles,
+  Info,
+} from 'lucide-react';
+import type {
+  AppSettings,
+  ConnectionStatus,
+  NetworkDiagnostics,
+  ScAuthState,
+  ImportProxyUrlResult,
+} from '../../shared/types';
+import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from '../../shared/update';
+import { getBridge } from '../services/bridge';
+import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { version as appVersion } from '../../../package.json';
+
+export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'updates' | 'about';
+export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
+
+export interface ImmersiveSettingsProps {
+  settings: AppSettings;
+  connectionStatus: ConnectionStatus | null;
+  authState: ScAuthState;
+  design?: 'minimal' | 'modern' | 'classic' | 'immersive';
+  onDesignChange?: (design: 'minimal' | 'modern' | 'classic' | 'immersive') => void;
+  onSaveAndApply: (next: AppSettings) => Promise<void>;
+  onRunDiagnostics: () => Promise<NetworkDiagnostics>;
+  onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
+  onOpenAuthModal: () => void;
+  onOpenMyProfile: () => void;
+  onOpenCustomization: () => void;
+  onNavigate: (target: ImmersiveNavTarget) => void;
+  updateInstall?: UpdateInstallState | null;
+  onInstallUpdate?: () => void;
+  /** Текст песни рядом с большим плеером (управляется снаружи, когда передано). */
+  lyricsPanelEnabled?: boolean;
+  onToggleLyricsPanel?: (v: boolean) => void;
+  /** «Пройти настройку заново» — мастер первого запуска. */
+  onRerunOnboarding?: () => void;
+  /** «Сообщить о проблеме» — копирует санитизированный лог в буфер. */
+  onReportProblem?: () => void;
+}
+
+const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
+  { id: 'account', label: 'Аккаунт' },
+  { id: 'playback', label: 'Воспроизведение' },
+  { id: 'appearance', label: 'Внешний вид' },
+  { id: 'network', label: 'Сеть и прокси' },
+  { id: 'updates', label: 'Обновления' },
+  { id: 'about', label: 'О приложении' },
+];
+
+const RAIL: Array<{ id: ImmersiveNavTarget; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'wave', label: 'Моя волна', Icon: AudioWaveform },
+  { id: 'feed', label: 'Лента', Icon: Compass },
+  { id: 'likes', label: 'Мои лайки', Icon: Heart },
+  { id: 'history', label: 'История', Icon: Clock },
+  { id: 'settings', label: 'Настройки', Icon: SlidersHorizontal },
+];
+
+const readLocal = (key: string, fallback: string): string => {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writeLocal = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* no-op */
+  }
+};
+
+// NOTE: «Качество звука» и «Выравнивание громкости» ниже — декоративные переключатели
+// (по макету), реального влияния на поток нет; состояние хранится только локально.
+const Toggle: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: string; accent: string }> = ({ on, onChange, label, accent }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={on}
+    aria-label={label}
+    onClick={() => onChange(!on)}
+    className="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0"
+    style={{ background: on ? accent : '#26262c' }}
+  >
+    <span
+      className="absolute top-[2px] w-5 h-5 rounded-full bg-white shadow transition-all duration-200"
+      style={{ left: on ? 22 : 2 }}
+    />
+  </button>
+);
+
+const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
+  title,
+  Icon,
+  accent,
+  aside,
+  children,
+}) => (
+  <section className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] overflow-hidden">
+    <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <span
+          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          style={{ background: `color-mix(in srgb, ${accent} 16%, transparent)`, color: accent }}
+        >
+          <Icon className="w-4 h-4" />
+        </span>
+        <h2 className="text-[15px] font-bold text-zinc-100 truncate">{title}</h2>
+      </div>
+      {aside ? <div className="shrink-0">{aside}</div> : null}
+    </div>
+    <div className="divide-y divide-white/[0.05]">{children}</div>
+  </section>
+);
+
+const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode }> = ({ title, sub, children }) => (
+  <div className="flex items-center justify-between gap-6 px-5 py-4">
+    <div className="min-w-0">
+      <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{title}</p>
+      {sub ? <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{sub}</p> : null}
+    </div>
+    <div className="shrink-0 flex items-center gap-2">{children}</div>
+  </div>
+);
+
+export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
+  settings,
+  connectionStatus,
+  authState,
+  design,
+  onDesignChange,
+  onSaveAndApply,
+  onRunDiagnostics,
+  onImportFromUrl,
+  onOpenAuthModal,
+  onOpenMyProfile,
+  onOpenCustomization,
+  onNavigate,
+  updateInstall,
+  onInstallUpdate,
+  lyricsPanelEnabled,
+  onToggleLyricsPanel,
+  onRerunOnboarding,
+  onReportProblem,
+}) => {
+  const [section, setSection] = useState<ImmersiveSettingsSection>('playback');
+  const [draft, setDraft] = useState<AppSettings>(settings);
+  const [quality, setQuality] = useState<string>(() => readLocal('driftune-quality', 'auto'));
+  const [loudness, setLoudness] = useState<boolean>(() => readLocal('driftune-loudness', '1') !== '0');
+  const [lyricsPanelLocal, setLyricsPanelLocal] = useState<boolean>(() => readLocal('driftune-show-lyrics-panel', '1') !== '0');
+  const lyricsPanel = lyricsPanelEnabled ?? lyricsPanelLocal;
+  const setLyricsPanel = (v: boolean) => {
+    if (onToggleLyricsPanel) onToggleLyricsPanel(v);
+    else {
+      setLyricsPanelLocal(v);
+      writeLocal('driftune-show-lyrics-panel', v ? '1' : '0');
+    }
+  };
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+  useEffect(() => setDraft(settings), [settings]);
+
+  useEffect(() => {
+    let mounted = true;
+    getBridge()
+      .getUpdateStatus()
+      .then((status) => mounted && setUpdateStatus(status))
+      .catch(() => undefined);
+    const unsubscribe = getBridge().onUpdateAvailable((status) => setUpdateStatus(status));
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const apply = (next: AppSettings) => {
+    setDraft(next);
+    void onSaveAndApply(next);
+  };
+
+  const accent = settings.ui?.accentColor || '#ff5500';
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  const crossfade = Math.max(0, Math.min(12, Math.round(draft.crossfadeSec ?? 0)));
+
+  const handleCheckUpdates = async () => {
+    setCheckingUpdate(true);
+    try {
+      setUpdateStatus(await getBridge().checkForUpdates());
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const isSignedIn = authState.isAuthenticated || authState.isDemoMode;
+
+  const railButton = (id: ImmersiveNavTarget, label: string, Icon: React.ComponentType<{ className?: string }>) => {
+    const active = id === 'settings';
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onNavigate(id)}
+        title={label}
+        aria-label={label}
+        aria-current={active ? 'page' : undefined}
+        className="w-10 h-10 rounded-xl flex items-center justify-center transition cursor-pointer"
+        style={
+          active
+            ? { background: `color-mix(in srgb, ${accent} 20%, transparent)`, color: accent }
+            : { color: '#71717a' }
+        }
+      >
+        <Icon className="w-5 h-5" />
+      </button>
+    );
+  };
+
+  return (
+    <div className="h-full flex bg-black text-zinc-100 overflow-hidden">
+      {/* ===== Утилитарная рейка (иконки) ===== */}
+      <nav aria-label="Разделы приложения" className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 border-r border-white/[0.05]">
+        {RAIL.map(({ id, label, Icon }) => railButton(id, label, Icon))}
+      </nav>
+
+      {/* ===== Список разделов настроек ===== */}
+      <nav aria-label="Разделы настроек" className="w-56 shrink-0 hidden md:block border-r border-white/[0.05] p-4 space-y-1 overflow-y-auto">
+        {SECTIONS.map(({ id, label }) => {
+          const active = section === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSection(id)}
+              aria-current={active ? 'true' : undefined}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-[13px] font-semibold transition cursor-pointer"
+              style={
+                active
+                  ? { background: `color-mix(in srgb, ${accent} 15%, transparent)`, color: `color-mix(in srgb, ${accent} 68%, white)` }
+                  : { color: '#8e8e96' }
+              }
+            >
+              {label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ===== Контент ===== */}
+      <div className="flex-1 min-w-0 overflow-y-auto">
+        <div className="max-w-3xl px-6 xl:px-10 py-6 space-y-6">
+          {/* Шапка + пилюля сохранения */}
+          <div className="flex items-end justify-between gap-4">
+            <h1 className="text-[34px] leading-none font-black tracking-tight text-white">Настройки</h1>
+            <span
+              className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
+              style={
+                dirty
+                  ? { color: '#fbbf24', borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.08)' }
+                  : { color: '#34d399', borderColor: 'rgba(52,211,153,0.35)', background: 'rgba(52,211,153,0.08)' }
+              }
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+            </span>
+          </div>
+
+          {/* Разделы (мобильная навигация чипами) */}
+          <div className="md:hidden flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            {SECTIONS.map(({ id, label }) => {
+              const active = section === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSection(id)}
+                  className="whitespace-nowrap h-8 px-3.5 rounded-full text-[12px] font-semibold border cursor-pointer"
+                  style={active
+                    ? { borderColor: accent, color: '#fff', background: `color-mix(in srgb, ${accent} 18%, transparent)` }
+                    : { borderColor: 'rgba(255,255,255,0.09)', color: '#a1a1aa' }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ===== Аккаунт ===== */}
+          {section === 'account' && (
+            <Card title="Аккаунт" Icon={User} accent={accent}>
+              <Row
+                title={isSignedIn ? authState.user?.username || 'Вы вошли в SoundCloud' : 'Вы не вошли в SoundCloud'}
+                sub={authState.isDemoMode ? 'Демо-режим — показаны примеры треков' : isSignedIn ? 'SoundCloud · двусторонняя синхронизация' : 'Подключите аккаунт, чтобы открылась вся библиотека'}
+              >
+                {authState.user?.avatar_url ? (
+                  <img src={authState.user.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover border border-white/10" />
+                ) : (
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white" style={{ background: `color-mix(in srgb, ${accent} 45%, #1c1917)` }}>
+                    {(authState.user?.username || 'D')[0]?.toUpperCase()}
+                  </span>
+                )}
+              </Row>
+              <Row title="Профиль" sub="Любимые треки, подписчики и редактирование профиля">
+                <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer">
+                  Открыть профиль
+                </button>
+                <button type="button" onClick={onOpenAuthModal} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-[#1a0d00] transition cursor-pointer hover:brightness-110" style={{ background: accent }}>
+                  {isSignedIn ? 'Сменить аккаунт' : 'Войти'}
+                </button>
+              </Row>
+              <Row
+                title="Поддерживать сессию SoundCloud"
+                sub="Эксперимент, по умолчанию выключен. Открывает скрытую страницу soundcloud.com при ошибке 401 и раз в 6 часов, чтобы подхватить обновлённый токен. Не гарантирует, что вход не слетит."
+              >
+                <Toggle
+                  on={draft.keepSessionAlive === true}
+                  onChange={(v) => apply({ ...draft, keepSessionAlive: v })}
+                  label="Поддерживать сессию SoundCloud"
+                  accent={accent}
+                />
+              </Row>
+            </Card>
+          )}
+
+          {/* ===== Воспроизведение ===== */}
+          {section === 'playback' && (
+            <Card title="Воспроизведение" Icon={Volume2} accent={accent}>
+              <Row title="Качество звука" sub="«Авто» подбирает качество под скорость сети">
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                  {[
+                    { id: 'auto', label: 'Авто' },
+                    { id: 'high', label: 'Высокое' },
+                    { id: 'saver', label: 'Экономия трафика' },
+                  ].map((opt) => {
+                    const active = quality === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => { setQuality(opt.id); writeLocal('driftune-quality', opt.id); }}
+                        aria-pressed={active}
+                        className="h-8 px-3.5 rounded-lg text-[12px] font-semibold transition cursor-pointer"
+                        style={active
+                          ? { background: accent, color: '#1a0d00' }
+                          : { color: '#a1a1aa' }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Row>
+              <Row
+                title="Плавный переход между треками"
+                sub="Следующий трек начинается до конца предыдущего"
+              >
+                <input
+                  type="range"
+                  min={0}
+                  max={12}
+                  step={1}
+                  value={crossfade}
+                  onChange={(e) => apply({ ...draft, crossfadeSec: Number(e.target.value) })}
+                  aria-label="Длительность кроссфейда в секундах"
+                  className="w-40 xl:w-48 cursor-pointer"
+                  style={{ accentColor: accent }}
+                />
+                <span className="text-[12px] text-zinc-300 tabular-nums w-10 text-right">
+                  {crossfade === 0 ? 'Выкл' : `${crossfade} с`}
+                </span>
+              </Row>
+              <Row title="Выравнивание громкости" sub="Тихие и громкие треки звучат ровнее">
+                <Toggle
+                  on={loudness}
+                  onChange={(v) => { setLoudness(v); writeLocal('driftune-loudness', v ? '1' : '0'); }}
+                  label="Выравнивание громкости"
+                  accent={accent}
+                />
+              </Row>
+              <Row title="Тексты песен в большом плеере" sub="Показывать справа от обложки, когда текст найден">
+                <Toggle
+                  on={lyricsPanel}
+                  onChange={setLyricsPanel}
+                  label="Тексты песен в большом плеере"
+                  accent={accent}
+                />
+              </Row>
+              <Row title="Показывать трек в Discord" sub="Друзья видят, что вы слушаете">
+                <Toggle
+                  on={draft.discordActivityEnabled !== false}
+                  onChange={(v) => apply({ ...draft, discordActivityEnabled: v })}
+                  label="Показывать трек в Discord"
+                  accent={accent}
+                />
+              </Row>
+            </Card>
+          )}
+
+          {/* ===== Внешний вид ===== */}
+          {section === 'appearance' && (
+            <Card title="Внешний вид" Icon={Palette} accent={accent}>
+              <div className="px-5 py-4">
+                <p className="text-[13px] font-semibold text-zinc-100">Оформление</p>
+                <p className="mt-0.5 text-[11px] text-zinc-500">Иммерсив — чистый чёрный, крупная типографика и текст песни рядом с плеером</p>
+                <div className="design-options mt-3" role="radiogroup" aria-label="Оформление">
+                  {([
+                    { id: 'minimal', name: 'Минимализм', description: 'Плоские строки, тихая навигация и точка входа — «Моя волна»', Icon: Minus },
+                    { id: 'modern', name: 'Студия', description: 'Афиши, подсветка и расширенные панели «Моей волны» и очереди', Icon: LayoutGrid },
+                    { id: 'classic', name: 'Классика', description: 'Старый добрый интерфейс Driftune', Icon: ListMusic },
+                    { id: 'immersive', name: 'Иммерсив', description: 'Чистый чёрный, крупные карточки, текст песни рядом с плеером', Icon: Sparkles },
+                  ] as const).map(({ id, name, description, Icon }) => {
+                    const selected = design === id;
+                    return (
+                      <button key={id} type="button" role="radio" aria-checked={selected} className={`design-option ${selected ? 'is-active' : ''}`} onClick={() => onDesignChange?.(id)}>
+                        <span className="design-option-head"><Icon className="w-4 h-4" /><span className="design-option-name">{name}</span>{selected && <CheckCircle2 className="design-option-check w-4 h-4" />}</span>
+                        <span className="design-option-desc">{description}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <Row title="Цвет и панели" sub="Акцентный цвет, скругления, прозрачности и типографика">
+                <button type="button" onClick={onOpenCustomization} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer">
+                  Открыть кастомизацию
+                </button>
+              </Row>
+            </Card>
+          )}
+
+          {/* ===== Сеть и прокси ===== */}
+          {section === 'network' && (
+            <Card title="Сеть и прокси" Icon={Shield} accent={accent}>
+              <div className="p-4">
+                <NetworkSettingsPanel
+                  draft={draft}
+                  setDraft={setDraft}
+                  connectionStatus={connectionStatus}
+                  onSaveAndApply={onSaveAndApply}
+                  onRunDiagnostics={onRunDiagnostics}
+                  onImportFromUrl={onImportFromUrl}
+                />
+              </div>
+            </Card>
+          )}
+
+          {/* ===== Обновления ===== */}
+          {section === 'updates' && (
+            <Card
+              title="Обновления"
+              Icon={RefreshCw}
+              accent={accent}
+              aside={
+                <span className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold text-zinc-400">Искать автоматически</span>
+                  <Toggle
+                    on={draft.autoUpdateCheck !== false}
+                    onChange={(v) => apply({ ...draft, autoUpdateCheck: v })}
+                    label="Искать и скачивать обновления автоматически"
+                    accent={accent}
+                  />
+                </span>
+              }
+            >
+              <Row
+                title={
+                  updateInstall?.phase === 'ready'
+                    ? `Версия ${updateInstall.version} скачана`
+                    : updateInstall?.phase === 'downloading'
+                      ? `Скачиваю версию ${updateInstall.version}… ${updateInstall.percent}%`
+                      : checkingUpdate
+                        ? 'Проверяю обновления…'
+                        : updateStatus?.error
+                          ? humanizeUpdateError(updateStatus.error)
+                          : updateStatus?.updateAvailable
+                            ? `Вышла новая версия ${updateStatus.latestVersion}`
+                            : updateStatus?.checkedAt
+                              ? 'У вас последняя версия'
+                              : 'Ещё не проверялась'
+                }
+                sub={
+                  updateInstall?.phase === 'ready'
+                    ? 'Она установится, когда вы закроете приложение, или сразу — по кнопке'
+                    : updateInstall?.phase === 'downloading'
+                      ? 'Музыку это не прервёт'
+                      : 'Проверка выполняется при запуске, если включена'
+                }
+              >
+                {updateInstall?.phase === 'ready' ? (
+                  <button type="button" onClick={() => onInstallUpdate?.()} className="h-9 px-4 rounded-xl text-[12px] font-bold text-[#1a0d00] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2" style={{ background: accent }}>
+                    <RefreshCw className="w-4 h-4" />
+                    Перезапустить и обновить
+                  </button>
+                ) : (
+                  <>
+                  {!updateInstall && updateStatus?.updateAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => void getBridge().openUpdatePage()}
+                      title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
+                      className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                    >
+                      Скачать вручную
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleCheckUpdates()}
+                    disabled={checkingUpdate}
+                    className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer disabled:opacity-50"
+                  >
+                    {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
+                  </button>
+                  </>
+                )}
+              </Row>
+              {updateInstall?.phase === 'downloading' && (
+                <div className="px-5 py-4">
+                  <div className="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateInstall.percent}>
+                    <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${updateInstall.percent}%`, background: accent }} />
+                  </div>
+                </div>
+              )}
+              <div className="px-5 py-3.5 text-[12px] text-zinc-500">
+                Сейчас установлена {appVersion}
+                {updateInstall?.phase === 'ready' ? ' · обновление установится, когда вы закроете приложение' : ''}
+                {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
+              </div>
+            </Card>
+          )}
+
+          {/* ===== О приложении ===== */}
+          {section === 'about' && (
+            <Card title="О приложении" Icon={Info} accent={accent}>
+              <Row title="Версия" sub="Driftune для Windows">
+                <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
+              </Row>
+              <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
+                <Music className="w-5 h-5 text-zinc-600" />
+              </Row>
+              <Row title="Автор" sub="Leather Robot">
+                <span />
+              </Row>
+              {onReportProblem && (
+                <Row title="Сообщить о проблеме" sub="Копирует санитизированный лог в буфер: токены, cookie и ссылки скрыты">
+                  <button
+                    type="button"
+                    onClick={onReportProblem}
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                  >
+                    Копировать отчёт
+                  </button>
+                </Row>
+              )}
+              {onRerunOnboarding && (
+                <Row title="Первоначальная настройка" sub="Вход, прокси и интересы для «Моей волны» — можно пройти заново">
+                  <button
+                    type="button"
+                    onClick={onRerunOnboarding}
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                  >
+                    Пройти настройку заново
+                  </button>
+                </Row>
+              )}
+              <div className="px-5 py-4 text-[11px] leading-relaxed text-zinc-500 space-y-1.5" aria-label="Правовая информация">
+                <p className="text-zinc-300 font-medium text-[12px]">Правовая информация</p>
+                <p>Driftune — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>
+                <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

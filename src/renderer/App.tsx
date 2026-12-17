@@ -1,4 +1,6 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
+import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
+import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
@@ -16,6 +18,7 @@ import {
   Shuffle,
   Sparkles,
   UserPlus,
+  X,
 } from 'lucide-react';
 import {
   createDefaultUiCustomization,
@@ -35,6 +38,13 @@ import {
   type WaveTrackItem,
 } from '../shared/wave';
 import { matchesBilingualQuery } from '../shared/translit';
+import {
+  readLongTrackMemory,
+  restoreLongTrackPosition,
+  writeLongTrackMemory,
+} from '../shared/longTrackMemory';
+import type { SleepTimerSetting } from '../shared/sleepTimer';
+import { version as appVersion } from '../../package.json';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -50,6 +60,7 @@ import type {
   ScPlaylist,
   ScRecommendationsBundle,
   ScStreamItem,
+  ImportProxyUrlResult,
   ScTrack,
   ScUser,
   ScUserProfileData,
@@ -59,6 +70,7 @@ import type {
 } from '../shared/types';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
 import { AuthModal } from './components/AuthModal';
+import { OnboardingWizard } from './components/OnboardingWizard';
 import { CustomizationModal } from './components/CustomizationModal';
 import { EqualizerModal } from './components/EqualizerModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
@@ -66,6 +78,9 @@ import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
 import { MiniPlayerView } from './components/MiniPlayerView';
 import { MyWaveView } from './components/MyWaveView';
+import { ImmersiveWave } from './components/ImmersiveWave';
+import { ImmersiveNowPlaying } from './components/ImmersiveNowPlaying';
+import { ImmersiveSettings } from './components/ImmersiveSettings';
 import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
 import { NowPlayingOverlay } from './components/NowPlayingOverlay';
@@ -99,11 +114,11 @@ import {
   type NavHistoryState,
 } from './utils/playbackHistory';
 
-const VOLUME_BACKUP_KEY = 'wavecloud_volume_v1';
-const SEEN_NOTIFS_KEY = 'wavecloud_seen_notifs_v1';
-const WAVE_SETTINGS_KEY = 'wavecloud_wave_settings_v1';
-const WAVE_DISLIKED_KEY = 'wavecloud_wave_disliked_v1';
-const WAVE_MEMORY_KEY = 'wavecloud_wave_memory_v1';
+const VOLUME_BACKUP_KEY = 'driftune_volume_v1';
+const SEEN_NOTIFS_KEY = 'driftune_seen_notifs_v1';
+const WAVE_SETTINGS_KEY = 'driftune_wave_settings_v1';
+const WAVE_DISLIKED_KEY = 'driftune_wave_disliked_v1';
+const WAVE_MEMORY_KEY = 'driftune_wave_memory_v1';
 /** Caps keep the persisted memory bounded; entries are refreshed on write (FIFO). */
 const WAVE_PLAYED_IDS_CAP = 600;
 const WAVE_PLAYED_FPS_CAP = 600;
@@ -298,17 +313,18 @@ interface PlaybackSnapshot {
 }
 
 export const App: React.FC = () => {
-  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic'>(() => {
+  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic' | 'immersive'>(() => {
     try {
-      const saved = localStorage.getItem('wavecloud-design-v2');
-      if (saved === 'minimal' || saved === 'modern' || saved === 'classic') return saved;
-      return localStorage.getItem('wavecloud-music-design') === 'classic' ? 'classic' : 'minimal';
+      const saved = localStorage.getItem('driftune-design-v2');
+      if (saved === 'minimal' || saved === 'modern' || saved === 'classic' || saved === 'immersive') return saved;
+      return localStorage.getItem('driftune-music-design') === 'classic' ? 'classic' : 'minimal';
     } catch { return 'minimal'; }
   });
   const modernMusicUI = design !== 'classic';
+  const immersive = design === 'immersive';
   const toggleMusicUI = () => setDesign(current => current === 'classic' ? 'minimal' : 'classic');
   useEffect(() => {
-    try { localStorage.setItem('wavecloud-design-v2', design); } catch { /* storage may be unavailable */ }
+    try { localStorage.setItem('driftune-design-v2', design); } catch { /* storage may be unavailable */ }
   }, [design]);
   const realBridge = useMemo(() => getBridge(), []);
   const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
@@ -333,11 +349,15 @@ export const App: React.FC = () => {
   }, [realBridge, demoFallbackBridge, authState.isDemoMode, authState.isAuthenticated]);
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [sessionBannerHidden, setSessionBannerHidden] = useState(false);
+  // Слёт сессии (HTTP 401): одно окно на эпизод, трек не прерывается,
+  // вкладка и очередь сохраняются до повторного входа.
+  const sessionExpiryRef = useRef(new SessionExpiryController());
+  const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
+  const immersiveFullBleed = immersive && activeNav.type === 'settings';
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
     createNavHistory<NavSection>({ type: 'wave' })
   );
@@ -422,6 +442,14 @@ export const App: React.FC = () => {
   // Modals & Overlays
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [whatsNewNotes, setWhatsNewNotes] = useState<string | null>(null);
+  const [whatsNewReleaseUrl, setWhatsNewReleaseUrl] = useState<string | null>(null);
+  const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>(null);
+  const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
+  const [sleepNow, setSleepNow] = useState(() => Date.now());
+  const sleepSettingRef = useRef<SleepTimerSetting>(null);
   const [equalizerOpen, setEqualizerOpen] = useState(false);
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
@@ -432,6 +460,8 @@ export const App: React.FC = () => {
   const [showQueue, setShowQueue] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
+  const [updateReady, setUpdateReady] = useState<{ version: string; dismissed: boolean } | null>(null);
+  const [updateDownload, setUpdateDownload] = useState<{ version: string; percent: number } | null>(null);
 
   // Audio Player State
   const [queue, setQueue] = useState<ScTrack[]>([]);
@@ -452,6 +482,13 @@ export const App: React.FC = () => {
     buildFallbackPalette('#ff5500')
   );
   const [lyricsModalOpen, setLyricsModalOpen] = useState(false);
+  const [lyricsPanelEnabled, setLyricsPanelEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('driftune-show-lyrics-panel') !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [lyricsTrack, setLyricsTrack] = useState<ScTrack | null>(null);
   const [lyricsData, setLyricsData] = useState<TrackLyricsResult | null>(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
@@ -506,6 +543,10 @@ export const App: React.FC = () => {
   const currentTrackRef = useRef(currentTrack);
   const currentMsRef = useRef(currentMs);
   const durationMsRef = useRef(durationMs);
+  const crossfadeSecRef = useRef(0);
+  const crossfadeStateRef = useRef<{ trackId: number | null }>({ trackId: null });
+  /** true, пока во время кроссфейда резолвится/грузится следующий стрим (страховка от двойного срабатывания). */
+  const crossfadeInFlightRef = useRef(false);
   const isPlayingRef = useRef(isPlaying);
   const shuffleRef = useRef(shuffle);
   const repeatRef = useRef(repeat);
@@ -547,6 +588,8 @@ export const App: React.FC = () => {
     root.style.setProperty('--wc-accent-glow', hexToRgba(accent, 0.45));
     root.style.setProperty('--wc-row-border', rowBorder);
     root.style.setProperty('--wc-row-border-hover', rowHover);
+    root.style.setProperty('--wc-row-bg', hexToRgba(accent, 0.16));
+    root.style.setProperty('--wc-row-bg-hover', hexToRgba(accent, 0.24));
     root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '24px' : '0px');
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
@@ -656,6 +699,41 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Background update check: the main process reports here ~5s after launch (packaged builds only)
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateAvailable((status) => {
+      showToast(
+        `Доступна новая версия Driftune ${status.latestVersion} — см. «Настройки → Обновление Driftune»`,
+        'info'
+      );
+    });
+    return unsubscribe;
+  }, [realBridge, showToast]);
+
+  // Новая версия найдена — скачивание идёт в фоне; прогресс виден в «Настройки → Обновление».
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateDownloading((version) => {
+      if (!version) return;
+      setUpdateDownload({ version, percent: 0 });
+      showToast(`Скачиваю обновление Driftune ${version} в фоне — музыка не прервётся`, 'info');
+    });
+    return unsubscribe;
+  }, [realBridge, showToast]);
+
+  useEffect(() => realBridge.onUpdateProgress(({ version, percent }) => {
+    setUpdateDownload((prev) => ({ version: version || prev?.version || '', percent }));
+  }), [realBridge]);
+
+  // Обновление скачано. Сами не перезапускаемся: ставим по кнопке или при закрытии приложения.
+  useEffect(() => {
+    const unsubscribe = realBridge.onUpdateDownloaded(({ version }) => {
+      if (!version) return;
+      setUpdateDownload(null);
+      setUpdateReady({ version, dismissed: false });
+    });
+    return unsubscribe;
+  }, [realBridge]);
+
   // Initialize settings, connection status & auth (refreshing remote if logged in)
   useEffect(() => {
     let mounted = true;
@@ -681,6 +759,9 @@ export const App: React.FC = () => {
             : readInitialVolume();
 
         setSettings({ ...s, ui: normalizedUi, volume: persistedVol });
+        if (s.onboardingCompleted !== true) setOnboardingOpen(true);
+        crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
+        audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
         setUiCustomization(normalizedUi);
         volumeRef.current = persistedVol;
         setVolume(persistedVol);
@@ -789,6 +870,8 @@ export const App: React.FC = () => {
   }, [handleNavStep]);
 
   const canLoadAccountData = authState.isAuthenticated || authState.isDemoMode;
+  const sessionExpired = isSessionExpired(authState);
+  const canRenderAccountView = isSessionContentAllowed(canLoadAccountData, sessionExpired);
 
   const unreadNotificationsCount = useMemo(
     () => notificationsItems.filter((item) => !seenNotificationIds.has(item.id)).length,
@@ -1058,6 +1141,26 @@ export const App: React.FC = () => {
       markAllNotificationsRead(notificationsItems);
     }
   }, [activeNav.type, notificationsItems, markAllNotificationsRead]);
+
+  // Окно «Нужно войти снова»: один раз за эпизод отклонения сессии
+  useEffect(() => {
+    const effect = sessionExpiryRef.current.update(authState);
+    if (effect === 'show') setSessionExpiredOpen(true);
+    else if (authState.isAuthenticated || authState.isDemoMode) setSessionExpiredOpen(false);
+  }, [authState]);
+
+  // Escape закрывает окно «Нужно войти снова» (как «Позже»)
+  useEffect(() => {
+    if (!sessionExpiredOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        sessionExpiryRef.current.dismiss();
+        setSessionExpiredOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sessionExpiredOpen]);
 
   // Silent 60s background refresh of notifications & unread messages
   useEffect(() => {
@@ -1504,7 +1607,7 @@ export const App: React.FC = () => {
     async (
       targetQueue: ScTrack[],
       index: number,
-      options: { historyMode?: 'push' | 'skip' } = { historyMode: 'push' }
+      options: { historyMode?: 'push' | 'skip'; crossfade?: boolean } = { historyMode: 'push' }
     ) => {
       const requestId = ++playRequestRef.current;
       nextPriorityRef.current = null;
@@ -1548,6 +1651,7 @@ export const App: React.FC = () => {
       queueRef.current = targetQueue;
       currentIndexRef.current = index;
       currentTrackRef.current = track;
+      crossfadeStateRef.current = { trackId: null };
       setQueue(targetQueue);
       setCurrentIndex(index);
       setIsLoadingStream(true);
@@ -1585,19 +1689,47 @@ export const App: React.FC = () => {
         } else if (stream.snipped) {
           setBypassBadge(stream.bypassNote || 'Отрывок 30 сек.');
         }
-        await audioRef.current.loadAndPlay(track, stream);
+        const engine = audioRef.current;
+        const fading = options.crossfade && engine ? await engine.crossfadeTo(track, stream) : false;
+        if (!fading) {
+          // Пауза/стоп, нажатый во время резолва кроссфейда, не должен сам запускать звук:
+          // загружаем трек и тут же ставим на паузу — UI остаётся консистентным.
+          const stillWanted = engine?.isPlaybackWanted() ?? true;
+          await engine?.loadAndPlay(track, stream);
+          if (!fading && requestId === playRequestRef.current) {
+            try {
+              const resumeMs = restoreLongTrackPosition(
+                readLongTrackMemory(localStorage),
+                track.id,
+                track.duration || 0
+              );
+              if (resumeMs !== null) {
+                audioRef.current?.seek(resumeMs);
+                setCurrentMs(resumeMs);
+                showToast(`Продолжаем с ${formatDuration(resumeMs)}`);
+              }
+            } catch {
+              // localStorage недоступен — играем с начала
+            }
+          }
+          if (options.crossfade && engine && !stillWanted) {
+            engine.pause();
+          }
+        }
       } catch (err) {
         if (requestId !== playRequestRef.current) return;
         showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
         setIsPlaying(false);
       } finally {
+        crossfadeInFlightRef.current = false;
         if (requestId === playRequestRef.current) setIsLoadingStream(false);
       }
     },
     [showToast]
   );
 
-  const handleNext = useCallback(() => {
+  const handleNext = useCallback((opts?: { crossfade?: boolean }) => {
+    const crossfade = opts?.crossfade === true;
     const q = queueRef.current;
     const idx = currentIndexRef.current;
     const rep = repeatRef.current;
@@ -1613,28 +1745,35 @@ export const App: React.FC = () => {
       const fwdValid = fwd.queue[fwd.index]?.id === fwd.track.id;
       void playIndex(fwdValid ? fwd.queue : [fwd.track], fwdValid ? fwd.index : 0, {
         historyMode: 'skip',
+        crossfade,
       });
       return;
     }
 
     const priority = nextPriorityRef.current;
     if (priority !== null && priority !== idx && q[priority]) {
-      void playIndex(q, priority, { historyMode: 'push' });
+      void playIndex(q, priority, { historyMode: 'push', crossfade });
       return;
     }
 
     if (shuf && q.length > 1) {
       const nextIdx = chooseShuffleNext(q.length, idx, shufflePlayedIndicesRef.current, rep === 'all');
-      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push' });
-      else { ++playRequestRef.current; audioRef.current?.pause(); setIsPlaying(false); setIsLoadingStream(false); }
+      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
+      else if (crossfade) {
+        // Ничего не осталось — пусть трек доиграет до конца естественно (onEnded разберётся).
+        crossfadeInFlightRef.current = false;
+      } else { ++playRequestRef.current; audioRef.current?.pause(); setIsPlaying(false); setIsLoadingStream(false); }
       return;
     }
 
     const nextIdx = idx + 1;
     if (nextIdx < q.length) {
-      void playIndex(q, nextIdx, { historyMode: 'push' });
+      void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
     } else if (rep === 'all') {
-      void playIndex(q, 0, { historyMode: 'push' });
+      void playIndex(q, 0, { historyMode: 'push', crossfade });
+    } else if (crossfade) {
+      // Конец очереди — не глушим трек за crossfadeSec секунд до конца.
+      crossfadeInFlightRef.current = false;
     } else {
       ++playRequestRef.current;
       audioRef.current?.pause();
@@ -1705,6 +1844,14 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  // Immersive player shows the lyrics panel inline; fetch silently when it opens.
+  useEffect(() => {
+    if (immersive && nowPlayingOpen && currentTrack) {
+      void fetchLyricsForTrack(currentTrack);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [immersive, nowPlayingOpen, currentTrack?.id, fetchLyricsForTrack]);
+
   const openLyricsForTrack = useCallback(
     (track: ScTrack) => {
       setLyricsModalOpen(true);
@@ -1739,6 +1886,14 @@ export const App: React.FC = () => {
   }, []);
 
   const handleTrackEnded = useCallback(() => {
+    if (sleepSettingRef.current === 'track') {
+      setSleepSetting(null);
+      audioRef.current?.pause();
+      setCurrentMs(0);
+      setIsPlaying(false);
+      showToast('Таймер сна: воспроизведение остановлено');
+      return;
+    }
     const q = queueRef.current;
     const idx = currentIndexRef.current;
     if (repeatRef.current === 'one' && idx >= 0 && q[idx]) {
@@ -1746,7 +1901,36 @@ export const App: React.FC = () => {
     } else {
       handleNext();
     }
-  }, [handleNext, playIndex]);
+  }, [handleNext, playIndex, showToast]);
+
+  // Кроссфейд: вызывается из onTimeUpdate; один раз на трек, когда до конца осталось
+  // не больше crossfadeSec секунд. Либо стартуем fade-повтор (repeat=one), либо обычный Next.
+  const crossfadeCheck = useCallback(
+    (curMs: number, durMs: number) => {
+      const xf = crossfadeSecRef.current;
+      if (xf <= 0) return;
+      const track = currentTrackRef.current;
+      if (!track) return;
+      // Демо-треки не кроссфадим: движок отклонит fade, лучше естественный переход.
+      if (track.demoSynth) return;
+      // Стрим следующего трека уже резолвится — не стреляем повторно.
+      if (crossfadeInFlightRef.current) return;
+      if (crossfadeStateRef.current.trackId === track.id) return;
+      if (!shouldTriggerCrossfade(curMs, durMs, xf)) return;
+      crossfadeStateRef.current = { trackId: track.id };
+      crossfadeInFlightRef.current = true;
+      const q = queueRef.current;
+      const idx = currentIndexRef.current;
+      if (repeatRef.current === 'one' && idx >= 0 && q[idx]) {
+        void playIndex(q, idx, { historyMode: 'skip', crossfade: true });
+        return;
+      }
+      handleNext({ crossfade: true });
+    },
+    [handleNext, playIndex]
+  );
+  const crossfadeCheckRef = useRef(crossfadeCheck);
+  crossfadeCheckRef.current = crossfadeCheck;
   const trackEndedRef = useRef(handleTrackEnded);
   trackEndedRef.current = handleTrackEnded;
 
@@ -1788,6 +1972,7 @@ export const App: React.FC = () => {
         setCurrentMs(cur);
         if (dur > 0) setDurationMs(dur);
         setBufferedRatio(buf);
+        crossfadeCheckRef.current(cur, dur);
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
       onEnded: () => trackEndedRef.current(),
@@ -1806,7 +1991,7 @@ export const App: React.FC = () => {
             .then(async (fallbackStream) => {
               if (currentTrackRef.current?.id !== active.id) return;
               setBypassBadge(
-                fallbackStream.bypassNote || 'Резервный канал воспроизведения WaveCloud'
+                fallbackStream.bypassNote || 'Резервный канал воспроизведения Driftune'
               );
               await audioRef.current?.loadAndPlay(active, fallbackStream);
             })
@@ -1836,6 +2021,7 @@ export const App: React.FC = () => {
 
     audioRef.current = engine;
     engine.setVolume(volumeRef.current);
+    engine.setCrossfadeSeconds(crossfadeSecRef.current);
     engine.setEqualizer(equalizer);
     const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
       dispatchMediaCommandRef.current(cmd);
@@ -2085,6 +2271,7 @@ export const App: React.FC = () => {
           likedArtistIds: Array.from(artistIdsSet),
           tasteGenres,
           tasteTags,
+          coldStartInterests: settings?.coldStartInterests,
           skippedArtistIds,
           dislikedArtistIds: blockedForGeneration.artistIds,
           dislikedTags: blockedForGeneration.tags,
@@ -2149,8 +2336,38 @@ export const App: React.FC = () => {
       waveTracks,
       showToast,
       playIndex,
+      settings,
     ]
   );
+
+  // «Что нового» один раз после обновления версии
+  useEffect(() => {
+    try {
+      const KEY = 'driftune-last-seen-version';
+      const last = localStorage.getItem(KEY);
+      if (last === null) {
+        localStorage.setItem(KEY, appVersion);
+        return;
+      }
+      if (last !== appVersion) {
+        localStorage.setItem(KEY, appVersion);
+        setWhatsNewOpen(true);
+        realBridge
+          .getUpdateStatus()
+          .then((status) => {
+            setWhatsNewNotes(status.releaseNotes ?? null);
+            setWhatsNewReleaseUrl(status.releaseUrl ?? null);
+          })
+          .catch(() => {
+            setWhatsNewNotes(null);
+            setWhatsNewReleaseUrl(null);
+          });
+      }
+    } catch {
+      // localStorage недоступен — модалка просто не покажется
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Load Wave initially when opening Wave tab
   useEffect(() => {
@@ -2617,9 +2834,109 @@ export const App: React.FC = () => {
   const handleSaveSettings = async (next: AppSettings) => {
     const saved = await realBridge.saveSettings(next);
     setSettings(saved);
+    crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
+    audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
     showToast('Настройки сохранены и применены');
+  };
+
+  // --- Таймер сна ---
+  sleepSettingRef.current = sleepSetting;
+  const applySleepSetting = (setting: SleepTimerSetting) => {
+    setSleepSetting(setting);
+    if (setting === null) {
+      setSleepDeadline(null);
+      showToast('Таймер сна выключен');
+      return;
+    }
+    if (setting === 'track') {
+      setSleepDeadline(null);
+      showToast('Таймер сна: остановим после окончания трека');
+      return;
+    }
+    setSleepDeadline(Date.now() + setting * 60_000);
+    setSleepNow(Date.now());
+    showToast(`Таймер сна: остановим через ${setting} мин`);
+  };
+
+  useEffect(() => {
+    if (sleepDeadline === null) return;
+    const timer = setInterval(() => setSleepNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [sleepDeadline]);
+
+  useEffect(() => {
+    if (sleepDeadline !== null && sleepNow >= sleepDeadline) {
+      audioRef.current?.pause();
+      setIsPlaying(false);
+      setSleepSetting(null);
+      setSleepDeadline(null);
+      showToast('Таймер сна: воспроизведение остановлено');
+    }
+  }, [sleepNow, sleepDeadline, showToast]);
+
+  // Позиция длинных треков (>20 мин) хранится локально
+  useEffect(() => {
+    const timer = setInterval(() => {
+      try {
+        const track = currentTrackRef.current;
+        const dur = durationMsRef.current || 0;
+        if (!track?.id || dur <= 0) return;
+        writeLongTrackMemory(localStorage, track.id, currentMsRef.current, dur, Date.now());
+      } catch {
+        // localStorage недоступен — не мешаем воспроизведению
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const completeOnboarding = async (interests: string[] | null) => {
+    try {
+      if (settings) {
+        const next = {
+          ...settings,
+          ...(interests && interests.length >= 3 ? { coldStartInterests: interests } : {}),
+          onboardingCompleted: true,
+        };
+        const saved = await realBridge.saveSettings(next);
+        setSettings(saved);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось сохранить настройку', 'error');
+    } finally {
+      setOnboardingOpen(false);
+    }
+  };
+
+  const handleReportProblem = async () => {
+    try {
+      const res = await realBridge.copySupportReport();
+      if (res?.ok) {
+        showToast('Отчёт скопирован в буфер — вставьте его в сообщение поддержке');
+      } else {
+        showToast(res?.error || 'Диагностику можно скопировать только в настольном приложении', 'error');
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось скопировать отчёт', 'error');
+    }
+  };
+
+  const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
+    if (!settings) throw new Error('Настройки ещё не загружены');
+    const filtered =
+      res.sourceType === 'subscription'
+        ? settings.profiles.filter((p) => p.subscriptionUrl !== target)
+        : settings.profiles;
+    const next = {
+      ...settings,
+      activeProfileId: res.profiles[0].id,
+      profiles: [...filtered, ...res.profiles],
+    };
+    const saved = await realBridge.saveSettings(next);
+    setSettings(saved);
+    const status = await realBridge.getConnectionStatus();
+    setConnectionStatus(status);
   };
 
   // Infinite scroll pagination loaders with concurrency guard
@@ -2866,18 +3183,18 @@ export const App: React.FC = () => {
 
   return (
     <div
-      style={{ backgroundColor: 'var(--bg-base)' }}
-      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}`}
+      style={{ backgroundColor: immersive ? '#000' : 'var(--bg-base)' }}
+      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}${immersive ? ' app-immersive' : ''}`}
     >
-      {!sessionBannerHidden && !authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
-        <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
-            <button type="button" className="w-6 h-6 -mt-0.5 -mr-1 rounded-md text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer shrink-0" aria-label="Скрыть сообщение" title="Скрыть до перезапуска" onClick={() => setSessionBannerHidden(true)}>×</button>
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <button className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/15 cursor-pointer" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
-            <button className="rounded-lg px-3 py-2 text-zinc-400 hover:text-white hover:bg-white/[0.07] cursor-pointer" onClick={() => { void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined); }}>Повторить проверку</button>
+      {sessionExpiredOpen && (
+        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
+          <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>Позже</button>
+              <button type="button" className="rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_32%,transparent)] transition cursor-pointer" onClick={() => { setSessionExpiredOpen(false); setAuthModalOpen(true); }}>Войти в SoundCloud</button>
+            </div>
           </div>
         </div>
       )}
@@ -2939,6 +3256,7 @@ export const App: React.FC = () => {
 
       {/* Main Workspace */}
       <div className="flex-1 min-h-0 flex relative z-10">
+        {!immersiveFullBleed && (
         <Sidebar
           minimal={design === 'minimal'} accountName={authState.user?.username} isDemoMode={authState.isDemoMode}
           onDropTrack={(track, playlistId) => {
@@ -2976,11 +3294,36 @@ export const App: React.FC = () => {
           onCloseFloating={() => setFloatingSidebarOpen(false)}
           accentColor={effectiveAccent}
         />
+        )}
 
         {/* Scrollable Content */}
-        <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
-          <div className="app-view-switch"><span className="app-view-breadcrumb">WAVECLOUD <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>
-          {activeNav.type === 'settings' && settings ? (
+        <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
+          {activeNav.type === 'settings' && settings && immersive ? (
+            <ImmersiveSettings
+              settings={settings}
+              connectionStatus={connectionStatus}
+              authState={authState}
+              design={design}
+              onDesignChange={setDesign}
+              onSaveAndApply={handleSaveSettings}
+              onRunDiagnostics={() => realBridge.runDiagnostics()}
+              onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+              onOpenAuthModal={() => setAuthModalOpen(true)}
+              onOpenMyProfile={openMyProfileOrAuth}
+              onOpenCustomization={() => setCustomizationOpen(true)}
+              onRerunOnboarding={() => setOnboardingOpen(true)}
+              onReportProblem={() => void handleReportProblem()}
+              onNavigate={(target) => navigateTo({ type: target })}
+              updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
+              onInstallUpdate={() => void realBridge.installUpdateNow()}
+              lyricsPanelEnabled={lyricsPanelEnabled}
+              onToggleLyricsPanel={(v) => {
+                setLyricsPanelEnabled(v);
+                try { localStorage.setItem('driftune-show-lyrics-panel', v ? '1' : '0'); } catch { /* ignore */ }
+              }}
+            />
+          ) : activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
                   onUiCustomizationChange={handleUiCustomizationChange}
@@ -2995,15 +3338,19 @@ export const App: React.FC = () => {
                 onOpenAuthModal={() => setAuthModalOpen(true)}
                 onOpenMyProfile={openMyProfileOrAuth}
                 onOpenCustomization={() => setCustomizationOpen(true)}
+                onRerunOnboarding={() => setOnboardingOpen(true)}
+                onReportProblem={() => void handleReportProblem()}
                 design={design}
                 onDesignChange={setDesign}
+                updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
+                onInstallUpdate={() => void realBridge.installUpdateNow()}
               />
             </div>
-          ) : !canLoadAccountData ? (
-            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[#101018]/90 backdrop-blur-xl shadow-2xl space-y-6">
+          ) : !canRenderAccountView ? (
+            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
-                WaveCloud для Windows
+                Driftune для Windows
               </div>
 
               <div>
@@ -3019,15 +3366,14 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigateTo({ type: 'settings' })}
-                  className="p-4 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-left transition cursor-pointer"
+                  className="p-4 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Shield className="w-4 h-4 text-emerald-400" />
                     1. Настроить сеть / URL подписки
                   </div>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Поддержка подписок <code className="text-zinc-300">https://...</code>, ссылок{' '}
-                    <code className="text-zinc-300">vless://</code>, <code className="text-zinc-300">ss://</code> и SOCKS5.
+                    Поддержка ссылок подписки <code className="text-zinc-300">https://...</code> и прямых ссылок от вашего провайдера.
                   </p>
                 </button>
 
@@ -3055,15 +3401,15 @@ export const App: React.FC = () => {
                       setAuthState(st);
                     })
                   }
-                  className="h-9 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white cursor-pointer"
+                  className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-semibold text-white cursor-pointer"
                 >
                   Запустить Демо-режим
                 </button>
               </div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto space-y-6 pb-8">
-              {authState.isDemoMode && !authState.isAuthenticated && (
+            <div className={immersiveFullBleed ? 'h-full' : immersive ? 'max-w-[1440px] mx-auto space-y-6 pb-8' : 'max-w-5xl mx-auto space-y-6 pb-8'}>
+              {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 wc-accent-light shrink-0" />
@@ -3082,7 +3428,37 @@ export const App: React.FC = () => {
               )}
 
               {/* VIEW: MY WAVE */}
-              {activeNav.type === 'wave' && (
+              {activeNav.type === 'wave' && immersive && (
+                <ImmersiveWave
+                  accentColor={effectiveAccent}
+                  waveSettings={waveSettings}
+                  waveTracks={waveTracks}
+                  loading={waveLoading}
+                  loadingMore={waveLoadingMore}
+                  isPlaying={isPlaying}
+                  isWavePlaying={waveModeActive && isPlaying}
+                  isWaveMode={waveModeActive}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  density={uiCustomization.density}
+                  history={historyItems}
+                  onChangeSettings={handleWaveSettingsChange}
+                  onStartOrToggleWave={handleStartOrToggleWave}
+                  onRefreshWave={() => void loadMyWave(waveSettings, false, { startPlaying: true })}
+                  onLoadMoreWave={() => void loadMyWave(waveSettings, true)}
+                  onPlayTrack={handlePlayWaveFromList}
+                  onTogglePlayPause={handleTogglePlay}
+                  onToggleLike={handleToggleLikeSync}
+                  onToggleRepost={handleToggleRepostSync}
+                  onAddToPlaylist={openPlaylistPicker}
+                  onAddToQueue={handleAddToQueue}
+                  onDislikeWaveTrack={handleDislikeWaveTrack}
+                  onOpenArtist={openArtistProfile}
+                  onOpenLyrics={openLyricsForTrack}
+                  currentTrackId={currentTrack?.id}
+                />
+              )}
+              {activeNav.type === 'wave' && !immersive && (
                 <div>
                 <MyWaveView
                   modern={modernMusicUI}
@@ -3161,7 +3537,7 @@ export const App: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigateTo({ type: 'history' })}
-                      className="p-4 rounded-2xl bg-white/[0.03] border wc-row-border text-left hover:bg-white/[0.06] transition cursor-pointer"
+                      className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border wc-row-border text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
                         <span>История прослушивания</span>
@@ -3233,7 +3609,7 @@ export const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSeedIndex((i) => i + 1)}
-                            className="h-7 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+                            className="h-7 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
                           >
                             <Shuffle className="w-3 h-3" style={{ color: effectiveAccent }} />
                             Сменить основу
@@ -3283,7 +3659,7 @@ export const App: React.FC = () => {
                                   onClick={() =>
                                     navigateTo({ type: 'playlist', playlistKey: card.key })
                                   }
-                                  className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                                  className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
                                 >
                                   <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                     {art ? (
@@ -3339,7 +3715,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: card.key })
                               }
-                              className="group p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border text-left transition cursor-pointer"
+                              className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
                             >
                               <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                 {art ? (
@@ -3396,7 +3772,7 @@ export const App: React.FC = () => {
                               className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer ${
                                 active
                                   ? 'text-white'
-                                  : 'bg-white/[0.04] wc-row-border text-zinc-300 hover:bg-white/[0.1]'
+                                  : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] wc-row-border text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]'
                               }`}
                             >
                               {g.label}
@@ -3489,7 +3865,7 @@ export const App: React.FC = () => {
                           const rand = Math.floor(Math.random() * list.length);
                           if (list[rand]) handlePlayTrackFromList(list[rand], list);
                         }}
-                        className="h-10 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+                        className="h-10 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
                       >
                         <Shuffle className="w-4 h-4" />
                         Перемешать
@@ -3504,7 +3880,7 @@ export const App: React.FC = () => {
                       value={likesFilter}
                       onChange={(e) => setLikesFilter(e.target.value)}
                       placeholder="Фильтр по названию, артисту или жанру…"
-                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-white/[0.05] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
+                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
                     />
                   </div>
 
@@ -3699,7 +4075,7 @@ export const App: React.FC = () => {
                 <>
                   {selectedPlaylist ? (
                     <>
-                      <div className="p-6 rounded-3xl bg-white/[0.04] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="p-6 rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0">
                           {getHighResArtwork(
                             selectedPlaylist.artwork_url,
@@ -3757,7 +4133,7 @@ export const App: React.FC = () => {
                             <Play className="w-4 h-4 fill-white" />
                             Запустить плейлист
                           </button>
-                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs cursor-pointer">Комментарии</button>
+                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">Комментарии</button>
                         </div>
                       </div>
 
@@ -3823,7 +4199,7 @@ export const App: React.FC = () => {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Артист, трек, альбом или плейлист (RU / EN)…"
-                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-white/[0.06] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
+                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
                         />
                       </div>
                       <button
@@ -3848,7 +4224,7 @@ export const App: React.FC = () => {
                             key={u.id}
                             type="button"
                             onClick={() => openArtistProfile(u.id)}
-                            className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
+                            className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
                             <img
                               src={getHighResArtwork(u.avatar_url)}
@@ -3914,7 +4290,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: alb.id })
                               }
-                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                              className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
                                 <img
@@ -3960,7 +4336,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: pl.id })
                               }
-                              className="p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
+                              className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
                                 <img
@@ -4067,10 +4443,54 @@ export const App: React.FC = () => {
         onOpenNowPlaying={() => currentTrack && setNowPlayingOpen(true)}
         onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
         onOpenLyrics={() => currentTrack && openLyricsForTrack(currentTrack)}
+        onStartMyWave={handleStartOrToggleWave}
+        sleepSetting={sleepSetting}
+        sleepRemainingMs={sleepDeadline !== null ? Math.max(0, sleepDeadline - sleepNow) : null}
+        onSetSleepTimer={applySleepSetting}
       />
 
       {/* Fullscreen Now Playing Overlay */}
-      {nowPlayingOpen && currentTrack && (
+      {nowPlayingOpen && currentTrack && immersive && (
+        <ImmersiveNowPlaying
+          track={currentTrack}
+          waveform={waveform}
+          isPlaying={isPlaying}
+          currentMs={currentMs}
+          durationMs={durationMs}
+          bufferedRatio={bufferedRatio}
+          volume={volume}
+          shuffle={shuffle}
+          repeat={repeat}
+          isLiked={likedSet.has(currentTrack.id)}
+          isReposted={repostedSet.has(currentTrack.id)}
+          eqEnabled={equalizer.enabled}
+          accentColor={effectiveAccent}
+          lyrics={lyricsData}
+          lyricsLoading={lyricsLoading}
+          showLyrics={lyricsPanelEnabled}
+          onClose={() => setNowPlayingOpen(false)}
+          onTogglePlay={handleTogglePlay}
+          onNext={handleNext}
+          onPrev={handlePrev}
+          onSeek={(ms) => {
+            audioRef.current?.seek(ms);
+            setCurrentMs(ms);
+          }}
+          onVolumeChange={handleVolumeChange}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          onCycleRepeat={() =>
+            setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
+          }
+          onDislike={() => handleDislikeWaveTrack(currentTrack)}
+          onToggleLike={() => void handleToggleLike(currentTrack)}
+          onToggleRepost={() => void handleToggleRepost(currentTrack)}
+          onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
+          onAddToQueue={() => handleAddToQueue(currentTrack)}
+          onOpenEqualizer={() => setEqualizerOpen(true)}
+          onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+        />
+      )}
+      {nowPlayingOpen && currentTrack && !immersive && (
         <NowPlayingOverlay
           track={currentTrack}
           waveform={waveform}
@@ -4193,6 +4613,60 @@ export const App: React.FC = () => {
         }}
       />}
 
+      {/* «Что нового» один раз после обновления */}
+      {whatsNewOpen && (
+        <div className="fixed inset-0 z-[215] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
+          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[#121218] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">Что нового в Driftune {appVersion}</h2>
+                  <p className="text-[11px] text-zinc-400">Обновление установлено</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-6 py-5 max-h-72 overflow-y-auto">
+              {whatsNewNotes ? (
+                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">{whatsNewNotes}</pre>
+              ) : (
+                <p className="text-xs leading-relaxed text-zinc-300">Исправления и улучшения. Подробный список изменений — на странице релиза.</p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2 px-6 pb-5">
+              {whatsNewReleaseUrl && (
+                <button type="button" onClick={() => void realBridge.openUpdatePage()} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">Открыть страницу релиза</button>
+              )}
+              <button type="button" onClick={() => setWhatsNewOpen(false)} className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 text-xs font-semibold text-white cursor-pointer">Отлично</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* First-launch onboarding (3 шага) */}
+      <OnboardingWizard
+        open={onboardingOpen}
+        isElectron={realBridge.isElectron}
+        authState={authState}
+        hasLikes={displayLikesCount > 0}
+        onOpenLoginWindow={async (provider) => {
+          const next = await realBridge.openLoginWindow(provider);
+          setAuthState(next);
+        }}
+        onLoginWithToken={async (token) => {
+          const next = await realBridge.loginWithToken(token);
+          setAuthState(next);
+        }}
+        onImportProxy={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+        onApplyProxyProfiles={applyOnboardingProxyProfiles}
+        onFinish={completeOnboarding}
+      />
+
       {/* Auth Modal */}
       <AuthModal
         open={authModalOpen}
@@ -4228,6 +4702,33 @@ export const App: React.FC = () => {
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
       />
+
+      {/* Update ready: quiet banner, never restarts by itself */}
+      {updateReady && !updateReady.dismissed && (
+        <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 backdrop-blur-xl shadow-2xl text-xs text-zinc-100">
+          <div className="text-[13px] font-semibold mb-0.5">Обновление Driftune {updateReady.version} готово</div>
+          <div className="text-zinc-400 mb-2">Установится, когда вы закроете приложение. Можно обновиться сразу — это займёт несколько секунд.</div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void realBridge.installUpdateNow()}
+              className="h-8 px-3 rounded-lg wc-accent-btn text-[11px] font-semibold text-white cursor-pointer"
+            >
+              Перезапустить и обновить
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUpdateReady((prev) => (prev ? { ...prev, dismissed: true } : prev));
+                void realBridge.installUpdateLater();
+              }}
+              className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
+            >
+              Позже
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

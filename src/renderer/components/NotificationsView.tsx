@@ -118,7 +118,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 className={`h-8 px-3 rounded-xl text-xs font-medium transition cursor-pointer ${
                   selected
                     ? 'wc-accent-btn text-white'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.06]'
+                    : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-zinc-400 hover:text-white border border-white/[0.06]'
                 }`}
               >
                 {f.label}
@@ -129,8 +129,8 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-white/[0.05] bg-white/[0.02]">
-          <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mb-3">
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+          <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
             <Bell className="w-6 h-6 text-zinc-500" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">
@@ -167,7 +167,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 className={`group flex items-center gap-3.5 p-3 rounded-2xl border transition cursor-pointer ${
                   isUnseen
                     ? 'wc-accent-soft-bg wc-accent-border'
-                    : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.06]'
+                    : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border-white/[0.06]'
                 }`}
               >
                 <button

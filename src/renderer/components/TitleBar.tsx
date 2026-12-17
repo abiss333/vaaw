@@ -164,7 +164,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const isConnected = connectionStatus?.state === 'connected';
 
     return (
-      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[#0b0b10]/90 backdrop-blur-xl select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)]/90 backdrop-blur-xl select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           <button
@@ -172,7 +172,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             onClick={onGoBack}
             disabled={!canGoBack}
             title="Назад (боковая кнопка мыши или Alt+←)"
-            className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+            className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -181,7 +181,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             onClick={onGoForward}
             disabled={!canGoForward}
             title="Вперёд (боковая кнопка мыши или Alt+→)"
-            className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-white/[0.08] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+            className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -195,7 +195,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 ? floatingSidebarOpen
                   ? 'Скрыть медиатеку'
                   : 'Открыть медиатеку'
-                : 'WaveCloud — Моя волна'
+                : 'Driftune — Моя волна'
             }
             style={
               floatingSidebar
@@ -212,8 +212,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             }
             className={`order-1 h-8 px-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
               floatingSidebar
-                ? 'bg-white/[0.06] hover:bg-white/[0.11] text-white'
-                : 'border-transparent hover:bg-white/[0.06] text-zinc-100'
+                ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white'
+                : 'border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-100'
             }`}
           >
             <span
@@ -224,7 +224,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             >
               <Waves className="w-3 h-3 text-white" />
             </span>
-            <span className="font-semibold text-xs tracking-tight text-white">WaveCloud</span>
+            <span className="font-semibold text-xs tracking-tight text-white">Driftune</span>
             {floatingSidebar && (
               <ChevronDown
                 className={`w-3 h-3 text-zinc-400 transition-transform ${
@@ -287,7 +287,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     }
                   : undefined
               }
-              className="h-7 px-2 rounded-full border border-white/[0.1] bg-white/[0.05] hover:bg-white/[0.1] flex items-center gap-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
+              className="h-7 px-2 rounded-full border border-white/[0.1] bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
             >
               {proxyEnabled && isConnected ? (
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -301,7 +301,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             </button>
 
             {rfMenuOpen && (
-              <div className="absolute right-0 top-9 w-[248px] rounded-2xl bg-[#13131d]/96 backdrop-blur-2xl border border-white/15 shadow-2xl p-2.5 z-50 space-y-2">
+              <div className="absolute right-0 top-9 w-[248px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#13131d)]/96 backdrop-blur-2xl border border-white/15 shadow-2xl p-2.5 z-50 space-y-2">
                 <button
                   type="button"
                   role="switch"
@@ -309,7 +309,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   aria-busy={proxySwitching}
                   aria-checked={proxyEnabled}
                   onClick={() => onToggleProxy(!proxyEnabled)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] flex items-center justify-between gap-2 text-left transition cursor-pointer"
+                  className="w-full px-2.5 py-2 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border border-white/[0.07] flex items-center justify-between gap-2 text-left transition cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-white">{proxySwitching ? 'Переключение…' : 'Прокси / напрямую'}</div>
@@ -322,7 +322,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   <span
                     style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
                     className={`relative w-9 h-5 rounded-full shrink-0 transition-colors flex items-center ${
-                      proxyEnabled ? '' : 'bg-white/15'
+                      proxyEnabled ? '' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'
                     }`}
                   >
                     <span
@@ -339,7 +339,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     setRfMenuOpen(false);
                     onOpenNetworkSettings();
                   }}
-                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-white/[0.07] flex items-center gap-2 transition cursor-pointer"
+                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] flex items-center gap-2 transition cursor-pointer"
                 >
                   <Settings className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Настройки сети и прокси</span>
@@ -368,7 +368,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             className={`relative h-7 w-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
               messagesActive
                 ? ''
-                : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.09] text-zinc-300 hover:text-white'
+                : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border-white/[0.09] text-zinc-300 hover:text-white'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -410,7 +410,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               className={`relative h-7 w-7 rounded-full border flex items-center justify-center transition cursor-pointer ${
                 notifMenuOpen
                   ? ''
-                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.09] text-zinc-300 hover:text-white'
+                  : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border-white/[0.09] text-zinc-300 hover:text-white'
               }`}
             >
               <Bell className="w-3.5 h-3.5" />
@@ -425,13 +425,13 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             </button>
 
             {notifMenuOpen && (
-              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[#12121b]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
+              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121b)]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
                 <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
                     <span className="text-xs font-semibold text-white">Уведомления</span>
                     {notifications.length > 0 && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-zinc-300 tabular-nums">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300 tabular-nums">
                         {notifications.length}
                       </span>
                     )}
@@ -488,8 +488,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                             else if (item.playlist) onOpenNotificationPlaylist(item.playlist);
                             else if (item.user?.id) onOpenNotificationArtist(item.user.id);
                           }}
-                          className={`p-3 hover:bg-white/[0.06] transition flex items-start gap-2.5 cursor-pointer ${
-                            isUnseen ? 'bg-white/[0.03]' : ''
+                          className={`p-3 hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition flex items-start gap-2.5 cursor-pointer ${
+                            isUnseen ? 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)]' : ''
                           }`}
                         >
                           <div className="relative shrink-0">
@@ -504,7 +504,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                                 <Bell className="w-4 h-4 text-zinc-500" />
                               </div>
                             )}
-                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#12121b] border border-white/15 flex items-center justify-center">
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121b)] border border-white/15 flex items-center justify-center">
                               <BadgeIcon
                                 className="w-2.5 h-2.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
@@ -555,7 +555,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
             title={authState.user ? 'Открыть мой профиль' : 'Войти в SoundCloud'}
-            className="h-7 pl-1 pr-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
+            className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
           >
             {authState.user?.avatar_url ? (
               <img
@@ -579,14 +579,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {profileMenu && <>
             <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />
-            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[#191923] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-white/10 rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
+            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#191923)] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
           </>}
           {isElectron && (
             <div className="flex items-center ml-1 border-l border-white/[0.08] pl-1">
               <button
                 type="button"
                 onClick={() => onWindowControl('minimize')}
-                className="w-8 h-7 rounded hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition"
+                className="w-8 h-7 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center text-zinc-400 hover:text-white transition"
                 aria-label="Свернуть"
               >
                 <Minus className="w-3.5 h-3.5" />
@@ -594,7 +594,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               <button
                 type="button"
                 onClick={() => onWindowControl('maximize')}
-                className="w-8 h-7 rounded hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition"
+                className="w-8 h-7 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center text-zinc-400 hover:text-white transition"
                 aria-label="Развернуть"
               >
                 {isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}

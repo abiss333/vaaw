@@ -6,11 +6,12 @@ import type {
   ScAuthState,
   ScTrack,
   StreamResolveOptions,
-  WaveCloudBridge,
+  DriftuneBridge,
 } from '../shared/types';
+import type { UpdateStatus } from '../shared/update';
 import type { WaveGenerationParams } from '../shared/wave';
 
-const bridge: WaveCloudBridge = {
+const bridge: DriftuneBridge = {
   isElectron: true,
 
   windowControl: (action) => ipcRenderer.invoke('window:control', action),
@@ -123,6 +124,35 @@ const bridge: WaveCloudBridge = {
   uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
   updateProfile: (expectedUserId, fields) => ipcRenderer.invoke('sc:updateProfile', expectedUserId, fields),
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),
+
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
+  copySupportReport: () => ipcRenderer.invoke('support:copyReport'),
+  openUpdatePage: () => ipcRenderer.invoke('update:openPage'),
+  onUpdateAvailable: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => cb(status);
+    ipcRenderer.on('update:available', handler);
+    return () => ipcRenderer.removeListener('update:available', handler);
+  },
+  onUpdateDownloading: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string }) => cb(payload?.version ?? '');
+    ipcRenderer.on('update:downloading', handler);
+    return () => ipcRenderer.removeListener('update:downloading', handler);
+  },
+  onUpdateProgress: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string; percent: number }) =>
+      cb({ version: payload?.version ?? '', percent: Number(payload?.percent) || 0 });
+    ipcRenderer.on('update:progress', handler);
+    return () => ipcRenderer.removeListener('update:progress', handler);
+  },
+  onUpdateDownloaded: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string }) =>
+      cb({ version: payload?.version ?? '' });
+    ipcRenderer.on('update:downloaded', handler);
+    return () => ipcRenderer.removeListener('update:downloaded', handler);
+  },
+  installUpdateNow: () => ipcRenderer.invoke('update:install'),
+  installUpdateLater: () => ipcRenderer.invoke('update:installLater'),
 };
 
-contextBridge.exposeInMainWorld('wavecloud', bridge);
+contextBridge.exposeInMainWorld('driftune', bridge);

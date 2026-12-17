@@ -47,6 +47,8 @@ export interface WaveGenerationParams {
   /** When false, disables the novel-artist exploration slots. Default true. */
   allowExploration?: boolean;
   limit?: number;
+  /** Интересы холодного старта (id из COLD_START_INTERESTS). Учитываются только без сидов. */
+  coldStartInterests?: string[];
 }
 
 export interface WaveGenerationResult {
@@ -385,6 +387,30 @@ export function enforceArtistSpacing<T>(
 
 function findOption<T extends string>(list: WaveOptionMeta<T>[], id: T): WaveOptionMeta<T> {
   return list.find((item) => item.id === id) || list[0];
+}
+
+/** Есть ли у пользователя выбранные фильтры волны (кроме характера по умолчанию «balanced»). */
+export function waveHasCustomFilter(settings: WaveSettings): boolean {
+  return (
+    settings.mood !== 'any' ||
+    settings.activity !== 'any' ||
+    settings.genre !== 'all' ||
+    settings.character !== 'balanced'
+  );
+}
+
+/** Тексты пустого состояния волны: без фильтров — приглашение лайкнуть; с фильтрами — честное «не найдено». */
+export function waveEmptyState(settings: WaveSettings): { title: string; subtitle: string } {
+  if (waveHasCustomFilter(settings)) {
+    return {
+      title: 'Нет треков под выбранные фильтры',
+      subtitle: 'Попробуйте выбрать другое настроение или жанр',
+    };
+  }
+  return {
+    title: 'Лайкните несколько треков, и волна подстроится под вас',
+    subtitle: 'Лайки синхронизируются с вашим аккаунтом SoundCloud',
+  };
 }
 
 export function buildWaveSearchQueries(settings: WaveSettings, tasteGenres: string[] = []): string[] {

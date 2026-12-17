@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SearchView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @State private var query = ""
   @State private var results: [ScTrack] = []
   @State private var isSearching = false

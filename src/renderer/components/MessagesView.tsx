@@ -145,7 +145,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         </div>
       </div>
 
-      <div className="h-[calc(100vh-340px)] min-h-[380px] flex rounded-2xl border border-white/[0.08] bg-[#0e0e16]/80 overflow-hidden shadow-xl">
+      <div className="h-[calc(100vh-340px)] min-h-[380px] flex rounded-2xl border border-white/[0.08] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0e0e16)]/80 overflow-hidden shadow-xl">
         {/* Conversations sidebar */}
         <aside className="w-80 shrink-0 border-r border-white/[0.07] flex flex-col bg-[#0a0a11]/60">
           <div className="p-3 border-b border-white/[0.07] space-y-2.5">
@@ -196,7 +196,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             setComposeOpen(false);
                             onSelectConversation(u);
                           }}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.08] text-left cursor-pointer transition"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left cursor-pointer transition"
                         >
                           {av ? (
                             <img src={av} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
@@ -227,7 +227,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
                   placeholder="Поиск по сообщениям…"
-                  className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-xs text-white placeholder:text-zinc-500 wc-accent-focus outline-none"
+                  className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border border-white/[0.08] text-xs text-white placeholder:text-zinc-500 wc-accent-focus outline-none"
                 />
               </div>
             )}
@@ -259,8 +259,8 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       selected
                         ? 'wc-accent-soft-bg wc-accent-border text-white'
                         : unread
-                          ? 'bg-white/[0.05] border-white/[0.08] text-white hover:bg-white/[0.08]'
-                          : 'bg-transparent border-transparent text-zinc-300 hover:bg-white/[0.05]'
+                          ? 'bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border-white/[0.08] text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)]'
+                          : 'bg-transparent border-transparent text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)]'
                     }`}
                   >
                     <div className="relative w-10 h-10 rounded-full shrink-0 bg-zinc-800 overflow-hidden border border-white/10">
@@ -309,10 +309,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         </aside>
 
         {/* Active conversation thread */}
-        <section className="flex-1 min-w-0 flex flex-col bg-[#0c0c13]/40">
+        <section className="flex-1 min-w-0 flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0c0c13)]/40">
           {!selectedOtherUserId || !activeOtherUser ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-3">
+              <div className="w-14 h-14 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] flex items-center justify-center mb-3">
                 <MessageSquare className="w-7 h-7 wc-accent-light" />
               </div>
               <h3 className="text-sm font-semibold text-white">Выберите диалог</h3>
@@ -323,7 +323,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           ) : (
             <>
               {/* Chat Header */}
-              <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 bg-[#101019]/75 shrink-0">
+              <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101019)]/75 shrink-0">
                 <button
                   type="button"
                   onClick={() => onOpenUser(activeOtherUser.id)}
@@ -361,7 +361,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     onClick={() =>
                       void onMarkRead(activeOtherUser.id, !activeConversation.read)
                     }
-                    className="h-8 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[11px] text-zinc-300 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-[11px] text-zinc-300 flex items-center gap-1.5 shrink-0 cursor-pointer"
                     title={
                       activeConversation.read ? 'Отметить непрочитанным' : 'Отметить прочитанным'
                     }
@@ -379,7 +379,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     <button
                       type="button"
                       onClick={onLoadMoreMessages}
-                      className="h-7 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-zinc-300 cursor-pointer"
+                      className="h-7 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-[11px] text-zinc-300 cursor-pointer"
                     >
                       Загрузить ранние сообщения
                     </button>
@@ -407,7 +407,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
                             isMine
                               ? 'wc-accent-bg text-white rounded-br-md shadow'
-                              : 'bg-white/[0.07] border border-white/[0.08] text-zinc-100 rounded-bl-md'
+                              : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.08] text-zinc-100 rounded-bl-md'
                           }`}
                         >
                           {msg.content}
@@ -431,7 +431,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               {/* Message Composer */}
               <form
                 onSubmit={handleSend}
-                className="p-3 border-t border-white/[0.07] bg-[#101019]/75 flex items-end gap-2 shrink-0"
+                className="p-3 border-t border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101019)]/75 flex items-end gap-2 shrink-0"
               >
                 <textarea
                   rows={1}

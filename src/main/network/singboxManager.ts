@@ -123,7 +123,7 @@ export class SingBoxManager {
     const bin = findSingBoxBinary();
     if (!bin.found || !bin.path) {
       throw new Error(
-        'Бинарный файл sing-box.exe не найден. Поместите sing-box.exe в resources/bin/ или запустите scripts/download-sing-box.ps1.'
+        'Встроенный модуль подключения не найден. Поместите его в resources/bin/ или запустите scripts/download-sing-box.ps1.'
       );
     }
 
@@ -146,7 +146,7 @@ export class SingBoxManager {
       const detail = error as { stderr?: string | Buffer; message?: string };
       const message = String(detail.stderr || detail.message || error).trim();
       this.pushLog(`Config check failed: ${message}`);
-      throw new Error(`Некорректная конфигурация sing-box: ${message}`);
+      throw new Error(`Некорректная конфигурация подключения: ${message}`);
     }
 
     this.pushLog(`Starting sing-box on 127.0.0.1:${localPort}`);
@@ -187,9 +187,9 @@ export class SingBoxManager {
 
     const ready = await waitForTcpPort('127.0.0.1', localPort, 6000);
     if (!ready || !this.proc || earlyExitError) {
-      const errMsg = earlyExitError || this.logs.slice(-3).join(' | ') || 'Таймаут запуска локального порта sing-box';
+      const errMsg = earlyExitError || this.logs.slice(-3).join(' | ') || 'Таймаут запуска встроенного модуля подключения';
       await this.stop();
-      throw new Error(`Ошибка sing-box: ${errMsg}`);
+      throw new Error(`Ошибка встроенного модуля подключения: ${errMsg}`);
     }
 
     return {

@@ -98,7 +98,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="app-dialog w-full max-w-2xl max-h-[84vh] flex flex-col rounded-3xl border border-white/15 bg-[#101018]/95 shadow-2xl overflow-hidden"
+        className="app-dialog w-full max-w-2xl max-h-[84vh] flex flex-col rounded-3xl border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/95 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -137,7 +137,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                 type="button"
                 onClick={handleCopy}
                 title="Копировать текст"
-                className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
+                className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Скопировано' : 'Копировать'}
@@ -146,7 +146,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,10 +178,10 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                         : undefined
                     }
                     className={`w-full text-left px-3 py-1.5 rounded-xl transition leading-relaxed ${
-                      isCurrentTrack && onSeek ? 'cursor-pointer hover:bg-white/[0.05]' : 'cursor-default'
+                      isCurrentTrack && onSeek ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)]' : 'cursor-default'
                     } ${
                       isActive
-                        ? 'text-base sm:text-lg font-bold bg-white/[0.07]'
+                        ? 'text-base sm:text-lg font-bold bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                         : isPast
                           ? 'text-sm text-zinc-500'
                           : 'text-sm text-zinc-300'
@@ -206,13 +206,13 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                   </span>
                 </div>
               )}
-              <div className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-200 bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 select-text">
+              <div className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-200 bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.08] rounded-2xl p-4 select-text">
                 {lyrics.description}
               </div>
             </div>
           ) : (
             <div className="py-14 text-center space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border border-white/10 flex items-center justify-center">
                 <FileText className="w-5 h-5 text-zinc-500" />
               </div>
               <div className="text-sm font-medium text-zinc-200">
@@ -226,7 +226,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                   href={track.permalink_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-xs text-zinc-200 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs text-zinc-200 transition"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   Открыть трек на SoundCloud
@@ -245,7 +245,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <button
               type="button"
               onClick={() => setShowRawDescription((v) => !v)}
-              className="px-3 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 transition cursor-pointer"
+              className="px-3 py-1 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-zinc-200 transition cursor-pointer"
             >
               {showRawDescription ? 'Вернуться к тексту песни' : 'Показать описание трека'}
             </button>

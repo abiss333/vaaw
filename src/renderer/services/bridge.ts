@@ -3,8 +3,11 @@ import {
   normalizeUiCustomization,
 } from '../../shared/customization';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../../shared/equalizer';
+import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import { matchesBilingualQuery, stripSearchHashtags } from '../../shared/translit';
+import { version as appVersion } from '../../../package.json';
+import type { UpdateStatus } from '../../shared/update';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -19,7 +22,7 @@ import type {
   ScPlaylist,
   ScTrack,
   ScUserProfileData,
-  WaveCloudBridge,
+  DriftuneBridge,
 } from '../../shared/types';
 import {
   createDemoConversations,
@@ -45,7 +48,7 @@ import {
 
 declare global {
   interface Window {
-    wavecloud?: WaveCloudBridge;
+    driftune?: DriftuneBridge;
   }
 }
 
@@ -54,7 +57,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   profiles: [
     {
       id: 'singbox-vless',
-      name: 'Встроенный VLESS / SS',
+      name: 'Ссылка провайдера',
       mode: 'singbox-uri',
       proxyUrl: '',
       uri: 'vless://11111111-2222-3333-4444-555555555555@nl-edge.example.com:443?type=tcp&security=reality&pbk=demoPublicKeyValue123456&fp=chrome&sni=www.cloudflare.com&sid=8a2f&flow=xtls-rprx-vision#NL-Reality-Demo',
@@ -80,16 +83,18 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   audioQuality: 'auto',
   minimizeToTray: true,
   globalShortcuts: true,
+    autoUpdateCheck: true,
     volume: 0.85,
     autoConnectProxy: true,
     autoBypassGeoBlocked: true,
     equalizer: createDefaultEqualizerSettings(),
   ui: createDefaultUiCustomization(),
+  crossfadeSec: 0,
 };
 
-const STORAGE_KEY = 'wavecloud_browser_settings_v1';
+const STORAGE_KEY = 'driftune_browser_settings_v1';
 
-export function createBrowserDemoBridge(): WaveCloudBridge {
+export function createBrowserDemoBridge(): DriftuneBridge {
   let settings: AppSettings = DEFAULT_BROWSER_SETTINGS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -104,6 +109,7 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
           bands: clampEqualizerBands(parsed.equalizer?.bands),
         },
         ui: normalizeUiCustomization(parsed.ui),
+        crossfadeSec: normalizeCrossfadeSec(parsed.crossfadeSec),
       };
     }
   } catch {
@@ -114,7 +120,7 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
   let repostedIds = [...INITIAL_DEMO_REPOSTED_IDS];
   let followingIds = [...INITIAL_DEMO_FOLLOWING_IDS];
   let likesEntries: ScLikedTrackEntry[] = createInitialDemoLikes();
-  const DEMO_HISTORY_STORAGE_KEY = 'wavecloud_demo_history_v1';
+  const DEMO_HISTORY_STORAGE_KEY = 'driftune_demo_history_v1';
   let historyEntries: ScPlayHistoryEntry[] = (() => {
     try {
       const raw = localStorage.getItem(DEMO_HISTORY_STORAGE_KEY);
@@ -245,13 +251,13 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
           }
         } catch {
           throw new Error(
-            'Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки vless:// / ss:// / trojan:// / vmess://.'
+            'Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки узлов от вашего провайдера.'
           );
         }
       }
       const profiles = parseMultipleProxyLinks(trimmed, 17890);
       if (profiles.length === 0) {
-        throw new Error('Не найдено корректных ссылок vless://, ss://, trojan://, vmess:// или socks5://');
+        throw new Error('Не найдено корректных ссылок от провайдера');
       }
       return { profiles, importedCount: profiles.length, sourceType: 'uri' };
     },
@@ -601,6 +607,50 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
       );
     },
 
+    checkForUpdates: async (): Promise<UpdateStatus> => ({
+      currentVersion: appVersion,
+      latestVersion: null,
+      updateAvailable: false,
+      releaseUrl: 'https://github.com/abiss333/vaaw/releases',
+      releaseName: null,
+      assetUrl: null,
+      assetName: null,
+      assetSize: null,
+      checkedAt: new Date().toISOString(),
+      error: null,
+      releaseNotes: null,
+    }),
+    getUpdateStatus: async (): Promise<UpdateStatus> => ({
+      currentVersion: appVersion,
+      latestVersion: null,
+      updateAvailable: false,
+      releaseUrl: 'https://github.com/abiss333/vaaw/releases',
+      releaseName: null,
+      assetUrl: null,
+      assetName: null,
+      assetSize: null,
+      checkedAt: null,
+      error: null,
+      releaseNotes: null,
+    }),
+    copySupportReport: async () => {
+      if (typeof window !== 'undefined' && window.driftune?.copySupportReport) {
+        return window.driftune.copySupportReport();
+      }
+      return { ok: false, error: 'Доступно только в настольном приложении' };
+    },
+    openUpdatePage: async () => {
+      if (typeof window !== 'undefined') {
+        window.open('https://github.com/abiss333/vaaw/releases', '_blank', 'noopener');
+      }
+    },
+    onUpdateAvailable: () => () => undefined,
+    onUpdateDownloading: () => () => undefined,
+    onUpdateProgress: () => () => undefined,
+    onUpdateDownloaded: () => () => undefined,
+    installUpdateNow: async () => undefined,
+    installUpdateLater: async () => undefined,
+
     resolveTrackStream: async (track, options) => ({
       url: `demo://synth/${track.id}`,
       protocol: options?.preferredProtocol === 'hls' ? 'hls' : 'progressive',
@@ -644,12 +694,12 @@ export function createBrowserDemoBridge(): WaveCloudBridge {
   };
 }
 
-let singletonBridge: WaveCloudBridge | null = null;
+let singletonBridge: DriftuneBridge | null = null;
 
-export function getBridge(): WaveCloudBridge {
+export function getBridge(): DriftuneBridge {
   if (singletonBridge) return singletonBridge;
-  if (typeof window !== 'undefined' && window.wavecloud) {
-    singletonBridge = window.wavecloud;
+  if (typeof window !== 'undefined' && window.driftune) {
+    singletonBridge = window.driftune;
   } else {
     singletonBridge = createBrowserDemoBridge();
   }

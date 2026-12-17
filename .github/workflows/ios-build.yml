@@ -57,8 +57,8 @@ jobs:
           cd ios
           set +e
           xcodebuild \
-            -project WaveCloud.xcodeproj \
-            -scheme WaveCloud \
+            -project Driftune.xcodeproj \
+            -scheme Driftune \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -78,22 +78,22 @@ jobs:
       - name: Package unsigned .ipa
         run: |
           cd ios
-          rm -rf Payload WaveCloud-unsigned.ipa
+          rm -rf Payload Driftune-unsigned.ipa
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/WaveCloud.app Payload/WaveCloud.app
-          zip -qry WaveCloud-unsigned.ipa Payload
-          ls -lh WaveCloud-unsigned.ipa
+          cp -R build/Build/Products/Release-iphoneos/Driftune.app Payload/Driftune.app
+          zip -qry Driftune-unsigned.ipa Payload
+          ls -lh Driftune-unsigned.ipa
 
       - name: Write SHA256SUMS.txt
         run: |
           cd ios
-          shasum -a 256 WaveCloud-unsigned.ipa > SHA256SUMS.txt
+          shasum -a 256 Driftune-unsigned.ipa > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WaveCloud-iOS-unsigned
+          name: Driftune-iOS-unsigned
           path: |
-            ios/WaveCloud-unsigned.ipa
+            ios/Driftune-unsigned.ipa
             ios/SHA256SUMS.txt
           retention-days: 14

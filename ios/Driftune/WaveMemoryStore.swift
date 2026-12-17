@@ -21,7 +21,7 @@ struct WaveMemory: Codable {
 
 @MainActor
 final class WaveMemoryStore {
-  private let key = "wavecloud_wave_memory_v1"
+  private let key = "driftune_wave_memory_v1"
   private(set) var memory: WaveMemory
 
   init() {

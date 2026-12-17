@@ -169,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           ref={menuRef}
           className="relative px-3.5 py-2.5 border-b border-white/[0.06] flex items-center justify-between gap-2"
         >
-          <button title={compact ? 'Развернуть панель' : 'Компактная панель'} onClick={() => { setCompact(!compact); localStorage.setItem('wc-sidebar-compact', compact ? '0' : '1'); }} className="sidebar-size-toggle p-1 rounded hover:bg-white/10 cursor-pointer"><PanelLeft className="w-4 h-4" /></button>
+          <button title={compact ? 'Развернуть панель' : 'Компактная панель'} onClick={() => { setCompact(!compact); localStorage.setItem('wc-sidebar-compact', compact ? '0' : '1'); }} className="sidebar-size-toggle p-1 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><PanelLeft className="w-4 h-4" /></button>
 
           <div className="flex items-center gap-1">
 
@@ -179,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               title="Действия медиатеки"
               aria-label="Действия медиатеки"
               aria-expanded={menuOpen}
-              className="w-6 h-6 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
@@ -192,7 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   ? 'Закрепить медиатеку обратно сбоку'
                   : 'Сделать медиатеку всплывающим окном'
               }
-              className="w-6 h-6 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
             >
               {floating ? (
                 <PanelLeft className="w-3.5 h-3.5" />
@@ -206,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 type="button"
                 onClick={onCloseFloating}
                 title="Скрыть окно медиатеки"
-                className="w-6 h-6 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+                className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -214,7 +214,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           </div>
 
           {menuOpen && (
-            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[#13131d]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-1.5 z-50 space-y-0.5">
+            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#13131d)]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-1.5 z-50 space-y-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -222,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   if (floating) onCloseFloating();
                   onOpenCustomization();
                 }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5" style={{ color: accentColor }} />
                 Кастомизация и кнопки
@@ -235,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   if (floating) onCloseFloating();
                   onOpenEqualizer();
                 }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-400" />
                 Эквалайзер (10 полос)
@@ -244,7 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <button
                 type="button"
                 onClick={() => handleNav({ type: 'notifications' })}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.08] flex items-center justify-between gap-2 cursor-pointer"
+                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center justify-between gap-2 cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <Bell className="w-3.5 h-3.5 text-zinc-400" />
@@ -263,7 +263,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   setMenuOpen(false);
                   onEnterMiniPlayer();
                 }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
               >
                 <PictureInPicture2 className="w-3.5 h-3.5 text-zinc-400" />
                 Мини-плеер
@@ -281,7 +281,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     className="w-full px-2.5 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    Закрыть WaveCloud
+                    Закрыть Driftune
                   </button>
                 </>
               )}
@@ -300,7 +300,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isWaveActive
                 ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -323,7 +323,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           <button
             type="button"
             onDragOver={allowTrackDrop}
-            onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-wavecloud-track')) event.currentTarget.classList.add('track-drop-hover'); }}
+            onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
             data-nav="likes" title="Мои лайки"
@@ -332,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
               isLikesActive
                 ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -350,7 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     : undefined
                 }
                 className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${
-                  isLikesActive ? '' : 'bg-white/[0.07] text-zinc-300'
+                  isLikesActive ? '' : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300'
                 }`}
               >
                 {likesCount}
@@ -372,7 +372,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
                   active
                     ? 'text-white shadow-sm is-active-nav'
-                    : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                    : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -406,7 +406,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               type="button"
               onClick={onCreatePlaylist}
               title="Создать плейлист"
-              className="w-5 h-5 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
+              className="w-5 h-5 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -425,7 +425,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   <button
                     key={pl.id}
                     title={pl.title}
-                    onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-wavecloud-track')) event.currentTarget.classList.add('track-drop-hover'); }}
+                    onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
                     onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
                     onDragOver={(!myUserId || pl.user?.id === myUserId) ? allowTrackDrop : undefined}
                     onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
@@ -435,7 +435,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     className={`w-full flex items-center justify-center p-1.5 rounded-xl text-left border transition cursor-pointer ${
                       active
                         ? 'text-white'
-                        : 'text-zinc-300 hover:text-white bg-white/[0.015] hover:bg-white/[0.06] wc-row-border'
+                        : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
                     }`}
                   >
                     {cover ? (

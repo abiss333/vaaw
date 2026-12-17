@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { GripVertical, Heart, Maximize2, Minimize2, MoreHorizontal, Music2, Pause, Play, ThumbsDown, X } from 'lucide-react';
+import { GripVertical, Heart, Maximize2, Minimize2, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
 import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
 import { DesignToggle } from './DesignToggle';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
 
-const QUEUE_DRAG = 'application/x-wavecloud-queue-index';
+const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
   const [wide, setWide] = useState(false);
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
@@ -31,6 +31,7 @@ export function QueueStudio(p: QueueDrawerProps) {
       <button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? 'Убрать лайк' : 'Лайкнуть трек'} aria-pressed={liked} title={liked ? 'Убрать лайк' : 'Лайкнуть трек'}><Heart size={16} fill={liked ? 'currentColor' : 'none'} /></button>
       <button type="button" className="studio-icon studio-dislike" onClick={() => p.onDislike(track)} aria-label={`Не предлагать в моей волне: ${track.title}`} title="Не предлагать в моей волне — только на этом устройстве"><ThumbsDown size={16} /></button>
       <button type="button" className="studio-icon" onClick={open} aria-label={`Действия: ${track.title}`} title="Действия с треком"><MoreHorizontal size={18} /></button>
+      {index !== p.currentIndex && <button type="button" className="studio-icon studio-remove" onClick={() => p.onRemoveIndex(index)} aria-label={`Убрать из очереди: ${track.title}`} title="Убрать из очереди"><Trash2 size={16} /></button>}
     </div>;
   };
   const art = current ? getHighResArtwork(current.artwork_url, current.user?.avatar_url) : '';

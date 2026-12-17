@@ -3,7 +3,7 @@ import SwiftUI
 import WebKit
 
 @MainActor
-final class WaveCloudStore: ObservableObject {
+final class DriftuneStore: ObservableObject {
   enum Phase: Equatable {
     case loading
     case signedOut
@@ -32,8 +32,8 @@ final class WaveCloudStore: ObservableObject {
   private var allHistoryIds: [Int] = []
   private var localHistory: [ScPlayHistoryEntry] = []
 
-  private static let settingsKey = "wavecloud_wave_settings_v1"
-  private static let localHistoryKey = "wavecloud_history_v1"
+  private static let settingsKey = "driftune_wave_settings_v1"
+  private static let localHistoryKey = "driftune_history_v1"
 
   init() {
     waveSettings = Self.loadSettings()

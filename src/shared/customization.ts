@@ -94,7 +94,7 @@ export interface QuickThemeBundle {
 export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'classic',
-    name: 'Классика WaveCloud',
+    name: 'Классика Driftune',
     description: 'Фирменный оранжевый + обсидиан',
     patch: {
       accentColor: '#ff5500',

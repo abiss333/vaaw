@@ -50,7 +50,7 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="app-dialog w-full max-w-4xl max-h-[90vh] rounded-2xl border border-white/10 bg-[#101018] shadow-2xl flex flex-col overflow-hidden">
+      <div className="app-dialog w-full max-w-4xl max-h-[90vh] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)] shadow-2xl flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
@@ -61,14 +61,14 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
                 Сеть, подписки и обход блокировок в РФ
               </h2>
               <p className="text-xs text-zinc-400">
-                Изолированный маршрут только для WaveCloud — остальные приложения Windows не затрагиваются
+                Изолированный маршрут только для Driftune — остальные приложения Windows не затрагиваются
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,11 +85,11 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
           />
         </div>
 
-        <div className="px-6 py-3.5 border-t border-white/[0.07] bg-[#0b0b10] flex items-center justify-end gap-2.5 shrink-0">
+        <div className="px-6 py-3.5 border-t border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)] flex items-center justify-end gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-xs font-medium text-zinc-200 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-xs font-medium text-zinc-200 cursor-pointer"
           >
             Отмена
           </button>

@@ -2,6 +2,7 @@ import type { ChromeBridgeStatus } from './chromeBridge';
 import type { LoginProvider } from './auth';
 import type { UiCustomizationSettings } from './customization';
 import type { WaveGenerationParams, WaveGenerationResult } from './wave';
+import type { UpdateStatus } from './update';
 
 export type ProxyMode = 'direct' | 'proxy' | 'singbox-uri';
 
@@ -302,6 +303,14 @@ export interface AppSettings {
   autoBypassGeoBlocked?: boolean;
   equalizer?: EqualizerSettings;
   ui?: UiCustomizationSettings;
+  /** Проверять наличие новых версий при запуске. По умолчанию включено. */
+  autoUpdateCheck?: boolean;
+  /** Кроссфейд между треками, секунд (0 — выключен, 5–12 — включён). */
+  crossfadeSec?: number;
+  /** Интересы, выбранные при первом запуске. Локальный холодный старт волны; на сервер не отправляются. */
+  coldStartInterests?: string[];
+  /** Мастер «Первого запуска» завершён (показан один раз; можно открыть заново из настроек). */
+  onboardingCompleted?: boolean;
 }
 
 export interface StreamResolveOptions {
@@ -343,6 +352,8 @@ export interface ParsedProxySummary {
   transport?: string;
   sni?: string;
   flow?: string;
+  /** Ссылка содержит allowInsecure/insecure=1 — проверка сертификата будет отключена. */
+  insecure?: boolean;
   error?: string;
 }
 
@@ -374,7 +385,7 @@ export interface WindowBounds {
   height: number;
 }
 
-export interface WaveCloudBridge {
+export interface DriftuneBridge {
   isElectron: boolean;
   windowControl: (action: 'minimize' | 'maximize' | 'close' | 'quit') => Promise<void>;
   setMiniPlayerMode: (enabled: boolean) => Promise<void>;
@@ -471,4 +482,16 @@ export interface WaveCloudBridge {
   updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string } | null) => Promise<string>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
+
+  checkForUpdates: () => Promise<UpdateStatus>;
+  getUpdateStatus: () => Promise<UpdateStatus>;
+  /** Скопировать санитизированный диагностический отчёт в буфер. */
+  copySupportReport: () => Promise<{ ok: boolean; chars?: number; error?: string }>;
+  openUpdatePage: () => Promise<void>;
+  onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
+  onUpdateDownloading: (cb: (version: string) => void) => () => void;
+  onUpdateProgress: (cb: (info: { version: string; percent: number }) => void) => () => void;
+  onUpdateDownloaded: (cb: (info: { version: string }) => void) => () => void;
+  installUpdateNow: () => Promise<void>;
+  installUpdateLater: () => Promise<void>;
 }

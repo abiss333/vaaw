@@ -65,13 +65,13 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
       title={`Громкость: ${pct}% (клик, перетаскивание или колесо мыши)`}
       className={`app-no-drag flex items-center gap-2 rounded-xl transition ${
         compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
-      } ${hovering || dragging ? 'bg-white/[0.06]' : ''}`}
+      } ${hovering || dragging ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)]' : ''}`}
     >
       <button
         type="button"
         onClick={onToggleMute}
         title={effectiveVol > 0 ? 'Выключить звук' : 'Включить звук'}
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer shrink-0"
+        className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer shrink-0"
       >
         {effectiveVol === 0 ? (
           <VolumeX className="w-4 h-4 text-rose-400" />
@@ -105,7 +105,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
         className={`relative ${widthClassName} h-7 flex items-center cursor-pointer select-none touch-none`}
       >
         <div
-          className={`relative w-full rounded-full bg-white/[0.15] overflow-hidden transition-all ${
+          className={`relative w-full rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] overflow-hidden transition-all ${
             hovering || dragging ? 'h-2.5' : 'h-2'
           }`}
         >

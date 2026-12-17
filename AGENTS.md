@@ -1,8 +1,8 @@
-# WaveCloud: instructions for coding agents
+# Driftune: instructions for coding agents
 
 ## Baseline
 
-Windows x64 portable SoundCloud client, currently 0.6.2. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
+Windows x64 SoundCloud client (NSIS installer), currently 0.13.0. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
 ## Layout
 
@@ -27,7 +27,7 @@ npm test
 
 Use `npm run dev` for the browser preview; `npm run dev:electron` for Electron development. Production builds need the downloaded Windows proxy binary (`scripts/download-sing-box.ps1`); `npm run build` deliberately refuses an incomplete release. CI runs typecheck and tests, not a Windows release.
 
-Baseline: 210 tests in 21 files passed at the 0.6.2 handoff. Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
+Baseline: 319 tests in 39 files passed (0.13.0). Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
 
 ## Non-negotiable boundaries
 

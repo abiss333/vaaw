@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronDown, ChevronUp, Headphones, Loader2, Pause, Play, RefreshCw, SlidersHorizontal, Sparkles, Waves } from 'lucide-react';
 import type { MyWaveViewProps } from './MyWaveView';
+import { waveEmptyState } from '../../shared/wave';
 import { TrackList } from './TrackList';
 import { getHighResArtwork } from '../utils/format';
 import atmosphere from '../assets/wave-atmosphere.jpg';
@@ -45,7 +46,7 @@ export function WaveStudio(p: WaveStudioProps) {
       </div>
     </div>
     {p.showTracks && <div className="studio-track-list">
-      <TrackList hideNumbers rows={p.waveTracks.map(w => ({ track: w.track }))} currentTrackId={p.currentTrack?.id} isPlaying={p.isPlaying} likedSet={p.likedSet} repostedSet={p.repostedSet} density={p.density} accentColor={p.accentColor} onPlayTrack={p.onPlayTrack} onTogglePlayPause={p.onTogglePlayPause} onDislike={p.onDislikeWaveTrack} onToggleLike={p.onToggleLike} onToggleRepost={p.onToggleRepost} onAddToPlaylist={p.onAddToPlaylist} onAddToQueue={p.onAddToQueue} onOpenArtist={p.onOpenArtist} onOpenLyrics={p.onOpenLyrics} emptyTitle={p.loading ? 'Собираем вашу волну…' : 'Нет треков под выбранные фильтры'} emptySubtitle="Попробуйте выбрать другое настроение или жанр" />
+      <TrackList hideNumbers rows={p.waveTracks.map(w => ({ track: w.track }))} currentTrackId={p.currentTrack?.id} isPlaying={p.isPlaying} likedSet={p.likedSet} repostedSet={p.repostedSet} density={p.density} accentColor={p.accentColor} onPlayTrack={p.onPlayTrack} onTogglePlayPause={p.onTogglePlayPause} onDislike={p.onDislikeWaveTrack} onToggleLike={p.onToggleLike} onToggleRepost={p.onToggleRepost} onAddToPlaylist={p.onAddToPlaylist} onAddToQueue={p.onAddToQueue} onOpenArtist={p.onOpenArtist} onOpenLyrics={p.onOpenLyrics} emptyTitle={p.loading ? 'Собираем вашу волну…' : waveEmptyState(p.waveSettings).title} emptySubtitle={waveEmptyState(p.waveSettings).subtitle} />
       {p.waveTracks.length > 0 && <button type="button" className="studio-load-more" onClick={p.onLoadMoreWave} disabled={p.loading || p.loadingMore}>{p.loadingMore ? 'Загружаем…' : 'Больше треков'} <ArrowRight size={15} /></button>}
     </div>}
   </div>;

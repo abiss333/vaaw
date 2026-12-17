@@ -5,12 +5,13 @@ const track = { id: 1, title: 'Test' } as ScTrack;
 const stream = { url: 'https://example.invalid/audio', protocol: 'progressive' } as StreamResolveResult;
 let audio: { src: string; pause: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn>; removeAttribute: ReturnType<typeof vi.fn>; load: ReturnType<typeof vi.fn> };
 beforeEach(() => {
+  audio = undefined as unknown as typeof audio;
   vi.stubGlobal('window', {});
   vi.stubGlobal('navigator', {});
   vi.stubGlobal('Audio', class {
     src = ''; pause = vi.fn(); play = vi.fn(async () => undefined);
     removeAttribute = vi.fn(); load = vi.fn(); addEventListener = vi.fn();
-    constructor() { audio = this; }
+    constructor() { if (!audio) audio = this; }
   });
 });
 afterEach(() => vi.unstubAllGlobals());

@@ -129,7 +129,7 @@ export function normalizeUtlsFingerprint(value: string | null | undefined): stri
 export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
   const uri = normalizeProxyUriInput(rawUri);
   if (!uri) {
-    throw new Error('Введите ссылку VLESS, Shadowsocks, Trojan или VMess');
+    throw new Error('Вставьте ссылку от вашего провайдера');
   }
 
   const hashIdx = uri.indexOf('#');
@@ -293,7 +293,7 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     };
   }
 
-  throw new Error('Поддерживаются ссылки vless://, ss://, trojan:// и vmess://');
+  throw new Error('Ссылка не поддерживается: вставьте ссылку от вашего провайдера');
 }
 
 function safeDecodeURIComponent(str: string): string {
@@ -349,6 +349,7 @@ export function inspectProxyProfileInput(
         transport: parsed.transport,
         sni: parsed.sni,
         flow: parsed.flow,
+        insecure: Boolean(parsed.allowInsecure),
       };
     }
     if (parsed.protocol === 'trojan') {
@@ -361,6 +362,7 @@ export function inspectProxyProfileInput(
         security: parsed.security,
         transport: parsed.transport,
         sni: parsed.sni,
+        insecure: Boolean(parsed.allowInsecure),
       };
     }
     if (parsed.protocol === 'vmess') {

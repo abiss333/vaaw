@@ -24,7 +24,7 @@ export async function importProxyFromUrlOrText(
 ): Promise<ImportProxyUrlResult> {
   const trimmed = rawInput.trim();
   if (!trimmed) {
-    throw new Error('Вставьте ссылку подписки (https://...) или URI узла (vless://, ss://, trojan://, vmess://)');
+    throw new Error('Вставьте ссылку подписки или ссылку узла от вашего провайдера');
   }
 
   // Direct single or multi-line node / socks links
@@ -36,7 +36,7 @@ export async function importProxyFromUrlOrText(
   if (!isHttpSubscription) {
     const profiles = parseMultipleProxyLinks(trimmed, defaultLocalPort);
     if (profiles.length === 0) {
-      throw new Error('Не удалось распознать ни одной корректной ссылки (vless://, ss://, trojan://, vmess://, socks5://)');
+      throw new Error('Не удалось распознать ссылки: вставьте ссылку подписки или ссылки узлов от вашего провайдера');
     }
     return {
       profiles,

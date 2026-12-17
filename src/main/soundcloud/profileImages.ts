@@ -16,7 +16,7 @@ export function prepareVisualUpload(policy: { url: string; fields: Record<string
   // Only SoundCloud's S3 upload destinations; never arbitrary URLs from a response.
   if (url.protocol !== 'https:' || url.username || url.password || url.port || !/(^|\.)s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/.test(url.hostname)) throw new Error('SoundCloud вернул неподдерживаемый адрес загрузки');
   if (!policy.fields || typeof policy.fields.key !== 'string' || !policy.fields.key || Object.keys(policy.fields).length > 40) throw new Error('Некорректное разрешение загрузки');
-  const boundary = `WaveCloud${randomBytes(18).toString('hex')}`;
+  const boundary = `Driftune${randomBytes(18).toString('hex')}`;
   const parts: Buffer[] = [];
   for (const [key, value] of Object.entries(policy.fields)) {
     if (!/^[\w-]+$/.test(key) || typeof value !== 'string' || value.length > 30000) throw new Error('Некорректное поле загрузки');

@@ -3,7 +3,7 @@ import Security
 
 /// Minimal Keychain wrapper for the SoundCloud OAuth cookie value.
 enum KeychainStore {
-  private static let service = "app.wavecloud.ios.personal"
+  private static let service = "app.driftune.ios.personal"
   private static let account = "soundcloud_oauth"
 
   static func saveToken(_ token: String) throws {

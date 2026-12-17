@@ -43,8 +43,8 @@ export function TrackActionMenu(props: TrackActionMenuProps) {
     ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => { document.removeEventListener('mousedown', closeOutside); window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', props.onClose); if (previousFocus?.isConnected) previousFocus.focus(); };
   }, [props.onClose]);
-  const action = (label: string, fn?: () => void, danger = false) => fn && <button type="button" onClick={() => { props.onClose(); fn(); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-white/10 ${danger ? 'text-rose-300' : 'text-zinc-200'}`}>{label}</button>;
-  return createPortal(<div ref={ref} role="group" aria-label={`Действия: ${props.track.title}`} onContextMenu={e => e.preventDefault()} style={{ left: Math.max(8, Math.min(props.x, window.innerWidth - 258)), top: Math.max(8, Math.min(props.y, window.innerHeight - 450)) }} className="fixed z-[300] w-[246px] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-[#13131d] border border-white/15 shadow-2xl p-1.5">
+  const action = (label: string, fn?: () => void, danger = false) => fn && <button type="button" onClick={() => { props.onClose(); fn(); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] ${danger ? 'text-rose-300' : 'text-zinc-200'}`}>{label}</button>;
+  return createPortal(<div ref={ref} role="group" aria-label={`Действия: ${props.track.title}`} onContextMenu={e => e.preventDefault()} style={{ left: Math.max(8, Math.min(props.x, window.innerWidth - 258)), top: Math.max(8, Math.min(props.y, window.innerHeight - 450)) }} className="fixed z-[300] w-[246px] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#13131d)] border border-white/15 shadow-2xl p-1.5">
     <div className="px-3 py-2 border-b border-white/10 mb-1"><p className="text-xs font-semibold text-white truncate">{props.track.title}</p><p className="text-xs text-zinc-400 truncate">{props.track.user?.username}</p></div>
     {action(props.playing ? 'Пауза' : 'Воспроизвести', props.onPlay)}
     {action('Воспроизвести следующим', props.onNext)}
@@ -58,7 +58,7 @@ export function TrackActionMenu(props: TrackActionMenuProps) {
     {action('Открыть артиста', props.onArtist)}
     {action('Комментарии', () => openTrackComments([props.track]))}
     {action('Текст песни / описание', props.onLyrics)}
-    {props.track.permalink_url && <><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(props.track.permalink_url); props.onClose(); } catch { setCopyError('Не удалось скопировать ссылку'); } }} className="w-full text-left px-3 py-2 rounded-lg text-xs text-zinc-200 hover:bg-white/10">Копировать ссылку</button>{action('Открыть в SoundCloud', () => window.open(props.track.permalink_url, '_blank'))}</>}
+    {props.track.permalink_url && <><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(props.track.permalink_url); props.onClose(); } catch { setCopyError('Не удалось скопировать ссылку'); } }} className="w-full text-left px-3 py-2 rounded-lg text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]">Копировать ссылку</button>{action('Открыть в SoundCloud', () => window.open(props.track.permalink_url, '_blank'))}</>}
     {copyError && <p role="alert" className="px-3 text-xs text-rose-300">{copyError}</p>}
   </div>, document.body);
 }

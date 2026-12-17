@@ -31,7 +31,7 @@ export class ChromeBridge {
   private acceptedToken: string | null = null;
   readonly pipeName: string;
   constructor(private deps: Dependencies) {
-    this.pipeName = `WaveCloud.ChromeBridge.${digest(deps.root.toLowerCase()).slice(0, 20)}`;
+    this.pipeName = `Driftune.ChromeBridge.${digest(deps.root.toLowerCase()).slice(0, 20)}`;
     try {
       const saved = JSON.parse(fs.readFileSync(path.join(deps.root, 'link.json'), 'utf8')) as LinkState;
       if (saved.linkHash && !/^[a-f0-9]{64}$/.test(saved.linkHash)) throw new Error();
@@ -44,7 +44,7 @@ export class ChromeBridge {
   getStatus(): ChromeBridgeStatus {
     if (this.pending && this.pending.expires < Date.now()) this.pending = null;
     return {
-      installed: Boolean(this.state.installed && fs.existsSync(path.join(this.deps.root, 'WaveCloudChromeHost.exe'))),
+      installed: Boolean(this.state.installed && fs.existsSync(path.join(this.deps.root, 'DriftuneChromeHost.exe'))),
       paired: Boolean(this.state.linkHash), extensionId: CHROME_EXTENSION_ID,
       extensionPath: path.join(this.deps.root, 'extension'), lastSync: this.state.lastSync || null,
       message: this.message,
@@ -109,7 +109,7 @@ export class ChromeBridge {
     if (!this.state.linkHash || typeof request.linkKey !== 'string' || request.linkKey.length > 128 || digest(request.linkKey) !== this.state.linkHash) return { ok: false, code: 'not_paired' };
     if (request.action === 'status') return { ok: true, bootId: this.bootId, needsToken: !this.acceptedToken || this.deps.getToken() !== this.acceptedToken, experimentalRenewalEnabled: false };
     if (request.action === 'unpair') { this.disconnect(); return { ok: true }; }
-    if (request.action === 'cookie_missing') { this.notify('В Chrome нет сессии SoundCloud. Войдите на сайте; сохранённый аккаунт WaveCloud не удалён.'); return { ok: true }; }
+    if (request.action === 'cookie_missing') { this.notify('В Chrome нет сессии SoundCloud. Войдите на сайте; сохранённый аккаунт Driftune не удалён.'); return { ok: true }; }
     if (request.action !== 'sync' || !validToken(request.token)) return { ok: false, code: 'invalid_request' };
     // Never accept a second token concurrently. The helper retries after the
     // current validation rather than racing two browser profiles/accounts.
@@ -124,7 +124,7 @@ export class ChromeBridge {
       const expected = this.deps.getUser()?.id ?? this.state.userId;
       if (expected && user.id !== expected) {
         this.pending = { token, user, expires: Date.now() + 300000 };
-        this.notify('В Chrome открыт другой аккаунт. Подтвердите переключение здесь, в WaveCloud.');
+        this.notify('В Chrome открыт другой аккаунт. Подтвердите переключение здесь, в Driftune.');
         return { ok: false, code: 'account_confirmation_required' };
       }
       if (token !== this.acceptedToken || token !== this.deps.getToken()) {
@@ -160,7 +160,7 @@ export class ChromeBridge {
         } catch { socket.destroy(); }
       });
     });
-    this.server.on('error', () => { this.notify('Локальный канал Chrome недоступен. Перезапустите WaveCloud.'); this.server?.close(); this.server = null; });
+    this.server.on('error', () => { this.notify('Локальный канал Chrome недоступен. Перезапустите Driftune.'); this.server?.close(); this.server = null; });
     this.server.listen(`\\\\.\\pipe\\${this.pipeName}`);
   }
   stop(): void { this.generation++; this.sockets.forEach(socket => socket.destroy()); this.sockets.clear(); this.server?.close(); this.server = null; }

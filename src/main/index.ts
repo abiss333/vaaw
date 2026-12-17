@@ -38,6 +38,10 @@ import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
+import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
+import { copySupportReportToClipboard } from './supportReport';
+import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
+
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -53,9 +57,31 @@ function logStartup(message: string, error?: unknown): void {
 let savedNormalBounds: Electron.Rectangle | null = null;
 let isMiniMode = false;
 
-app.setName('WaveCloud');
+/**
+ * One-time migration for the pre-rename era: the per-user data folder used to be
+ * %APPDATA%/WaveCloud (old productName). If the new Driftune folder does not exist yet,
+ * move the whole folder so settings, window state and the persist:soundcloud session carry over.
+ * If both exist, nothing is touched.
+ */
+(function migrateLegacyUserDataFolder(): void {
+  try {
+    if (process.platform !== 'win32') return;
+    const appData = process.env.APPDATA;
+    if (!appData) return;
+    const legacyDir = path.join(appData, 'WaveCloud');
+    const newDir = path.join(appData, 'Driftune');
+    if (fs.existsSync(legacyDir) && !fs.existsSync(newDir)) {
+      fs.renameSync(legacyDir, newDir);
+      console.log('[driftune] migrated userData folder from legacy WaveCloud');
+    }
+  } catch (error) {
+    console.warn('[driftune] legacy userData migration skipped:', error instanceof Error ? error.message : error);
+  }
+})();
+
+app.setName('Driftune');
 if (process.platform === 'win32') {
-  app.setAppUserModelId('app.wavecloud.desktop');
+  app.setAppUserModelId('app.driftune.desktop');
 }
 
 // Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
@@ -234,7 +260,7 @@ function createMainWindow(): void {
     height: 820,
     minWidth: 940,
     minHeight: 620,
-    title: 'WaveCloud',
+    title: 'Driftune',
     frame: false,
     backgroundColor: '#09090d',
     show: true,
@@ -282,7 +308,7 @@ function createMainWindow(): void {
   });
 
   mainWindow.webContents.on('render-process-gone', (_e, details) => {
-    console.error('[WaveCloud] Main renderer exited:', details.reason, details.exitCode);
+    console.error('[Driftune] Main renderer exited:', details.reason, details.exitCode);
     if (details.reason !== 'clean-exit' && mainWindow) {
       recoverMainWindow(mainWindow);
     }
@@ -300,11 +326,11 @@ function createMainWindow(): void {
 
 function createTray(): void {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip('WaveCloud — SoundCloud для Windows');
+  tray.setToolTip('Driftune — SoundCloud для Windows');
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Открыть WaveCloud',
+      label: 'Открыть Driftune',
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -455,6 +481,18 @@ function registerIpcHandlers(): void {
     }
     return saved;
   });
+
+  ipcMain.handle('update:check', () => {
+    void checkForUpdatesInteractive();
+    return checkForUpdates({ manual: true });
+  });
+  ipcMain.handle('support:copyReport', () =>
+    copySupportReportToClipboard({ getConnectionStatus: () => proxyManager?.getStatus() ?? null })
+  );
+  ipcMain.handle('update:getStatus', () => getUpdateStatus());
+  ipcMain.handle('update:openPage', () => openUpdatePage());
+  ipcMain.handle('update:install', () => installDownloadedUpdateNow());
+  ipcMain.handle('update:installLater', () => postponeDownloadedUpdate());
 
   ipcMain.handle('network:status', () => proxyManager.getStatus());
 
@@ -712,7 +750,7 @@ function registerIpcHandlers(): void {
 
 app.on('child-process-gone', (_event, details) => {
   if (details.type === 'GPU' && details.reason !== 'clean-exit') {
-    console.error('[WaveCloud] GPU process gone:', details.reason, details.exitCode);
+    console.error('[Driftune] GPU process gone:', details.reason, details.exitCode);
     if (mainWindow && !mainWindow.isDestroyed()) {
       recoverMainWindow(mainWindow);
     }
@@ -734,6 +772,7 @@ app.whenReady().then(async () => {
     () => proxyManager.getAgent(),
     () => proxyManager.getGeoBypassAgentSync()
   );
+  setUpdateCheckAgentProvider(() => proxyManager.getAgent());
   clientIdService = new ClientIdService(store, () => proxyManager.getAgent());
   webBridge = new SoundCloudWebBridge(
     () => mainWindow,
@@ -821,6 +860,30 @@ app.whenReady().then(async () => {
 
   setupCdnCorsHeaders();
   registerIpcHandlers();
+  initAutoUpdater({
+    isEnabled: () => store.getSettings().autoUpdateCheck !== false,
+    getWindow: () => mainWindow,
+    sendFallbackNotification: (status) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:available', status);
+      }
+    },
+    notifyDownloading: (version) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:downloading', { version });
+      }
+    },
+    notifyProgress: (version, percent) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:progress', { version, percent });
+      }
+    },
+    notifyDownloaded: (version) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:downloaded', { version });
+      }
+    },
+  });
 
   const settings = store.getSettings();
   setCloudflareDnsEnabled(Boolean(settings.useCloudflareDns));
@@ -837,6 +900,11 @@ app.whenReady().then(async () => {
     },
     (error) => logStartup('Network initialization failed', error)
   );
+  // Быстрая проверка доступности прокси и SoundCloud при запуске: не блокирует старт,
+  // результат уходит в настройки сети (диагностика).
+  startupNetworkReady
+    .then(() => proxyManager.runDiagnostics(() => clientIdService.validateCurrent()))
+    .catch((error) => logStartup('Startup network diagnostics failed', error));
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -847,7 +915,7 @@ app.whenReady().then(async () => {
   });
 }).catch((error) => {
   logStartup('Fatal startup error', error);
-  dialog.showErrorBox('WaveCloud — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
+  dialog.showErrorBox('Driftune — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
   app.exit(1);
 });
 

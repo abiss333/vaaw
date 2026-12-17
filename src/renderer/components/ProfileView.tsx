@@ -168,7 +168,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     return (
       <div className="profile-surface space-y-6">
         {/* Profile Hero */}
-        <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#101018]">
+        <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]">
           {banner ? (
             <img
               src={banner}
@@ -247,7 +247,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     <button
                       type="button"
                       onClick={() => onMessageUser(user)}
-                      className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer"
+                      className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5 wc-accent-light" />
                       Написать
@@ -259,7 +259,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     onClick={() => onToggleFollow(user.id, !isFollowing)}
                     className={`h-9 px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 ${
                       isFollowing
-                        ? 'bg-white/[0.1] hover:bg-rose-500/20 border border-white/15 hover:border-rose-500/35 text-white'
+                        ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] hover:bg-rose-500/20 border border-white/15 hover:border-rose-500/35 text-white'
                         : 'wc-accent-btn hover:brightness-110 text-white'
                     }`}
                   >
@@ -283,7 +283,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     title="Редактировать профиль"
                     aria-label="Редактировать профиль"
                     onClick={onEditProfile}
-                    className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" /> Изменить профиль
                   </button>
@@ -292,7 +292,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     title="Изображения профиля"
                     aria-label="Изображения профиля"
                     onClick={onOpenAuthModal}
-                    className="h-9 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
                     <Settings className="w-3.5 h-3.5" />
                   </button>
@@ -320,14 +320,14 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 className={`h-8 px-3.5 rounded-xl text-xs font-medium flex items-center gap-2 transition cursor-pointer ${
                   active
                     ? 'wc-accent-btn text-white'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+                    : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)]'
                 }`}
               >
                 <span>{item.label}</span>
                 {item.count !== undefined && (
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums ${
-                      active ? 'bg-black/20 text-white' : 'bg-white/[0.07] text-zinc-300'
+                      active ? 'bg-black/20 text-white' : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300'
                     }`}
                   >
                     {formatCompactNumber(item.count)}
@@ -372,7 +372,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'playlists' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {playlists.length === 0 ? (
-              <div className="col-span-full py-12 text-center text-xs text-zinc-500 rounded-2xl border border-white/[0.05] bg-white/[0.02]">
+              <div className="col-span-full py-12 text-center text-xs text-zinc-500 rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
                 Плейлистов пока нет
               </div>
             ) : (
@@ -383,7 +383,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     key={pl.id}
                     type="button"
                     onClick={() => onOpenPlaylist(pl)}
-                    className="group p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] flex items-center gap-3 text-left transition cursor-pointer"
+                    className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border border-white/[0.07] flex items-center gap-3 text-left transition cursor-pointer"
                   >
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0">
                       {cover ? (
@@ -484,8 +484,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 Загрузка подписчиков (до 80 за раз)…
               </div>
             ) : followers.items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-white/[0.02]">
-                <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mb-3">
+              <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+                <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
                   <Users className="w-6 h-6 text-zinc-500" />
                 </div>
                 <h3 className="text-sm font-semibold text-zinc-200">Подписчиков пока нет</h3>
@@ -523,7 +523,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                             onOpenArtist(follower.id);
                           }
                         }}
-                        className="track-row-opt p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] flex items-center justify-between gap-3 transition cursor-pointer"
+                        className="track-row-opt p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.07] flex items-center justify-between gap-3 transition cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {fAvatar ? (
@@ -565,7 +565,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                             title={isFollowerFollowed ? 'Отписаться' : 'Подписаться'}
                             className={`h-7 px-2.5 rounded-lg text-[11px] font-medium shrink-0 flex items-center gap-1 transition cursor-pointer ${
                               isFollowerFollowed
-                                ? 'bg-white/[0.08] text-emerald-300 hover:bg-rose-500/20 hover:text-rose-200'
+                                ? 'bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-emerald-300 hover:bg-rose-500/20 hover:text-rose-200'
                                 : 'wc-accent-soft-bg wc-accent-light hover:bg-[var(--wc-accent)] hover:text-white'
                             }`}
                           >
@@ -588,7 +588,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                       type="button"
                       disabled={loadingMoreFollowers}
                       onClick={onLoadMoreFollowers}
-                      className="h-9 px-6 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                      className="h-9 px-6 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_26%,transparent)] border border-white/10 text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
                     >
                       {loadingMoreFollowers ? (
                         <>

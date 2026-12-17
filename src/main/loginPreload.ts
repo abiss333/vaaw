@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-contextBridge.exposeInMainWorld('wavecloudLogin', {
+contextBridge.exposeInMainWorld('driftuneLogin', {
   select: (provider: string) => ipcRenderer.send('authWindow:command', { action: 'select', provider }),
   reload: () => ipcRenderer.send('authWindow:command', { action: 'reload' }),
   close: () => ipcRenderer.send('authWindow:command', { action: 'close' }),

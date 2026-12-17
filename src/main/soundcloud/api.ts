@@ -34,6 +34,7 @@ import {
   buildBilingualSearchQueries,
   stripSearchHashtags,
 } from '../../shared/translit';
+import { resolveColdStartFallback } from '../../shared/coldStart';
 import {
   buildWaveSearchQueries,
   classifyWaveTrack,
@@ -1266,9 +1267,16 @@ export class SoundCloudApi {
       params.settings.activity !== 'any' ||
       params.settings.genre !== 'all';
 
+    // Холодный старт: без лайков и истории интересы из первого запуска заменяют вкусовые жанры;
+    // если интересы пропущены — популярные чарты SoundCloud. Достаточно одного сида — интересы не используются.
+    const coldStart = resolveColdStartFallback(params.seedTrackIds, params.coldStartInterests);
+    const fallbackTasteGenres = coldStart.interestQueries.length
+      ? coldStart.interestQueries
+      : params.tasteGenres || [];
+
     // 4. Fetch targeted tracks whenever mood/activity/genre is selected OR pool is still small
     if (hasCustomFilter || candidateMap.size < Math.max(35, Math.floor(limit * 0.55))) {
-      const searchQueries = buildWaveSearchQueries(params.settings, params.tasteGenres || []);
+      const searchQueries = buildWaveSearchQueries(params.settings, fallbackTasteGenres);
       await Promise.all(
         searchQueries.slice(0, hasCustomFilter ? 3 : 2).map((q) =>
           this.request<{ collection?: ScTrack[] }>(
@@ -1282,6 +1290,20 @@ export class SoundCloudApi {
             .catch(() => undefined)
         )
       );
+    }
+
+    if (coldStart.useCharts && !hasCustomFilter && candidateMap.size < Math.max(20, Math.floor(limit * 0.4))) {
+      // Новый аккаунт без лайков и без выбранных интересов: популярные чарты как стартовая подборка.
+      try {
+        const chartsRes = await this.request<{
+          collection?: Array<{ track?: ScTrack }>;
+        }>('/charts?kind=trending&genre=soundcloud:genres:all-music&limit=50');
+        for (const entry of chartsRes.collection || []) {
+          if (entry?.track) addCandidate(entry.track, 'search', 'charts');
+        }
+      } catch {
+        // Чарты недоступны — волна может остаться пустой, это честно показано пользователю.
+      }
     }
 
     return dedupeAndRankWaveTracks(Array.from(candidateMap.values()), {
@@ -1870,7 +1892,7 @@ export class SoundCloudApi {
             snipped: false,
             bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
             bypassNote: options?.forceProxyRelay
-              ? 'CDN-ретранслятор WaveCloud (обход сетевой ошибки)'
+              ? 'CDN-ретранслятор Driftune (обход сетевой ошибки)'
               : undefined,
           };
         }
@@ -2104,7 +2126,7 @@ export class SoundCloudApi {
           {
             headers: {
               Accept: 'application/json',
-              'User-Agent': 'WaveCloud/0.1.0 (https://github.com/wavecloud)',
+              'User-Agent': 'Driftune/0.1.0 (https://github.com/driftune)',
             },
             agent: this.getAgent(),
             timeoutMs: 6500,

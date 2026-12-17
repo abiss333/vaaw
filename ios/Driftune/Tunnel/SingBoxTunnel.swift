@@ -27,8 +27,8 @@ final class SingBoxTunnel: ObservableObject {
   @Published private(set) var selectedNodeSummary: String?
 
   private static let keychainAccount = "singbox_uri"
-  private static let enabledKey = "wavecloud.tunnel.enabled"
-  private static let labelKey = "wavecloud.tunnel.nodeLabel"
+  private static let enabledKey = "driftune.tunnel.enabled"
+  private static let labelKey = "driftune.tunnel.nodeLabel"
 
   private var service: LibboxBoxService?
   private var platform: TunnelPlatformInterface?
@@ -89,7 +89,7 @@ final class SingBoxTunnel: ObservableObject {
       }
       var newServiceError: NSError?
       guard let service = LibboxNewService(config, platform, &newServiceError) else {
-        throw newServiceError ?? NSError(domain: "WaveCloud.SingBox", code: -1,
+        throw newServiceError ?? NSError(domain: "Driftune.SingBox", code: -1,
                                          userInfo: [NSLocalizedDescriptionKey: "libbox не создал сервис"])
       }
       try service.start()
@@ -238,7 +238,7 @@ final class SingBoxTunnel: ObservableObject {
     if didSetup { return }
 
     let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-      .appendingPathComponent("WaveCloud", isDirectory: true)
+      .appendingPathComponent("Driftune", isDirectory: true)
       .appendingPathComponent("singbox", isDirectory: true)
     let working = base.appendingPathComponent("work", isDirectory: true)
     let temp = base.appendingPathComponent("tmp", isDirectory: true)
@@ -287,7 +287,7 @@ final class TunnelPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
   func autoDetectControl(_ fd: Int32) throws {}
 
   func openTun(_ options: (any LibboxTunOptionsProtocol)?, ret0_: UnsafeMutablePointer<Int32>?) throws {
-    throw NSError(domain: "WaveCloud.SingBox", code: 1, userInfo: [
+    throw NSError(domain: "Driftune.SingBox", code: 1, userInfo: [
       NSLocalizedDescriptionKey: "TUN недоступен без системного расширения. Встроенный туннель работает только как локальный прокси внутри приложения.",
     ])
   }

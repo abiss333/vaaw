@@ -6,7 +6,7 @@ import UIKit
 /// We never see the password: the page sets the `oauth_token` cookie, we capture it
 /// from WKHTTPCookieStore and keep it in the Keychain. Same flow as the desktop app.
 struct LoginView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @State private var status = "Открываем soundcloud.com…"
   @State private var isValidating = false
   @State private var showTokenSheet = false
@@ -25,7 +25,7 @@ struct LoginView: View {
               .font(.system(size: 28, weight: .bold))
               .foregroundStyle(.white)
           }
-          Text("WaveCloud")
+          Text("Driftune")
             .font(.system(size: 26, weight: .bold))
             .foregroundStyle(.white)
           Text("Войди через официальный SoundCloud — пароль вводишь на странице SoundCloud, приложение его не видит.")

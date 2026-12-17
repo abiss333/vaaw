@@ -39,7 +39,7 @@ describe('Chrome companion least privilege and dormant renewal', () => {
     runInNewContext(source, { chrome, crypto: webcrypto, TextEncoder, BACKGROUND_RENEWAL_ENABLED: false, tryBackgroundRenewal: renewal, fetch: fetcher });
     const listener = chrome.runtime.onMessage.addListener.mock.calls[0][0];
     await new Promise(resolve => listener({ action: 'pair', code: '12345678' }, { id: CHROME_EXTENSION_ID }, resolve));
-    expect(native).toHaveBeenCalledWith('app.wavecloud.chrome_bridge', { action: 'sync', linkKey: 'link-only', token });
+    expect(native).toHaveBeenCalledWith('app.driftune.chrome_bridge', { action: 'sync', linkKey: 'link-only', token });
     expect(JSON.stringify(local.values)).not.toContain(token); expect(JSON.stringify(session.values)).not.toContain(token);
     expect(renewal).not.toHaveBeenCalled(); expect(fetcher).not.toHaveBeenCalled();
   });

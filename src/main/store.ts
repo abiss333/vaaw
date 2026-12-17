@@ -6,6 +6,7 @@ import {
   normalizeUiCustomization,
 } from '../shared/customization';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
+import { normalizeCrossfadeSec } from '../shared/crossfade';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
 
 export interface PersistedStoreData {
@@ -26,7 +27,7 @@ export function createDefaultSettings(): AppSettings {
     profiles: [
       {
         id: 'singbox-vless',
-        name: 'Встроенный VLESS / SS',
+        name: 'Ссылка провайдера',
         mode: 'singbox-uri',
         proxyUrl: '',
         uri: '',
@@ -53,12 +54,26 @@ export function createDefaultSettings(): AppSettings {
     audioQuality: 'auto',
     minimizeToTray: true,
     globalShortcuts: true,
+    autoUpdateCheck: true,
     volume: 0.85,
     autoConnectProxy: true,
     autoBypassGeoBlocked: true,
     equalizer: createDefaultEqualizerSettings(),
     ui: createDefaultUiCustomization(),
+    crossfadeSec: 0,
   };
+}
+
+/** One-time rename of the pre-rename config file ('wavecloud-config.json'). Keeps existing settings. */
+function migrateLegacyConfigFile(dir: string, newFilePath: string): void {
+  try {
+    const legacyFilePath = path.join(dir, 'wavecloud-config.json');
+    if (!fs.existsSync(newFilePath) && fs.existsSync(legacyFilePath)) {
+      fs.renameSync(legacyFilePath, newFilePath);
+    }
+  } catch {
+    // best effort — load() falls back to defaults if anything goes wrong
+  }
 }
 
 export class AppStore {
@@ -68,7 +83,8 @@ export class AppStore {
   constructor(customDir?: string) {
     const dir = customDir || app.getPath('userData');
     fs.mkdirSync(dir, { recursive: true });
-    this.filePath = path.join(dir, 'wavecloud-config.json');
+    this.filePath = path.join(dir, 'driftune-config.json');
+    migrateLegacyConfigFile(dir, this.filePath);
     this.data = this.load();
   }
 
@@ -101,6 +117,7 @@ export class AppStore {
               bands: clampEqualizerBands(parsed.settings?.equalizer?.bands),
             },
             ui: normalizeUiCustomization(parsed.settings?.ui),
+            crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
           },
         };
       }
@@ -138,6 +155,7 @@ export class AppStore {
       globalShortcuts: true,
       volume: safeVol,
       ui: normalizeUiCustomization(settings.ui),
+      crossfadeSec: normalizeCrossfadeSec(settings.crossfadeSec),
     };
     this.save();
     return this.data.settings;

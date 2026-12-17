@@ -32,12 +32,12 @@ export function providerSelectionScript(provider: LoginProvider): string {
     const controls = [...document.querySelectorAll('button, a, input[type="button"]')].filter(visible);
     const providerPattern = method === 'email' ? /^(continue with email|sign in with email|войти.*почт.*|продолжить.*почт.*)$/i : new RegExp('^(?:(?:continue with|sign in with|log in with|войти через|продолжить через|продолжить с)[ ]+)?' + method + '$', 'i');
     const choice = controls.find(e => [e.innerText || e.value || '', e.getAttribute('aria-label') || ''].some(text => providerPattern.test(text.trim().replace(/\\s+/g, ' '))));
-    if (choice && window.__wavecloudChosenProvider !== method) {
-      window.__wavecloudChosenProvider = method; choice.click(); return 'selected';
+    if (choice && window.__driftuneChosenProvider !== method) {
+      window.__driftuneChosenProvider = method; choice.click(); return 'selected';
     }
     if (location.hostname === 'soundcloud.com' && !document.querySelector('iframe[src*="secure.soundcloud.com"]')) {
       const signIn = controls.find(e => /^(sign in|log in|войти|вход)$/i.test((e.innerText || '').trim()));
-      if (signIn && !window.__wavecloudOpenedSignIn) { window.__wavecloudOpenedSignIn = true; signIn.click(); }
+      if (signIn && !window.__driftuneOpenedSignIn) { window.__driftuneOpenedSignIn = true; signIn.click(); }
     }
     return 'waiting';
   })()`;

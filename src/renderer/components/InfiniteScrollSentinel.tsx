@@ -44,7 +44,7 @@ export const InfiniteScrollSentinel: React.FC<InfiniteScrollSentinelProps> = ({
         type="button"
         onClick={onLoadMore}
         disabled={loading}
-        className="h-9 px-5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-zinc-200 flex items-center gap-2 cursor-pointer disabled:opacity-60"
+        className="h-9 px-5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-xs font-medium text-zinc-200 flex items-center gap-2 cursor-pointer disabled:opacity-60"
       >
         {loading && <Loader2 className="w-3.5 h-3.5 animate-spin wc-accent-text" />}
         {loading ? 'Подгрузка треков…' : label}

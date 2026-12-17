@@ -64,7 +64,7 @@ final class ProxyHTTPClient {
     let bootstrap = ClientBootstrap(group: group)
       .connectTimeout(.seconds(15))
             .channelInitializer { channel in
-        channel.pipeline.addHandler(ProxyConnectHandler(host: host, port: targetPort, request: request, promise: promise), name: "wavecloud-connect")
+        channel.pipeline.addHandler(ProxyConnectHandler(host: host, port: targetPort, request: request, promise: promise), name: "driftune-connect")
       }
 
     let channel: Channel
@@ -179,14 +179,14 @@ private final class ProxyConnectHandler: ChannelInboundHandler {
     let collector = FinalResponseHandler(request: request, promise: promise)
     // Pipeline order: outbound request parts flow collector -> responseDecoder -> encoder -> TLS.
     // The response decoder must sit *after* the request encoder (it observes outbound heads).
-    context.pipeline.removeHandler(name: "wavecloud-connect").flatMap {
-      channel.pipeline.addHandler(tlsHandler, name: "wavecloud-tls")
+    context.pipeline.removeHandler(name: "driftune-connect").flatMap {
+      channel.pipeline.addHandler(tlsHandler, name: "driftune-tls")
     }.flatMap {
-      channel.pipeline.addHandler(HTTPRequestEncoder(), name: "wavecloud-http-encoder")
+      channel.pipeline.addHandler(HTTPRequestEncoder(), name: "driftune-http-encoder")
     }.flatMap {
-      channel.pipeline.addHandler(ByteToMessageHandler(HTTPResponseDecoder()), name: "wavecloud-http-decoder")
+      channel.pipeline.addHandler(ByteToMessageHandler(HTTPResponseDecoder()), name: "driftune-http-decoder")
     }.flatMap {
-      channel.pipeline.addHandler(collector, name: "wavecloud-collector")
+      channel.pipeline.addHandler(collector, name: "driftune-collector")
     }.whenComplete { result in
       switch result {
       case .success:

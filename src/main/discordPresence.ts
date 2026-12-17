@@ -33,7 +33,7 @@ export class DiscordPresence {
     const position = current ? Math.max(0, current.position) : 0;
     this.send(1, { cmd: 'SET_ACTIVITY', nonce: randomUUID(), args: { pid: process.pid,
       activity: current ? {
-        type: 2, details: current.title.slice(0, 128) || 'WaveCloud',
+        type: 2, details: current.title.slice(0, 128) || 'Driftune',
         state: `${current.playing ? '' : 'Пауза · '}${current.artist}`.slice(0, 128),
         ...(current.playing && current.duration > position ? { timestamps: {
           start: Math.floor(Date.now() / 1000 - position), end: Math.floor(Date.now() / 1000 + current.duration - position),

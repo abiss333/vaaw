@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MainView: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @EnvironmentObject var player: PlayerEngine
   @State private var selectedTab = 0
   @State private var showNowPlaying = false
@@ -56,7 +56,7 @@ struct MainView: View {
 }
 
 private struct MiniPlayerBar: View {
-  @EnvironmentObject var store: WaveCloudStore
+  @EnvironmentObject var store: DriftuneStore
   @EnvironmentObject var player: PlayerEngine
   let onOpen: () -> Void
 

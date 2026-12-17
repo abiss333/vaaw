@@ -228,7 +228,7 @@ export class SoundCloudWebBridge {
       width: 500,
       height: 620,
       show: false,
-      title: 'Проверка безопасности SoundCloud — WaveCloud',
+      title: 'Проверка безопасности SoundCloud — Driftune',
       backgroundColor: '#ffffff',
       autoHideMenuBar: true,
       icon: iconPath || undefined,
@@ -425,7 +425,7 @@ export class SoundCloudWebBridge {
         window.__wcDdBootstrapped = true;
 
         // Keep DOM intact for DataDome, visually keep backdrop white if captcha renders
-        const styleId = 'wavecloud-dd-style';
+        const styleId = 'driftune-dd-style';
         if (!document.getElementById(styleId)) {
           const st = document.createElement('style');
           st.id = styleId;
@@ -567,10 +567,10 @@ export class SoundCloudWebBridge {
           window.displayDataDomeResponsePage(url);
           return;
         }
-        const existing = document.getElementById('wavecloud-dd-wrap');
+        const existing = document.getElementById('driftune-dd-wrap');
         if (existing) existing.remove();
         const wrap = document.createElement('div');
-        wrap.id = 'wavecloud-dd-wrap';
+        wrap.id = 'driftune-dd-wrap';
         wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ffffff;';
         const ifr = document.createElement('iframe');
         ifr.src = url;
@@ -653,10 +653,10 @@ export class SoundCloudWebBridge {
           if (typeof window.displayDataDomeResponsePage === 'function') {
             window.displayDataDomeResponsePage(captchaUrl);
           } else {
-            const existing = document.getElementById('wavecloud-dd-wrap');
+            const existing = document.getElementById('driftune-dd-wrap');
             if (existing) existing.remove();
             const wrap = document.createElement('div');
-            wrap.id = 'wavecloud-dd-wrap';
+            wrap.id = 'driftune-dd-wrap';
             wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ffffff;';
             const ifr = document.createElement('iframe');
             ifr.src = captchaUrl;
@@ -718,7 +718,7 @@ export class SoundCloudWebBridge {
           `(() => {
             window.__wcDdState = 'waiting';
             const markDone = () => {
-              const wrap = document.getElementById('wavecloud-dd-wrap');
+              const wrap = document.getElementById('driftune-dd-wrap');
               if (wrap) wrap.remove();
               window.__wcDdState = 'passed';
             };
@@ -783,7 +783,7 @@ export class SoundCloudWebBridge {
       if (!win.isDestroyed()) {
         await this.execJs<void>(
           win,
-          `document.getElementById('wavecloud-dd-wrap')?.remove();`,
+          `document.getElementById('driftune-dd-wrap')?.remove();`,
           3000
         ).catch(() => undefined);
         win.hide();
