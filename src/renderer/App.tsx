@@ -4673,14 +4673,14 @@ export const App: React.FC = () => {
               ) : whatsNewNotes ? (
                 <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">{whatsNewNotes}</pre>
               ) : (
-                <p className="text-xs leading-relaxed text-zinc-300">Исправления и улучшения. Подробный список изменений — на странице релиза.</p>
+                <p className="text-xs leading-relaxed text-zinc-300">Полный список изменений на странице релиза.</p>
               )}
             </div>
             <div className="flex items-center justify-end gap-2 px-6 pb-5">
               {whatsNewReleaseUrl && (
                 <button type="button" onClick={() => void realBridge.openUpdatePage()} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">Открыть страницу релиза</button>
               )}
-              <button type="button" onClick={() => setWhatsNewOpen(false)} className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 text-xs font-semibold text-white cursor-pointer">Отлично</button>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 text-xs font-semibold text-white cursor-pointer">Понятно</button>
             </div>
           </div>
         </div>

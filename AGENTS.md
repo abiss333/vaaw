@@ -4,6 +4,10 @@
 
 Windows x64 SoundCloud client (NSIS installer), currently 0.15.0. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
+## Writing style
+
+User-facing copy (UI strings, release notes, docs) follows `.claude/skills/unslop/SKILL.md`: short, concrete, active voice, no filler, no assistant-meta references. Russian copy keeps normal Russian punctuation.
+
 ## Layout
 
 - `src/main/index.ts`: lifecycle, network initialization, IPC.
