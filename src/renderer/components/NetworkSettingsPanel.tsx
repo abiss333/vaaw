@@ -85,6 +85,15 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     [activeProfile]
   );
 
+  // Эффективный SNI — это IP-литерал (и проверка сертификата включена): у большинства
+  // серверов нет IP SAN, поэтому TLS-рукопожатие заведомо упадёт. Безопаснее домена не выдумать,
+  // поэтому честно подсказываем, что делать.
+  const effectiveSni = parsedSummary.valid ? (parsedSummary.sni ?? parsedSummary.server) : undefined;
+  const sniLooksLikeIp = effectiveSni ? /^\d{1,3}(\.\d{1,3}){3}$/.test(effectiveSni) || effectiveSni.includes(':') : false;
+  const showIpSniHint = Boolean(
+    parsedSummary.valid && !parsedSummary.insecure && sniLooksLikeIp
+  );
+
   // Дискретные действия (выбор профиля, чекбоксы, добавление/удаление, импорт) сразу
   // сохраняются и применяются — как остальные тумблеры настроек. Текстовые поля
   // остаются в черновике до «Сохранить и применить» (учёт щадящего поведения прокси).
@@ -512,6 +521,18 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 </div>
               </div>
 
+              {showIpSniHint && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Ссылка не задаёт SNI — сертификат проверяется на адрес <code className="text-amber-100">{effectiveSni}</code>,
+                    а у большинства серверов нет IP SAN. Добавьте в ссылку параметр{' '}
+                    <code className="text-amber-100">sni=&lt;домен&gt;</code> (например, из личного кабинета провайдера)
+                    или укажите параметр <code className="text-amber-100">host=</code> (его же приложение использует как SNI для TLS).
+                    Крайний случай — <code className="text-amber-100">allowInsecure=1</code>: проверка сертификата отключится.
+                  </span>
+                </div>
+              )}
               {parsedSummary.valid && parsedSummary.insecure && (
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />

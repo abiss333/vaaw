@@ -235,3 +235,38 @@ describe('proxy links copied from formatted messages', () => {
     expect(normalizeProxyUriInput(plain.replaceAll('&', '&#x26;'))).toBe(plain);
   });
 });
+
+describe('SNI fallback for IP-literal VLESS/Trojan servers', () => {
+  const uuid = '11111111-2222-3333-4444-555555555555';
+  it('uses the WebSocket Host header as TLS server_name when sni is omitted', () => {
+    const uri = `vless://${uuid}@185.86.145.80:443?type=ws&security=tls&path=%2Fws&host=cdn.example.com&fp=firefox`;
+    const parsed = parseSingBoxUri(uri);
+    expect(parsed.protocol).toBe('vless');
+    if (parsed.protocol === 'vless') expect(parsed.sni).toBe('cdn.example.com');
+    const cfg = generateSingBoxConfig(uri, 17890) as { outbounds: Array<{ tls: { server_name: string; insecure: boolean } }> };
+    expect(cfg.outbounds[0].tls.server_name).toBe('cdn.example.com');
+    expect(cfg.outbounds[0].tls.insecure).toBe(false);
+  });
+  it('accepts serverName / server_name aliases', () => {
+    expect(parseSingBoxUri(`vless://${uuid}@185.86.145.80:443?type=tcp&security=tls&serverName=cover.example.com`))
+      .toMatchObject({ sni: 'cover.example.com' });
+    expect(parseSingBoxUri(`vless://${uuid}@185.86.145.80:443?type=tcp&security=tls&server_name=cover.example.com`))
+      .toMatchObject({ sni: 'cover.example.com' });
+  });
+  it('keeps an explicit sni over the host fallback', () => {
+    const parsed = parseSingBoxUri(`vless://${uuid}@185.86.145.80:443?type=ws&security=tls&host=ws-host.example.com&sni=explicit.example.com`);
+    expect(parsed.protocol).toBe('vless');
+    if (parsed.protocol === 'vless') expect(parsed.sni).toBe('explicit.example.com');
+  });
+  it('leaves sni undefined (server_name = IP) when no sni/host is provided — verification cannot be faked', () => {
+    const parsed = parseSingBoxUri(`vless://${uuid}@185.86.145.80:443?type=tcp&security=tls`);
+    expect(parsed.protocol).toBe('vless');
+    if (parsed.protocol === 'vless') expect(parsed.sni).toBeUndefined();
+    const cfg = generateSingBoxConfig(`vless://${uuid}@185.86.145.80:443?type=tcp&security=tls`, 17890) as { outbounds: Array<{ tls: { server_name: string } }> };
+    expect(cfg.outbounds[0].tls.server_name).toBe('185.86.145.80');
+  });
+  it('trojan uses host fallback too', () => {
+    expect(parseSingBoxUri('trojan://pass@185.86.145.80:443?type=ws&security=tls&host=cover.example.com'))
+      .toMatchObject({ sni: 'cover.example.com' });
+  });
+});
