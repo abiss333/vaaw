@@ -15,7 +15,7 @@ export const APP_LOGO_BG = { top: '#253c68', bottom: '#0f1f3d' } as const;
 interface AppLogoProps {
   /** Размер стороны в px (логотип квадратный). */
   size?: number;
-  /** Акцентный цвет волны: hex или CSS-переменная (по умолчанию следует --wc-accent). */
+  /** Акцентный цвет волны: hex или CSS-переменная (по умолчанию — --wc-logo-accent, фирменный синий). */
   accent?: string;
   className?: string;
   /** Неоновое свечение волны (для мелких размеров можно отключить). */
@@ -25,7 +25,7 @@ interface AppLogoProps {
 
 export const AppLogo: React.FC<AppLogoProps> = ({
   size = 20,
-  accent = 'var(--wc-accent, #ff5500)',
+  accent = 'var(--wc-logo-accent, var(--wc-accent, #2f8df7))',
   className,
   glow = true,
   title,
@@ -35,10 +35,10 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   const isHex = /^#[0-9a-f]{6}$/i.test(raw);
   // hex → статические микшины; CSS-переменная → color-mix (следим за темой вживую)
   const base = isHex ? normalizeHexColor(raw) : raw;
-  const waveTop = isHex ? mixWithWhite(base, 0.62) : `color-mix(in srgb, ${base} 38%, white)`;
-  const waveMid = isHex ? mixWithWhite(base, 0.28) : `color-mix(in srgb, ${base} 72%, white)`;
+  const waveTop = isHex ? mixWithWhite(base, 0.52) : `color-mix(in srgb, ${base} 48%, white)`;
+  const waveMid = isHex ? mixWithWhite(base, 0.22) : `color-mix(in srgb, ${base} 78%, white)`;
   const glowSoft = base;
-  const glowTight = isHex ? mixWithWhite(base, 0.45) : `color-mix(in srgb, ${base} 55%, white)`;
+  const glowTight = isHex ? mixWithWhite(base, 0.38) : `color-mix(in srgb, ${base} 62%, white)`;
   const bgId = `applogo-bg-${uid}`;
   const waveId = `applogo-wave-${uid}`;
   const softId = `applogo-soft-${uid}`;

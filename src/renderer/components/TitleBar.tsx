@@ -248,7 +248,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 : 'border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-100'
             }`}
           >
-            <AppLogo size={20} accent={accentColor} className="w-5 h-5 shrink-0 rounded-[4px] shadow-sm" title="Driftune" />
+            <AppLogo size={20} className="w-5 h-5 shrink-0 rounded-[4px] shadow-sm" title="Driftune" />
             <span
               style={{ fontSize: 10, letterSpacing: '.14em', fontWeight: 700, color: '#898a98' }}
               className="uppercase"

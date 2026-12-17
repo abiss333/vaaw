@@ -610,6 +610,7 @@ export const App: React.FC = () => {
     const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
 
     root.style.setProperty('--wc-accent', accent);
+    root.style.setProperty('--wc-logo-accent', uiCustomization.logoAccent);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
     root.style.setProperty('--wc-accent-border', hexToRgba(accent, 0.38));

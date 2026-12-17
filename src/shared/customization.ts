@@ -4,8 +4,12 @@ export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
 export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
 export type FontScale = 'compact' | 'normal' | 'large';
 
+export const LOGO_ACCENT_DEFAULT = '#2f8df7';
+
 export interface UiCustomizationSettings {
   accentColor: string;
+  /** Цвет неона в фирменном логотипе (по умолчанию — фирменный синий «01»). */
+  logoAccent: string;
   adaptiveGlow: boolean;
   density: UiDensity;
   cardBorderLevel: CardBorderLevel;
@@ -150,6 +154,7 @@ export function normalizeHexColor(value: string | undefined, fallback = '#ff5500
 export function createDefaultUiCustomization(): UiCustomizationSettings {
   return {
     accentColor: '#ff5500',
+    logoAccent: LOGO_ACCENT_DEFAULT,
     adaptiveGlow: true,
     density: 'comfortable',
     cardBorderLevel: 'crisp',
@@ -168,6 +173,7 @@ export function normalizeUiCustomization(
   const defaults = createDefaultUiCustomization();
   return {
     accentColor: normalizeHexColor(input?.accentColor, defaults.accentColor),
+    logoAccent: normalizeHexColor(input?.logoAccent, defaults.logoAccent),
     adaptiveGlow: input?.adaptiveGlow ?? defaults.adaptiveGlow,
     density: input?.density === 'compact' ? 'compact' : 'comfortable',
     cardBorderLevel:

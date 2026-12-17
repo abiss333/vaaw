@@ -541,7 +541,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
-                <AppLogo size={22} accent={accent} className="w-5 h-5" title="Driftune" />
+                <AppLogo size={22} className="w-5 h-5" title="Driftune" />
               </Row>
               <Row title="Автор" sub="Leather Robot">
                 <span />

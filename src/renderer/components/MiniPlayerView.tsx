@@ -346,7 +346,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             headerVisible ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <AppLogo size={16} accent={accentColor} className="w-4 h-4 rounded-[3px] shadow" title="Driftune" />
+          <AppLogo size={16} className="w-4 h-4 rounded-[3px] shadow" title="Driftune" />
           <span>Driftune</span>
         </div>
 

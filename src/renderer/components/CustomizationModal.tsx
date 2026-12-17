@@ -20,6 +20,7 @@ import {
   createDefaultUiCustomization,
   getSurfaceTheme,
   hexToRgba,
+  LOGO_ACCENT_DEFAULT,
   QUICK_THEME_BUNDLES,
   SURFACE_THEMES,
   type CardBorderLevel,
@@ -29,6 +30,9 @@ import {
   type UiDensity,
   type WaveformStyle,
 } from '../../shared/customization';
+import { AppLogo } from './AppLogo';
+
+const LOGO_PRESETS = [{ id: 'brand', name: 'Фирменный', color: LOGO_ACCENT_DEFAULT }, ...ACCENT_PRESETS];
 
 const PREVIEW_BARS = [0.32,0.55,0.78,0.5,0.66,0.9,0.62,0.42,0.7,0.95,0.58,0.36,0.6,0.84,0.72,0.48,0.64,0.88,0.52,0.4,0.74,0.96,0.68,0.44,0.6,0.8,0.56,0.38,0.66,0.9,0.62,0.46,0.7,0.82,0.54,0.34,0.58,0.76,0.5,0.4,0.62,0.86,0.6,0.42,0.7,0.94,0.52,0.38,0.6];
 
@@ -243,6 +247,61 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* Logo accent */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <AppLogo size={20} className="w-5 h-5 rounded-[4px]" glow={false} />
+                Акцент логотипа
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => update({ logoAccent: LOGO_ACCENT_DEFAULT })}
+                  title="Вернуть фирменный синий"
+                  className="text-[10px] uppercase tracking-wider text-zinc-500 hover:text-zinc-200 transition cursor-pointer"
+                >
+                  Фирменный
+                </button>
+                <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                  <span className="font-mono text-[11px] text-zinc-400">{value.logoAccent}</span>
+                  <input
+                    type="color"
+                    value={value.logoAccent}
+                    onChange={(e) => update({ logoAccent: e.target.value })}
+                    className="w-7 h-7 rounded-lg bg-transparent border border-white/15 cursor-pointer"
+                  />
+                </label>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {LOGO_PRESETS.map((preset) => {
+                const selected = value.logoAccent.toLowerCase() === preset.color.toLowerCase();
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => update({ logoAccent: preset.color })}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                      selected
+                        ? 'bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_20%,transparent)] border-white/30 text-white'
+                        : 'bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_12%,transparent)] border-white/[0.08] text-zinc-300'
+                    }`}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center border border-white/20"
+                      style={{ backgroundColor: preset.color }}
+                    >
+                      {selected && <Check className="w-2.5 h-2.5 text-white" />}
+                    </span>
+                    <span className="text-xs font-medium truncate">{preset.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] leading-snug text-zinc-500">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
           </div>
 
           {/* Accent colors */}
