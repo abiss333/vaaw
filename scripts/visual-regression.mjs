@@ -21,6 +21,12 @@ import { chromium } from 'playwright';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
+// В CI лог недоступен из этого окружения — печатаем причину сбоя как аннотацию check-run
+const annotate = (level, title, message) => {
+  const flat = String(message).replace(/[\r\n]+/g, ' ⏎ ').slice(0, 480);
+  console.error(`::${level} title=${title}::${flat}`);
+};
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const baselineDir = path.join(root, 'tests', 'visual', '__snapshots__');
@@ -107,9 +113,18 @@ async function main() {
     } catch { /* ignore */ }
   });
   const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`); });
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load', timeout: 45000 });
   await page.addStyleTag({ content: FREEZE_CSS });
-  await page.waitForSelector('[data-nav="wave"]', { timeout: 30000 });
+  try {
+    await page.waitForSelector('[data-nav="wave"]', { timeout: 30000 });
+  } catch (error) {
+    const bodySnippet = await page.evaluate(() => (document.body?.innerHTML || '').slice(0, 600)).catch(() => '<evaluate failed>');
+    annotate('error', 'Driftune app did not boot in CI chromium', `${String(error?.message || error).split('\n')[0]} | pageErrors: ${pageErrors.join(' ;; ') || 'none'} | body: ${bodySnippet}`);
+    throw error;
+  }
 
   await mkdir(update ? baselineDir : outDir, { recursive: true });
   const failures = [];
@@ -171,4 +186,9 @@ async function main() {
   if (!update) console.log('\nВизуальных регрессий не найдено.');
 }
 
-main().catch((error) => { console.error(error); server.close(); process.exit(2); });
+main().catch((error) => {
+  annotate('error', 'Visual regression harness failed', error?.stack || error);
+  console.error(error);
+  server.close();
+  process.exit(2);
+});
