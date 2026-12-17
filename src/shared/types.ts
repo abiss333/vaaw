@@ -337,7 +337,7 @@ export interface SearchResultBundle {
 
 export interface ParsedProxySummary {
   valid: boolean;
-  protocol?: 'vless' | 'shadowsocks' | 'trojan' | 'vmess' | 'socks5' | 'http' | 'https';
+  protocol?: 'vless' | 'shadowsocks' | 'trojan' | 'vmess' | 'hysteria2' | 'socks5' | 'http' | 'https';
   label?: string;
   server?: string;
   port?: number;

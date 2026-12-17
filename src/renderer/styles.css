@@ -188,7 +188,9 @@
  background: radial-gradient(ellipse at 42% 54%, color-mix(in srgb, var(--wave-color), transparent 12%), transparent 48%), radial-gradient(ellipse at 66% 42%, #25d8be75, transparent 43%), radial-gradient(ellipse at 50% 85%, #5e48d855, transparent 55%);
  filter:blur(26px); transform:scale(.95); pointer-events:none; }
 .wc-accent-btn { background-image:linear-gradient(145deg, color-mix(in srgb,var(--wc-accent) 25%,transparent), transparent 52%, #00000020); box-shadow:0 3px 12px color-mix(in srgb, var(--wc-accent), transparent 78%), inset 0 1px 0 color-mix(in srgb,var(--wc-accent) 28%,transparent); }
-button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:3px; }
+/* Фокус-обводка должна быть НАД соседними элементами, а не под ними (скриншот пользователя):
+   outline рисуется в порядке элемента, поэтому фокусу даём position + z-index. */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:3px; position:relative; z-index:30; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
 
 .track-drop-hover { outline:2px solid var(--wc-accent-light) !important; background:var(--wc-accent-glow) !important; }

@@ -345,7 +345,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   Добавить по URL или из ссылки подписки
                 </h3>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Поддерживаются ссылки подписки (<code className="text-zinc-300">https://...</code>) и прямые ссылки узлов от вашего провайдера
+                  Ссылки подписки (<code className="text-zinc-300">https://...</code>) и прямые ссылки узлов от вашего провайдера: VLESS, VMess, Trojan, Shadowsocks, Hysteria2 (<code className="text-zinc-300">hysteria2://</code>/<code className="text-zinc-300">hy2://</code>)
                 </p>
               </div>
               <button
