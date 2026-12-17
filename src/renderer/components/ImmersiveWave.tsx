@@ -236,7 +236,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
         {continueListening.length > 0 && (
           <section>
             <h2 className="text-[15px] font-extrabold text-zinc-100 tracking-tight mb-3">Продолжить слушать</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="flex gap-3 min-w-0">
               {continueListening.map((entry) => {
                 const track = entry.track;
                 const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
@@ -247,7 +247,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     type="button"
                     onClick={() => onPlayTrack(track, flatTracks.length ? flatTracks : [track])}
                     title={`Слушали ${relTime(entry.played_at)}`}
-                    className="group text-left flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-4 transition cursor-pointer"
+                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-0 min-w-0"
                   >
                     {art ? (
                       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />

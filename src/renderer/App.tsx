@@ -442,6 +442,7 @@ export const App: React.FC = () => {
 
   // Modals & Overlays
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
+  const [settingsInitialSection, setSettingsInitialSection] = useState<'playback' | 'network'>('playback');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -3298,6 +3299,7 @@ export const App: React.FC = () => {
         proxySwitching={proxySwitching}
         onToggleProxy={(enabled) => void handleToggleProxyWidget(enabled)}
         onOpenNetworkSettings={() => {
+          setSettingsInitialSection('network');
           navigateTo({ type: 'settings' });
         }}
         accentColor={effectiveAccent}
@@ -3347,7 +3349,9 @@ export const App: React.FC = () => {
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
-              onOpenCustomization={() => setCustomizationOpen(true)}
+              uiCustomization={uiCustomization}
+              onUiCustomizationChange={handleUiCustomizationChange}
+              initialSection={settingsInitialSection}
               onRerunOnboarding={() => setOnboardingOpen(true)}
               onReportProblem={() => void handleReportProblem()}
               onNavigate={(target) => navigateTo({ type: target })}
