@@ -30,10 +30,11 @@ import {
 } from '../shared/customization';
 import {
   WAVE_ACTIVITIES,
-  WAVE_GENRES,
   WAVE_MOODS,
   buildFingerprintString,
   createDefaultWaveSettings,
+  findWaveGenreOption,
+  normalizeWaveSettings,
   type WaveSettings,
   type WaveTrackItem,
 } from '../shared/wave';
@@ -196,7 +197,7 @@ function readWaveSettings(): WaveSettings {
   try {
     const raw = localStorage.getItem(WAVE_SETTINGS_KEY);
     if (raw) {
-      return { ...createDefaultWaveSettings(), ...(JSON.parse(raw) as Partial<WaveSettings>) };
+      return normalizeWaveSettings(JSON.parse(raw) as Partial<WaveSettings>);
     }
   } catch {
     // ignore
@@ -2162,12 +2163,14 @@ export const App: React.FC = () => {
       }
 
       try {
-        const moodHints =
-          WAVE_MOODS.find((m) => m.id === settingsOverride.mood)?.tagHints || [];
+        const normalizedOverride = normalizeWaveSettings(settingsOverride);
+        const moodHints = WAVE_MOODS.filter((m) => m.id !== 'any' && normalizedOverride.moods.includes(m.id))
+          .flatMap((m) => m.tagHints);
         const actHints =
-          WAVE_ACTIVITIES.find((a) => a.id === settingsOverride.activity)?.tagHints || [];
-        const genreHints =
-          WAVE_GENRES.find((g) => g.id === settingsOverride.genre)?.tagHints || [];
+          WAVE_ACTIVITIES.find((a) => a.id === normalizedOverride.activity)?.tagHints || [];
+        const genreHints = normalizedOverride.genres.flatMap(
+          (id) => findWaveGenreOption(id)?.tagHints || []
+        );
         const activeHints = [...moodHints, ...actHints, ...genreHints];
 
         // Prioritize liked tracks whose mood/genre match current Wave tuning, then shuffle other likes
@@ -2393,13 +2396,14 @@ export const App: React.FC = () => {
 
   const handleWaveSettingsChange = useCallback(
     (next: WaveSettings) => {
-      setWaveSettings(next);
+      const normalized = normalizeWaveSettings(next);
+      setWaveSettings(normalized);
       try {
-        localStorage.setItem(WAVE_SETTINGS_KEY, JSON.stringify(next));
+        localStorage.setItem(WAVE_SETTINGS_KEY, JSON.stringify(normalized));
       } catch {
         // ignore
       }
-      void loadMyWave(next, false, { startPlaying: true });
+      void loadMyWave(normalized, false, { startPlaying: true });
     },
     [loadMyWave]
   );

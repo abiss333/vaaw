@@ -638,7 +638,7 @@ describe('Driftune v4 features', () => {
         },
       ],
       {
-        settings: { mood: 'dark', activity: 'drive', character: 'unfamiliar', genre: 'phonk' },
+        settings: { mood: 'any', activity: 'drive', character: 'unfamiliar', genre: 'all', genres: ['phonk'], moods: ['dark'] },
         likedTrackIds: [102],
         historyTrackIds: [],
       },
@@ -924,7 +924,7 @@ describe('Driftune v4 features', () => {
     const result = dedupeAndRankWaveTracks(
       candidates,
       {
-        settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all' },
+        settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all', genres: [], moods: [] },
         tasteGenres: ['Wave'],
         tasteTags: ['night', 'drive', 'atmospheric'],
         limit: 100,
@@ -1030,7 +1030,7 @@ describe('Driftune v4 features', () => {
 
     const api = new SoundCloudApi(mockClientIdService, () => undefined, () => 'oauth-test');
     const res = await api.getMyWave({
-      settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all' },
+      settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all', genres: [], moods: [] },
       seedTrackIds: [101, 102],
       likedArtistIds: [80],
       tasteGenres: ['Wave'],
@@ -1398,7 +1398,7 @@ describe('v4.8 Lyrics extraction/fallback, artwork palette gradients & DataDome 
         { track: phonkTrack, sourceReason: '', sourceKind: 'station' },
       ],
       {
-        settings: { mood: 'energetic', activity: 'any', character: 'balanced', genre: 'phonk' },
+        settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all', genres: ['phonk'], moods: ['energetic'] },
         limit: 10,
       },
       () => 0.5
@@ -1411,7 +1411,7 @@ describe('v4.8 Lyrics extraction/fallback, artwork palette gradients & DataDome 
         { track: lofiTrack, sourceReason: '', sourceKind: 'station' },
       ],
       {
-        settings: { mood: 'calm', activity: 'any', character: 'balanced', genre: 'ambient-lofi' },
+        settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all', genres: ['lofi', 'ambient'], moods: ['calm'] },
         limit: 10,
       },
       () => 0.5
@@ -1457,7 +1457,7 @@ describe('v4.8 Lyrics extraction/fallback, artwork palette gradients & DataDome 
       () => 'oauth-test'
     );
     const waveRes = await api.getMyWave({
-      settings: { mood: 'energetic', activity: 'any', character: 'balanced', genre: 'phonk' },
+      settings: { mood: 'any', activity: 'any', character: 'balanced', genre: 'all', genres: ['phonk'], moods: ['energetic'] },
       seedTrackIds: [1, 2],
       limit: 50,
     });

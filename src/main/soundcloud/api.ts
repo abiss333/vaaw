@@ -38,6 +38,7 @@ import { resolveColdStartFallback } from '../../shared/coldStart';
 import {
   buildWaveSearchQueries,
   classifyWaveTrack,
+  waveHasCustomFilter,
   dedupeAndRankWaveTracks,
   dedupeTrackList,
   normalizeTitleCore,
@@ -1262,10 +1263,7 @@ export class SoundCloudApi {
 
     await Promise.all(stationTasks);
 
-    const hasCustomFilter =
-      params.settings.mood !== 'any' ||
-      params.settings.activity !== 'any' ||
-      params.settings.genre !== 'all';
+    const hasCustomFilter = waveHasCustomFilter(params.settings);
 
     // Холодный старт: без лайков и истории интересы из первого запуска заменяют вкусовые жанры;
     // если интересы пропущены — популярные чарты SoundCloud. Достаточно одного сида — интересы не используются.

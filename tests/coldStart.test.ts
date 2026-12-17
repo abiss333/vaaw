@@ -14,8 +14,16 @@ import {
   type WaveSettings,
 } from '../src/shared/wave';
 
-const plainSettings: WaveSettings = { mood: 'any', activity: 'any', character: 'balanced', genre: 'all' };
-const filteredSettings: WaveSettings = { ...plainSettings, genre: 'electronic' as never };
+const plainSettings: WaveSettings = {
+  mood: 'any',
+  activity: 'any',
+  character: 'balanced',
+  genre: 'all',
+  genres: [],
+  moods: [],
+};
+const filteredSettings: WaveSettings = { ...plainSettings, genres: ['electronic'] };
+const moodFilteredSettings: WaveSettings = { ...plainSettings, moods: ['calm'] };
 
 describe('cold start interests catalogue', () => {
   it('has at least 12 interests across genres and moods', () => {
@@ -25,9 +33,9 @@ describe('cold start interests catalogue', () => {
   });
 
   it('maps valid ids to search queries and drops unknown ids', () => {
-    const queries = interestQueryStrings(['phonk', 'nope-not-an-interest', 'chill']);
+    const queries = interestQueryStrings(['phonk', 'nope-not-an-interest', 'calm']);
     expect(queries).toContain('phonk');
-    expect(queries).toContain('chill');
+    expect(queries).toContain('ambient chill');
     expect(queries).toHaveLength(2);
     expect(isValidColdStartInterest('techno')).toBe(true);
     expect(isValidColdStartInterest('bogus')).toBe(false);
@@ -81,5 +89,9 @@ describe('waveEmptyState (empty «Моя волна»)', () => {
 
   it('character counts as an active filter', () => {
     expect(waveHasCustomFilter({ ...plainSettings, character: 'unfamiliar' as never })).toBe(true);
+  });
+
+  it('a mood selection counts as an active filter', () => {
+    expect(waveHasCustomFilter(moodFilteredSettings)).toBe(true);
   });
 });
