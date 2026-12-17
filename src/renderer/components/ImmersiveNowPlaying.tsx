@@ -159,7 +159,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   };
 
   const repeatIcon = repeat === 'one' ? <Repeat1 className="w-5 h-5" /> : <Repeat className="w-5 h-5" />;
-  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? 'ОПИСАНИЕ ТРЕКА' : lyricLines.length ? 'ТЕКСТ' : 'НЕТ ДАННЫХ';
+  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? (lyrics.estimatedSync ? 'ОПИСАНИЕ · ПРИМЕРН. СИНК' : 'ОПИСАНИЕ ТРЕКА') : lyricLines.length ? 'ТЕКСТ' : 'НЕТ ДАННЫХ';
 
   return (
     <div
