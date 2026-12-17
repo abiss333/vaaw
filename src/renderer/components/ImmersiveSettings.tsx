@@ -27,8 +27,10 @@ import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
+import { CustomizationModal } from './CustomizationModal';
+import type { UiCustomizationSettings } from '../../shared/customization';
 
-export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'updates' | 'about';
+export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
 
 export interface ImmersiveSettingsProps {
@@ -40,7 +42,11 @@ export interface ImmersiveSettingsProps {
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
   onOpenAuthModal: () => void;
   onOpenMyProfile: () => void;
-  onOpenCustomization: () => void;
+  /** Оформление (студия кастомизации) — рендерится прямо в «Внешнем виде», без отдельных окон. */
+  uiCustomization: UiCustomizationSettings;
+  onUiCustomizationChange: (next: UiCustomizationSettings) => void;
+  /** Раздел, который открыть при монтировании/смене (шестерёнка в шапке → сеть и прокси). */
+  initialSection?: ImmersiveSettingsSection;
   onNavigate: (target: ImmersiveNavTarget) => void;
   updateInstall?: UpdateInstallState | null;
   onInstallUpdate?: () => void;
@@ -58,7 +64,6 @@ const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
   { id: 'playback', label: 'Воспроизведение' },
   { id: 'appearance', label: 'Внешний вид' },
   { id: 'network', label: 'Сеть и прокси' },
-  { id: 'updates', label: 'Обновления' },
   { id: 'about', label: 'О приложении' },
 ];
 
@@ -147,7 +152,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onImportFromUrl,
   onOpenAuthModal,
   onOpenMyProfile,
-  onOpenCustomization,
+  uiCustomization,
+  onUiCustomizationChange,
+  initialSection,
   onNavigate,
   updateInstall,
   onInstallUpdate,
@@ -156,7 +163,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onRerunOnboarding,
   onReportProblem,
 }) => {
-  const [section, setSection] = useState<ImmersiveSettingsSection>('playback');
+  const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [quality, setQuality] = useState<string>(() => readLocal('driftune-quality', 'auto'));
   const [loudness, setLoudness] = useState<boolean>(() => readLocal('driftune-loudness', '1') !== '0');
@@ -173,6 +180,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   const [checkingUpdate, setCheckingUpdate] = useState(false);
 
   useEffect(() => setDraft(settings), [settings]);
+
+  useEffect(() => {
+    if (initialSection) setSection(initialSection);
+  }, [initialSection]);
 
   useEffect(() => {
     let mounted = true;
@@ -412,11 +423,15 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Внешний вид ===== */}
           {section === 'appearance' && (
             <Card title="Внешний вид" Icon={Palette} accent={accent}>
-              <Row title="Цвет и панели" sub="Акцентный цвет, скругления, прозрачности и типографика">
-                <button type="button" onClick={onOpenCustomization} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer">
-                  Открыть кастомизацию
-                </button>
-              </Row>
+              <div className="p-3 sm:p-4">
+                <CustomizationModal
+                  inline
+                  open
+                  value={uiCustomization}
+                  onChange={onUiCustomizationChange}
+                  onClose={() => { /* inline — окно не открывается */ }}
+                />
+              </div>
             </Card>
           )}
 
@@ -436,8 +451,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             </Card>
           )}
 
-          {/* ===== Обновления ===== */}
-          {section === 'updates' && (
+          {/* ===== О приложении ===== */}
+          {section === 'about' && (
+            <>
+          {/* ===== Обновления (перенесено в «О приложении») ===== */}
             <Card
               title="Обновления"
               Icon={RefreshCw}
@@ -519,10 +536,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
               </div>
             </Card>
-          )}
-
-          {/* ===== О приложении ===== */}
-          {section === 'about' && (
             <Card title="О приложении" Icon={Info} accent={accent}>
               <Row title="Версия" sub="Driftune для Windows">
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
@@ -561,6 +574,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>
               </div>
             </Card>
+            </>
           )}
         </div>
       </div>
