@@ -428,3 +428,25 @@ button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:
 [data-tip]:focus-visible::after {
   opacity: 1;
 }
+
+/* Боковая панель «Студия кастомизации» (~420px, справа) */
+@keyframes custom-side-in {
+  from { transform: translateX(56px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes custom-side-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.custom-side-panel {
+  animation: custom-side-in 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.custom-side-backdrop {
+  animation: custom-side-fade 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .custom-side-panel,
+  .custom-side-backdrop {
+    animation: none;
+  }
+}
