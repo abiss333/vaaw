@@ -7,9 +7,34 @@ const PROMO_LINE_RE =
   /^(?:https?:\/\/|instagram|telegram|tg:|vk\.com|vk:|tiktok|youtube|spotify|apple\s*music|yandex|listen|stream|download|free\s*dl|prod\.?\s*by|beat\s*by|mixed\s*by|mastered\s*by|cover\s*by|follow|subscribe|связь|сотрудничество|биты|сведение|подпишись|слушать|площадки)\b/i;
 
 const LRC_TIME_RE = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+const LRC_OFFSET_RE = /^\[offset:\s*([+-]?\d+)\s*\]$/im;
+
+/** Насколько строка появляется раньше своего таймстампа: LRC-метка с таймстампом
+ *  должна быть уже достигнута к моменту отображения, плюс небольшая опережающая
+ *  поправка, чтобы подсветка не «догоняла» вокал. */
+export const LYRICS_SYNC_LOOKAHEAD_MS = 200;
+
+/** Индекс активной строки синхронного текста: последняя строка с timeMs <= position + lookahead. */
+export function findActiveLyricsLineIndex(
+  lines: ReadonlyArray<{ timeMs: number }>,
+  positionMs: number,
+  lookaheadMs: number = LYRICS_SYNC_LOOKAHEAD_MS
+): number {
+  if (!lines.length || !Number.isFinite(positionMs)) return -1;
+  const target = positionMs + lookaheadMs;
+  let idx = -1;
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].timeMs <= target) idx = i;
+    else break;
+  }
+  return idx;
+}
 
 export function parseLrcLyrics(lrc: string | null | undefined): TrackLyricsLine[] {
   if (!lrc || !lrc.trim()) return [];
+  // Официальная LRC-метка сдвига: положительное значение — показывать раньше.
+  const offsetMatch = lrc.match(LRC_OFFSET_RE);
+  const lrcOffsetMs = offsetMatch ? Number(offsetMatch[1]) : 0;
   const lines: TrackLyricsLine[] = [];
 
   for (const rawLine of lrc.split(/\r?\n/)) {
@@ -26,7 +51,7 @@ export function parseLrcLyrics(lrc: string | null | undefined): TrackLyricsLine[
           : fracRaw.length === 2
             ? Number(fracRaw) * 10
             : Number(fracRaw.slice(0, 3));
-      timestamps.push(min * 60_000 + sec * 1000 + fracMs);
+      timestamps.push(Math.max(0, min * 60_000 + sec * 1000 + fracMs - lrcOffsetMs));
     }
     if (timestamps.length === 0) continue;
     const text = rawLine.replace(LRC_TIME_RE, '').trim();

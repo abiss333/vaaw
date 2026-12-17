@@ -174,6 +174,10 @@ class DemoSynthPlayer {
     this.callbacks.onTimeUpdate(this.currentMs, this.durationMs, 1);
   }
 
+  getCurrentMs(): number {
+    return this.currentMs;
+  }
+
   setVolume(vol: number): void {
     this.volume = vol;
     if (this.masterGain && this.ctx) {
@@ -360,6 +364,13 @@ export class AudioEngine {
   /** true, если движок должен играть (пользователь не ставил паузу/стоп). */
   isPlaybackWanted(): boolean {
     return this.wantsPlayback;
+  }
+
+  /** Реальная позиция воспроизведения (медиаэлемент или демо-синт), а не таймер UI. */
+  getPositionMs(): number {
+    if (this.mode === 'demo') return this.demoPlayer.getCurrentMs();
+    const position = (this.audio.currentTime || 0) * 1000;
+    return Number.isFinite(position) ? position : 0;
   }
 
   /**
