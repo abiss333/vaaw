@@ -8,6 +8,12 @@ export interface AudioStateCallbacks {
   onPlayStateChange: (playing: boolean) => void;
   onEnded: () => void;
   onError: (message: string) => void;
+  /**
+   * Фейд входящего трека реально начался (элементы переставлены, gain уже разогнан).
+   * App по этому сигналу переключает UI (шапка, прогресс, текст песни) на новый трек,
+   * чтобы интерфейс не убегал вперёд слышимого аудио на время «хвоста» уходящего трека.
+   */
+  onCrossfadeStart?: (track: ScTrack, fadeSec: number) => void;
 }
 
 class DemoSynthPlayer {
@@ -510,6 +516,7 @@ export class AudioEngine {
     this.crossfadeActive = true;
     this.updateMediaSession(track);
     this.crossfadeTimer = window.setTimeout(() => this.finishCrossfade(), fadeSec * 1000 + 150);
+    this.callbacks.onCrossfadeStart?.(track, fadeSec);
   }
 
   async loadAndPlay(track: ScTrack, stream: StreamResolveResult): Promise<void> {
