@@ -27,7 +27,7 @@ npm test
 
 Use `npm run dev` for the browser preview; `npm run dev:electron` for Electron development. Production builds need the downloaded Windows proxy binary (`scripts/download-sing-box.ps1`); `npm run build` deliberately refuses an incomplete release. CI runs typecheck and tests, not a Windows release.
 
-Baseline: 342 tests in 41 files passed (0.13.1). Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
+Baseline: 348 tests in 42 files passed (0.13.1). Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
 
 ## Non-negotiable boundaries
 
