@@ -575,10 +575,13 @@ export class SoundCloudApi {
     if (response?.error || (response?.errors && (!Array.isArray(response.errors) || response.errors.length))) {
       throw new Error('SoundCloud вернул ошибку сохранения изображения. Изменение не подтверждено.');
     }
-    const expectedKey = profileImageKey(kind === 'avatar' ? response?.avatar_url : response?.image_url);
+    // Expected CDN key is only available for the avatar response. For the banner,
+    // response.image_url is the temporary S3 object, which never matches the
+    // CDN avatar/visual key — requiring it would make confirmation impossible.
+    const expectedKey = kind === 'avatar' ? profileImageKey(response?.avatar_url) : '';
     // An HTTP 2xx is NOT confirmation of a profile change. Check both /me and
     // the public user endpoint, with cache-busting, before returning success.
-    for (let attempt = 0; attempt < 7; attempt++) {
+    for (let attempt = 0; attempt < 12; attempt++) {
       if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
       if (this.getToken() !== token) throw new Error('Аккаунт изменился. Проверьте изображение на сайте SoundCloud');
       const nonce = `${Date.now()}-${attempt}`;

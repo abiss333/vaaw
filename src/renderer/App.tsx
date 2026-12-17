@@ -356,6 +356,17 @@ export const App: React.FC = () => {
   navHistoryRef.current = navHistory;
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('driftune:recent-searches');
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === 'string' && item.trim().length >= 2).slice(0, 10)
+        : [];
+    } catch {
+      return [];
+    }
+  });
   const [likesFilter, setLikesFilter] = useState('');
 
   // Library & Social Data
@@ -442,6 +453,14 @@ export const App: React.FC = () => {
   const sleepSettingRef = useRef<SleepTimerSetting>(null);
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
+  const [sidebarCompact, setSidebarCompact] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('wc-sidebar-compact');
+      return saved === null ? true : saved !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [miniPlayer, setMiniPlayer] = useState(false);
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
   const [playlistPickerTrack, setPlaylistPickerTrack] = useState<ScTrack | null>(null);
@@ -1510,6 +1529,31 @@ export const App: React.FC = () => {
     },
     [settings, realBridge, uiCustomization.floatingSidebar]
   );
+
+  type SidebarPanelMode = 'expanded' | 'compact' | 'floating';
+  const sidebarPanelMode: SidebarPanelMode = uiCustomization.floatingSidebar ? 'floating' : sidebarCompact ? 'compact' : 'expanded';
+  const persistSidebarCompact = (compact: boolean) => {
+    setSidebarCompact(compact);
+    try {
+      localStorage.setItem('wc-sidebar-compact', compact ? '1' : '0');
+    } catch {
+      /* хранилище недоступно — компактность просто не сохранится */
+    }
+  };
+  const cycleSidebarPanelMode = () => {
+    if (sidebarPanelMode === 'expanded') {
+      persistSidebarCompact(true);
+      showToast('Панель: компактная (только иконки)');
+    } else if (sidebarPanelMode === 'compact') {
+      persistSidebarCompact(false);
+      handleUiCustomizationChange({ ...uiCustomization, floatingSidebar: true });
+      showToast('Панель скрыта; открыть можно кнопкой в заголовке окна');
+    } else {
+      handleUiCustomizationChange({ ...uiCustomization, floatingSidebar: false });
+      persistSidebarCompact(false);
+      showToast('Панель: обычная');
+    }
+  };
 
   const activeProxyProfile = useMemo(() => {
     if (!settings) return null;
@@ -2783,10 +2827,25 @@ export const App: React.FC = () => {
     return () => { clearInterval(timer); };
   }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
 
-  const handleSearchSubmit = async () => {
-    const q = searchQuery.trim();
+  const persistRecentSearches = (next: string[]) => {
+    try {
+      localStorage.setItem('driftune:recent-searches', JSON.stringify(next.slice(0, 10)));
+    } catch {
+      /* хранилище недоступно — недавние просто не сохранятся */
+    }
+  };
+
+  const runSearch = async (rawQuery: string) => {
+    const q = rawQuery.trim();
     navigateTo({ type: 'search' });
     if (!q) return;
+    if (q.length >= 2) {
+      setRecentSearches((prev) => {
+        const next = [q, ...prev.filter((item) => item.toLowerCase() !== q.toLowerCase())].slice(0, 10);
+        persistRecentSearches(next);
+        return next;
+      });
+    }
     setLoadingView(true);
     try {
       const res = await dataBridge.searchAll(q);
@@ -2796,6 +2855,21 @@ export const App: React.FC = () => {
     } finally {
       setLoadingView(false);
     }
+  };
+
+  const handleSearchSubmit = () => runSearch(searchQuery);
+
+  const handleSelectRecentSearch = (query: string) => {
+    setSearchQuery(query);
+    void runSearch(query);
+  };
+
+  const handleRemoveRecentSearch = (query: string) => {
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item !== query);
+      persistRecentSearches(next);
+      return next;
+    });
   };
 
   const handleSaveSettings = async (next: AppSettings) => {
@@ -3158,7 +3232,7 @@ export const App: React.FC = () => {
       className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative app-immersive"
     >
       {sessionExpiredOpen && (
-        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[216] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
           <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
@@ -3187,6 +3261,9 @@ export const App: React.FC = () => {
         onSearchSuggest={dataBridge.getSearchSuggestions}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => { setNowPlayingOpen(false); void handleSearchSubmit(); }}
+        recentSearches={recentSearches}
+        onSelectRecentSearch={(q) => { setNowPlayingOpen(false); handleSelectRecentSearch(q); }}
+        onRemoveRecentSearch={handleRemoveRecentSearch}
         searchInputRef={searchInputRef}
         authState={authState}
         isSyncing={loadingView}
@@ -3212,6 +3289,8 @@ export const App: React.FC = () => {
         floatingSidebar={uiCustomization.floatingSidebar}
         floatingSidebarOpen={floatingSidebarOpen}
         onToggleFloatingSidebarOpen={() => setFloatingSidebarOpen((v) => !v)}
+        sidebarPanelMode={sidebarPanelMode}
+        onCycleSidebarPanelMode={cycleSidebarPanelMode}
         onNavigateHome={() => navigateTo({ type: 'wave' })}
         onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
         connectionStatus={connectionStatus}
@@ -3247,16 +3326,9 @@ export const App: React.FC = () => {
           onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
           onQuitApp={() => void realBridge.windowControl('quit')}
           isElectron={realBridge.isElectron}
+          compact={sidebarCompact}
           floating={uiCustomization.floatingSidebar}
           floatingOpen={floatingSidebarOpen}
-          onToggleFloatingMode={() => {
-            const nextFloating = !uiCustomization.floatingSidebar;
-            handleUiCustomizationChange({
-              ...uiCustomization,
-              floatingSidebar: nextFloating,
-            });
-            setFloatingSidebarOpen(false);
-          }}
           onCloseFloating={() => setFloatingSidebarOpen(false)}
           accentColor={effectiveAccent}
         />

@@ -16,10 +16,10 @@ function render() {
   }));
 }
 describe('large player layout regression', () => {
-  it('renders the collapse control on the chevron button and on the artwork', () => {
+  it('renders the collapse control only on the artwork (no chevron arrow)', () => {
     const html = render();
-    // Стрелка «назад» и клик по обложке — оба сворачивают плеер (п.5 списка доработок).
-    expect(html.match(/aria-label="Свернуть плеер"/g)).toHaveLength(2);
+    // Стрелка «назад» убрана по новой пачке доработок: выход из большого плеера — только кликом по обложке.
+    expect(html.match(/aria-label="Свернуть плеер"/g)).toHaveLength(1);
   });
   it('does not render a mini-player button or a clipped artwork glow', () => {
     const html = render();
