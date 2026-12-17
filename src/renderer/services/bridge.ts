@@ -45,6 +45,7 @@ import {
   INITIAL_DEMO_REPOSTED_IDS,
   resolveDemoUser,
 } from './demoData';
+import { normalizeProxyProfileNames } from '../../shared/proxyProfiles';
 
 declare global {
   interface Window {
@@ -191,7 +192,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
 
     getSettings: async () => settings,
     saveSettings: async (next) => {
-      settings = next;
+      settings = { ...next, profiles: normalizeProxyProfileNames(next.profiles) };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {

@@ -7,6 +7,7 @@ import {
 } from '../shared/customization';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
 import { normalizeCrossfadeSec } from '../shared/crossfade';
+import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
 
 export interface PersistedStoreData {
@@ -110,7 +111,7 @@ export class AppStore {
             autoBypassGeoBlocked:
               parsed.settings?.autoBypassGeoBlocked ?? defaults.autoBypassGeoBlocked,
             volume: safeVol,
-            profiles: parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles,
+            profiles: normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles),
             equalizer: {
               ...createDefaultEqualizerSettings(),
               ...(parsed.settings?.equalizer || {}),
@@ -150,6 +151,7 @@ export class AppStore {
         : this.data.settings.volume;
     this.data.settings = {
       ...settings,
+      profiles: normalizeProxyProfileNames(settings.profiles),
       audioQuality: 'auto',
       minimizeToTray: true,
       globalShortcuts: true,

@@ -1516,6 +1516,8 @@ export const App: React.FC = () => {
   const handleToggleProxyWidget = useCallback(
     async (enable: boolean) => {
       if (!settings || proxySwitching) return;
+      const previousSettings = settings;
+      const previousUi = uiCustomization;
       setProxySwitching(true);
       try {
       if (enable) {
@@ -1564,7 +1566,17 @@ export const App: React.FC = () => {
         showToast('Прокси отключён (прямой трафик)');
       }
       const status = await realBridge.getConnectionStatus(); setConnectionStatus(status);
-      if (status.state === 'error') showToast(status.lastError || 'Не удалось подключить профиль', 'error');
+      if (status.state === 'error') {
+        // Откатываем тумблер к прежнему подключению и показываем причину.
+        try {
+          const rolledBack = await realBridge.saveSettings(previousSettings);
+          setSettings(rolledBack);
+          setUiCustomization(previousUi);
+          const restored = await realBridge.getConnectionStatus();
+          setConnectionStatus(restored);
+        } catch { /* откат не удался — оставляем как есть */ }
+        showToast(status.lastError || 'Не удалось подключить профиль. Возвращено прежнее подключение.', 'error');
+      }
       } catch (error) { showToast(error instanceof Error ? error.message : 'Не удалось переключить подключение', 'error'); }
       finally { setProxySwitching(false); }
     },
