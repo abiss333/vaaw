@@ -1,7 +1,6 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  ChevronDown,
   FolderPlus,
   Heart,
   ListMusic,
@@ -167,20 +166,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
       data-testid="immersive-now-playing"
       className="fixed top-12 inset-x-0 bottom-0 z-[70] bg-black text-zinc-100 flex overflow-hidden select-none"
     >
-      {/* Верхняя линейка: закрытие */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Свернуть плеер"
-        className="absolute top-4 left-4 z-10 w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] text-zinc-400 hover:text-white transition cursor-pointer"
-      >
-        <ChevronDown className="w-5 h-5" />
-      </button>
-
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}
-      <div className="flex-1 min-w-0 flex flex-col justify-center gap-5 pl-10 xl:pl-16 pr-6 lg:pr-4 py-6 overflow-y-auto">
-        <div className="flex items-center gap-6 xl:gap-10">
-          {/* Артворк: клик сворачивает полноэкранный плеер, как и стрелка */}
+      <div className="flex-1 min-w-0 flex flex-col justify-center gap-5 px-6 lg:px-10 xl:px-14 py-6 overflow-y-auto">
+        <div className="w-full max-w-4xl 2xl:max-w-5xl mx-auto flex flex-col gap-5">
+        <div className="flex items-center gap-8 xl:gap-12 2xl:gap-14">
+          {/* Артворк: клик по обложке сворачивает полноэкранный плеер */}
           <button
             type="button"
             onClick={onClose}
@@ -192,10 +182,10 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 src={art}
                 alt={`${track.title} — свернуть плеер`}
                 fallbackText={track.title}
-                className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+                className="w-48 sm:w-60 xl:w-80 2xl:w-[22rem] aspect-square rounded-[28px] border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               />
             ) : (
-              <div className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] border border-white/[0.08] flex items-center justify-center text-6xl xl:text-8xl font-black tracking-tight text-white/85 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+              <div className="w-48 sm:w-60 xl:w-80 2xl:w-[22rem] aspect-square rounded-[28px] border border-white/[0.08] flex items-center justify-center text-6xl xl:text-8xl font-black tracking-tight text-white/85 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
                    style={{ background: `linear-gradient(155deg, color-mix(in srgb, ${accentColor} 75%, #14b8a6) 0%, color-mix(in srgb, ${accentColor} 55%, #312e81) 100%)` }}>
                 {initials(track.title)}
               </div>
@@ -203,20 +193,20 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           </button>
 
           {/* Мета */}
-          <div className="min-w-0 max-w-xl">
-            <h1 className="text-3xl sm:text-4xl xl:text-5xl font-extrabold leading-[1.08] tracking-tight text-white">
+          <div className="min-w-0 max-w-2xl">
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-extrabold leading-[1.06] tracking-tight text-white">
               {track.title}
             </h1>
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-4 flex items-center gap-2">
               {onOpenArtist && track.user?.id ? (
-                <button type="button" onClick={() => onOpenArtist(track.user!.id)} className="text-lg xl:text-xl text-zinc-400 hover:text-zinc-100 hover:underline underline-offset-4 decoration-zinc-700 transition cursor-pointer">
+                <button type="button" onClick={() => onOpenArtist(track.user!.id)} className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400 hover:text-zinc-100 hover:underline underline-offset-4 decoration-zinc-700 transition cursor-pointer">
                   {track.user?.username || 'Unknown Artist'}
                 </button>
               ) : (
-                <span className="text-lg xl:text-xl text-zinc-400">{track.user?.username || 'Unknown Artist'}</span>
+                <span className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400">{track.user?.username || 'Unknown Artist'}</span>
               )}
             </div>
-            <p className="mt-3 text-[13px] xl:text-sm text-zinc-500 tabular-nums">
+            <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-zinc-500 tabular-nums">
               {track.playback_count !== undefined && `${formatCompactNumber(track.playback_count)} прослушиваний`}
               {track.likes_count !== undefined && ` · ${formatCompactNumber(track.likes_count)} лайков`}
               {track.reposts_count !== undefined && ` · ${formatCompactNumber(track.reposts_count)} репостов`}
@@ -225,7 +215,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         </div>
 
         {/* Волноформа */}
-        <div className="w-full max-w-3xl">
+        <div className="w-full max-w-3xl 2xl:max-w-4xl mx-auto">
           <WaveformBar
             waveform={waveform}
             currentMs={currentMs}
@@ -242,7 +232,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         </div>
 
         {/* Транспорт + громкость в одной строке, как на макете */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center justify-center gap-6">
           <div className="flex items-center gap-5">
             <button type="button" onClick={onToggleShuffle} aria-label="Перемешать" aria-pressed={shuffle}
                     className={`transition cursor-pointer ${shuffle ? '' : 'text-zinc-600 hover:text-zinc-300'}`}
@@ -282,8 +272,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         </div>
 
         {/* Действия */}
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex justify-center">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
           <button type="button" onClick={onToggleLike} aria-pressed={isLiked}
                   className="h-10 pl-4 pr-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border transition cursor-pointer"
                   style={isLiked
@@ -322,6 +312,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>
           </div>
+        </div>
         </div>
       </div>
 

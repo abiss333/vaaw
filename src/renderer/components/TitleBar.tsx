@@ -1,4 +1,5 @@
 import { SearchSuggestions } from './SearchSuggestions';
+import { RecentSearches } from './RecentSearches';
 import type { SearchResultBundle } from '../../shared/types';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import {
@@ -12,6 +13,9 @@ import {
   MessageCircle,
   MessageSquare,
   Minus,
+  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Play,
   Repeat2,
   Search,
@@ -41,6 +45,10 @@ interface TitleBarProps {
   onSearchSuggest: (query: string) => Promise<SearchResultBundle>;
   onSearchChange: (q: string) => void;
   onSearchSubmit: () => void;
+  /** Недавно искали (до 3 запросов); показываются при пустом поле поиска. */
+  recentSearches: string[];
+  onSelectRecentSearch: (query: string) => void;
+  onRemoveRecentSearch: (query: string) => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
   authState: ScAuthState;
   isSyncing: boolean;
@@ -67,6 +75,9 @@ interface TitleBarProps {
   floatingSidebar: boolean;
   floatingSidebarOpen: boolean;
   onToggleFloatingSidebarOpen: () => void;
+  /** Режим боковой панели: обычная → компактная → скрытая (циклично одной кнопкой). */
+  sidebarPanelMode: 'expanded' | 'compact' | 'floating';
+  onCycleSidebarPanelMode: () => void;
   onNavigateHome: () => void;
   onEnterMiniPlayer: () => void;
   connectionStatus: ConnectionStatus | null;
@@ -97,6 +108,9 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     onSearchSuggest,
     onSearchChange,
     onSearchSubmit,
+    recentSearches,
+    onSelectRecentSearch,
+    onRemoveRecentSearch,
     searchInputRef,
     authState,
     isSyncing,
@@ -123,6 +137,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     floatingSidebar,
     floatingSidebarOpen,
     onToggleFloatingSidebarOpen,
+    sidebarPanelMode,
+    onCycleSidebarPanelMode,
     onNavigateHome,
     connectionStatus,
     proxySwitching,
@@ -134,24 +150,18 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const [profileMenu, setProfileMenu] = useState(false);
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [notifMenuOpen, setNotifMenuOpen] = useState(false);
-    const [rfMenuOpen, setRfMenuOpen] = useState(false);
     const notifMenuRef = useRef<HTMLDivElement>(null);
-    const rfMenuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-      if (!notifMenuOpen && !rfMenuOpen) return;
+      if (!notifMenuOpen) return;
       const handleOutside = (e: MouseEvent) => {
         if (notifMenuOpen && notifMenuRef.current && !notifMenuRef.current.contains(e.target as Node)) {
           setNotifMenuOpen(false);
-        }
-        if (rfMenuOpen && rfMenuRef.current && !rfMenuRef.current.contains(e.target as Node)) {
-          setRfMenuOpen(false);
         }
       };
       const handleKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
           setNotifMenuOpen(false);
-          setRfMenuOpen(false);
         }
       };
       document.addEventListener('mousedown', handleOutside);
@@ -160,7 +170,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
         document.removeEventListener('mousedown', handleOutside);
         window.removeEventListener('keydown', handleKey);
       };
-    }, [notifMenuOpen, rfMenuOpen]);
+    }, [notifMenuOpen]);
 
     const isConnected = connectionStatus?.state === 'connected';
 
@@ -185,6 +195,23 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onCycleSidebarPanelMode}
+            title={
+              sidebarPanelMode === 'expanded'
+                ? 'Режим панели: обычная. Нажмите — компактная (только иконки)'
+                : sidebarPanelMode === 'compact'
+                  ? 'Режим панели: компактная. Нажмите — скрытая (всплывает по кнопке «Driftune»)'
+                  : 'Режим панели: скрытая. Нажмите — обычная'
+            }
+            aria-label="Переключить режим панели (обычная / компактная / скрытая)"
+            className="order-4 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer"
+          >
+            {sidebarPanelMode === 'expanded' && <PanelLeft className="w-4 h-4" />}
+            {sidebarPanelMode === 'compact' && <PanelLeftClose className="w-4 h-4" />}
+            {sidebarPanelMode === 'floating' && <PanelLeftOpen className="w-4 h-4" />}
           </button>
 
           {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
@@ -266,29 +293,27 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 placeholder="Поиск артистов, треков, альбомов, плейлистов…"
                 className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs transition"
               />
-              {suggestionsOpen && <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />}
+              {suggestionsOpen && (searchQuery.trim().length >= 2
+                ? <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />
+                : <RecentSearches recents={recentSearches.slice(0, 3)} onSelect={(q) => { setSuggestionsOpen(false); onSelectRecentSearch(q); }} onRemove={onRemoveRecentSearch} onClose={() => setSuggestionsOpen(false)} />)}
             </div>
           </form>
 
-          {/* Compact Russia Access popover menu right of Search */}
-          <div className="relative shrink-0" ref={rfMenuRef}>
+          {/* Прямой тумблер «прокси / напрямую» — без захода в настройки; ссылка VPN сохраняется в профиле */}
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={() => setRfMenuOpen((v) => !v)}
+              role="switch"
+              disabled={proxySwitching}
+              aria-busy={proxySwitching}
+              aria-checked={proxyEnabled}
+              onClick={() => onToggleProxy(!proxyEnabled)}
               title={
                 proxyEnabled
-                  ? `Доступ в РФ: ${connectionStatus?.activeProfileName || 'Прокси вкл.'}`
-                  : 'Доступ в РФ: напрямую'
+                  ? `РФ-доступ через прокси${connectionStatus?.activeProfileName ? `: ${connectionStatus.activeProfileName}` : ''}. Нажмите — переключить на прямое соединение`
+                  : 'Прямое соединение. Нажмите — включить сохранённый прокси'
               }
-              style={
-                rfMenuOpen
-                  ? {
-                      borderColor: `${accentColor}88`,
-                      backgroundColor: `${accentColor}1f`,
-                    }
-                  : undefined
-              }
-              className="h-7 px-2 rounded-full border border-white/[0.1] bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-1 text-[11px] font-medium text-zinc-200 transition cursor-pointer"
+              className="h-7 pl-1.5 pr-1 rounded-full border border-white/[0.1] bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-1.5 text-[11px] font-medium text-zinc-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
               {proxyEnabled && isConnected ? (
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -297,56 +322,28 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   className={`w-3.5 h-3.5 ${proxyEnabled ? 'text-amber-400' : 'text-zinc-400'}`}
                 />
               )}
-              <span className="hidden sm:inline">РФ</span>
-              <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform ${rfMenuOpen ? 'rotate-180' : ''}`} />
+              <span className="hidden sm:inline">{proxySwitching ? 'Смена…' : 'РФ'}</span>
+              <span
+                style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
+                className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${
+                  proxyEnabled ? '' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'
+                }`}
+              >
+                <span
+                  className="absolute top-[2px] block w-4 h-4 rounded-full bg-white shadow transition-all duration-200"
+                  style={{ left: proxyEnabled ? 20 : 2 }}
+                />
+              </span>
             </button>
-
-            {rfMenuOpen && (
-              <div className="absolute right-0 top-9 w-[248px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#13131d)]/96 backdrop-blur-2xl border border-white/15 shadow-2xl p-2.5 z-50 space-y-2">
-                <button
-                  type="button"
-                  role="switch"
-                  disabled={proxySwitching}
-                  aria-busy={proxySwitching}
-                  aria-checked={proxyEnabled}
-                  onClick={() => onToggleProxy(!proxyEnabled)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border border-white/[0.07] flex items-center justify-between gap-2 text-left transition cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white">{proxySwitching ? 'Переключение…' : 'Прокси / напрямую'}</div>
-                    <div className="text-[11px] text-zinc-400 truncate">
-                      {proxyEnabled
-                        ? connectionStatus?.activeProfileName || 'Прокси включён'
-                        : 'Прямое соединение'}
-                    </div>
-                  </div>
-                  <span
-                    style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
-                    className={`relative w-9 h-5 rounded-full shrink-0 transition-colors flex items-center ${
-                      proxyEnabled ? '' : 'bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)]'
-                    }`}
-                  >
-                    <span
-                      className={`block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
-                        proxyEnabled ? 'translate-x-[18px]' : 'translate-x-[3px]'
-                      }`}
-                    />
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRfMenuOpen(false);
-                    onOpenNetworkSettings();
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] flex items-center gap-2 transition cursor-pointer"
-                >
-                  <Settings className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Настройки сети и прокси</span>
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={onOpenNetworkSettings}
+              title="Настройки сети и прокси"
+              aria-label="Настройки сети и прокси"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
           </div>
         </div>
 

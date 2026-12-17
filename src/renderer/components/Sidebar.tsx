@@ -10,8 +10,6 @@ import {
   LogOut,
   MoreHorizontal,
   Palette,
-  PanelLeft,
-  PanelLeftClose,
   PictureInPicture2,
   Plus,
   Settings,
@@ -49,9 +47,10 @@ interface SidebarProps {
   onEnterMiniPlayer: () => void;
   onQuitApp?: () => void;
   isElectron: boolean;
+  /** Режим панели: компактная (только иконки). Циклируется одной кнопкой в заголовке окна. */
+  compact: boolean;
   floating: boolean;
   floatingOpen: boolean;
-  onToggleFloatingMode: () => void;
   onCloseFloating: () => void;
   accentColor: string;
 }
@@ -67,17 +66,16 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     myUserId,
     playlists,
     onCreatePlaylist,
-    onOpenCustomization,
+      onOpenCustomization,
       onEnterMiniPlayer,
     onQuitApp,
     isElectron,
+    compact,
     floating,
     floatingOpen,
-    onToggleFloatingMode,
     onCloseFloating,
     accentColor,
   }) => {
-    const [compact, setCompact] = useState(() => { const saved = localStorage.getItem('wc-sidebar-compact'); return saved === null ? true : saved !== '0'; });
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -132,71 +130,59 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       if (floating) onCloseFloating();
     };
 
-    const activeRowStyle = {
-      background: `linear-gradient(90deg, color-mix(in srgb, ${accentColor} 19%, transparent) 0%, color-mix(in srgb, ${accentColor} 5%, transparent) 100%)`,
-      borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)`,
+    const activeStyle: React.CSSProperties = {
+      background: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
+      color: `color-mix(in srgb, ${accentColor} 68%, white)`,
     };
+
+    const navButtonClass = (active: boolean) =>
+      `w-full flex items-center justify-between gap-2 px-4 h-11 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
+        active ? 'is-active-nav' : 'text-[#8e8e96] hover:text-white hover:bg-white/[0.04]'
+      }`;
 
     const asideBody = (
       <aside
-        style={{ backgroundColor: 'var(--bg-sidebar)' }}
+        style={{ backgroundColor: '#050507' }}
         className={'app-sidebar ' + (compact ? 'sidebar-compact ' : '') + (
           floating
-            ? 'sidebar-floating-panel fixed top-14 left-3 bottom-[98px] w-[264px] z-40 flex flex-col rounded-2xl border select-none overflow-hidden'
-            : 'w-[248px] shrink-0 flex flex-col border-r border-white/[0.06] select-none'
+            ? 'sidebar-floating-panel fixed top-14 left-3 bottom-[98px] w-[264px] z-[46] flex flex-col rounded-2xl border select-none overflow-hidden'
+            : 'w-[248px] shrink-0 flex flex-col border-r border-white/[0.05] select-none'
         )}
       >
-        {/* Library Header (Pin/Float toggle + quick tools menu) */}
+        {/* Шапка панели: кикер + «…» действия медиатеки (режим панели циклируется кнопкой в заголовке окна) */}
         <div
           ref={menuRef}
-          className="relative px-3.5 py-2.5 border-b border-white/[0.06] flex items-center justify-between gap-2"
+          className="relative px-4 pt-4 pb-2 flex items-center justify-between gap-2 border-b border-white/[0.05]"
         >
-          <button title={compact ? 'Развернуть панель' : 'Компактная панель'} onClick={() => { setCompact(!compact); localStorage.setItem('wc-sidebar-compact', compact ? '0' : '1'); }} className="sidebar-size-toggle p-1 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><PanelLeft className="w-4 h-4" /></button>
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-600">Медиатека</span>
 
-          <div className="flex items-center gap-1">
-
+          <div className="sidebar-header-actions flex items-center gap-1">
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               title="Действия медиатеки"
               aria-label="Действия медиатеки"
               aria-expanded={menuOpen}
-              className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleFloatingMode}
-              title={
-                floating
-                  ? 'Закрепить медиатеку обратно сбоку'
-                  : 'Сделать медиатеку всплывающим окном'
-              }
-              className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
-            >
-              {floating ? (
-                <PanelLeft className="w-3.5 h-3.5" />
-              ) : (
-                <PanelLeftClose className="w-3.5 h-3.5" />
-              )}
             </button>
 
             {floating && (
               <button
                 type="button"
                 onClick={onCloseFloating}
-                title="Скрыть окно медиатеки"
-                className="w-6 h-6 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+                title="Скрыть панель"
+                aria-label="Скрыть панель"
+                className="w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
           {menuOpen && (
-            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#13131d)]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-1.5 z-50 space-y-0.5">
+            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[#141419] border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -204,23 +190,23 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   if (floating) onCloseFloating();
                   onOpenCustomization();
                 }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center gap-2.5 transition cursor-pointer"
               >
-                <Palette className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <Palette className="w-4 h-4" style={{ color: accentColor }} />
                 Кастомизация и кнопки
               </button>
 
               <button
                 type="button"
                 onClick={() => handleNav({ type: 'notifications' })}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center justify-between gap-2 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center justify-between gap-2.5 transition cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <Bell className="w-3.5 h-3.5 text-zinc-400" />
+                <span className="flex items-center gap-2.5">
+                  <Bell className="w-4 h-4 text-zinc-500" />
                   Уведомления
                 </span>
                 {unreadNotificationsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-md wc-accent-bg text-[10px] font-bold text-white tabular-nums">
+                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white tabular-nums" style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}>
                     {unreadNotificationsCount}
                   </span>
                 )}
@@ -232,24 +218,24 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   setMenuOpen(false);
                   onEnterMiniPlayer();
                 }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center gap-2.5 transition cursor-pointer"
               >
-                <PictureInPicture2 className="w-3.5 h-3.5 text-zinc-400" />
+                <PictureInPicture2 className="w-4 h-4 text-zinc-500" />
                 Мини-плеер
               </button>
 
               {isElectron && onQuitApp && (
                 <>
-                  <div className="my-1 border-t border-white/[0.07]" />
+                  <div className="my-1 border-t border-white/[0.06]" />
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       onQuitApp();
                     }}
-                    className="w-full px-2.5 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2.5 transition cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="w-4 h-4" />
                     Закрыть Driftune
                   </button>
                 </>
@@ -258,26 +244,22 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           )}
         </div>
 
-        {/* Main navigation */}
-        <div className="p-3 space-y-1.5">
-          {/* 2. Моя волна */}
+        {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
+        <div className="p-3 space-y-1">
+          {/* Моя волна */}
           <button
             type="button"
             data-nav="wave" title="Моя волна"
             onClick={() => handleNav({ type: 'wave' })}
-            style={isWaveActive ? activeRowStyle : undefined}
-            className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
-              isWaveActive
-                ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
-            }`}
+            style={isWaveActive ? activeStyle : undefined}
+            className={navButtonClass(isWaveActive) + ' justify-between'}
           >
-            <span className="flex items-center gap-2.5">
+            <span className="flex items-center gap-3 min-w-0">
               <AudioWaveform
                 className="w-4 h-4 shrink-0"
                 style={isWaveActive || isWavePlaying ? { color: accentColor } : undefined}
               />
-              Моя волна
+              <span className="truncate">Моя волна</span>
             </span>
             {isWavePlaying && (
               <span
@@ -288,7 +270,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             )}
           </button>
 
-          {/* 3. Мои лайки */}
+          {/* Мои лайки */}
           <button
             type="button"
             onDragOver={allowTrackDrop}
@@ -297,31 +279,18 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
             data-nav="likes" title="Мои лайки"
             onClick={() => handleNav({ type: 'likes' })}
-            style={isLikesActive ? activeRowStyle : undefined}
-            className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
-              isLikesActive
-                ? 'text-white shadow-sm is-active-nav'
-                : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
-            }`}
+            style={isLikesActive ? activeStyle : undefined}
+            className={navButtonClass(isLikesActive) + ' justify-between'}
           >
-            <span className="flex items-center gap-2.5">
+            <span className="flex items-center gap-3 min-w-0">
               <Heart
                 className="w-4 h-4 shrink-0"
                 style={isLikesActive ? { color: accentColor } : undefined}
               />
-              Мои лайки
+              <span className="truncate">Мои лайки</span>
             </span>
             {likesCount > 0 && (
-              <span
-                style={
-                  isLikesActive
-                    ? { backgroundColor: `color-mix(in srgb, ${accentColor} 25%, transparent)`, color: '#fff' }
-                    : undefined
-                }
-                className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${
-                  isLikesActive ? '' : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300'
-                }`}
-              >
+              <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400">
                 {likesCount}
               </span>
             )}
@@ -337,27 +306,17 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 title={item.label}
                 type="button"
                 onClick={() => handleNav({ type: item.id })}
-                style={active ? activeRowStyle : undefined}
-                className={`sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium border transition cursor-pointer ${
-                  active
-                    ? 'text-white shadow-sm is-active-nav'
-                    : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
-                }`}
+                style={active ? activeStyle : undefined}
+                className={navButtonClass(active)}
               >
-                <span className="flex items-center gap-2.5">
-                  <span style={active ? { color: accentColor } : undefined}>
-                    <Icon className="w-4 h-4 shrink-0" />
-                  </span>
-                  {item.label}
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-zinc-500'}`} />
+                  <span className="truncate">{item.label}</span>
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    style={
-                      active
-                        ? { backgroundColor: `color-mix(in srgb, ${accentColor} 25%, transparent)`, color: '#fff' }
-                        : { backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`, color: 'var(--wc-accent-light)' }
-                    }
-                    className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md"
+                    style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}
+                    className="text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md text-white"
                   >
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
@@ -367,22 +326,23 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           })}
         </div>
 
-        {/* Playlists */}
+        {/* Плейлисты */}
         <div className="flex-1 min-h-0 flex flex-col px-3 pt-2 pb-3">
-          <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-600">
             <span>Плейлисты</span>
             <button
               type="button"
               onClick={onCreatePlaylist}
               title="Создать плейлист"
-              className="w-5 h-5 rounded-md hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
+              aria-label="Создать плейлист"
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
             </button>
           </div>
           <div className="sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid grid-cols-4">
             {playlists.length === 0 ? (
-              <p className="px-2.5 py-2 text-xs text-zinc-500">
+              <p className="px-2.5 py-2 text-xs text-zinc-600 col-span-4">
                 Здесь появятся ваши плейлисты
               </p>
             ) : (
@@ -400,11 +360,11 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
                     type="button"
                     onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
-                    style={active ? activeRowStyle : undefined}
+                    style={active ? { background: `color-mix(in srgb, ${accentColor} 15%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)` } : undefined}
                     className={`w-full flex items-center justify-center p-1.5 rounded-xl text-left border transition cursor-pointer ${
                       active
-                        ? 'text-white'
-                        : 'text-zinc-300 hover:text-white wc-track-row wc-row-border'
+                        ? 'is-active-nav'
+                        : 'border-white/[0.06] hover:bg-white/[0.04]'
                     }`}
                   >
                     {cover ? (
@@ -415,7 +375,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                         className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-lg bg-zinc-800/80 border border-white/10 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
                         <ListMusic className="w-3.5 h-3.5 text-zinc-500" />
                       </div>
                     )}
@@ -437,7 +397,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     if (floating) {
       return (
         <>
-          <div className="sidebar-floating-backdrop fixed inset-0 z-30" onClick={onCloseFloating} />
+          <div className="sidebar-floating-backdrop fixed inset-0 z-[45]" onClick={onCloseFloating} />
           {asideBody}
         </>
       );

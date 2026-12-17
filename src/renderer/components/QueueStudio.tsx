@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GripVertical, Heart, Maximize2, Minimize2, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
+import { GripVertical, Heart, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
 import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
 import { formatDuration, getHighResArtwork } from '../utils/format';
@@ -8,7 +8,6 @@ import { ArtworkImage } from './ArtworkImage';
 
 const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
-  const [wide, setWide] = useState(false);
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
   const [drop, setDrop] = useState<number | null>(null);
   if (!p.open) return null;
@@ -36,9 +35,8 @@ export function QueueStudio(p: QueueDrawerProps) {
   };
   const art = current ? getHighResArtwork(current.artwork_url, current.user?.avatar_url) : '';
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
-  return <aside className={`studio-queue ${wide ? 'studio-queue-wide' : ''}`} style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
+  return <aside className="studio-queue" style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
     <header className="studio-queue-header"><div><div className="studio-queue-kicker">ВАША МУЗЫКА</div><h2>Очередь<span>.</span></h2></div><div className="studio-queue-tools">
-      <button type="button" onClick={() => setWide(v => !v)} title={wide ? 'Обычная ширина очереди' : 'Расширить очередь'} aria-label={wide ? 'Обычная ширина очереди' : 'Расширить очередь'}>{wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       <button type="button" onClick={p.onClose} title="Закрыть очередь" aria-label="Закрыть очередь"><X size={18} /></button>
     </div></header>
     <div className="studio-queue-scroll">
