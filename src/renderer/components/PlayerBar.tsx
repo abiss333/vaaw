@@ -25,6 +25,7 @@ import { formatDuration, getHighResArtwork } from '../utils/format';
 import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
 import { WaveformBar } from './WaveformBar';
+import { ArtworkImage } from './ArtworkImage';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
@@ -143,7 +144,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   data-tip="Развернуть экран воспроизведения"
                 >
                   {art ? (
-                    <img src={art} alt="" className="w-full h-full object-cover" />
+                    <ArtworkImage src={art} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Music className="w-5 h-5 text-zinc-500" />

@@ -16,6 +16,7 @@ import type {
 } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
+import { ArtworkImage } from './ArtworkImage';
 
 interface NotificationsViewProps {
   items: ScNotificationItem[];
@@ -179,7 +180,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   className="relative w-11 h-11 rounded-full shrink-0 bg-zinc-800 overflow-hidden border border-white/10 cursor-pointer"
                 >
                   {userAvatar ? (
-                    <img src={userAvatar} alt="" className="w-full h-full object-cover" />
+                    <ArtworkImage src={userAvatar} alt="" fallbackText={item.user?.username || 'SC'} className="w-full h-full" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-xs font-bold text-zinc-400">
                       SC
@@ -250,7 +251,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
 
                 {trackArt && (
                   <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/10">
-                    <img src={trackArt} alt="" className="w-full h-full object-cover" />
+                    <ArtworkImage src={trackArt} alt="" fallbackText={item.track?.title || 'Трек'} className="w-full h-full" />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
                       {item.track ? (
                         <Play className="w-4 h-4 text-white fill-white ml-0.5" />

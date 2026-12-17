@@ -4,6 +4,7 @@ import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
+import { ArtworkImage } from './ArtworkImage';
 
 const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
@@ -24,7 +25,7 @@ export function QueueStudio(p: QueueDrawerProps) {
       onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), index); setDrop(null); setMenu(null); }} onContextMenu={open}
       className={`studio-queue-row ${drop === index ? 'is-drop' : ''}`}>
       <GripVertical size={14} className="studio-grip" aria-hidden="true" />
-      <button type="button" className="studio-row-cover" aria-label={`Воспроизвести: ${track.title}`} onClick={() => play(index)}>{art ? <img src={art} alt="" loading="lazy" /> : <Music2 size={16} />}<span><Play size={14} fill="currentColor" /></span></button>
+      <button type="button" className="studio-row-cover" aria-label={`Воспроизвести: ${track.title}`} onClick={() => play(index)}><ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" /><span><Play size={14} fill="currentColor" /></span></button>
       <button type="button" className="studio-row-info" onClick={() => play(index)}><strong>{track.title}</strong><small>{track.user?.username || 'SoundCloud'}</small></button>
       <span className="studio-row-time">{formatDuration(track.duration)}</span>
       <button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? 'Убрать лайк' : 'Лайкнуть трек'} aria-pressed={liked} title={liked ? 'Убрать лайк' : 'Лайкнуть трек'}><Heart size={16} fill={liked ? 'currentColor' : 'none'} /></button>
@@ -43,7 +44,7 @@ export function QueueStudio(p: QueueDrawerProps) {
     <div className="studio-queue-scroll">
       {current && <section className="studio-queue-current-section"><div className="studio-queue-label"><span className="studio-live-dot" /> СЕЙЧАС ИГРАЕТ</div>
         <div className={`studio-current-card ${drop === p.currentIndex ? 'is-drop' : ''}`} onContextMenu={openCurrent} draggable onDragStart={event => { startTrackDrag(event, current); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(p.currentIndex)); }} onDragEnd={() => setDrop(null)} onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(p.currentIndex); } }} onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), p.currentIndex); setDrop(null); setMenu(null); }}>
-          <button type="button" className="studio-current-art" onClick={() => play(p.currentIndex)} aria-label={`${p.isPlaying ? 'Пауза' : 'Воспроизвести'}: ${current.title}`}>{art ? <img src={art} alt="" /> : <Music2 size={24} />}<span>{p.isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</span></button>
+          <button type="button" className="studio-current-art" onClick={() => play(p.currentIndex)} aria-label={`${p.isPlaying ? 'Пауза' : 'Воспроизвести'}: ${current.title}`}><ArtworkImage src={art} alt="" fallbackText={current.title} className="w-full h-full" /><span>{p.isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</span></button>
           <div className="studio-current-info"><div className="studio-current-top"><div className="min-w-0"><strong>{current.title}</strong><small>{current.user?.username || 'SoundCloud'}</small></div><button type="button" className="studio-icon" onClick={openCurrent} aria-label={`Действия: ${current.title}`} title="Действия с треком"><MoreHorizontal size={18} /></button></div>
             <div className="studio-current-actions"><button type="button" className={`studio-icon ${p.likedSet.has(current.id) ? 'is-liked' : ''}`} onClick={() => p.onLike(current)} aria-label={p.likedSet.has(current.id) ? 'Убрать лайк' : 'Лайкнуть трек'} aria-pressed={p.likedSet.has(current.id)}><Heart size={15} fill={p.likedSet.has(current.id) ? 'currentColor' : 'none'} /></button><button type="button" className="studio-icon" onClick={() => p.onDislike(current)} aria-label={`Не предлагать в моей волне: ${current.title}`} title="Не предлагать в моей волне — только на этом устройстве"><ThumbsDown size={15} /></button></div>
             <div className="studio-sound-bars" aria-hidden="true">{[8,15,10,19,12,24,14,21,11,17,9,23,15,19,11,16,8,21,13,17,9,14,11,20,9,15,12,19,8,14,11,17].map((height, i) => <span key={i} style={{ height }} />)}</div>

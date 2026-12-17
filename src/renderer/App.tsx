@@ -89,6 +89,7 @@ import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
+import { ArtworkImage } from './components/ArtworkImage';
 import {
   buildFallbackPalette,
   extractArtworkPalette,
@@ -3038,6 +3039,21 @@ export const App: React.FC = () => {
     [feedItems]
   );
 
+  const feedWaveArts = useMemo(() => {
+    const seen = new Set<string>();
+    const arts: Array<{ src: string; title: string }> = [];
+    for (const item of waveTracks) {
+      const track = item?.track;
+      const src = track ? getHighResArtwork(track.artwork_url) : '';
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        arts.push({ src, title: track.title });
+      }
+      if (arts.length >= 3) break;
+    }
+    return arts;
+  }, [waveTracks]);
+
   const relatedRows = useMemo(
     () =>
       (recommendations?.relatedTracks || []).map((t) => ({
@@ -3428,7 +3444,19 @@ export const App: React.FC = () => {
                         <span className="text-xl font-bold">Моя волна</span>
                         <Sparkles className="w-4 h-4 text-violet-400" />
                       </div>
-
+                      {feedWaveArts.length > 0 && (
+                        <div className="mt-2.5 flex -space-x-2.5">
+                          {feedWaveArts.map((art) => (
+                            <ArtworkImage
+                              key={art.src}
+                              src={art.src}
+                              alt=""
+                              fallbackText={art.title}
+                              className="w-9 h-9 rounded-lg border border-[#0b0b10] shadow-md"
+                            />
+                          ))}
+                        </div>
+                      )}
                     </button>
 
                     <button
@@ -3559,12 +3587,11 @@ export const App: React.FC = () => {
                                 >
                                   <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                     {art ? (
-                                      <img
+                                      <ArtworkImage
                                         src={art}
                                         alt=""
-                                        loading="lazy"
-                                        decoding="async"
-                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                        fallbackText={card.title}
+                                        className="w-full h-full group-hover:scale-105 transition duration-300"
                                       />
                                     ) : (
                                       <div className="w-full h-full flex items-center justify-center">
@@ -3615,12 +3642,11 @@ export const App: React.FC = () => {
                             >
                               <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                 {art ? (
-                                  <img
+                                  <ArtworkImage
                                     src={art}
                                     alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                    fallbackText={card.title}
+                                    className="w-full h-full group-hover:scale-105 transition duration-300"
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center">
@@ -3977,13 +4003,14 @@ export const App: React.FC = () => {
                             selectedPlaylist.artwork_url,
                             selectedPlaylist.user?.avatar_url
                           ) ? (
-                            <img
+                            <ArtworkImage
                               src={getHighResArtwork(
                                 selectedPlaylist.artwork_url,
                                 selectedPlaylist.user?.avatar_url
                               )}
                               alt=""
-                              className="w-20 h-20 rounded-2xl object-cover shadow-xl shrink-0"
+                              fallbackText={selectedPlaylist.title}
+                              className="w-20 h-20 rounded-2xl shadow-xl shrink-0 border border-white/10"
                             />
                           ) : (
                             <div className="w-20 h-20 rounded-2xl bg-zinc-800 flex items-center justify-center shrink-0">
@@ -4122,12 +4149,11 @@ export const App: React.FC = () => {
                             onClick={() => openArtistProfile(u.id)}
                             className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
-                            <img
+                            <ArtworkImage
                               src={getHighResArtwork(u.avatar_url)}
                               alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="w-10 h-10 rounded-full object-cover bg-zinc-800 shrink-0"
+                              fallbackText={u.username}
+                              className="w-10 h-10 rounded-full bg-zinc-800 shrink-0"
                             />
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-white truncate">
@@ -4189,12 +4215,11 @@ export const App: React.FC = () => {
                               className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
-                                <img
+                                <ArtworkImage
                                   src={cover}
                                   alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                                  fallbackText="Альбом"
+                                  className="w-12 h-12 rounded-xl shrink-0"
                                 />
                               ) : (
                                 <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
@@ -4224,7 +4249,7 @@ export const App: React.FC = () => {
                       </h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {searchResults.playlists.map((pl) => {
-                          const cover = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                          const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
                           return (
                             <button
                               key={pl.id}
@@ -4235,12 +4260,11 @@ export const App: React.FC = () => {
                               className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border flex items-center gap-3 text-left transition cursor-pointer"
                             >
                               {cover ? (
-                                <img
+                                <ArtworkImage
                                   src={cover}
                                   alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                                  fallbackText={pl.title}
+                                  className="w-12 h-12 rounded-xl shrink-0"
                                 />
                               ) : (
                                 <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { ScConversation, ScMessage, ScUser } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 interface MessagesViewProps {
   myUserId?: number | null;
@@ -199,7 +200,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left cursor-pointer transition"
                         >
                           {av ? (
-                            <img src={av} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+                            <ArtworkImage src={av} alt="" fallbackText={u?.username || 'SoundCloud'} className="w-8 h-8 rounded-full shrink-0" />
                           ) : (
                             <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center shrink-0">
                               <UserIcon className="w-3.5 h-3.5 text-zinc-400" />
@@ -265,7 +266,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   >
                     <div className="relative w-10 h-10 rounded-full shrink-0 bg-zinc-800 overflow-hidden border border-white/10">
                       {avatar ? (
-                        <img src={avatar} alt="" className="w-full h-full object-cover" />
+                        <ArtworkImage src={avatar} alt="" fallbackText={other?.username || 'SC'} className="w-full h-full" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs font-bold text-zinc-400">
                           {(other?.username || 'SC').slice(0, 2).toUpperCase()}
@@ -331,10 +332,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 >
                   <div className="w-9 h-9 rounded-full overflow-hidden bg-zinc-800 border border-white/10 shrink-0">
                     {activeOtherUser.avatar_url ? (
-                      <img
+                      <ArtworkImage
                         src={getHighResArtwork(activeOtherUser.avatar_url)}
                         alt=""
-                        className="w-full h-full object-cover"
+                        fallbackText={activeOtherUser.username}
+                        className="w-full h-full"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-xs font-bold text-zinc-400">

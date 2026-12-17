@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, FolderPlus, Globe, ListMusic, Lock, Plus, X } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 interface PlaylistPickerModalProps {
   open: boolean;
@@ -95,7 +96,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                 <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                   {ownPlaylists.map((pl) => {
                     const hasTrack = Boolean(pl.tracks?.some((t) => t.id === track.id));
-                    const art = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                    const art = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
                     const busy = busyId === pl.id;
                     return (
                       <button
@@ -111,7 +112,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {art ? (
-                            <img src={art} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0" />
+                            <ArtworkImage src={art} alt="" fallbackText={pl.title} className="w-9 h-9 rounded-lg shrink-0" />
                           ) : (
                             <div className="w-9 h-9 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
                               <ListMusic className="w-4 h-4 text-zinc-500" />

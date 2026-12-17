@@ -12,6 +12,7 @@ import {
 import type { LoginProvider } from '../../shared/auth';
 import type { ScAuthState } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 interface AuthModalProps {
   open: boolean;
@@ -96,10 +97,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {authState.isAuthenticated && authState.user ? (
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08]">
-                <img
+                <ArtworkImage
                   src={getHighResArtwork(authState.user.avatar_url)}
                   alt=""
-                  className="w-14 h-14 rounded-full object-cover border border-white/10"
+                  fallbackText={authState.user.username}
+                  className="w-14 h-14 rounded-full border border-white/10"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-base font-semibold text-white truncate">

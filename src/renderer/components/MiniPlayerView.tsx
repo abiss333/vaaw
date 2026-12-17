@@ -21,6 +21,7 @@ import type { ScTrack, TrackLyricsResult, WindowBounds } from '../../shared/type
 import { buildFallbackPalette, type ArtworkPalette } from '../utils/color';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { VolumeSlider } from './VolumeSlider';
+import { ArtworkImage } from './ArtworkImage';
 
 interface MiniPlayerViewProps {
   track: ScTrack | null;
@@ -552,7 +553,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               className="rounded-2xl overflow-hidden shrink-0 bg-zinc-900 transition-all duration-200 relative"
             >
               {cover ? (
-                <img src={cover} alt="" className="w-full h-full object-cover" />
+                <ArtworkImage src={cover} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Music className="w-1/3 h-1/3 text-zinc-500" />

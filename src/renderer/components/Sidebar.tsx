@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 export type NavSection =
   | { type: 'wave' }
@@ -395,7 +396,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               playlists.map((pl) => {
                 const active =
                   activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
-                const cover = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
                 return (
                   <button
                     key={pl.id}
@@ -414,12 +415,11 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     }`}
                   >
                     {cover ? (
-                      <img
+                      <ArtworkImage
                         src={cover}
                         alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="w-8 h-8 rounded-lg object-cover shrink-0 bg-zinc-800 border border-white/10"
+                        fallbackText={pl.title}
+                        className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"
                       />
                     ) : (
                       <div className="w-8 h-8 rounded-lg bg-zinc-800/80 border border-white/10 flex items-center justify-center shrink-0">
