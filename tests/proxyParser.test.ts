@@ -270,3 +270,56 @@ describe('SNI fallback for IP-literal VLESS/Trojan servers', () => {
       .toMatchObject({ sni: 'cover.example.com' });
   });
 });
+
+describe('Hysteria2 (hysteria2:// и hy2://)', () => {
+  it('parses full hy2 link and generates sing-box outbound with obfs', () => {
+    const uri = 'hysteria2://secretpw@de.example.com:443?sni=de.example.com&obfs=salamander&obfs-password=obfspw&upmbps=100&downmbps=200#DE';
+    const parsed = parseSingBoxUri(uri);
+    expect(parsed).toMatchObject({
+      protocol: 'hysteria2',
+      password: 'secretpw',
+      server: 'de.example.com',
+      port: 443,
+      sni: 'de.example.com',
+      obfs: 'salamander',
+      obfsPassword: 'obfspw',
+      upMbps: 100,
+      downMbps: 200,
+      label: 'DE',
+    });
+    const cfg = generateSingBoxConfig(uri, 17890) as { outbounds: Array<{ type: string; password: string; up_mbps: number; down_mbps: number; obfs: { type: string; password: string }; tls: { enabled: boolean; server_name: string; insecure: boolean } }> };
+    expect(cfg.outbounds[0]).toMatchObject({
+      type: 'hysteria2',
+      server_port: 443,
+      password: 'secretpw',
+      up_mbps: 100,
+      down_mbps: 200,
+      obfs: { type: 'salamander', password: 'obfspw' },
+    });
+    expect(cfg.outbounds[0].tls).toMatchObject({ enabled: true, server_name: 'de.example.com', insecure: false });
+  });
+  it('hy2:// alias works and insecure=1 is explicit opt-out of verification', () => {
+    expect(parseSingBoxUri('hy2://pw@203.0.113.7:8443?insecure=1')).toMatchObject({ protocol: 'hysteria2', allowInsecure: true });
+    const cfg = generateSingBoxConfig('hy2://pw@203.0.113.7:8443?insecure=1', 17890) as { outbounds: Array<{ tls: { server_name: string; insecure: boolean } }> };
+    expect(cfg.outbounds[0].tls).toMatchObject({ server_name: '203.0.113.7', insecure: true });
+  });
+  it('defaults server_name to the server when sni is omitted', () => {
+    const cfg = generateSingBoxConfig('hy2://pw@de.example.com:443', 17890) as { outbounds: Array<{ tls: { server_name: string } }> };
+    expect(cfg.outbounds[0].tls.server_name).toBe('de.example.com');
+  });
+  it('rejects salamander obfs without obfs-password', () => {
+    expect(() => parseSingBoxUri('hysteria2://pw@de.example.com:443?obfs=salamander')).toThrow('obfs-password');
+  });
+  it('imports hy2 links from base64 subscription bodies', () => {
+    const sub = Buffer.from([
+      'hysteria2://pw@a.example.com:443?sni=a.example.com#A',
+      'hy2://pw@b.example.com:443#B',
+    ].join('\n')).toString('base64');
+    const imported = parseMultipleProxyLinks(sub, 17890);
+    expect(imported.map((p) => p.name)).toEqual(['A', 'B']);
+  });
+  it('inspectProxyProfileInput summarizes hysteria2', () => {
+    const summary = inspectProxyProfileInput({ mode: 'singbox-uri', proxyUrl: '', uri: 'hy2://pw@de.example.com:443?sni=de.example.com' });
+    expect(summary).toMatchObject({ valid: true, protocol: 'hysteria2', server: 'de.example.com', port: 443, sni: 'de.example.com', insecure: false });
+  });
+});

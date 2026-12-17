@@ -98,14 +98,30 @@ export interface ParsedVmess {
   grpcServiceName?: string;
 }
 
-export type ParsedSingBoxUri = ParsedVless | ParsedShadowsocks | ParsedTrojan | ParsedVmess;
+export interface ParsedHysteria2 {
+  protocol: 'hysteria2';
+  label: string;
+  password: string;
+  server: string;
+  port: number;
+  /** Домен сертификата; по умолчанию server. */
+  sni?: string;
+  alpn?: string[];
+  allowInsecure?: boolean;
+  obfs?: 'salamander';
+  obfsPassword?: string;
+  upMbps?: number;
+  downMbps?: number;
+}
+
+export type ParsedSingBoxUri = ParsedVless | ParsedShadowsocks | ParsedTrojan | ParsedVmess | ParsedHysteria2;
 
 /** Clean chat/HTML formatting without decoding percent-encoded URI data. */
 export function normalizeProxyUriInput(input: string): string {
   return input.trim()
     .replace(/&(?:amp|#0*38|#x0*26);/gi, '&')
     .replace(/\[([^\]\r\n]+)\]\(([^)\r\n]+)\)/g, (_match, label: string, target: string) =>
-      /^(?:vless|vmess|ss|trojan|socks5h?):\/\//i.test(target) ? target : label)
+      /^(?:vless|vmess|ss|trojan|socks5h?|hysteria2|hy2):\/\//i.test(target) ? target : label)
     .replace(/^`+|`+$/g, '')
     .trim();
 }
@@ -296,6 +312,57 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     };
   }
 
+  if (withoutHash.startsWith('hysteria2://') || withoutHash.startsWith('hy2://')) {
+    const scheme = withoutHash.startsWith('hy2://') ? 'hy2://' : 'hysteria2://';
+    const body = withoutHash.slice(scheme.length);
+    const qIdx = body.indexOf('?');
+    const authority = qIdx !== -1 ? body.slice(0, qIdx) : body;
+    const queryStr = qIdx !== -1 ? body.slice(qIdx + 1) : '';
+    const params = new URLSearchParams(queryStr);
+
+    const atIdx = authority.indexOf('@');
+    let password = '';
+    let hostPart = authority;
+    if (atIdx !== -1) {
+      password = safeDecodeURIComponent(authority.slice(0, atIdx));
+      hostPart = authority.slice(atIdx + 1);
+    } else {
+      password = params.get('password') || '';
+    }
+    const hostPort = splitHostPort(hostPart);
+    if (!password || !hostPort) {
+      throw new Error('Некорректная Hysteria2 ссылка: ожидается hysteria2://password@server:port?sni=...');
+    }
+
+    const obfs = (params.get('obfs') || '').trim().toLowerCase();
+    const obfsPassword =
+      params.get('obfs-password') || params.get('obfs_password') || params.get('obfsPassword') || undefined;
+    if (obfs && obfs !== 'salamander') {
+      throw new Error('Hysteria2: поддерживается только obfs=salamander');
+    }
+    if (obfs === 'salamander' && !obfsPassword) {
+      throw new Error('Hysteria2: для obfs=salamander нужен параметр obfs-password');
+    }
+
+    const alpnRaw = params.get('alpn');
+    const upRaw = Number(params.get('upmbps') || params.get('up') || '');
+    const downRaw = Number(params.get('downmbps') || params.get('down') || '');
+
+    return {
+      protocol: 'hysteria2',
+      label: label || `Hysteria2 (${hostPort.host})`,
+      password,
+      server: hostPort.host,
+      port: hostPort.port,
+      sni: params.get('sni') || params.get('serverName') || params.get('server_name') || undefined,
+      alpn: alpnRaw ? alpnRaw.split(',').map((item) => item.trim()).filter(Boolean) : undefined,
+      allowInsecure: params.get('allowInsecure') === '1' || params.get('insecure') === '1',
+      ...(obfs === 'salamander' ? { obfs: 'salamander' as const, obfsPassword } : {}),
+      ...(Number.isFinite(upRaw) && upRaw > 0 ? { upMbps: upRaw } : {}),
+      ...(Number.isFinite(downRaw) && downRaw > 0 ? { downMbps: downRaw } : {}),
+    };
+  }
+
   throw new Error('Ссылка не поддерживается: вставьте ссылку от вашего провайдера');
 }
 
@@ -380,6 +447,19 @@ export function inspectProxyProfileInput(
         sni: parsed.sni,
       };
     }
+    if (parsed.protocol === 'hysteria2') {
+      return {
+        valid: true,
+        protocol: 'hysteria2',
+        label: parsed.label,
+        server: parsed.server,
+        port: parsed.port,
+        security: 'tls',
+        transport: 'udp',
+        sni: parsed.sni,
+        insecure: Boolean(parsed.allowInsecure),
+      };
+    }
     return {
       valid: true,
       protocol: 'shadowsocks',
@@ -397,7 +477,7 @@ export function inspectProxyProfileInput(
   }
 }
 
-const SUPPORTED_NODE_SCHEMES = ['vless://', 'ss://', 'trojan://', 'vmess://'];
+const SUPPORTED_NODE_SCHEMES = ['vless://', 'ss://', 'trojan://', 'vmess://', 'hysteria2://', 'hy2://'];
 const SUPPORTED_DIRECT_SCHEMES = ['socks5://', 'socks5h://', 'socks://', 'http://', 'https://'];
 
 export function parseMultipleProxyLinks(
@@ -543,6 +623,25 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       server_port: parsed.port,
       method: parsed.method,
       password: parsed.password,
+    };
+  } else if (parsed.protocol === 'hysteria2') {
+    outbound = {
+      type: 'hysteria2',
+      tag: 'proxy',
+      server: parsed.server,
+      server_port: parsed.port,
+      password: parsed.password,
+      ...(parsed.upMbps ? { up_mbps: parsed.upMbps } : {}),
+      ...(parsed.downMbps ? { down_mbps: parsed.downMbps } : {}),
+      ...(parsed.obfs === 'salamander'
+        ? { obfs: { type: 'salamander', password: parsed.obfsPassword } }
+        : {}),
+      tls: {
+        enabled: true,
+        server_name: parsed.sni || parsed.server,
+        insecure: Boolean(parsed.allowInsecure),
+        ...(parsed.alpn ? { alpn: parsed.alpn } : {}),
+      },
     };
   } else if (parsed.protocol === 'vmess') {
     let transport: Record<string, unknown> | undefined;
