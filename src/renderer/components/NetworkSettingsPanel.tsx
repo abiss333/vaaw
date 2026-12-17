@@ -7,6 +7,8 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
+  Eye,
+  EyeOff,
   Link2,
   Plus,
   RefreshCw,
@@ -54,6 +56,8 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     connectionStatus?.diagnostics || null
   );
   const [showLogs, setShowLogs] = useState(false);
+  // Ссылка провайдера — учётные данные: по умолчанию скрыта, как пароль.
+  const [uriVisible, setUriVisible] = useState(false);
 
   const [importOpen, setImportOpen] = useState(false);
   const [importInput, setImportInput] = useState('');
@@ -445,16 +449,33 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           {activeProfile.mode === 'singbox-uri' && (
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="vless-uri-input">
                   Ссылка от вашего провайдера
                 </label>
-                <textarea
-                  rows={3}
-                  value={activeProfile.uri}
-                  onChange={(e) => updateActiveProfile({ uri: e.target.value })}
-                  placeholder="Вставьте ссылку из письма или личного кабинета провайдера…"
-                  className="w-full p-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 wc-accent-focus outline-none resize-none"
-                />
+                <div className="relative">
+                  <input
+                    id="vless-uri-input"
+                    type={uriVisible ? 'text' : 'password'}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    value={activeProfile.uri}
+                    onChange={(e) => updateActiveProfile({ uri: e.target.value })}
+                    placeholder="Вставьте ссылку из письма или личного кабинета провайдера…"
+                    className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 wc-accent-focus outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setUriVisible((v) => !v)}
+                    aria-label={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
+                    aria-pressed={uriVisible}
+                    title={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                  >
+                    {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div
