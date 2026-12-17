@@ -25,6 +25,7 @@ import { WaveformBar } from './WaveformBar';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
 import { LyricsOffsetControls } from './LyricsOffsetControls';
+import { ArtworkImage } from './ArtworkImage';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -187,10 +188,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             className="shrink-0 rounded-[28px] transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer"
           >
             {art ? (
-              <img
+              <ArtworkImage
                 src={art}
                 alt={`${track.title} — свернуть плеер`}
-                className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] object-cover border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+                fallbackText={track.title}
+                className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               />
             ) : (
               <div className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] border border-white/[0.08] flex items-center justify-center text-6xl xl:text-8xl font-black tracking-tight text-white/85 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"

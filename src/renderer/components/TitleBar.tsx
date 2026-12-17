@@ -32,6 +32,7 @@ import type {
   ScTrack,
 } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -494,10 +495,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                         >
                           <div className="relative shrink-0">
                             {avatar ? (
-                              <img
+                              <ArtworkImage
                                 src={avatar}
                                 alt=""
-                                className="w-9 h-9 rounded-full object-cover bg-zinc-800"
+                                fallbackText={item.user?.username || 'SC'}
+                                className="w-9 h-9 rounded-full bg-zinc-800"
                               />
                             ) : (
                               <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center">
@@ -558,10 +560,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
           >
             {authState.user?.avatar_url ? (
-              <img
+              <ArtworkImage
                 src={getHighResArtwork(authState.user.avatar_url)}
                 alt={authState.user.username}
-                className="w-5 h-5 rounded-full object-cover"
+                fallbackText={authState.user.username}
+                className="w-5 h-5 rounded-full"
               />
             ) : (
               <div className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center">

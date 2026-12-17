@@ -21,6 +21,7 @@ import {
 } from '../../shared/wave';
 import { TrackList } from './TrackList';
 import { formatDuration, getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 export interface ImmersiveWaveProps {
   accentColor: string;
@@ -102,6 +103,20 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   const [showTracks, setShowTracks] = useState(true);
 
   const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
+  const collageArts = useMemo(() => {
+    const seen = new Set<string>();
+    const arts: Array<{ src: string; title: string }> = [];
+    for (const track of flatTracks) {
+      const src = getHighResArtwork(track.artwork_url);
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        arts.push({ src, title: track.title });
+      }
+      if (arts.length >= 4) break;
+    }
+    return arts;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flatTracks]);
   const rows = useMemo(() => waveTracks.map((item) => ({ track: item.track })), [waveTracks]);
 
   const continueListening = useMemo(() => {
@@ -131,24 +146,47 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, #17100c 0%, #100d0f 55%, #0c0b0d 100%)',
           }}
         >
-          {/* Декоративные «плитки» альбомов, как на макете */}
+          {/* Коллаж из реальных обложек текущей волны (при загрузке — скелетон) */}
           <div aria-hidden="true" className="hidden md:block absolute right-8 xl:right-14 top-1/2 -translate-y-1/2 select-none">
-            <div className="relative w-64 h-40 xl:w-80 xl:h-48">
-              <div
-                className="absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg] shadow-2xl shadow-purple-900/40"
-                style={{ background: 'linear-gradient(150deg,#8a63ff 0%,#5b3df0 70%,#3c2a8a 100%)' }}
-              />
-              <div
-                className="absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg] shadow-2xl shadow-rose-900/40"
-                style={{ background: 'linear-gradient(160deg,#ff5f7a 0%,#d63a63 60%,#7a1f3c 100%)' }}
-              />
-              <div
-                className="absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg] shadow-2xl shadow-orange-950/50 flex items-center justify-center"
-                style={{ background: 'linear-gradient(155deg,#ffb03a 0%,#ff6a00 55%,#c2410c 100%)' }}
-              >
-                <span className="text-4xl xl:text-6xl font-black text-[#2a0e00] tracking-tight">SS</span>
+            {collageArts.length > 0 ? (
+              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+                {[
+                  'absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg]',
+                  'absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg]',
+                  'absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg]',
+                  'absolute left-10 xl:left-16 top-16 xl:top-24 w-24 h-24 xl:w-28 xl:h-28 rounded-2xl rotate-[12deg]',
+                ]
+                  .slice(0, collageArts.length)
+                  .map((position, i) => {
+                    const art = collageArts[i];
+                    return (
+                      <ArtworkImage
+                        key={art.src}
+                        src={art.src}
+                        alt=""
+                        fallbackText={art.title}
+                        className={`${position} object-cover border border-white/10 shadow-2xl shadow-black/50`}
+                      />
+                    );
+                  })}
               </div>
-            </div>
+            ) : loading ? (
+              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+                {[
+                  'absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg]',
+                  'absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg]',
+                  'absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg]',
+                ].map((position, i) => (
+                  <div key={i} className={`${position} bg-white/[0.06] border border-white/[0.08] animate-pulse`} />
+                ))}
+              </div>
+            ) : (
+              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+                <div className="absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg] border border-white/[0.07]" style={{ background: 'linear-gradient(150deg,#2a2140 0%,#181428 100%)' }} />
+                <div className="absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg] border border-white/[0.07]" style={{ background: 'linear-gradient(160deg,#33202a 0%,#1c1218 100%)' }} />
+                <div className="absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg] border border-white/[0.07]" style={{ background: 'linear-gradient(155deg,#3a2a12 0%,#201810 100%)' }} />
+              </div>
+            )}
           </div>
 
           <div className="relative z-10 max-w-2xl">
@@ -201,7 +239,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     className="group text-left flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-4 transition cursor-pointer"
                   >
                     {art ? (
-                      <img src={art} alt="" className="w-16 h-16 rounded-xl object-cover shrink-0" />
+                      <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
                     ) : (
                       <div className="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold text-zinc-500 bg-gradient-to-br from-violet-700/60 to-indigo-950/80">
                         {(track.title || '?').slice(0, 2).toUpperCase()}

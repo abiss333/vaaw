@@ -15,6 +15,7 @@ import type { PaginatedResult, ScPlaylist, ScTrack, ScUser, ScUserProfileData } 
 import { formatCompactNumber, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { TrackList } from './TrackList';
+import { ArtworkImage } from './ArtworkImage';
 
 type ProfileTab = 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers';
 
@@ -188,7 +189,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
             <div className="flex items-center gap-5 min-w-0">
               <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/20 bg-zinc-800 shadow-2xl shrink-0">
                 {avatar ? (
-                  <img src={avatar} alt={user.username} className="w-full h-full object-cover" />
+                  <ArtworkImage src={avatar} alt={user.username} fallbackText={user.username} className="w-full h-full" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-xl font-bold text-zinc-400">
                     {user.username.slice(0, 2).toUpperCase()}
@@ -377,7 +378,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               </div>
             ) : (
               playlists.map((pl) => {
-                const cover = getHighResArtwork(pl.artwork_url, pl.user?.avatar_url);
+                const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
                 return (
                   <button
                     key={pl.id}
@@ -387,12 +388,11 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                   >
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0">
                       {cover ? (
-                        <img
+                        <ArtworkImage
                           src={cover}
                           alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
+                          fallbackText={pl.title}
+                          className="w-full h-full"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
@@ -527,12 +527,11 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {fAvatar ? (
-                            <img
+                            <ArtworkImage
                               src={fAvatar}
                               alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="w-11 h-11 rounded-full object-cover shrink-0 bg-zinc-800"
+                              fallbackText={follower.username}
+                              className="w-11 h-11 rounded-full shrink-0 bg-zinc-800"
                             />
                           ) : (
                             <div className="w-11 h-11 rounded-full bg-zinc-800 flex items-center justify-center shrink-0 text-xs font-bold text-zinc-400">

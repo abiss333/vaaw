@@ -15,6 +15,7 @@ import { getHighResArtwork } from '../utils/format';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
 import { LyricsOffsetControls } from './LyricsOffsetControls';
+import { ArtworkImage } from './ArtworkImage';
 
 interface LyricsModalProps {
   open: boolean;
@@ -122,7 +123,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
           <div className="relative flex items-center gap-3 min-w-0">
             <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15">
               {cover ? (
-                <img src={cover} alt="" className="w-full h-full object-cover" />
+                <ArtworkImage src={cover} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Music className="w-5 h-5 text-zinc-500" />

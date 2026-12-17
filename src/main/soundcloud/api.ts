@@ -1337,6 +1337,12 @@ export class SoundCloudApi {
         combined.push(entry.playlist);
       }
     }
+    // Обложка плейлиста: если SoundCloud её не отдал, берём обложку первого трека (если треки включены в ответ).
+    for (const pl of combined) {
+      if (!pl.artwork_url) {
+        pl.artwork_url = pl.tracks?.find((t) => t?.artwork_url)?.artwork_url || null;
+      }
+    }
     return combined;
   }
 

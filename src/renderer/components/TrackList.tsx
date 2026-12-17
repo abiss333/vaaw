@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ScTrack } from '../../shared/types';
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
+import { ArtworkImage } from './ArtworkImage';
 
 export interface TrackRowMeta {
   track: ScTrack;
@@ -134,7 +135,7 @@ const TrackRow = memo<TrackRowProps>(
           } rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08]`}
         >
           {art ? (
-            <img src={art} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+            <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <Music className="w-4 h-4 text-zinc-500" />

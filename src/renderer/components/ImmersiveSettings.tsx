@@ -22,9 +22,11 @@ import type {
   ImportProxyUrlResult,
 } from '../../shared/types';
 import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from '../../shared/update';
+import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
 import { version as appVersion } from '../../../package.json';
+import { ArtworkImage } from './ArtworkImage';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'updates' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
@@ -304,7 +306,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 sub={authState.isDemoMode ? 'Демо-режим — показаны примеры треков' : isSignedIn ? 'SoundCloud · двусторонняя синхронизация' : 'Подключите аккаунт, чтобы открылась вся библиотека'}
               >
                 {authState.user?.avatar_url ? (
-                  <img src={authState.user.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover border border-white/10" />
+                  <ArtworkImage src={getHighResArtwork(authState.user.avatar_url)} alt="" fallbackText={authState.user.username || 'D'} className="w-11 h-11 rounded-full border border-white/10" />
                 ) : (
                   <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white" style={{ background: `color-mix(in srgb, ${accent} 45%, #1c1917)` }}>
                     {(authState.user?.username || 'D')[0]?.toUpperCase()}
