@@ -57,9 +57,7 @@ jobs:
           git push origin HEAD:${{ github.ref_name }}
 
   visual:
-    # Базовые снимки генерируются джобой visual-update (workflow_dispatch) на этом же раннере.
-    # До первого освежения — информативная (continue-on-error); после — блокирующая.
-    continue-on-error: true
+    # Базовые снимки генерируются джобой visual-update на этом же раннере (ubuntu-latest) — джоба блокирующая.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
