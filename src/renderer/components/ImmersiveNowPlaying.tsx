@@ -288,7 +288,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           <button type="button" onClick={onToggleRepost} aria-pressed={isReposted}
                   className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border transition cursor-pointer"
                   style={isReposted
-                    ? { borderColor: 'rgba(52,211,153,0.5)', color: '#34d399', background: 'rgba(52,211,153,0.12)' }
+                    ? { borderColor: 'color-mix(in srgb, var(--wc-success) 50%, transparent)', color: 'var(--wc-success)', background: 'color-mix(in srgb, var(--wc-success) 12%, transparent)' }
                     : { borderColor: 'rgba(255,255,255,0.09)', color: '#d4d4d8', background: 'rgba(255,255,255,0.03)' }}>
             <Repeat2 className="w-4 h-4" />
             Репост

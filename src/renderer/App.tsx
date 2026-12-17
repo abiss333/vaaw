@@ -80,6 +80,7 @@ import { MiniPlayerView } from './components/MiniPlayerView';
 import { ImmersiveWave } from './components/ImmersiveWave';
 import { ImmersiveNowPlaying } from './components/ImmersiveNowPlaying';
 import { ImmersiveSettings } from './components/ImmersiveSettings';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
@@ -2526,6 +2527,21 @@ export const App: React.FC = () => {
       }
 
       setWaveTracks(prev => prev.filter(w => w.track.id !== track.id && buildFingerprintString(w.track) !== fp));
+      if (!waveModeActiveRef.current && queueRef.current.length > 0) {
+        // Вне режима волны убираем трек из будущих позиций очереди — видимая реакция на 👎
+        const cur = queueRef.current[currentIndexRef.current];
+        const isCurrent = (item: ScTrack) => (item.id === track.id || buildFingerprintString(item) === fp) && item === cur;
+        const result = excludeQueueItems(queueRef.current, currentIndexRef.current,
+          item => !isCurrent(item) && (item.id === track.id || buildFingerprintString(item) === fp));
+        if (result.items.length !== queueRef.current.length) {
+          queueRef.current = result.items; currentIndexRef.current = result.current;
+          setQueue(result.items); setCurrentIndex(result.current);
+          showToast(`Убрано из очереди. Волна запомнит: ${track.title}`);
+          return;
+        }
+        showToast(`Волна учтёт: ${track.title}`);
+        return;
+      }
       if (waveModeActiveRef.current) {
         const result = excludeQueueItems(queueRef.current, currentIndexRef.current,
           item => item.id === track.id || buildFingerprintString(item) === fp);
@@ -3383,6 +3399,7 @@ export const App: React.FC = () => {
         )}
 
         {/* Scrollable Content */}
+        <ErrorBoundary label={`Раздел: ${activeNav.type}`}>
         <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
           {activeNav.type === 'settings' && settings ? (
@@ -3618,6 +3635,8 @@ export const App: React.FC = () => {
                     onOpenLyrics={openLyricsForTrack}
                     emptyTitle="Лента подписок пуста"
                     emptySubtitle="Подпишитесь на артистов в SoundCloud, чтобы видеть новые релизы и репосты."
+                    emptyActionLabel="Слушать волну"
+                    onEmptyAction={handleStartOrToggleWave}
                   /></div>
 
                   <InfiniteScrollSentinel
@@ -3950,6 +3969,8 @@ export const App: React.FC = () => {
                     onOpenLyrics={openLyricsForTrack}
                     emptyTitle="Лайков не найдено"
                     emptySubtitle="Поставьте лайк любому треку, и он синхронизируется с вашим аккаунтом SoundCloud."
+                    emptyActionLabel="Слушать волну"
+                    onEmptyAction={handleStartOrToggleWave}
                   />
 
                   <InfiniteScrollSentinel
@@ -3990,6 +4011,8 @@ export const App: React.FC = () => {
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle="История прослушивания пуста"
                       emptySubtitle="Включите любой трек — через несколько секунд он автоматически запишется в историю."
+                      emptyActionLabel="Слушать волну"
+                      onEmptyAction={handleStartOrToggleWave}
                     />
                   ) : (
                     <div className="space-y-6">
@@ -4415,6 +4438,7 @@ export const App: React.FC = () => {
             </div>
           )}
         </main>
+        </ErrorBoundary>
 
         <QueueDrawer
           open={showQueue} queue={queue} currentIndex={currentIndex} accentColor={effectiveAccent} isPlaying={isPlaying}
@@ -4440,10 +4464,12 @@ export const App: React.FC = () => {
           onLike={handleToggleLikeSync} onRepost={handleToggleRepostSync} onDislike={handleDislikeWaveTrack}
           onPlaylist={openPlaylistPicker} onArtist={openArtistProfile} onLyrics={openLyricsForTrack}
           onClose={() => setShowQueue(false)}
+          onStartWave={handleStartOrToggleWave}
         />
       </div>
 
       {/* Bottom Persistent Player */}
+      <ErrorBoundary label="Плеер" fallback={<div className="h-16 flex items-center justify-center border-t border-white/10 text-[11px] text-zinc-500">Плеер временно недоступен — перезагрузите окно</div>}>
       <PlayerBar
         track={currentTrack}
         waveform={waveform}
@@ -4490,10 +4516,12 @@ export const App: React.FC = () => {
         sleepRemainingMs={sleepDeadline !== null ? Math.max(0, sleepDeadline - sleepNow) : null}
         onSetSleepTimer={applySleepSetting}
       />
+      </ErrorBoundary>
 
       {/* Fullscreen Now Playing Overlay */}
       {nowPlayingOpen && currentTrack && (
-        <ImmersiveNowPlaying
+        <ErrorBoundary label="Полноэкранный плеер">
+<ImmersiveNowPlaying
           track={currentTrack}
           waveform={waveform}
           isPlaying={isPlaying}
@@ -4529,6 +4557,7 @@ export const App: React.FC = () => {
           onAddToQueue={() => handleAddToQueue(currentTrack)}
           onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
         />
+        </ErrorBoundary>
       )}
 
       {/* Lyrics / Track Description Modal */}
@@ -4744,7 +4773,7 @@ export const App: React.FC = () => {
         <div
           className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl transition ${
             toast.tone === 'error'
-              ? 'bg-rose-950/90 border-rose-500/40 text-rose-100'
+              ? 'bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]'
               : 'bg-zinc-900/95 border-white/15 text-zinc-100'
           }`}
         >

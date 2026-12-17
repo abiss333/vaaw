@@ -46,3 +46,4 @@ Thumbs.db
 # Private working files — never commit
 design/
 screenshots/
+tests/visual/.actual/

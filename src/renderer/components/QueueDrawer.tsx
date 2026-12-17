@@ -10,6 +10,8 @@ export interface QueueDrawerProps {
   onClearUpcoming: () => void; onClose: () => void;
   onLike: (track: ScTrack) => void; onRepost: (track: ScTrack) => void; onDislike: (track: ScTrack) => void;
   onPlaylist: (track: ScTrack) => void; onArtist: (id: number) => void; onLyrics: (track: ScTrack) => void;
+  /** CTA в пустом состоянии очереди. */
+  onStartWave?: () => void;
 }
 
 export const QueueDrawer: React.FC<QueueDrawerProps> = (props) => <QueueStudio {...props} />;

@@ -18,6 +18,52 @@ import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared
  */
 export const UI_BACKUP_FILE_NAME = 'driftune-ui-customization.json';
 
+/**
+ * Секреты в конфиге (uri подписки, proxyUrl с учёткой) хранятся только в зашифрованном
+ * виде: safeStorage (DPAPI на Windows) + префикс enc:v1:. В памяти — всегда расшифрованные
+ * значения, шифрование происходит только на границе записи файла. Без safeStorage
+ * (например, тесты/Linux без keyring) — обратная совместимость: plaintext как раньше.
+ */
+const SECRET_FIELD_PREFIX = 'enc:v1:';
+
+function encryptAtRest(value: string): string {
+  if (!value) return value;
+  if (value.startsWith(SECRET_FIELD_PREFIX)) return value;
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      return SECRET_FIELD_PREFIX + safeStorage.encryptString(value).toString('base64');
+    }
+  } catch {
+    // safeStorage недоступен — пишем как есть (как и раньше)
+  }
+  return value;
+}
+
+function decryptAtRest(value: string): string {
+  if (!value || !value.startsWith(SECRET_FIELD_PREFIX)) return value;
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      return safeStorage.decryptString(Buffer.from(value.slice(SECRET_FIELD_PREFIX.length), 'base64'));
+    }
+  } catch {
+    // Повреждённое или чужое значение — не крашим загрузку, просто теряем ссылку
+    return '';
+  }
+  return '';
+}
+
+function mapProfilesAtRest<T extends { uri: string; proxyUrl: string }>(profiles: T[] | undefined, map: (v: string) => string): T[] | undefined {
+  if (!Array.isArray(profiles)) return profiles;
+  return profiles.map((profile) => ({
+    ...profile,
+    uri: typeof profile.uri === 'string' ? map(profile.uri) : profile.uri,
+    proxyUrl: typeof profile.proxyUrl === 'string' ? map(profile.proxyUrl) : profile.proxyUrl,
+    ...(typeof (profile as { subscriptionUrl?: unknown }).subscriptionUrl === 'string'
+      ? { subscriptionUrl: map((profile as { subscriptionUrl?: string }).subscriptionUrl as string) }
+      : {}),
+  }));
+}
+
 export interface PersistedStoreData {
   sessionCookieHash?: string;
   oauthTokenEncrypted?: string;
@@ -128,7 +174,7 @@ export class AppStore {
             autoBypassGeoBlocked:
               parsed.settings?.autoBypassGeoBlocked ?? defaults.autoBypassGeoBlocked,
             volume: safeVol,
-            profiles: normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles),
+            profiles: mapProfilesAtRest(normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles), decryptAtRest) ?? normalizeProxyProfileNames(defaults.profiles),
             ui,
             crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
           },
@@ -152,7 +198,14 @@ export class AppStore {
 
   private save(): void {
     fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
-    fs.writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), 'utf8');
+    const atRest = JSON.parse(JSON.stringify(this.data)) as PersistedStoreData;
+    if (atRest.settings?.profiles) {
+      atRest.settings = {
+        ...atRest.settings,
+        profiles: mapProfilesAtRest(atRest.settings.profiles, encryptAtRest) ?? atRest.settings.profiles,
+      };
+    }
+    fs.writeFileSync(this.filePath, JSON.stringify(atRest, null, 2), 'utf8');
   }
 
   private readUiBackup(): unknown {

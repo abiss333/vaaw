@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GripVertical, Heart, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
 import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
@@ -10,6 +10,52 @@ const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
   const [menu, setMenu] = useState<{ index: number; x: number; y: number } | null>(null);
   const [drop, setDrop] = useState<number | null>(null);
+  const [kbIndex, setKbIndex] = useState<number | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  // Клавиатура: ↑/↓ — выбор трека в очереди, Enter — играть, Delete — убрать (не текущий).
+  useEffect(() => {
+    if (!p.open) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (menu) return; // открыто меню действий — клавиатура принадлежит ему
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (p.queue.length === 0) return;
+      const base = kbIndex ?? p.currentIndex;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        const next = ((base < 0 ? 0 : base) + delta + p.queue.length) % p.queue.length;
+        setKbIndex(next);
+        scrollRef.current?.querySelector(`[data-queue-row="${next}"]`)?.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (event.key === 'Enter') {
+        // Если фокус на кнопке — её нативный Enter важнее нашей навигации
+        if (target?.tagName === 'BUTTON') return;
+        event.preventDefault();
+        const idx = base >= 0 ? base : p.currentIndex;
+        if (idx >= 0) {
+          if (idx === p.currentIndex) p.onTogglePlay(); else p.onSelectIndex(idx);
+        }
+        return;
+      }
+      if (event.key === 'Delete') {
+        const idx = base >= 0 ? base : -1;
+        if (idx >= 0 && idx !== p.currentIndex) {
+          event.preventDefault();
+          p.onRemoveIndex(idx);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
+    setKbIndex((value) => (value === null || value >= p.queue.length ? null : value));
+  }, [p.queue.length]);
+
   if (!p.open) return null;
   const current = p.queue[p.currentIndex];
   const upcoming = p.queue.map((_, i) => i).filter(i => i > p.currentIndex);
@@ -22,7 +68,7 @@ export function QueueStudio(p: QueueDrawerProps) {
     return <div key={`${track.id}-${index}`} draggable onDragStart={event => { startTrackDrag(event, track); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(index)); }} onDragEnd={() => setDrop(null)}
       onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(index); } }}
       onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), index); setDrop(null); setMenu(null); }} onContextMenu={open}
-      className={`studio-queue-row ${drop === index ? 'is-drop' : ''}`}>
+      className={`studio-queue-row ${drop === index ? 'is-drop' : ''} ${kbIndex === index ? 'is-kb' : ''}`} data-queue-row={index}>
       <GripVertical size={14} className="studio-grip" aria-hidden="true" />
       <button type="button" className="studio-row-cover" aria-label={`Воспроизвести: ${track.title}`} onClick={() => play(index)}><ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" /><span><Play size={14} fill="currentColor" /></span></button>
       <button type="button" className="studio-row-info" onClick={() => play(index)}><strong>{track.title}</strong><small>{track.user?.username || 'SoundCloud'}</small></button>
@@ -39,9 +85,9 @@ export function QueueStudio(p: QueueDrawerProps) {
     <header className="studio-queue-header"><div className="studio-queue-header-text"><div className="studio-queue-kicker">ВАША МУЗЫКА</div><h2>Очередь<span>.</span></h2></div><div className="studio-queue-tools">
       <button type="button" onClick={p.onClose} title="Закрыть очередь" aria-label="Закрыть очередь"><X size={18} /></button>
     </div></header>
-    <div className="studio-queue-scroll">
+    <div className="studio-queue-scroll" ref={scrollRef}>
       {current && <section className="studio-queue-current-section"><div className="studio-queue-label"><span className="studio-live-dot" /> СЕЙЧАС ИГРАЕТ</div>
-        <div className={`studio-current-card ${drop === p.currentIndex ? 'is-drop' : ''}`} onContextMenu={openCurrent} draggable onDragStart={event => { startTrackDrag(event, current); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(p.currentIndex)); }} onDragEnd={() => setDrop(null)} onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(p.currentIndex); } }} onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), p.currentIndex); setDrop(null); setMenu(null); }}>
+        <div className={`studio-current-card ${drop === p.currentIndex ? 'is-drop' : ''} ${kbIndex === p.currentIndex ? 'is-kb' : ''}`} data-queue-row={p.currentIndex} onContextMenu={openCurrent} draggable onDragStart={event => { startTrackDrag(event, current); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(p.currentIndex)); }} onDragEnd={() => setDrop(null)} onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(p.currentIndex); } }} onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), p.currentIndex); setDrop(null); setMenu(null); }}>
           <button type="button" className="studio-current-art" onClick={() => play(p.currentIndex)} aria-label={`${p.isPlaying ? 'Пауза' : 'Воспроизвести'}: ${current.title}`}><ArtworkImage src={art} alt="" fallbackText={current.title} className="w-full h-full" /><span>{p.isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</span></button>
           <div className="studio-current-info"><div className="studio-current-top"><div className="min-w-0"><strong>{current.title}</strong><small>{current.user?.username || 'SoundCloud'}</small></div><button type="button" className="studio-icon" onClick={openCurrent} aria-label={`Действия: ${current.title}`} title="Действия с треком"><MoreHorizontal size={18} /></button></div>
             <div className="studio-current-actions"><button type="button" className={`studio-icon ${p.likedSet.has(current.id) ? 'is-liked' : ''}`} onClick={() => p.onLike(current)} aria-label={p.likedSet.has(current.id) ? 'Убрать лайк' : 'Лайкнуть трек'} aria-pressed={p.likedSet.has(current.id)}><Heart size={15} fill={p.likedSet.has(current.id) ? 'currentColor' : 'none'} /></button><button type="button" className="studio-icon" onClick={() => p.onDislike(current)} aria-label={`Не предлагать в моей волне: ${current.title}`} title="Не предлагать в моей волне — только на этом устройстве"><ThumbsDown size={15} /></button></div>
@@ -49,7 +95,7 @@ export function QueueStudio(p: QueueDrawerProps) {
         </div>
       </section>}
       <div className="studio-queue-section-head"><div><div className="studio-queue-label">ДАЛЕЕ</div><p>Следующие треки</p></div>{p.currentIndex >= 0 && upcoming.length > 0 && <button type="button" onClick={p.onClearUpcoming} title="Удалить следующие треки и остановить автодобавление волны">Очистить</button>}</div>
-      {p.queue.length === 0 ? <div className="studio-queue-empty"><Music2 size={24} /><strong>Здесь будет ваша музыка</strong><span>Запустите трек или добавьте его в очередь.</span></div> : upcoming.length ? <div className="studio-queue-rows">{upcoming.map(row)}</div> : <div className="studio-queue-empty studio-queue-empty-small">Следующих треков пока нет.</div>}
+      {p.queue.length === 0 ? <div className="studio-queue-empty"><Music2 size={24} /><strong>Здесь будет ваша музыка</strong><span>Запустите трек или добавьте его в очередь.</span>{p.onStartWave && <button type="button" className="studio-empty-cta" onClick={p.onStartWave}><Play size={12} fill="currentColor" /> Слушать волну</button>}</div> : upcoming.length ? <div className="studio-queue-rows">{upcoming.map(row)}</div> : <div className="studio-queue-empty studio-queue-empty-small">Следующих треков пока нет.</div>}
       {previous.length > 0 && <section className="studio-queue-previous"><div className="studio-queue-label">РАНЕЕ В ОЧЕРЕДИ</div><div className="studio-queue-rows">{previous.map(row)}</div></section>}
     </div>
     <footer className="studio-queue-footer"><span className="studio-live-dot" /> Перетащите трек, чтобы изменить порядок</footer>

@@ -32,8 +32,10 @@ function initialsOf(text: string): string {
  */
 export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackText, className, loading = 'lazy' }) => {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     setFailed(false);
+    setLoaded(false);
   }, [src]);
 
   const text = (fallbackText || '?').trim() || '?';
@@ -56,15 +58,31 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
     );
   }
 
+  // Пока картинка грузится — пульсирующая плитка-скелет с теми же инициалами: вместо пустого чёрного квадрата и скачка вёрстки
   return (
-    <img
-      src={src}
-      alt={alt || ''}
-      loading={loading}
-      decoding="async"
-      draggable={false}
-      onError={() => setFailed(true)}
-      className={`object-cover ${className || ''}`}
-    />
+    <span className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
+      {!loaded && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center select-none font-bold text-white/50 animate-pulse"
+          style={{
+            containerType: 'inline-size',
+            background: `linear-gradient(150deg, hsl(${hue} 45% 30%) 0%, hsl(${(hue + 45) % 360} 45% 18%) 100%)`,
+          }}
+        >
+          <span style={{ fontSize: '40cqi', lineHeight: 1 }}>{initialsOf(text)}</span>
+        </span>
+      )}
+      <img
+        src={src}
+        alt={alt || ''}
+        loading={loading}
+        decoding="async"
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </span>
   );
 };

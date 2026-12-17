@@ -25,3 +25,32 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
+
+  visual:
+    # Базовые снимки сняты в другой сборке Chromium, чем раннер ubuntu-latest:
+    # до пересъёмки баз прямо на раннере (npm run test:visual -- --update + коммит)
+    # джоба информативная и НЕ блокирует мёрж. После пересъёмки баз — continue-on-error убрать.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:renderer
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:visual
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: tests/visual/.actual/
+          if-no-files-found: ignore
+          retention-days: 7
