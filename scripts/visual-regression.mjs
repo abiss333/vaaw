@@ -93,20 +93,40 @@ async function main() {
         seed = (seed * 1664525 + 1013904223) >>> 0;
         return seed / 4294967296;
       };
+      // Время в демо-данных и подписи «N мин назад» — фиксируем дату, иначе снимки «текут»
+      const FROZEN = Date.UTC(2026, 11, 17, 15, 0, 0);
+      const NativeDate = Date;
+      class FrozenDate extends NativeDate {
+        constructor(...args) {
+          if (args.length === 0) super(FROZEN); else super(...args);
+        }
+        static now() { return FROZEN; }
+      }
+      Object.setPrototypeOf(FrozenDate, NativeDate);
+      window.Date = FrozenDate;
     } catch { /* ignore */ }
   });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle', timeout: 45000 });
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load', timeout: 45000 });
   await page.addStyleTag({ content: FREEZE_CSS });
   await page.waitForSelector('[data-nav="wave"]', { timeout: 30000 });
 
   await mkdir(update ? baselineDir : outDir, { recursive: true });
   const failures = [];
   for (const scene of scenes) {
-    await page.click(`[data-nav="${scene.nav}"]`);
-    await page.waitForTimeout(700);
-    await page.addStyleTag({ content: FREEZE_CSS });
-    const shot = await page.screenshot({ type: 'png', fullPage: false });
+    let shot;
+    try {
+      await page.click(`[data-nav="${scene.nav}"]`);
+      await page.waitForTimeout(700);
+      await page.addStyleTag({ content: FREEZE_CSS });
+      shot = await page.screenshot({ type: 'png', fullPage: false });
+    } catch (error) {
+      // Даже при сбое сцены сохраняем снимок, чтобы артефакты CI были полезны
+      await mkdir(outDir, { recursive: true });
+      await page.screenshot({ path: path.join(outDir, `${scene.name}.png`) }).catch(() => {});
+      failures.push(`${scene.name}: сцена упала — ${String(error?.message || error).split('\n')[0]}`);
+      continue;
+    }
     const baselinePath = path.join(baselineDir, `${scene.name}.png`);
     const actualPath = path.join(outDir, `${scene.name}.png`);
     if (update) {
