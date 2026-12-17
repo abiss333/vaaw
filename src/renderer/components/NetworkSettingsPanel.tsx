@@ -81,6 +81,19 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     [activeProfile]
   );
 
+  // Дискретные действия (выбор профиля, чекбоксы, добавление/удаление, импорт) сразу
+  // сохраняются и применяются — как остальные тумблеры настроек. Текстовые поля
+  // остаются в черновике до «Сохранить и применить» (учёт щадящего поведения прокси).
+  const persist = (next: AppSettings) => {
+    setDraft(next);
+    void onSaveAndApply(next);
+  };
+
+  const selectProfile = (id: string) => {
+    if (id === draft.activeProfileId) return;
+    persist({ ...draft, activeProfileId: id });
+  };
+
   if (!activeProfile) return null;
 
   const updateActiveProfile = (patch: Partial<ProxyProfile>) => {
@@ -92,7 +105,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
   const addProfile = () => {
     const id = `profile-${Date.now()}`;
-    const next: ProxyProfile = {
+    const nextProfile: ProxyProfile = {
       id,
       name: `Сервер #${draft.profiles.length + 1}`,
       mode: 'singbox-uri',
@@ -100,27 +113,25 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
       uri: '',
       localPort: 17890,
     };
-    setDraft((prev) => ({
-      ...prev,
+    persist({
+      ...draft,
       activeProfileId: id,
-      profiles: [...prev.profiles, next],
-    }));
+      profiles: [...draft.profiles, nextProfile],
+    });
     setImportOpen(false);
   };
 
-  const deleteProfile = (id: string) => setDraft((prev) => removeProxyProfile(prev, id));
+  const deleteProfile = (id: string) => persist(removeProxyProfile(draft, id));
 
   const applyImportedProfiles = (target: string, res: ImportProxyUrlResult) => {
-    setDraft((prev) => {
-      const filtered =
-        res.sourceType === 'subscription'
-          ? prev.profiles.filter((p) => p.subscriptionUrl !== target)
-          : prev.profiles;
-      return {
-        ...prev,
-        activeProfileId: res.profiles[0].id,
-        profiles: [...filtered, ...res.profiles],
-      };
+    const filtered =
+      res.sourceType === 'subscription'
+        ? draft.profiles.filter((p) => p.subscriptionUrl !== target)
+        : draft.profiles;
+    persist({
+      ...draft,
+      activeProfileId: res.profiles[0].id,
+      profiles: [...filtered, ...res.profiles],
     });
     setImportInput('');
     setImportOpen(false);
@@ -200,7 +211,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             return (
               <div
                 key={prof.id}
-                onClick={() => setDraft((prev) => ({ ...prev, activeProfileId: prof.id }))}
+                onClick={() => selectProfile(prof.id)}
                 className={`group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
                   selected
                     ? 'wc-accent-soft-bg wc-accent-border text-white'
@@ -412,7 +423,12 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => updateActiveProfile({ mode: opt.id })}
+                    onClick={() =>
+                      persist({
+                        ...draft,
+                        profiles: draft.profiles.map((p) => (p.id === activeProfile.id ? { ...p, mode: opt.id } : p)),
+                      })
+                    }
                     className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
                       active
                         ? 'wc-accent-bg text-white shadow'
@@ -605,6 +621,18 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           )}
         </div>
 
+        {/* Явное сохранение для текстовых правок (ссылка, порт, имя) */}
+        <div className="flex items-center justify-end gap-2">
+          <span className="text-[10px] text-zinc-500 mr-auto">Чекбоксы и выбор подключения применяются сразу; правки полей — по кнопке</span>
+          <button
+            type="button"
+            onClick={() => persist(draft)}
+            className="h-9 px-4 rounded-xl text-xs font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.06] hover:bg-white/[0.1] transition cursor-pointer"
+          >
+            Сохранить и применить
+          </button>
+        </div>
+
         {/* Network automation preferences */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer">
@@ -612,7 +640,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <input
               type="checkbox"
               checked={draft.autoConnectProxy}
-              onChange={(e) => setDraft({ ...draft, autoConnectProxy: e.target.checked })}
+              onChange={(e) => persist({ ...draft, autoConnectProxy: e.target.checked })}
               className="w-4 h-4"
               style={{ accentColor: 'var(--wc-accent)' }}
             />
@@ -626,7 +654,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <input
               type="checkbox"
               checked={draft.autoBypassGeoBlocked ?? true}
-              onChange={(e) => setDraft({ ...draft, autoBypassGeoBlocked: e.target.checked })}
+              onChange={(e) => persist({ ...draft, autoBypassGeoBlocked: e.target.checked })}
               className="w-4 h-4"
               style={{ accentColor: 'var(--wc-accent)' }}
             />
