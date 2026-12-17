@@ -38,6 +38,7 @@ import {
   type WaveSettings,
   type WaveTrackItem,
 } from '../shared/wave';
+import { dedupeFeedReposts } from '../shared/feed';
 import { matchesBilingualQuery } from '../shared/translit';
 import {
   readLongTrackMemory,
@@ -3029,19 +3030,9 @@ export const App: React.FC = () => {
     }));
   }, [historyItems]);
 
-  const feedRows = useMemo(
-    () =>
-      feedItems
-        .filter((item) => Boolean(item.track))
-        .map((item) => ({
-          track: item.track!,
-          badgeText:
-            item.type === 'track-repost' && item.user?.username
-              ? `Репост · ${item.user.username}`
-              : undefined,
-        })),
-    [feedItems]
-  );
+  // Схлопываем одну и ту же запись, которая приходит и как исходный пост,
+  // и как репосты разных друзей (см. shared/feed.ts).
+  const feedRows = useMemo(() => dedupeFeedReposts(feedItems), [feedItems]);
 
   const feedWaveArts = useMemo(() => {
     const seen = new Set<string>();
