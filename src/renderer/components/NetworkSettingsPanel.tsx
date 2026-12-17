@@ -187,7 +187,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   return (
     <div className="flex flex-col md:flex-row gap-5 min-h-0">
       {/* Left sidebar: Connections */}
-      <aside className="w-full md:w-60 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0c0c13)] p-4 flex flex-col gap-3">
+      <aside className="w-full md:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0c0c13)] p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           Подключения ({draft.profiles.length})
         </div>
@@ -214,7 +214,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                         isLiveActive ? 'bg-emerald-400' : selected ? 'wc-accent-bg' : 'bg-zinc-600'
                       }`}
                     />
-                    <span className="text-xs font-medium truncate">{prof.name}</span>
+                    <span className="text-xs font-medium leading-snug break-words">{prof.name}</span>
                   </div>
                   <div className="text-[10px] text-zinc-500 mt-0.5 pl-3.5 flex items-center gap-1.5">
                     <span>{getBadgeForProfile(prof)}</span>

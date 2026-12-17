@@ -259,7 +259,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
       {/* ===== Контент ===== */}
       <div className="flex-1 min-w-0 overflow-y-auto">
-        <div className="max-w-3xl px-6 xl:px-10 py-6 space-y-6">
+        <div className="w-full max-w-4xl xl:max-w-5xl mx-auto px-6 lg:px-10 py-6 space-y-6">
           {/* Шапка + пилюля сохранения */}
           <div className="flex items-end justify-between gap-4">
             <h1 className="text-[34px] leading-none font-black tracking-tight text-white">Настройки</h1>

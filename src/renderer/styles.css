@@ -282,7 +282,7 @@ button:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:
 @media (max-width:1099px) { .studio-queue { position:fixed; right:0; top:48px; bottom:92px; z-index:40; box-shadow:0 20px 60px #000b; } .studio-queue-wide { width:calc(100vw - 16px); } }
 @media (max-width:400px) { .studio-row-time,.studio-dislike { display:none; } .studio-queue-header { padding-left:14px; padding-right:14px; } .studio-queue-scroll { padding-left:10px; padding-right:10px; } }
 /* ===== Каркас приложения (единственный дизайн) ===== */
-.app-view-switch { max-width:64rem; margin:0 auto 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.app-view-switch { max-width:90rem; margin:0 auto 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .app-view-breadcrumb { display:none; }
 .app-immersive .app-view-breadcrumb { display:block; color:#898a98; font-size:10px; letter-spacing:.14em; font-weight:700; }
 .app-view-breadcrumb span { color:var(--wc-accent); margin:0 6px; }
