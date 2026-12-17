@@ -184,6 +184,16 @@
 
 /* Static layered lighting: no pulsing, no continuous repainting. */
 .wave-hero { background: #0d1018; border: 1px solid color-mix(in srgb,var(--wc-accent) 8%,transparent); }
+
+/* Hero «Моя волна»: текст и коллаж бок о бок, без наложения заголовка и обложек.
+   Коллаж появляется только при достаточной ширине контейнера контента. */
+.wave-hero-grid { display:flex; flex-direction:column; gap:28px; }
+.wave-hero-art { display:none; flex:none; align-items:center; }
+@container (min-width: 800px) {
+  .wave-hero-grid { flex-direction:row; align-items:center; justify-content:space-between; gap:36px; }
+  .wave-hero-art { display:flex; }
+}
+
 .wave-aura { position:absolute; inset: 0; z-index:-1; opacity:.85;
  background: radial-gradient(ellipse at 42% 54%, color-mix(in srgb, var(--wave-color), transparent 12%), transparent 48%), radial-gradient(ellipse at 66% 42%, #25d8be75, transparent 43%), radial-gradient(ellipse at 50% 85%, #5e48d855, transparent 55%);
  filter:blur(26px); transform:scale(.95); pointer-events:none; }
