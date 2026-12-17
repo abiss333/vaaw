@@ -29,6 +29,8 @@ import {
   analyzeTrackDescription,
   cleanTrackQueryForLyrics,
   parseLrcLyrics,
+  estimateSyncedLines,
+  pickBestLrclibHit,
 } from '../../shared/lyrics';
 import {
   buildBilingualSearchQueries,
@@ -2102,12 +2104,19 @@ export class SoundCloudApi {
       }
     }
 
+    const targetDurSec = Math.round((fullTrack.full_duration || fullTrack.duration || 0) / 1000);
+
     const descAnalysis = analyzeTrackDescription(fullTrack.description);
     if (descAnalysis.kind === 'lyrics' && descAnalysis.cleanedLyrics) {
+      // Таймкодов в описании нет — строим оценочную синхронизацию по длительности трека,
+      // чтобы работали подсветка строк и клик-по-строке (ручной offset уже есть в UI).
+      const estimated = estimateSyncedLines(descAnalysis.cleanedLyrics, targetDurSec * 1000);
       return {
         trackId: track.id,
         source: 'description',
         plainLyrics: descAnalysis.cleanedLyrics,
+        syncedLines: estimated.length > 0 ? estimated : undefined,
+        estimatedSync: estimated.length > 0 || undefined,
         description: descAnalysis.rawText || null,
         hasDescriptionLyrics: true,
       };
@@ -2124,7 +2133,54 @@ export class SoundCloudApi {
       )
     ).slice(0, 2);
 
-    const targetDurSec = (fullTrack.full_duration || fullTrack.duration || 0) / 1000;
+    // Быстрый путь: точный lookup lrclib (/api/get) — почти всегда корректен для
+    // официальных релизов; синхронизация из него берётся как есть.
+    if (cleaned.artist && targetDurSec > 10) {
+      try {
+        const res = await httpRequest(
+          `https://lrclib.net/api/get?track_name=${encodeURIComponent(cleaned.title)}&artist_name=${encodeURIComponent(cleaned.artist)}&duration=${targetDurSec}`,
+          {
+            headers: {
+              Accept: 'application/json',
+              'User-Agent': 'Driftune/0.1.0 (https://github.com/driftune)',
+            },
+            agent: this.getAgent(),
+            timeoutMs: 6500,
+          }
+        );
+        if (res.status >= 200 && res.status < 300) {
+          const hit = res.json<{
+            duration?: number | null;
+            plainLyrics?: string | null;
+            syncedLyrics?: string | null;
+          } | null>();
+          const durOk =
+            hit && typeof hit.duration === 'number'
+              ? Math.abs(hit.duration - targetDurSec) <= 12
+              : true;
+          if (hit && durOk && (hit.syncedLyrics || hit.plainLyrics?.trim())) {
+            const syncedLines = hit.syncedLyrics ? parseLrcLyrics(hit.syncedLyrics) : undefined;
+            const plain =
+              hit.plainLyrics?.trim() ||
+              (syncedLines && syncedLines.length > 0
+                ? syncedLines.map((l) => l.text).join('\n')
+                : null);
+            if (plain) {
+              return {
+                trackId: track.id,
+                source: 'lrclib',
+                plainLyrics: plain,
+                syncedLines: syncedLines && syncedLines.length > 0 ? syncedLines : undefined,
+                description: descAnalysis.rawText || null,
+                hasDescriptionLyrics: false,
+              };
+            }
+          }
+        }
+      } catch {
+        // lrclib недоступен — идём обычным поиском
+      }
+    }
 
     for (const q of queries) {
       try {
@@ -2152,29 +2208,11 @@ export class SoundCloudApi {
         >();
         if (!Array.isArray(hits) || hits.length === 0) continue;
 
-        const withLyrics = hits.filter((h) => Boolean(h.syncedLyrics || h.plainLyrics));
-        if (withLyrics.length === 0) continue;
-
-        withLyrics.sort((a, b) => {
-          const scoreItem = (item: typeof a): number => {
-            let s = 0;
-            if (item.syncedLyrics) s += 20;
-            if (targetDurSec > 10 && typeof item.duration === 'number') {
-              const diff = Math.abs(item.duration - targetDurSec);
-              if (diff <= 6) s += 30;
-              else if (diff <= 15) s += 15;
-              else if (diff > 45) s -= 25;
-            }
-            const tLower = (item.trackName || '').toLowerCase();
-            if (tLower === cleaned.title.toLowerCase()) s += 18;
-            const aLower = (item.artistName || '').toLowerCase();
-            if (cleaned.artist && aLower.includes(cleaned.artist.toLowerCase())) s += 14;
-            return s;
-          };
-          return scoreItem(b) - scoreItem(a);
+        const best = pickBestLrclibHit(hits, {
+          title: cleaned.title,
+          artist: cleaned.artist,
+          durationSec: targetDurSec,
         });
-
-        const best = withLyrics[0];
         if (best) {
           const syncedLines = best.syncedLyrics ? parseLrcLyrics(best.syncedLyrics) : undefined;
           const plain =

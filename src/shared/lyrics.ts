@@ -68,15 +68,13 @@ export function cleanTrackQueryForLyrics(
   rawTitle: string,
   rawArtist?: string
 ): { title: string; artist: string } {
+  const PARENS_JUNK =
+    'slowed|reverb|sped up|speed up|nightcore|8d|bass boosted|official|audio|video|visualizer|lyric video|lyric Video|' +
+    'explicit|clean|remaster(?:ed)?|deluxe|anniversary|mono|stereo|karaoke|instrumental|hd|hq|prod\.?|feat\.?|ft\.?';
   let title = (rawTitle || '')
-    .replace(
-      /\([^)]*(?:slowed|reverb|sped up|speed up|nightcore|8d|bass boosted|official|audio|visualizer|lyric video|prod\.?|feat\.?|ft\.?)[^)]*\)/gi,
-      ' '
-    )
-    .replace(
-      /\[[^\]]*(?:slowed|reverb|sped up|official|audio|prod\.?|feat\.?|ft\.?)[^\]]*\]/gi,
-      ' '
-    )
+    .replace(new RegExp(`\\([^)]*(?:${PARENS_JUNK})[^)]*\\)`, 'gi'), ' ')
+    .replace(new RegExp(`\\[[^\\]]*(?:${PARENS_JUNK})[^\\]]*\\]`, 'gi'), ' ')
+    .replace(/[-–—]\s*(?:official(?:\s+(?:music|lyric))?(?:\s+(?:video|audio))?|official\s+visualizer|visualizer|audio|video|explicit|clean|remaster(?:ed)?(?:\s+\d{4})?|prod\.?\s*by\b.*)\s*$/gi, ' ')
     .replace(/\b(?:feat\.?|ft\.?|prod\.?\s*by)\b.*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -187,4 +185,158 @@ export function analyzeTrackDescription(rawDescription?: string | null): {
   }
 
   return { kind: 'info', cleanedLyrics: null, rawText };
+}
+
+/** Нормализация имени/названия для сравнения: нижний регистр, без диакритики, без пунктуации. */
+export function normalizeLyricsMatchKey(input?: string | null): string {
+  if (!input) return '';
+  return input
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(?:feat\.?|ft\.?|featuring|prod\.?\s*by)\b.*$/i, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export interface LrclibHitLike {
+  trackName?: string | null;
+  artistName?: string | null;
+  duration?: number | null;
+  syncedLyrics?: string | null;
+  plainLyrics?: string | null;
+}
+
+export interface LrclibTarget {
+  title: string;
+  artist: string;
+  durationSec: number;
+}
+
+export interface LrclibHitScore {
+  score: number;
+  /** Точное/сильное совпадение названия. */
+  titleMatch: boolean;
+  /** Исполнитель совпадает (целиком или по значимым токенам). */
+  artistMatch: boolean;
+  /** |Δduration| ≤ 6 с. */
+  durationClose: boolean;
+}
+
+export function scoreLrclibHit(hit: LrclibHitLike, target: LrclibTarget): LrclibHitScore {
+  const tHit = normalizeLyricsMatchKey(hit.trackName);
+  const aHit = normalizeLyricsMatchKey(hit.artistName);
+  const tTarget = normalizeLyricsMatchKey(target.title);
+  const aTarget = normalizeLyricsMatchKey(target.artist);
+
+  let score = 0;
+  let titleMatch = false;
+  if (tHit && tTarget) {
+    if (tHit === tTarget) {
+      score += 30;
+      titleMatch = true;
+    } else if (tHit.includes(tTarget) || tTarget.includes(tHit)) {
+      score += 12;
+      titleMatch = tTarget.length >= 4;
+    } else {
+      const aTokens = new Set(tTarget.split(' ').filter(Boolean));
+      const bTokens = new Set(tHit.split(' ').filter(Boolean));
+      let common = 0;
+      for (const tok of bTokens) if (aTokens.has(tok)) common += 1;
+      if (aTokens.size > 0 && bTokens.size > 0) {
+        score += Math.round((common / aTokens.size) * 18);
+      }
+    }
+  }
+
+  let artistMatch = false;
+  if (aTarget) {
+    if (aHit === aTarget || (aHit && (aHit.includes(aTarget) || aTarget.includes(aHit)))) {
+      score += 25;
+      artistMatch = true;
+    } else {
+      const targetTokens = new Set(aTarget.split(' ').filter((w) => w.length > 2));
+      let common = 0;
+      for (const tok of new Set(aHit.split(' '))) if (targetTokens.has(tok)) common += 1;
+      if (targetTokens.size > 0 && common / targetTokens.size >= 0.5) {
+        score += 15;
+        artistMatch = true;
+      }
+    }
+  }
+
+  // Исполнитель присутствует, но не совпал ни по одному значимому токену —
+  // штраф, чтобы одноимённые каверы не забивали оригиналы.
+  if (aTarget && !artistMatch) score -= 18;
+
+  let durationClose = false;
+  if (target.durationSec > 10 && typeof hit.duration === 'number' && Number.isFinite(hit.duration)) {
+    const diff = Math.abs(hit.duration - target.durationSec);
+    if (diff <= 6) {
+      score += 35;
+      durationClose = true;
+    } else if (diff <= 15) {
+      score += 12;
+    } else if (diff <= 45) {
+      score += 0;
+    } else {
+      score -= 40;
+    }
+  }
+
+  if (hit.syncedLyrics) score += 10; // только тай-брейк: лишний плюс за наличие синка
+  return { score, titleMatch, artistMatch, durationClose };
+}
+
+/** Жёсткий отбор: лучше «текст не найден», чем чужой текст. */
+export function pickBestLrclibHit<T extends LrclibHitLike>(
+  hits: ReadonlyArray<T>,
+  target: LrclibTarget
+): T | null {
+  let best: { hit: T; score: number } | null = null;
+  for (const hit of hits) {
+    if (!hit.syncedLyrics && !hit.plainLyrics) continue;
+    const { score, titleMatch, artistMatch, durationClose } = scoreLrclibHit(hit, target);
+    // Без подтверждения хотя бы одного из: точного названия, совпавшего исполнителя,
+    // совпавшей длительности — фича часто промахивается мимо официальных релизов.
+    const confirmed = titleMatch || artistMatch || durationClose;
+    if (!confirmed) continue;
+    if (score < 42) continue;
+    if (!best || score > best.score) best = { hit, score };
+  }
+  return best?.hit ?? null;
+}
+
+const SECTION_MARKER_RE =
+  /^(?:\[(?:verse|chorus|pre-chorus|post-chorus|intro|outro|bridge|hook|куплет|припев|интро|аутро|бридж|пре-припев|хук)[^\]]*\]|(?:verse|chorus|intro|outro|bridge|куплет|припев)\s*\d*)$/i;
+
+/**
+ * Когда LRC-таймкодов нет (например, текст только в описании трека), строим
+ * оценочную синхронизацию: длительность трека распределяется по строкам
+ * пропорционально их длине (кириллица/латиница одинаково считаются по символам).
+ * Это НЕ настоящий forced alignment — до ± нескольких секунд на входе, но
+ * подсветка и клик-по-строке становятся осмысленными; ручной offset тот же.
+ */
+export function estimateSyncedLines(text: string | null | undefined, durationMs: number): TrackLyricsLine[] {
+  if (!text || !Number.isFinite(durationMs) || durationMs <= 30_000) return [];
+  const items: Array<{ text: string; weight: number }> = [];
+  for (const raw of text.split('\n')) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (SECTION_MARKER_RE.test(t)) {
+      items.push({ text: t, weight: 2 });
+    } else {
+      items.push({ text: t, weight: Math.max(4, t.replace(/\s/g, '').length) });
+    }
+  }
+  if (items.length < 4) return [];
+  const total = items.reduce((acc, item) => acc + item.weight, 0);
+  if (total <= 0) return [];
+  let acc = 0;
+  return items.map(({ text: lineText, weight }) => {
+    const timeMs = Math.round((acc / total) * durationMs);
+    acc += weight;
+    return { timeMs, text: lineText };
+  });
 }

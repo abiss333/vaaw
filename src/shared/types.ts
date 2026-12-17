@@ -367,6 +367,8 @@ export interface TrackLyricsResult {
   source: 'description' | 'lrclib' | 'none';
   plainLyrics: string | null;
   syncedLines?: TrackLyricsLine[];
+  /** Синхронизация построена оценочно по длительности (текст из описания, таймкодов нет). */
+  estimatedSync?: boolean;
   description?: string | null;
   hasDescriptionLyrics: boolean;
 }

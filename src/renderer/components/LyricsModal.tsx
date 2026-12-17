@@ -96,7 +96,9 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   const sourceBadge =
     lyrics?.source === 'description'
-      ? 'Из описания трека SoundCloud'
+      ? lyrics.estimatedSync
+        ? 'Синхронизация примерная · текст из описания'
+        : 'Из описания трека SoundCloud'
       : lyrics?.source === 'lrclib'
         ? syncedLines && syncedLines.length > 0
           ? 'Синхронизированный текст (LRCLib)'

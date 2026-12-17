@@ -471,7 +471,9 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               <div className="text-xs font-semibold text-white truncate">{track?.title}</div>
               <div className="text-[10px] text-zinc-400 truncate">
                 {lyricsData?.source === 'description'
-                  ? 'Текст из описания'
+                  ? lyricsData.estimatedSync
+                    ? 'Примерный синк · описание'
+                    : 'Текст из описания'
                   : lyricsData?.source === 'lrclib'
                     ? 'Текст (LRCLib)'
                     : 'Текст / Описание'}
