@@ -140,6 +140,7 @@ async function main() {
       await mkdir(outDir, { recursive: true });
       await page.screenshot({ path: path.join(outDir, `${scene.name}.png`) }).catch(() => {});
       failures.push(`${scene.name}: сцена упала — ${String(error?.message || error).split('\n')[0]}`);
+      annotate('error', `visual scene crashed: ${scene.name}`, error?.stack || error);
       continue;
     }
     const baselinePath = path.join(baselineDir, `${scene.name}.png`);
@@ -152,6 +153,7 @@ async function main() {
     if (!existsSync(baselinePath)) {
       await writeFile(actualPath, shot);
       failures.push(`${scene.name}: нет базового снимка (сохранён как ${path.relative(root, actualPath)})`);
+      annotate('error', `visual missing baseline: ${scene.name}`, 'базовый снимок отсутствует');
       continue;
     }
     const base = PNG.sync.read(await readFile(baselinePath));
@@ -159,6 +161,7 @@ async function main() {
     if (base.width !== actual.width || base.height !== actual.height) {
       await writeFile(actualPath, shot);
       failures.push(`${scene.name}: размер ${actual.width}x${actual.height} != базового ${base.width}x${base.height}`);
+      annotate('error', `visual size: ${scene.name}`, `размер ${actual.width}x${actual.height} против базового ${base.width}x${base.height}`);
       continue;
     }
     const diff = new PNG({ width: base.width, height: base.height });
@@ -169,8 +172,10 @@ async function main() {
       await writeFile(actualPath, shot);
       await writeFile(path.join(outDir, `${scene.name}.diff.png`), PNG.sync.write(diff));
       failures.push(`${scene.name}: ${(ratio * 100).toFixed(2)}% пикселей отличаются (${diffPixels} px)`);
+      annotate('error', `visual diff: ${scene.name}`, `${(ratio * 100).toFixed(2)}% пикселей (${diffPixels} px) отличаются от базового снимка`);
     } else {
       console.log(`ok ${scene.name} (${(ratio * 100).toFixed(3)}% отличие)`);
+      annotate('notice', `visual ok: ${scene.name}`, `отличие ${(ratio * 100).toFixed(3)}% пикселей (${diffPixels} px)`);
     }
   }
 
