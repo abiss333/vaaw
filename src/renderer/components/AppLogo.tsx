@@ -1,5 +1,7 @@
 import React, { useId } from 'react';
-import { mixWithWhite, normalizeHexColor } from '../../shared/customization';
+import { mixWithWhite, normalizeHexColor, LOGO_ACCENT_DEFAULT } from '../../shared/customization';
+import brandLogo from '../assets/driftune-logo.png';
+import { useLogoAccent } from '../services/logoAccent';
 
 /**
  * Фирменный логотип Driftune (вариант «неон-волна» на тёмно-синем квадрате).
@@ -25,13 +27,33 @@ interface AppLogoProps {
 
 export const AppLogo: React.FC<AppLogoProps> = ({
   size = 20,
-  accent = 'var(--wc-logo-accent, var(--wc-accent, #2f8df7))',
+  accent,
   className,
   glow = true,
   title,
 }) => {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const raw = accent.trim();
+  const ctxAccent = useLogoAccent();
+  // Приоритет: явный prop → контекст (uiCustomization.logoAccent) → фирменный синий.
+  const effective = (accent && accent.trim()) || (ctxAccent && ctxAccent.trim()) || LOGO_ACCENT_DEFAULT;
+  const isBrand = effective.trim().toLowerCase() === LOGO_ACCENT_DEFAULT.toLowerCase();
+  if (isBrand) {
+    // Эталонный арт «01» (растр с прозрачными углами) — как image-37 пиксель в пиксель.
+    return (
+      <img
+        src={brandLogo}
+        width={size}
+        height={size}
+        className={className}
+        alt={title ?? ''}
+        role={title ? 'img' : undefined}
+        aria-hidden={title ? undefined : true}
+        draggable={false}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  const raw = effective;
   const isHex = /^#[0-9a-f]{6}$/i.test(raw);
   // hex → статические микшины; CSS-переменная → color-mix (следим за темой вживую)
   const base = isHex ? normalizeHexColor(raw) : raw;

@@ -91,6 +91,7 @@ import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
 import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/TrackMenuProvider';
+import { LogoAccentContext } from './services/logoAccent';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
 import { ArtworkImage } from './components/ArtworkImage';
@@ -3253,6 +3254,7 @@ export const App: React.FC = () => {
   }
 
   return (
+    <LogoAccentContext.Provider value={uiCustomization.logoAccent}>
     <TrackMenuProvider
       currentTrackId={currentTrack?.id}
       isPlaying={isPlaying}
@@ -4747,5 +4749,6 @@ export const App: React.FC = () => {
       )}
     </div>
     </TrackMenuProvider>
+    </LogoAccentContext.Provider>
   );
 };
