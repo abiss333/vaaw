@@ -306,11 +306,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
-          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" data-tip="Добавить в очередь"
+          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" title="Добавить в очередь"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
           </button>
-          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" data-tip="Копировать ссылку"
+          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" title="Копировать ссылку"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>

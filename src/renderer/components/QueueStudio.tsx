@@ -36,7 +36,7 @@ export function QueueStudio(p: QueueDrawerProps) {
   const art = current ? getHighResArtwork(current.artwork_url, current.user?.avatar_url) : '';
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
   return <aside className="studio-queue" style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
-    <header className="studio-queue-header"><div><div className="studio-queue-kicker">ВАША МУЗЫКА</div><h2>Очередь<span>.</span></h2></div><div className="studio-queue-tools">
+    <header className="studio-queue-header"><div className="studio-queue-header-text"><div className="studio-queue-kicker">ВАША МУЗЫКА</div><h2>Очередь<span>.</span></h2></div><div className="studio-queue-tools">
       <button type="button" onClick={p.onClose} title="Закрыть очередь" aria-label="Закрыть очередь"><X size={18} /></button>
     </div></header>
     <div className="studio-queue-scroll">

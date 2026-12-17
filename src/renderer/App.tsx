@@ -2369,7 +2369,7 @@ export const App: React.FC = () => {
               return [...prev, ...freshItems.map((w) => w.track).filter((t) => !qIds.has(t.id))];
             });
           } else {
-            showToast('Новых треков под этот вайб пока больше не найдено');
+            showToast('Новых треков под текущие фильтры не найдено');
           }
         } else {
           setWaveTracks(res.tracks);
@@ -2546,7 +2546,11 @@ export const App: React.FC = () => {
           }
         }
       }
-      showToast(`Убрано из вашей волны: ${track.title}`);
+      showToast(
+        waveModeActiveRef.current
+          ? `Убрано из очереди волны: ${track.title}`
+          : `Волна учтёт это: ${track.title}`
+      );
     },
     [playIndex, showToast]
   );

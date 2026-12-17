@@ -141,7 +141,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   type="button"
                   onClick={onOpenNowPlaying}
                   className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15 group cursor-pointer shadow-lg"
-                  data-tip="Развернуть экран воспроизведения"
+                  title="Развернуть экран воспроизведения"
                 >
                   {art ? (
                     <ArtworkImage src={art} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
@@ -178,7 +178,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   )}
                   {bypassBadge && (
                     <div
-                      data-tip={bypassBadge}
+                      title={bypassBadge}
                       className="text-[10px] text-emerald-300/90 truncate mt-0.5"
                     >
                       ● {bypassBadge}
@@ -196,7 +196,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                         ? 'hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)]'
                         : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
-                    data-tip={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
+                    title={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
                   >
                     <Heart
                       className="w-4 h-4"
@@ -212,18 +212,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                         ? 'text-emerald-400 hover:bg-emerald-500/15'
                         : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
-                    data-tip={isReposted ? 'Убрать репост' : 'Сделать репост'}
+                    title={isReposted ? 'Убрать репост' : 'Сделать репост'}
                   >
                     <Repeat2 className="w-4 h-4" />
                   </button>
 
-                  {onDislike && <button type="button" onClick={onDislike} data-tip="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
+                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
 
                   <button
                     type="button"
                     onClick={onAddToPlaylist}
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] transition cursor-pointer"
-                    data-tip="Добавить в плейлист"
+                    title="Добавить в плейлист"
                   >
                     <FolderPlus className="w-4 h-4" />
                   </button>
@@ -244,7 +244,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">Включить мою волну</div>
-                  <div className="text-[11px] text-zinc-500 whitespace-nowrap">Подборка под ваш вкус</div>
+                  <div className="text-[11px] text-zinc-500 whitespace-nowrap">Поток из лайков и истории</div>
                 </div>
               </button>
             )}
@@ -256,7 +256,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               <button
                 type="button"
                 onClick={onToggleShuffle}
-                data-tip="Перемешать"
+                title="Перемешать"
                 style={shuffle ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
                 className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   shuffle ? '' : 'text-zinc-400 hover:text-white'
@@ -269,7 +269,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
-                data-tip="Предыдущий трек"
+                title="Предыдущий трек"
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipBack className="w-4 h-4 fill-current" />
@@ -279,7 +279,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onTogglePlay}
                 disabled={!track || isLoadingStream}
-                data-tip={isPlaying ? 'Пауза' : 'Воспроизвести'}
+                title={isPlaying ? 'Пауза' : 'Воспроизвести'}
                 style={{ backgroundColor: accentColor }}
                 className="w-9 h-9 rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 text-white flex items-center justify-center active:scale-95 cursor-pointer"
               >
@@ -296,7 +296,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onNext}
                 disabled={!track}
-                data-tip="Следующий трек"
+                title="Следующий трек"
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipForward className="w-4 h-4 fill-current" />
@@ -305,7 +305,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               <button
                 type="button"
                 onClick={onCycleRepeat}
-                data-tip={`Повтор: ${repeat === 'off' ? 'выкл' : repeat === 'all' ? 'плейлист' : 'один трек'}`}
+                title={`Повтор: ${repeat === 'off' ? 'выкл' : repeat === 'all' ? 'плейлист' : 'один трек'}`}
                 style={repeat !== 'off' ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
                 className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   repeat !== 'off' ? '' : 'text-zinc-400 hover:text-white'
@@ -361,7 +361,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onOpenLyrics}
                 disabled={!track}
-                data-tip="Текст песни / описание"
+                title="Текст песни / описание"
                 className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white disabled:opacity-35 flex items-center justify-center cursor-pointer"
               >
                 <Quote className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             <button
               type="button"
               onClick={onEnterMiniPlayer}
-              data-tip="Режим мини-плеера"
+              title="Режим мини-плеера"
               className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
             >
               <PictureInPicture2 className="w-3.5 h-3.5" />
@@ -383,7 +383,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   type="button"
                   ref={sleepButtonRef}
                   onClick={toggleSleepMenu}
-                  data-tip={sleepSetting === null ? 'Таймер сна' : sleepSetting === 'track' ? 'Таймер сна: после окончания трека' : `Таймер сна: ${sleepSetting} мин`}
+                  title={sleepSetting === null ? 'Таймер сна' : sleepSetting === 'track' ? 'Таймер сна: после окончания трека' : `Таймер сна: ${sleepSetting} мин`}
                   aria-label="Таймер сна"
                   aria-expanded={sleepMenuOpen}
                   style={
@@ -456,7 +456,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             <button
               type="button"
               onClick={onToggleQueue}
-              data-tip="Очередь воспроизведения"
+              title="Очередь воспроизведения"
               style={
                 showQueue
                   ? {

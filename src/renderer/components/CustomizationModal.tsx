@@ -284,6 +284,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => update({ logoAccent: preset.color })}
+                    title={preset.name}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       selected
                         ? 'bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_20%,transparent)] border-white/30 text-white'
@@ -328,6 +329,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => update({ accentColor: preset.color })}
+                    title={preset.name}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       selected
                         ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border-white/30 text-white'

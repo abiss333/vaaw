@@ -38,7 +38,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   const effective = (accent && accent.trim()) || (ctxAccent && ctxAccent.trim()) || LOGO_ACCENT_DEFAULT;
   const isBrand = effective.trim().toLowerCase() === LOGO_ACCENT_DEFAULT.toLowerCase();
   if (isBrand) {
-    // Эталонный арт «01» (растр с прозрачными углами) — как image-37 пиксель в пиксель.
+    // Растровый «01» с прозрачными углами — исходный арт, без векторной аппроксимации.
     return (
       <img
         src={brandLogo}
