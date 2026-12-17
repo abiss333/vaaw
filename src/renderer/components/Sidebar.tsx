@@ -36,13 +36,9 @@ export type NavSection =
   | { type: 'playlist'; playlistKey: string | number };
 
 interface SidebarProps {
-  minimal?: boolean;
-  accountName?: string;
-  isDemoMode?: boolean;
   onDropTrack?: (track: ScTrack, playlistId?: number) => void;
   activeNav: NavSection;
   onSelectNav: (nav: NavSection) => void;
-  onOpenMyProfile: () => void;
   isWavePlaying?: boolean;
   likesCount: number;
   unreadMessagesCount: number;
@@ -65,10 +61,6 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = memo(
   ({
     onDropTrack,
-    minimal = false,
-    accountName,
-    isDemoMode,
-    onOpenMyProfile,
     activeNav,
     onSelectNav,
     isWavePlaying = false,
@@ -89,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onCloseFloating,
     accentColor,
   }) => {
-    const [compact, setCompact] = useState(() => { const saved = localStorage.getItem('wc-sidebar-compact'); return saved === null ? !minimal : saved !== '0'; });
+    const [compact, setCompact] = useState(() => { const saved = localStorage.getItem('wc-sidebar-compact'); return saved === null ? true : saved !== '0'; });
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -137,7 +129,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         badge: unreadMessagesCount,
       },
       { id: 'history', label: 'История', icon: Clock },
-      ...(minimal ? [{ id: 'notifications' as const, label: 'Уведомления', icon: Bell, badge: unreadNotificationsCount }] : []),
       { id: 'settings', label: 'Настройки', icon: Settings },
     ];
 
@@ -463,7 +454,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             )}
           </div>
         </div>
-        {minimal && <button type="button" className="sidebar-account" title="Открыть профиль" onClick={onOpenMyProfile}><span className="sidebar-account-avatar">{(accountName || 'W').slice(0, 1).toUpperCase()}</span><span className="sidebar-account-text"><strong>{accountName || 'Профиль'}</strong><small>{isDemoMode ? 'Демо-режим' : 'SoundCloud'}</small></span></button>}
       </aside>
     );
 

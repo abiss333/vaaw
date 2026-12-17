@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { GripVertical, Heart, Maximize2, Minimize2, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
 import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
-import { DesignToggle } from './DesignToggle';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
 
@@ -38,7 +37,6 @@ export function QueueStudio(p: QueueDrawerProps) {
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
   return <aside className={`studio-queue ${wide ? 'studio-queue-wide' : ''}`} style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
     <header className="studio-queue-header"><div><div className="studio-queue-kicker">ВАША МУЗЫКА</div><h2>Очередь<span>.</span></h2></div><div className="studio-queue-tools">
-      {p.onToggleDesign && <DesignToggle modern onToggle={p.onToggleDesign} />}
       <button type="button" onClick={() => setWide(v => !v)} title={wide ? 'Обычная ширина очереди' : 'Расширить очередь'} aria-label={wide ? 'Обычная ширина очереди' : 'Расширить очередь'}>{wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       <button type="button" onClick={p.onClose} title="Закрыть очередь" aria-label="Закрыть очередь"><X size={18} /></button>
     </div></header>
