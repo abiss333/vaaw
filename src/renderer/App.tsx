@@ -3239,7 +3239,6 @@ export const App: React.FC = () => {
           onSelectNav={navigateTo}
           isWavePlaying={waveModeActive && isPlaying}
           likesCount={displayLikesCount}
-          unreadMessagesCount={unreadMessagesCount}
           unreadNotificationsCount={unreadNotificationsCount}
           myUserId={canLoadAccountData ? authState.user?.id : null}
           playlists={playlists}

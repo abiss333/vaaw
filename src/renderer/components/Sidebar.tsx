@@ -9,7 +9,6 @@ import {
   ListMusic,
   LogOut,
   MoreHorizontal,
-  MessageSquare,
   Palette,
   PanelLeft,
   PanelLeftClose,
@@ -41,7 +40,7 @@ interface SidebarProps {
   onSelectNav: (nav: NavSection) => void;
   isWavePlaying?: boolean;
   likesCount: number;
-  unreadMessagesCount: number;
+  /** Непрочитанные уведомления (для инструментов в шапке библиотеки). */
   unreadNotificationsCount: number;
   myUserId?: number | null;
   playlists: ScPlaylist[];
@@ -64,7 +63,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onSelectNav,
     isWavePlaying = false,
     likesCount,
-    unreadMessagesCount,
     unreadNotificationsCount,
     myUserId,
     playlists,
@@ -113,19 +111,14 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       return null;
     }
 
+    // «Сообщения» продублированы кнопкой в правом верху titlebar — не дублируем в боковой панели.
     const secondaryNavItems: Array<{
-      id: 'feed' | 'discover' | 'messages' | 'history' | 'settings' | 'notifications';
+      id: 'feed' | 'discover' | 'history' | 'settings' | 'notifications';
       label: string;
       icon: React.ComponentType<{ className?: string }>;
       badge?: number;
     }> = [
       { id: 'feed', label: 'Лента подписок', icon: Compass },
-      {
-        id: 'messages',
-        label: 'Сообщения',
-        icon: MessageSquare,
-        badge: unreadMessagesCount,
-      },
       { id: 'history', label: 'История', icon: Clock },
       { id: 'settings', label: 'Настройки', icon: Settings },
     ];
