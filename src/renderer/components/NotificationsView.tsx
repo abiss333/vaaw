@@ -17,6 +17,7 @@ import type {
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 interface NotificationsViewProps {
   items: ScNotificationItem[];
@@ -53,6 +54,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
   onPlayTrack,
   onOpenPlaylist,
 }) => {
+  const trackMenu = useTrackMenu();
   const playableTracks = items.map((n) => n.track).filter((t): t is ScTrack => Boolean(t));
 
   const getBadge = (item: ScNotificationItem) => {
@@ -160,6 +162,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             return (
               <div
                 key={item.id}
+                onContextMenu={item.track && trackMenu ? (event) => trackMenu.openTrackMenu(event, item.track!, playableTracks) : undefined}
                 onClick={() => {
                   if (item.track) onPlayTrack(item.track, playableTracks);
                   else if (item.playlist) onOpenPlaylist(item.playlist.id);

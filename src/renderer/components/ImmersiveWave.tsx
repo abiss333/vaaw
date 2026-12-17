@@ -21,6 +21,7 @@ import {
 } from '../../shared/wave';
 import { WaveInterestsPicker } from './WaveInterestsPicker';
 import { TrackList } from './TrackList';
+import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 
@@ -100,6 +101,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   onOpenLyrics,
   currentTrackId,
 }) => {
+  const trackMenu = useTrackMenu();
   const [tuningOpen, setTuningOpen] = useState(false);
   // Draft редактируется локально и применяется только по «Применить и обновить волну»,
   // чтобы каждый чип не перезагружал выдачу.
@@ -114,12 +116,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
   const collageArts = useMemo(() => {
     const seen = new Set<string>();
-    const arts: Array<{ src: string; title: string }> = [];
+    const arts: Array<{ src: string; title: string; track: ScTrack }> = [];
     for (const track of flatTracks) {
       const src = getHighResArtwork(track.artwork_url);
       if (src && !seen.has(src)) {
         seen.add(src);
-        arts.push({ src, title: track.title });
+        arts.push({ src, title: track.title, track });
       }
       if (arts.length >= 4) break;
     }
@@ -200,13 +202,19 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   .map((position, i) => {
                     const art = collageArts[i];
                     return (
-                      <ArtworkImage
+                      <div
                         key={art.src}
-                        src={art.src}
-                        alt=""
-                        fallbackText={art.title}
-                        className={`${position} object-cover border border-white/10 shadow-2xl shadow-black/50`}
-                      />
+                        className={`${position} overflow-hidden border border-white/10 shadow-2xl shadow-black/50`}
+                        title={`${art.title} · ПКМ — действия с треком`}
+                        onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, art.track, flatTracks) : undefined}
+                      >
+                        <ArtworkImage
+                          src={art.src}
+                          alt=""
+                          fallbackText={art.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     );
                   })}
               </div>
@@ -246,7 +254,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     key={track.id}
                     type="button"
                     onClick={() => onPlayTrack(track, flatTracks.length ? flatTracks : [track])}
-                    title={`Слушали ${relTime(entry.played_at)}`}
+                    onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
+                    title={`Слушали ${relTime(entry.played_at)} · ПКМ — действия с треком`}
                     className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-0 min-w-0"
                   >
                     {art ? (

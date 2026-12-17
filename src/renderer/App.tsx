@@ -89,6 +89,7 @@ import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
+import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/TrackMenuProvider';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
 import { ArtworkImage } from './components/ArtworkImage';
@@ -486,7 +487,6 @@ export const App: React.FC = () => {
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>('off');
   const [waveform, setWaveform] = useState<ScWaveformData | null>(null);
-  const [accentColor, setAccentColor] = useState('#ff5500');
   const [coverPalette, setCoverPalette] = useState<ArtworkPalette>(() =>
     buildFallbackPalette('#ff5500')
   );
@@ -606,7 +606,6 @@ export const App: React.FC = () => {
       bright: ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.28)'],
     } as const;
     const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
-    const fontSizeMap = { compact: '14.5px', normal: '16px', large: '17px' } as const;
 
     root.style.setProperty('--wc-accent', accent);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
@@ -621,50 +620,16 @@ export const App: React.FC = () => {
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
     root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
-
-    // Multimedia player buttons customization (background, border, glow)
-    const btnBgMap = {
-      glass: ['rgba(255, 255, 255, 0.065)', 'rgba(255, 255, 255, 0.14)'],
-      solid: ['rgba(20, 20, 30, 0.92)', 'rgba(34, 34, 48, 0.98)'],
-      tinted: [hexToRgba(accent, 0.18), hexToRgba(accent, 0.3)],
-      transparent: ['transparent', 'rgba(255, 255, 255, 0.09)'],
-    } as const;
-    const [btnBg, btnBgHover] = btnBgMap[uiCustomization.playerBtnBg || 'glass'] || btnBgMap.glass;
-
-    const btnBorderMap = {
-      none: ['transparent', 'transparent'],
-      subtle: ['rgba(255, 255, 255, 0.1)', 'transparent'],
-      accent: [hexToRgba(accent, 0.55), hexToRgba(accent, 0.9)],
-      bright: ['rgba(255, 255, 255, 0.32)', 'rgba(255, 255, 255, 0.5)'],
-    } as const;
-    const [btnBorder, playBorder] =
-      btnBorderMap[uiCustomization.playerBtnBorder || 'subtle'] || btnBorderMap.subtle;
-
-    const btnGlowMap = {
-      off: ['none', 'none'],
-      soft: [`0 0 12px ${hexToRgba(accent, 0.24)}`, `0 6px 18px ${hexToRgba(accent, 0.35)}`],
-      vivid: [
-        `0 0 18px ${hexToRgba(accent, 0.48)}, inset 0 0 8px ${hexToRgba(accent, 0.15)}`,
-        `0 0 28px ${hexToRgba(accent, 0.72)}`,
-      ],
-    } as const;
-    const [btnGlow, playGlow] =
-      btnGlowMap[uiCustomization.playerBtnGlow || 'soft'] || btnGlowMap.soft;
-
-    root.style.setProperty('--wc-btn-bg', btnBg);
-    root.style.setProperty('--wc-btn-bg-hover', btnBgHover);
-    root.style.setProperty('--wc-btn-border', btnBorder);
-    root.style.setProperty('--wc-btn-glow', btnGlow);
-    root.style.setProperty('--wc-play-border', playBorder);
-    root.style.setProperty('--wc-play-glow', playGlow);
-
-    root.style.fontSize = fontSizeMap[uiCustomization.fontScale] || '16px';
     root.removeAttribute('data-corners');
   }, [uiCustomization]);
 
   const effectiveAccent = uiCustomization.accentColor;
-  const ambientGlowColor = uiCustomization.adaptiveGlow ? accentColor : effectiveAccent;
-  const ambientGlowOpacity = 0.34;
+  // «Свечение от обложки»: подсветка всей сцены берётся из палитры текущего трека;
+  // выключено — свечения нет вовсе.
+  const ambientGlowColor = coverPalette.glow;
+  const ambientGlowOpacity = uiCustomization.adaptiveGlow ? 0.42 : 0;
+  // «Масштаб интерфейса»: zoom с компенсацией высоты/ширины, чтобы 100vh/100vw сохранялись
+  const uiScale = uiCustomization.fontScale === 'compact' ? 0.92 : uiCustomization.fontScale === 'large' ? 1.1 : 1;
 
   const navigateTo = useCallback((nextNav: NavSection) => {
     const cur = activeNavRef.current;
@@ -1738,7 +1703,6 @@ export const App: React.FC = () => {
         void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
           if (requestId !== playRequestRef.current) return;
           setCoverPalette(pal);
-          setAccentColor(pal.primary);
         });
 
         if (track.waveform_url) {
@@ -3161,13 +3125,13 @@ export const App: React.FC = () => {
 
   const feedWaveArts = useMemo(() => {
     const seen = new Set<string>();
-    const arts: Array<{ src: string; title: string }> = [];
+    const arts: Array<{ src: string; title: string; track: ScTrack }> = [];
     for (const item of waveTracks) {
       const track = item?.track;
       const src = track ? getHighResArtwork(track.artwork_url) : '';
-      if (src && !seen.has(src)) {
+      if (track && src && !seen.has(src)) {
         seen.add(src);
-        arts.push({ src, title: track.title });
+        arts.push({ src, title: track.title, track });
       }
       if (arts.length >= 3) break;
     }
@@ -3278,8 +3242,23 @@ export const App: React.FC = () => {
   }
 
   return (
+    <TrackMenuProvider
+      currentTrackId={currentTrack?.id}
+      isPlaying={isPlaying}
+      likedSet={likedSet}
+      repostedSet={repostedSet}
+      onTogglePlayPause={handleTogglePlay}
+      onPlayTrack={handlePlayTrackFromList}
+      onToggleLike={handleToggleLikeSync}
+      onToggleRepost={handleToggleRepostSync}
+      onAddToQueue={handleAddToQueue}
+      onDislike={handleDislikeWaveTrack}
+      onAddToPlaylist={openPlaylistPicker}
+      onOpenArtist={openArtistProfile}
+      onOpenLyrics={openLyricsForTrack}
+    >
     <div
-      style={{ backgroundColor: '#000' }}
+      style={{ backgroundColor: '#000', zoom: uiScale, height: `${100 / uiScale}vh`, width: `${100 / uiScale}vw` }}
       className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative app-immersive"
     >
       {sessionExpiredOpen && (
@@ -3299,7 +3278,7 @@ export const App: React.FC = () => {
         className="pointer-events-none absolute -top-36 left-1/4 w-[680px] h-[420px] rounded-full transition-all duration-700"
         style={{
           opacity: ambientGlowOpacity,
-          background: `radial-gradient(ellipse at center, ${ambientGlowColor}55 0%, ${ambientGlowColor}15 45%, transparent 72%)`,
+          background: `radial-gradient(ellipse at center, ${ambientGlowColor} 0%, transparent 68%)`,
         }}
       />
 
@@ -3567,21 +3546,30 @@ export const App: React.FC = () => {
                       {feedWaveArts.length > 0 && (
                         <div className="mt-2.5 flex -space-x-2.5">
                           {feedWaveArts.map((art) => (
-                            <ArtworkImage
+                            <TrackRmbSpan
                               key={art.src}
-                              src={art.src}
-                              alt=""
-                              fallbackText={art.title}
-                              className="w-9 h-9 rounded-lg border border-[#0b0b10] shadow-md"
-                            />
+                              track={art.track}
+                              trackList={waveTracks.map((item) => item.track)}
+                              title={`${art.title} · ПКМ — действия с треком`}
+                              className="inline-flex"
+                            >
+                              <ArtworkImage
+                                src={art.src}
+                                alt=""
+                                fallbackText={art.title}
+                                className="w-9 h-9 rounded-lg border border-[#0b0b10] shadow-md pointer-events-none"
+                              />
+                            </TrackRmbSpan>
                           ))}
                         </div>
                       )}
                     </button>
 
-                    <button
-                      type="button"
+                    <TrackRmbButton
+                      track={historyItems[0]?.track}
+                      trackList={historyItems.map((h) => h.track).filter((t): t is ScTrack => Boolean(t))}
                       onClick={() => navigateTo({ type: 'history' })}
+                      title="Клик — история; ПКМ — действия с треком"
                       className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border wc-row-border text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
@@ -3591,7 +3579,7 @@ export const App: React.FC = () => {
                       <div className="text-sm font-semibold text-white mt-2 truncate">
                         {historyItems[0]?.track ? `${historyItems[0].track.user?.username || 'Неизвестный артист'} — ${historyItems[0].track.title}` : 'Пока пусто'}
                       </div>
-                    </button>
+                    </TrackRmbButton>
                   </div>
 
                   <div><TrackList
@@ -4730,5 +4718,6 @@ export const App: React.FC = () => {
         </div>
       )}
     </div>
+    </TrackMenuProvider>
   );
 };

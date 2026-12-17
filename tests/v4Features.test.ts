@@ -1051,7 +1051,7 @@ describe('Driftune v4 features', () => {
   });
 });
 
-describe('v4.7 Bilingual translit search, play history, albums & multimedia button customization', () => {
+describe('v4.7 Bilingual translit search, play history & albums', () => {
   const mockClientIdService = {
     getClientId: vi.fn(async () => 'cid123'),
     getAppVersion: vi.fn(() => '1795781941'),
@@ -1082,22 +1082,6 @@ describe('v4.7 Bilingual translit search, play history, albums & multimedia butt
     expect(normalizeTimestampMs(1700000000)).toBe(1700000000 * 1000);
     expect(normalizeTimestampMs(1700000000123)).toBe(1700000000123);
     expect(normalizeTimestampMs('2025-05-01T12:00:00Z')).toBe(Date.parse('2025-05-01T12:00:00Z'));
-  });
-
-  it('normalizes multimedia player button customization fields', () => {
-    const defaults = normalizeUiCustomization();
-    expect(defaults.playerBtnBg).toBe('glass');
-    expect(defaults.playerBtnGlow).toBe('soft');
-    expect(defaults.playerBtnBorder).toBe('subtle');
-
-    const custom = normalizeUiCustomization({
-      playerBtnBg: 'tinted',
-      playerBtnGlow: 'vivid',
-      playerBtnBorder: 'accent',
-    });
-    expect(custom.playerBtnBg).toBe('tinted');
-    expect(custom.playerBtnGlow).toBe('vivid');
-    expect(custom.playerBtnBorder).toBe('accent');
   });
 
   it('falls back to /me/play-history when /me/play-history/tracks fails and normalizes timestamps', async () => {

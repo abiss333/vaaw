@@ -2,10 +2,7 @@ export type UiDensity = 'comfortable' | 'compact';
 export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
 export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
 export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
-export type GlowIntensity = 'off' | 'soft' | 'vivid';
 export type FontScale = 'compact' | 'normal' | 'large';
-export type PlayerButtonBg = 'glass' | 'solid' | 'tinted' | 'transparent';
-export type PlayerButtonBorder = 'none' | 'subtle' | 'accent' | 'bright';
 
 export interface UiCustomizationSettings {
   accentColor: string;
@@ -18,9 +15,6 @@ export interface UiCustomizationSettings {
   waveformStyle: WaveformStyle;
   glassBlur: boolean;
   fontScale: FontScale;
-  playerBtnBg: PlayerButtonBg;
-  playerBtnGlow: GlowIntensity;
-  playerBtnBorder: PlayerButtonBorder;
 }
 
 export interface AccentPreset {
@@ -165,9 +159,6 @@ export function createDefaultUiCustomization(): UiCustomizationSettings {
     waveformStyle: 'mirrored',
     glassBlur: true,
     fontScale: 'normal',
-    playerBtnBg: 'glass',
-    playerBtnGlow: 'soft',
-    playerBtnBorder: 'subtle',
   };
 }
 
@@ -200,22 +191,6 @@ export function normalizeUiCustomization(
       input?.fontScale === 'compact' || input?.fontScale === 'large'
         ? input.fontScale
         : 'normal',
-    playerBtnBg:
-      input?.playerBtnBg === 'solid' ||
-      input?.playerBtnBg === 'tinted' ||
-      input?.playerBtnBg === 'transparent'
-        ? input.playerBtnBg
-        : 'glass',
-    playerBtnGlow:
-      input?.playerBtnGlow === 'off' || input?.playerBtnGlow === 'vivid'
-        ? input.playerBtnGlow
-        : 'soft',
-    playerBtnBorder:
-      input?.playerBtnBorder === 'none' ||
-      input?.playerBtnBorder === 'accent' ||
-      input?.playerBtnBorder === 'bright'
-        ? input.playerBtnBorder
-        : 'subtle',
   };
 }
 

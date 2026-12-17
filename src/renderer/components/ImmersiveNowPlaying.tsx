@@ -25,6 +25,7 @@ import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
 import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -107,6 +108,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   }, [onClose]);
 
   const [copied, setCopied] = useState(false);
+  const trackMenu = useTrackMenu();
   const lyricsRef = useRef<HTMLDivElement | null>(null);
   const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track.id));
   useEffect(() => {
@@ -164,6 +166,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   return (
     <div
       data-testid="immersive-now-playing"
+      onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
       className="fixed top-12 inset-x-0 bottom-0 z-[70] bg-black text-zinc-100 flex overflow-hidden select-none"
     >
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}

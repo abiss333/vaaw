@@ -23,10 +23,12 @@ describe('wave exclusions and large player background', () => {
     expect(background).not.toMatch(/url\(|blur\(|rgb\([^)]*\)[0-9a-f]{2}/);
     expect(background).toContain('#0b0c11');
   });
-  it('drops obsolete corner/glow settings when loading saved customizations', () => {
-    const legacy = JSON.parse('{"cornerStyle":"pill","glowIntensity":"vivid"}');
+  it('drops obsolete corner/glow/media-button settings when loading saved customizations', () => {
+    const legacy = JSON.parse('{"cornerStyle":"pill","glowIntensity":"vivid","playerBtnBg":"tinted","playerBtnGlow":"vivid","playerBtnBorder":"accent"}');
     const result = normalizeUiCustomization(legacy);
     expect(result).not.toHaveProperty('cornerStyle'); expect(result).not.toHaveProperty('glowIntensity');
-    expect(result.playerBtnGlow).toBeDefined();
+    expect(result).not.toHaveProperty('playerBtnBg');
+    expect(result).not.toHaveProperty('playerBtnGlow');
+    expect(result).not.toHaveProperty('playerBtnBorder');
   });
 });

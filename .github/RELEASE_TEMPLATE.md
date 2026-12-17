@@ -26,13 +26,11 @@ This build is not yet Authenticode-signed (an application to SignPath Foundation
 ## Checks performed
 - [ ] `npm run typecheck` and `npm test` (N tests, M files)
 - [ ] Windows build in CI: https://github.com/abiss333/vaaw/actions/runs/<run-id> (NSIS + `latest.yml` + `.blockmap`)
-- [ ] iOS unsigned build in CI (only when `ios/**` changed): https://github.com/abiss333/vaaw/actions/runs/<run-id>
-- [ ] Manual smoke on a real account: sign in → wave → queue/shuffle → like → EQ → lyrics → sign out
+- [ ] Manual smoke on a real account: sign in → wave → queue/shuffle → like → lyrics → sign out
 - [ ] NSIS upgrade path smoke: v(N-1) → vN update offer → quitAndInstall → settings/session intact
 
 ## Known limitations
 - Unofficial SoundCloud internal API may change at any time.
-- No public iOS distribution (free 7-day signing; the `.ipa` is for personal sideloading only).
 
 ## Legal
 Usage at your own risk. See `legal/TERMS.md`, `legal/PRIVACY.md`, `legal/THIRD_PARTY_NOTICES.md`. Do not share builds containing a SoundCloud session.

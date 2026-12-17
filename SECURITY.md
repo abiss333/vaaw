@@ -16,7 +16,7 @@ Driftune is a free, unofficial SoundCloud client. It has no server of its own, n
 Preferred: use GitHub's **private vulnerability reporting** (Security → Report a vulnerability) on this repository. If that is unavailable, open a minimal public issue asking for a private contact without details, and the maintainer will provide one.
 
 Please include:
-- affected version and platform (Windows / iOS);
+- affected version and platform (Windows);
 - steps to reproduce and expected vs actual behavior;
 - impact assessment (what an attacker can reach: your account, your machine, other users);
 - logs with secrets removed (never include your `oauth_token`, cookies or wave memory exports).
@@ -30,7 +30,6 @@ Please include:
 
 - SoundCloud's internal API changes are not vulnerabilities (availability issues go in regular issues).
 - The embedded sing-box proxy is a generic network tool; misusing it is out of scope, but bypassing its traffic/routing guarantees or leaking unselected traffic is in scope.
-- The iOS build embeds Libbox (GPL-3.0). Public redistribution of unsigned `.ipa` files requires GPL-compatible terms; see `legal/THIRD_PARTY_NOTICES.md`.
 
 ## For users
 

@@ -1,8 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-# Pinned sing-box for reproducible builds. Bump deliberately and keep in sync
-# with the iOS Libbox pin when that makes sense. The SHA-256 must match the
-# digest GitHub publishes for the release asset (see releases/latest API).
+# Pinned sing-box for reproducible builds. Bump deliberately. The SHA-256 must
+# match the digest GitHub publishes for the release asset (see releases/latest API).
 $Singleton = if ($env:SING_BOX_VERSION) { $env:SING_BOX_VERSION } else { "1.14.9" }
 $ExpectedSha256 = if ($env:SING_BOX_SHA256) { $env:SING_BOX_SHA256 } else { "51fe912f6b357aca1863a747e9e521603c922fdc1557eecbef5f1271186c76f1" }
 

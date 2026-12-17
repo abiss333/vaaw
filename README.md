@@ -1,10 +1,10 @@
 # Driftune
 
-Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.15.0**.
+Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.16.0**.
 
 Стек: Electron, React, TypeScript, Vite. Репозиторий: https://github.com/abiss333/vaaw
 
-> **Неофициальный клиент.** Driftune не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Подробности: [условия](legal/TERMS.md), [конфиденциальность](legal/PRIVACY.md), [сторонние компоненты](legal/THIRD_PARTY_NOTICES.md). Лицензия: MIT ([LICENSE](LICENSE)); iOS-версия содержит компонент под GPL-3.0, см. THIRD_PARTY_NOTICES.
+> **Неофициальный клиент.** Driftune не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Подробности: [условия](legal/TERMS.md), [конфиденциальность](legal/PRIVACY.md), [сторонние компоненты](legal/THIRD_PARTY_NOTICES.md). Лицензия: MIT ([LICENSE](LICENSE)).
 
 ## Возможности
 
@@ -77,7 +77,7 @@ npm run typecheck
 npm test
 ```
 
-Сейчас проходят **319 тестов в 39 файлах**. GitHub Actions запускает эти команды для push и pull request; workflow собирает Windows NSIS-установщик (с артефактами для автообновления) и неподписанный iOS `.ipa`. Они не проверяют реальный SoundCloud.
+Сейчас проходят **374 теста в 44 файлах**. GitHub Actions запускает эти команды для push и pull request; workflow собирает Windows NSIS-установщик (с артефактами для автообновления). Они не проверяют реальный SoundCloud.
 
 Последние исправления: ожидание готовности сети для дополнительных IPC, защита от устаревших ответов воспроизведения, отдельная обработка repeat-one при завершении, корректная отмена аудио, контейнерные брейкпоинты и размеры очереди/сообщений.
 
@@ -99,13 +99,13 @@ Leather Robot
 Проверка SHA-256 в PowerShell:
 
 ```powershell
-Get-FileHash .\Driftune-Setup-0.15.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Driftune-Setup-0.16.0-x64.exe -Algorithm SHA256
 ```
 
 или в cmd:
 
 ```cmd
-certutil -hashfile Driftune-Setup-0.15.0-x64.exe SHA256
+certutil -hashfile Driftune-Setup-0.16.0-x64.exe SHA256
 ```
 
 Сравните полученную сумму с `SHA256SUMS.txt` в релизе (там же указан и сам установщик, и `latest.yml`). Если суммы не совпадают — файл повреждён или подменён: не запускайте его и скачайте заново.

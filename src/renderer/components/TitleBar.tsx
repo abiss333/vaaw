@@ -37,6 +37,7 @@ import type {
 } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -151,6 +152,9 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [notifMenuOpen, setNotifMenuOpen] = useState(false);
     const notifMenuRef = useRef<HTMLDivElement>(null);
+    const trackMenu = useTrackMenu();
+    // Треки из уведомлений — для контекста «играть из списка»
+    const notifTrackList = notifications.map((n) => n.track).filter((t): t is ScTrack => Boolean(t));
 
     useEffect(() => {
       if (!notifMenuOpen) return;
@@ -252,7 +256,12 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             >
               <Waves className="w-3 h-3 text-white" />
             </span>
-            <span className="font-semibold text-xs tracking-tight text-white">Driftune</span>
+            <span
+              style={{ fontSize: 10, letterSpacing: '.14em', fontWeight: 700, color: '#898a98' }}
+              className="uppercase"
+            >
+              Driftune
+            </span>
             {floatingSidebar && (
               <ChevronDown
                 className={`w-3 h-3 text-zinc-400 transition-transform ${
@@ -480,6 +489,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                       return (
                         <div
                           key={item.id}
+                          onContextMenu={
+                            item.track && trackMenu
+                              ? (event) => {
+                                  setNotifMenuOpen(false);
+                                  trackMenu.openTrackMenu(event, item.track!, notifTrackList);
+                                }
+                              : undefined
+                          }
                           onClick={() => {
                             setNotifMenuOpen(false);
                             if (item.track) onPlayNotificationTrack(item.track);
