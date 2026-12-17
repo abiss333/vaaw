@@ -171,16 +171,20 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {/* Profile Hero */}
         <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]">
           {banner ? (
-            <img
+            <ArtworkImage
               src={banner}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover opacity-30 blur-sm scale-105 pointer-events-none"
+              fallbackText={user.username}
+              loading="eager"
+              className="absolute inset-0 w-full h-full opacity-30 blur-sm scale-105 pointer-events-none"
             />
           ) : avatar ? (
-            <img
+            <ArtworkImage
               src={avatar}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover opacity-20 blur-2xl scale-110 pointer-events-none"
+              fallbackText={user.username}
+              loading="eager"
+              className="absolute inset-0 w-full h-full opacity-20 blur-2xl scale-110 pointer-events-none"
             />
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b11] via-[#0b0b11]/70 to-transparent pointer-events-none" />
