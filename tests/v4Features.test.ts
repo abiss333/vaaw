@@ -22,12 +22,6 @@ import {
 import { buildFallbackPalette } from '../src/renderer/utils/color';
 import { normalizeTimestampMs } from '../src/renderer/utils/format';
 import {
-  clampEqualizerBands,
-  createDefaultEqualizerSettings,
-  EQUALIZER_BANDS,
-  EQUALIZER_PRESETS,
-} from '../src/shared/equalizer';
-import {
   classifyWaveTrack,
   dedupeAndRankWaveTracks,
   dedupeTrackList,
@@ -102,28 +96,6 @@ describe('Driftune v4 features', () => {
       { type: 'settings' },
     ]);
     expect(stepNavHistory(branched, 'forward').target).toBeNull();
-  });
-
-  it('provides 10 equalizer bands, valid genre presets, and clamps gain [-12, 12]', () => {
-    expect(EQUALIZER_BANDS).toHaveLength(10);
-    expect(EQUALIZER_PRESETS.length).toBeGreaterThanOrEqual(8);
-    for (const preset of EQUALIZER_PRESETS) {
-      expect(preset.bands).toHaveLength(10);
-      for (const db of preset.bands) {
-        expect(db).toBeGreaterThanOrEqual(-12);
-        expect(db).toBeLessThanOrEqual(12);
-      }
-    }
-
-    expect(createDefaultEqualizerSettings()).toEqual({
-      enabled: false,
-      presetId: 'flat',
-      bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    });
-
-    expect(clampEqualizerBands([-25, 18.24, 3.5])).toEqual([
-      -12, 12, 3.5, 0, 0, 0, 0, 0, 0, 0,
-    ]);
   });
 
   it('computes SoundCloud follow signature deterministically in 1:<hex> format', () => {

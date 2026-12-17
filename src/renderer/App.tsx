@@ -48,7 +48,6 @@ import { version as appVersion } from '../../package.json';
 import type {
   AppSettings,
   ConnectionStatus,
-  EqualizerSettings,
   PaginatedResult,
   ScAuthState,
   ScConversation,
@@ -68,11 +67,9 @@ import type {
   SearchResultBundle,
   TrackLyricsResult,
 } from '../shared/types';
-import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
 import { AuthModal } from './components/AuthModal';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { CustomizationModal } from './components/CustomizationModal';
-import { EqualizerModal } from './components/EqualizerModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
 import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
@@ -440,7 +437,6 @@ export const App: React.FC = () => {
   const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
   const [sleepNow, setSleepNow] = useState(() => Date.now());
   const sleepSettingRef = useRef<SleepTimerSetting>(null);
-  const [equalizerOpen, setEqualizerOpen] = useState(false);
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
   const [miniPlayer, setMiniPlayer] = useState(false);
@@ -487,9 +483,6 @@ export const App: React.FC = () => {
   const likePendingRef = useRef(new Set<number>());
   const [uiCustomization, setUiCustomization] = useState<UiCustomizationSettings>(() =>
     createDefaultUiCustomization()
-  );
-  const [equalizer, setEqualizer] = useState<EqualizerSettings>(() =>
-    createDefaultEqualizerSettings()
   );
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -737,11 +730,6 @@ export const App: React.FC = () => {
           realBridge.getWindowMaximized(),
         ]);
         if (!mounted) return;
-        const normalizedEq: EqualizerSettings = {
-          ...createDefaultEqualizerSettings(),
-          ...(s.equalizer || {}),
-          bands: clampEqualizerBands(s.equalizer?.bands),
-        };
         const normalizedUi = normalizeUiCustomization(s.ui);
         const persistedVol =
           typeof s.volume === 'number' && Number.isFinite(s.volume)
@@ -762,8 +750,6 @@ export const App: React.FC = () => {
           // ignore
         }
 
-        setEqualizer(normalizedEq);
-        audioRef.current?.setEqualizer(normalizedEq);
         setConnectionStatus(status);
         setIsMaximized(max);
         const auth = await authPromise;
@@ -2024,7 +2010,6 @@ export const App: React.FC = () => {
     audioRef.current = engine;
     engine.setVolume(volumeRef.current);
     engine.setCrossfadeSeconds(crossfadeSecRef.current);
-    engine.setEqualizer(equalizer);
     const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
       dispatchMediaCommandRef.current(cmd);
     });
@@ -2773,36 +2758,6 @@ export const App: React.FC = () => {
     return () => { clearInterval(timer); };
   }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
 
-  const eqSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingEqSettings = useRef<AppSettings | null>(null);
-  useEffect(() => () => {
-    if (eqSaveTimer.current) clearTimeout(eqSaveTimer.current);
-    if (pendingEqSettings.current) void realBridge.saveSettings(pendingEqSettings.current);
-  }, [realBridge]);
-
-  const handleEqualizerChange = useCallback(
-    (nextEq: EqualizerSettings, persist = false) => {
-      const normalized: EqualizerSettings = {
-        enabled: Boolean(nextEq.enabled),
-        presetId: nextEq.presetId || 'flat',
-        bands: clampEqualizerBands(nextEq.bands),
-      };
-      setEqualizer(normalized);
-      audioRef.current?.setEqualizer(normalized);
-      if (persist && settings) {
-        const updatedSettings = { ...settings, equalizer: normalized };
-        setSettings(updatedSettings);
-        pendingEqSettings.current = updatedSettings;
-        if (eqSaveTimer.current) clearTimeout(eqSaveTimer.current);
-        eqSaveTimer.current = setTimeout(() => {
-          pendingEqSettings.current = null;
-          void realBridge.saveSettings(updatedSettings).catch(() => showToast('Не удалось сохранить эквалайзер', 'error'));
-        }, 300);
-      }
-    },
-    [settings, realBridge, showToast]
-  );
-
   const handleSearchSubmit = async () => {
     const q = searchQuery.trim();
     navigateTo({ type: 'search' });
@@ -3260,7 +3215,6 @@ export const App: React.FC = () => {
           playlists={playlists}
           onCreatePlaylist={() => openPlaylistPicker(null)}
           onOpenCustomization={() => setCustomizationOpen(true)}
-          onOpenEqualizer={() => setEqualizerOpen(true)}
           onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
           onQuitApp={() => void realBridge.windowControl('quit')}
           isElectron={realBridge.isElectron}
@@ -4335,7 +4289,6 @@ export const App: React.FC = () => {
         repeat={repeat}
         isLiked={currentTrack ? likedSet.has(currentTrack.id) : false}
         isReposted={currentTrack ? repostedSet.has(currentTrack.id) : false}
-        eqEnabled={equalizer.enabled}
         queueCount={queue.length}
         showQueue={showQueue}
         accentColor={effectiveAccent}
@@ -4360,7 +4313,6 @@ export const App: React.FC = () => {
         onToggleRepost={() => currentTrack && void handleToggleRepost(currentTrack)}
         onAddToPlaylist={() => currentTrack && openPlaylistPicker(currentTrack)}
         onOpenArtist={openArtistProfile}
-        onOpenEqualizer={() => setEqualizerOpen(true)}
         onToggleQueue={() => setShowQueue((q) => !q)}
         onOpenNowPlaying={() => currentTrack && setNowPlayingOpen(true)}
         onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
@@ -4385,7 +4337,6 @@ export const App: React.FC = () => {
           repeat={repeat}
           isLiked={likedSet.has(currentTrack.id)}
           isReposted={repostedSet.has(currentTrack.id)}
-          eqEnabled={equalizer.enabled}
           accentColor={effectiveAccent}
           lyrics={lyricsData}
           lyricsLoading={lyricsLoading}
@@ -4408,7 +4359,6 @@ export const App: React.FC = () => {
           onToggleRepost={() => void handleToggleRepost(currentTrack)}
           onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
           onAddToQueue={() => handleAddToQueue(currentTrack)}
-          onOpenEqualizer={() => setEqualizerOpen(true)}
           onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
         />
       )}
@@ -4430,14 +4380,6 @@ export const App: React.FC = () => {
       />
 
       <CommentsModal bridge={dataBridge} />
-      {/* Equalizer Modal */}
-      <EqualizerModal
-        open={equalizerOpen}
-        value={equalizer}
-        onChange={handleEqualizerChange}
-        onClose={() => setEqualizerOpen(false)}
-      />
-
       {/* UI Customization Modal */}
       <CustomizationModal
         open={customizationOpen}

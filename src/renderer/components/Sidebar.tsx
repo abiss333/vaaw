@@ -16,7 +16,6 @@ import {
   PictureInPicture2,
   Plus,
   Settings,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
@@ -47,7 +46,6 @@ interface SidebarProps {
   playlists: ScPlaylist[];
   onCreatePlaylist: () => void;
   onOpenCustomization: () => void;
-  onOpenEqualizer: () => void;
   onEnterMiniPlayer: () => void;
   onQuitApp?: () => void;
   isElectron: boolean;
@@ -71,8 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     playlists,
     onCreatePlaylist,
     onOpenCustomization,
-    onOpenEqualizer,
-    onEnterMiniPlayer,
+      onEnterMiniPlayer,
     onQuitApp,
     isElectron,
     floating,
@@ -217,19 +214,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               >
                 <Palette className="w-3.5 h-3.5" style={{ color: accentColor }} />
                 Кастомизация и кнопки
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (floating) onCloseFloating();
-                  onOpenEqualizer();
-                }}
-                className="w-full px-2.5 py-2 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-2 cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-400" />
-                Эквалайзер (10 полос)
               </button>
 
               <button

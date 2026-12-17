@@ -282,12 +282,6 @@ export interface ScAuthState {
   error?: string;
 }
 
-export interface EqualizerSettings {
-  enabled: boolean;
-  presetId: string;
-  bands: number[]; // 10 bands in dB (-12 .. +12)
-}
-
 export interface AppSettings {
   keepSessionAlive?: boolean;
   discordActivityEnabled?: boolean;
@@ -301,7 +295,6 @@ export interface AppSettings {
   volume: number;
   autoConnectProxy: boolean;
   autoBypassGeoBlocked?: boolean;
-  equalizer?: EqualizerSettings;
   ui?: UiCustomizationSettings;
   /** Проверять наличие новых версий при запуске. По умолчанию включено. */
   autoUpdateCheck?: boolean;

@@ -302,22 +302,22 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         <>
           <div
             onPointerDown={(e) => startCornerResize('nw', e)}
-            title="Потяните за угол для изменения размера"
+            data-tip="Потяните за угол для изменения размера"
             className="app-no-drag absolute top-0 left-0 w-3.5 h-3.5 z-50 cursor-nwse-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('ne', e)}
-            title="Потяните за угол для изменения размера"
+            data-tip="Потяните за угол для изменения размера"
             className="app-no-drag absolute top-0 right-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('sw', e)}
-            title="Потяните за угол для изменения размера"
+            data-tip="Потяните за угол для изменения размера"
             className="app-no-drag absolute bottom-0 left-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('se', e)}
-            title="Потяните за угол для изменения размера"
+            data-tip="Потяните за угол для изменения размера"
             className="app-no-drag absolute bottom-0 right-0 w-4 h-4 z-50 cursor-nwse-resize flex items-end justify-end p-0.5 group"
           >
             <span className="w-2 h-2 border-r-2 border-b-2 border-white/30 group-hover:border-white/70 rounded-br-[2px] transition" />
@@ -360,7 +360,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            title="Меню мини-плеера"
+            data-tip="Меню мини-плеера"
             className={`w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer ${
               headerVisible
                 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] opacity-100'
@@ -375,7 +375,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               <button
                 type="button"
                 onClick={onExitMiniPlayer}
-                title="Развернуть полный плеер"
+                data-tip="Развернуть полный плеер"
                 className="w-6 h-6 rounded-md flex items-center justify-center text-zinc-200 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] transition cursor-pointer"
               >
                 <Maximize2 className="w-3 h-3" />
@@ -580,7 +580,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 type="button"
                 onClick={onToggleLike}
                 disabled={!track}
-                title={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+                data-tip={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
                 style={{
                   ...mediaBtnStyle,
                   ...(isLiked
@@ -614,7 +614,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               <button
                 type="button"
                 onClick={onToggleShuffle}
-                title="Случайный порядок (Shuffle)"
+                data-tip="Случайный порядок (Shuffle)"
                 style={{
                   ...mediaBtnStyle,
                   ...(shuffle
@@ -633,7 +633,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
-                title="Предыдущий трек"
+                data-tip="Предыдущий трек"
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
@@ -644,7 +644,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 type="button"
                 onClick={onTogglePlayPause}
                 disabled={!track && !isLoading}
-                title={isPlaying ? 'Пауза' : 'Воспроизвести'}
+                data-tip={isPlaying ? 'Пауза' : 'Воспроизвести'}
                 style={playBtnStyle}
                 className="rounded-full border text-white hover:brightness-110 hover:scale-105 active:scale-95 flex items-center justify-center disabled:opacity-40 transition cursor-pointer"
               >
@@ -670,7 +670,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 type="button"
                 onClick={onNext}
                 disabled={!track}
-                title="Следующий трек"
+                data-tip="Следующий трек"
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
@@ -682,7 +682,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                   type="button"
                   onClick={onToggleLike}
                   disabled={!track}
-                  title={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+                  data-tip={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
                   style={{
                     ...mediaBtnStyle,
                     ...(isLiked
