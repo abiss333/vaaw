@@ -5,7 +5,6 @@ import {
   createDefaultUiCustomization,
   normalizeUiCustomization,
 } from '../shared/customization';
-import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
 import { normalizeCrossfadeSec } from '../shared/crossfade';
 import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
@@ -59,7 +58,6 @@ export function createDefaultSettings(): AppSettings {
     volume: 0.85,
     autoConnectProxy: true,
     autoBypassGeoBlocked: true,
-    equalizer: createDefaultEqualizerSettings(),
     ui: createDefaultUiCustomization(),
     crossfadeSec: 0,
   };
@@ -100,11 +98,12 @@ export class AppStore {
           typeof rawVol === 'number' && Number.isFinite(rawVol)
             ? Math.max(0, Math.min(1, rawVol))
             : defaults.volume;
+        const { equalizer: _legacyEqLoad, ...parsedSettingsClean } = (parsed.settings || {}) as typeof parsed.settings & { equalizer?: unknown };
         return {
           ...parsed,
           settings: {
             ...defaults,
-            ...(parsed.settings || {}),
+            ...parsedSettingsClean,
             audioQuality: 'auto',
             minimizeToTray: true,
             globalShortcuts: true,
@@ -112,11 +111,6 @@ export class AppStore {
               parsed.settings?.autoBypassGeoBlocked ?? defaults.autoBypassGeoBlocked,
             volume: safeVol,
             profiles: normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles),
-            equalizer: {
-              ...createDefaultEqualizerSettings(),
-              ...(parsed.settings?.equalizer || {}),
-              bands: clampEqualizerBands(parsed.settings?.equalizer?.bands),
-            },
             ui: normalizeUiCustomization(parsed.settings?.ui),
             crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
           },
@@ -149,8 +143,10 @@ export class AppStore {
       typeof settings.volume === 'number' && Number.isFinite(settings.volume)
         ? Math.max(0, Math.min(1, settings.volume))
         : this.data.settings.volume;
+    // Старые сохранённые настройки эквалайзера игнорируем и вычищаем при записи.
+    const { equalizer: _legacyEqualizer, ...settingsWithoutLegacyEq } = settings as AppSettings & { equalizer?: unknown };
     this.data.settings = {
-      ...settings,
+      ...settingsWithoutLegacyEq,
       profiles: normalizeProxyProfileNames(settings.profiles),
       audioQuality: 'auto',
       minimizeToTray: true,

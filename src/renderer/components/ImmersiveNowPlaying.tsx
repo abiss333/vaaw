@@ -15,7 +15,6 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  SlidersHorizontal,
   ThumbsDown,
   Volume2,
 } from 'lucide-react';
@@ -36,7 +35,6 @@ export interface ImmersiveNowPlayingProps {
   repeat: RepeatMode;
   isLiked: boolean;
   isReposted: boolean;
-  eqEnabled: boolean;
   accentColor: string;
   lyrics?: TrackLyricsResult | null;
   lyricsLoading?: boolean;
@@ -54,7 +52,6 @@ export interface ImmersiveNowPlayingProps {
   onToggleRepost: () => void;
   onAddToPlaylist: () => void;
   onAddToQueue: () => void;
-  onOpenEqualizer: () => void;
   onOpenArtist?: (userId: number) => void;
 }
 
@@ -76,7 +73,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   repeat,
   isLiked,
   isReposted,
-  eqEnabled,
   accentColor,
   lyrics = null,
   lyricsLoading = false,
@@ -94,7 +90,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   onToggleRepost,
   onAddToPlaylist,
   onAddToQueue,
-  onOpenEqualizer,
   onOpenArtist,
 }) => {
   useEffect(() => {
@@ -272,17 +267,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
         {/* Действия */}
         <div>
-          <div className="flex justify-end mb-2">
-            <button
-              type="button"
-              onClick={onOpenEqualizer}
-              aria-pressed={eqEnabled}
-              className="h-9 pl-4 pr-5 rounded-full inline-flex items-center gap-2 bg-white text-black text-[13px] font-bold shadow-[0_8px_24px_rgba(255,255,255,0.14)] hover:scale-[1.03] transition cursor-pointer"
-            >
-              {eqEnabled && <span className="w-2 h-2 rounded-full" style={{ background: accentColor }} />}
-              Эквалайзер
-            </button>
-          </div>
           <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={onToggleLike} aria-pressed={isLiked}
                   className="h-10 pl-4 pr-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border transition cursor-pointer"
@@ -313,16 +297,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
-          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" title="Добавить в очередь"
+          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" data-tip="Добавить в очередь"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
           </button>
-          <button type="button" onClick={onOpenEqualizer} aria-label="Эквалайзер" title="Эквалайзер" aria-pressed={eqEnabled}
-                  className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] transition cursor-pointer"
-                  style={eqEnabled ? { color: accentColor, borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)` } : { color: '#d4d4d8' }}>
-            <SlidersHorizontal className="w-4 h-4" />
-          </button>
-          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" title="Копировать ссылку"
+          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" data-tip="Копировать ссылку"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>

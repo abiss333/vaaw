@@ -8,11 +8,11 @@ function render() {
   return renderToStaticMarkup(React.createElement(ImmersiveNowPlaying, {
     track: { id: 1, title: 'Track', duration: 86000, artwork_url: 'https://img.soundcloud.com/t500x500/test.jpg', user: { id: 2, username: 'Artist' } } as ScTrack,
     waveform: null, isPlaying: false, currentMs: 0, durationMs: 86000, bufferedRatio: 0,
-    volume: .5, shuffle: false, repeat: 'off', isLiked: true, isReposted: false, eqEnabled: false,
+    volume: .5, shuffle: false, repeat: 'off', isLiked: true, isReposted: false,
     accentColor: '#223dff', onClose: noop, onTogglePlay: noop, onNext: noop, onPrev: noop,
     onSeek: noop, onVolumeChange: noop, onToggleShuffle: noop, onCycleRepeat: noop,
     onToggleLike: noop, onDislike: noop, onToggleRepost: noop, onAddToPlaylist: noop,
-    onAddToQueue: noop, onOpenEqualizer: noop,
+    onAddToQueue: noop,
   }));
 }
 describe('large player layout regression', () => {

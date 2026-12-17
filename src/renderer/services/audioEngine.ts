@@ -1,10 +1,5 @@
 import Hls from 'hls.js';
-import {
-  clampEqualizerBands,
-  createDefaultEqualizerSettings,
-  EQUALIZER_BANDS,
-} from '../../shared/equalizer';
-import type { EqualizerSettings, ScTrack, StreamResolveResult } from '../../shared/types';
+import type { ScTrack, StreamResolveResult } from '../../shared/types';
 import { computeFadeSec, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { getHighResArtwork } from '../utils/format';
 
@@ -15,63 +10,10 @@ export interface AudioStateCallbacks {
   onError: (message: string) => void;
 }
 
-class EqFilterBank {
-  readonly input: GainNode;
-  readonly output: AudioNode;
-  private filters: BiquadFilterNode[] = [];
-  private limiter: DynamicsCompressorNode;
-
-  constructor(private ctx: AudioContext, initialEq: EqualizerSettings) {
-    this.input = ctx.createGain();
-    this.input.gain.value = 1;
-
-    let prev: AudioNode = this.input;
-    for (let i = 0; i < EQUALIZER_BANDS.length; i++) {
-      const meta = EQUALIZER_BANDS[i];
-      const filter = ctx.createBiquadFilter();
-      filter.type = meta.type;
-      filter.frequency.value = meta.freq;
-      filter.Q.value = meta.type === 'peaking' ? 1.15 : 0.7;
-      filter.gain.value = initialEq.enabled ? initialEq.bands[i] ?? 0 : 0;
-      prev.connect(filter);
-      prev = filter;
-      this.filters.push(filter);
-    }
-
-    // Soft limiter to prevent clipping on bass/treble boosts
-    const compressor = ctx.createDynamicsCompressor();
-    this.limiter = compressor;
-    compressor.threshold.value = -3;
-    compressor.knee.value = 12;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.005;
-    compressor.release.value = 0.12;
-    prev.connect(compressor);
-    this.output = compressor;
-    this.apply(initialEq);
-  }
-
-  apply(eq: EqualizerSettings): void {
-    const now = this.ctx.currentTime;
-    this.limiter.threshold.setTargetAtTime(eq.enabled ? -3 : 0, now, 0.025);
-    this.limiter.ratio.setTargetAtTime(eq.enabled ? 4 : 1, now, 0.025);
-    const bands = clampEqualizerBands(eq.bands);
-    // Headroom before boosting prevents overload inside the filters.
-    const boost = eq.enabled ? Math.max(0, ...bands) : 0;
-    this.input.gain.cancelScheduledValues(now);
-    this.input.gain.setTargetAtTime(Math.pow(10, -boost / 20), now, 0.025);
-    for (let i = 0; i < this.filters.length; i++) {
-      const target = eq.enabled ? bands[i] ?? 0 : 0;
-      this.filters[i].gain.cancelScheduledValues(now);
-      this.filters[i].gain.setTargetAtTime(target, now, 0.025);
-    }
-  }
-}
-
 class DemoSynthPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private eqBank: EqFilterBank | null = null;
+  private entryGain: GainNode | null = null;
   private timer: number | null = null;
   private tickTimer: number | null = null;
   private playing = false;
@@ -80,19 +22,10 @@ class DemoSynthPlayer {
   private volume = 0.85;
   private step = 0;
   private track: ScTrack | null = null;
-  private eqSettings: EqualizerSettings = createDefaultEqualizerSettings();
   private callbacks: AudioStateCallbacks;
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
-  }
-
-  setEqualizer(eq: EqualizerSettings): void {
-    this.eqSettings = {
-      ...eq,
-      bands: clampEqualizerBands(eq.bands),
-    };
-    this.eqBank?.apply(this.eqSettings);
   }
 
   start(track: ScTrack, volume: number): void {
@@ -120,11 +53,11 @@ class DemoSynthPlayer {
         this.ctx = new AudioCtx();
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.volume * 0.14;
-        this.eqBank = new EqFilterBank(this.ctx, this.eqSettings);
-        this.eqBank.output.connect(this.masterGain);
+        this.entryGain = this.ctx.createGain();
+        this.entryGain.gain.value = 1;
+        this.entryGain.connect(this.masterGain);
         this.masterGain.connect(this.ctx.destination);
       }
-      this.eqBank?.apply(this.eqSettings);
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume();
       }
@@ -134,7 +67,7 @@ class DemoSynthPlayer {
   }
 
   private playNote(): void {
-    if (!this.ctx || !this.eqBank || !this.playing || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.entryGain || !this.playing || this.ctx.state !== 'running') return;
     const synth = this.track?.demoSynth || {
       bpm: 120,
       rootHz: 110,
@@ -162,7 +95,7 @@ class DemoSynthPlayer {
 
     osc.connect(filter);
     filter.connect(env);
-    env.connect(this.eqBank.input);
+    env.connect(this.entryGain);
     osc.start(now);
     osc.stop(now + 0.5);
 
@@ -176,7 +109,7 @@ class DemoSynthPlayer {
       subEnv.gain.linearRampToValueAtTime(0.28, now + 0.015);
       subEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
       sub.connect(subEnv);
-      subEnv.connect(this.eqBank.input);
+      subEnv.connect(this.entryGain);
       sub.start(now);
       sub.stop(now + 0.28);
     }
@@ -273,12 +206,10 @@ export class AudioEngine {
   private htmlCtx: AudioContext | null = null;
   private htmlSource: MediaElementAudioSourceNode | null = null;
   private htmlSourceShadow: MediaElementAudioSourceNode | null = null;
-  private htmlEqBank: EqFilterBank | null = null;
   /** Gain-ветка текущего элемента (this.audio) во вход EQ-банка. */
   private gainForCurrent: GainNode | null = null;
   /** Gain-ветка теневого элемента (this.shadowAudio) во вход EQ-банка. */
   private gainForShadow: GainNode | null = null;
-  private eqSettings: EqualizerSettings = createDefaultEqualizerSettings();
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
@@ -352,32 +283,17 @@ export class AudioEngine {
         this.gainForShadow.gain.value = 0;
         this.htmlSource = this.htmlCtx.createMediaElementSource(this.audio);
         this.htmlSourceShadow = this.htmlCtx.createMediaElementSource(this.shadowAudio);
-        this.htmlEqBank = new EqFilterBank(this.htmlCtx, this.eqSettings);
         this.htmlSource.connect(this.gainForCurrent);
-        this.gainForCurrent.connect(this.htmlEqBank.input);
+        this.gainForCurrent.connect(this.htmlCtx.destination);
         this.htmlSourceShadow.connect(this.gainForShadow);
-        this.gainForShadow.connect(this.htmlEqBank.input);
-        this.htmlEqBank.output.connect(this.htmlCtx.destination);
+        this.gainForShadow.connect(this.htmlCtx.destination);
       }
-
-      this.htmlEqBank?.apply(this.eqSettings);
       if (this.htmlCtx.state === 'suspended') {
         void this.htmlCtx.resume();
       }
     } catch {
       // Keep native <audio> playback working if Web Audio setup fails
     }
-  }
-
-  setEqualizer(eq: EqualizerSettings): void {
-    this.eqSettings = {
-      enabled: Boolean(eq.enabled),
-      presetId: eq.presetId || 'flat',
-      bands: clampEqualizerBands(eq.bands),
-    };
-    this.htmlEqBank?.apply(this.eqSettings);
-    if (this.htmlCtx?.state === 'suspended' && !this.audio.paused) void this.htmlCtx.resume().catch(() => undefined);
-    this.demoPlayer.setEqualizer(this.eqSettings);
   }
 
   private destroyHls(): void {
@@ -458,7 +374,7 @@ export class AudioEngine {
   async crossfadeTo(track: ScTrack, stream: StreamResolveResult): Promise<boolean> {
     if (this.mode !== 'html') return false;
     const ctx = this.htmlCtx;
-    if (!ctx || !this.htmlEqBank || !this.gainForCurrent || !this.gainForShadow) return false;
+    if (!ctx || !this.gainForCurrent || !this.gainForShadow) return false;
     if (this.crossfadeActive) return false;
     if (!stream || !stream.url || stream.url.startsWith('demo://')) return false;
     const xf = this.crossfadeSec;
@@ -554,7 +470,7 @@ export class AudioEngine {
   }
 
   private beginFade(track: ScTrack, fadeSec: number, generation: number): void {
-    if (generation !== this.loadGeneration || !this.htmlCtx || !this.htmlEqBank) return;
+    if (generation !== this.loadGeneration || !this.htmlCtx) return;
     if (!this.gainForCurrent || !this.gainForShadow) return;
     // Входящий трек сразу становится основным: контролы, события, Media Session.
     const outgoingAudio = this.audio;
@@ -595,7 +511,6 @@ export class AudioEngine {
 
     if (stream.url.startsWith('demo://')) {
       this.mode = 'demo';
-      this.demoPlayer.setEqualizer(this.eqSettings);
       this.demoPlayer.start(track, this.volume);
       this.updateMediaSession(track);
       return;
