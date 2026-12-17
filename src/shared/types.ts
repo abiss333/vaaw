@@ -348,6 +348,8 @@ export interface ParsedProxySummary {
   transport?: string;
   sni?: string;
   flow?: string;
+  /** Ссылка содержит allowInsecure/insecure=1 — проверка сертификата будет отключена. */
+  insecure?: boolean;
   error?: string;
 }
 

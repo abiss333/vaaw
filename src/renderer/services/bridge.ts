@@ -57,7 +57,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   profiles: [
     {
       id: 'singbox-vless',
-      name: 'Встроенный VLESS / SS',
+      name: 'Ссылка провайдера',
       mode: 'singbox-uri',
       proxyUrl: '',
       uri: 'vless://11111111-2222-3333-4444-555555555555@nl-edge.example.com:443?type=tcp&security=reality&pbk=demoPublicKeyValue123456&fp=chrome&sni=www.cloudflare.com&sid=8a2f&flow=xtls-rprx-vision#NL-Reality-Demo',
@@ -251,13 +251,13 @@ export function createBrowserDemoBridge(): DriftuneBridge {
           }
         } catch {
           throw new Error(
-            'Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки vless:// / ss:// / trojan:// / vmess://.'
+            'Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки узлов от вашего провайдера.'
           );
         }
       }
       const profiles = parseMultipleProxyLinks(trimmed, 17890);
       if (profiles.length === 0) {
-        throw new Error('Не найдено корректных ссылок vless://, ss://, trojan://, vmess:// или socks5://');
+        throw new Error('Не найдено корректных ссылок от провайдера');
       }
       return { profiles, importedCount: profiles.length, sourceType: 'uri' };
     },

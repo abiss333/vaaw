@@ -38,7 +38,7 @@ import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
-import { checkForUpdates, getUpdateStatus, openUpdatePage } from './updateCheck';
+import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
 import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
 
 
@@ -768,6 +768,7 @@ app.whenReady().then(async () => {
     () => proxyManager.getAgent(),
     () => proxyManager.getGeoBypassAgentSync()
   );
+  setUpdateCheckAgentProvider(() => proxyManager.getAgent());
   clientIdService = new ClientIdService(store, () => proxyManager.getAgent());
   webBridge = new SoundCloudWebBridge(
     () => mainWindow,
@@ -895,6 +896,11 @@ app.whenReady().then(async () => {
     },
     (error) => logStartup('Network initialization failed', error)
   );
+  // Быстрая проверка доступности прокси и SoundCloud при запуске: не блокирует старт,
+  // результат уходит в настройки сети (диагностика).
+  startupNetworkReady
+    .then(() => proxyManager.runDiagnostics(() => clientIdService.validateCurrent()))
+    .catch((error) => logStartup('Startup network diagnostics failed', error));
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

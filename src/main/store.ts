@@ -27,7 +27,7 @@ export function createDefaultSettings(): AppSettings {
     profiles: [
       {
         id: 'singbox-vless',
-        name: 'Встроенный VLESS / SS',
+        name: 'Ссылка провайдера',
         mode: 'singbox-uri',
         proxyUrl: '',
         uri: '',

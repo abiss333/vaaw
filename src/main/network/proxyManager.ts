@@ -1,6 +1,7 @@
 import type { Agent } from 'node:http';
 import { app, session } from 'electron';
 import { HttpsProxyAgent } from 'https-proxy-agent';
+import { classifyNetworkProbeFailure, type NetworkProbeSubject } from '../../shared/networkProbe';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import type {
   AppSettings,
@@ -192,12 +193,20 @@ export class ProxyManager {
     );
   }
 
-  private async checkTunnel(): Promise<void> {
+  private async checkTunnel(subject: NetworkProbeSubject = 'proxy'): Promise<void> {
     // An open local SOCKS port is not proof that its upstream works.
-    const response = await httpRequest('https://soundcloud.com/imprint', {
-      agent: this.getAgent(), timeoutMs: 9000,
-    });
-    if (response.status >= 500) throw new Error(`SoundCloud HTTP ${response.status}`);
+    let response: { status: number } | undefined;
+    try {
+      response = await httpRequest('https://soundcloud.com/imprint', {
+        agent: this.getAgent(), timeoutMs: 9000,
+      });
+    } catch (error) {
+      throw new Error(classifyNetworkProbeFailure(subject, { error }));
+    }
+    if (response.status >= 400 && response.status !== 404) {
+      // 404 считаем успехом: /imprint не критичен, важно, что SoundCloud отвечает; 401/403/5xx — проблема.
+      throw new Error(classifyNetworkProbeFailure(subject, { status: response.status }));
+    }
   }
 
   async applySettings(settings: AppSettings): Promise<ConnectionStatus> {
@@ -250,7 +259,7 @@ export class ProxyManager {
         const endpoint = parsed.toString();
         this.activeProxyEndpoint = endpoint;
         await this.applyElectronSessionProxy(endpoint);
-        await this.checkTunnel();
+        await this.checkTunnel('proxy');
         this.status = {
           ...this.status,
           state: 'connected',
@@ -264,20 +273,25 @@ export class ProxyManager {
 
       // singbox-uri mode (VLESS / Shadowsocks / Trojan)
       if (!profile.uri.trim()) {
-        throw new Error('Вставьте VLESS / Shadowsocks / Trojan ссылку в настройках сети');
+        throw new Error('Вставьте ссылку от вашего провайдера в настройках сети');
       }
 
       let started = await this.singBox.start(profile.uri, profile.localPort || 17890);
       this.activeProxyEndpoint = started.endpoint;
       await this.applyElectronSessionProxy(started.endpoint);
       try {
-        await this.checkTunnel();
-      } catch {
+        await this.checkTunnel('proxy');
+      } catch (firstError) {
         // Retry only the selected managed tunnel once, never switch to direct traffic.
         started = await this.singBox.start(profile.uri, profile.localPort || 17890);
         this.activeProxyEndpoint = started.endpoint;
         await this.applyElectronSessionProxy(started.endpoint);
-        await this.checkTunnel();
+        try {
+          await this.checkTunnel('proxy');
+        } catch {
+          // Сохраняем уже классифицированную причину из первой попытки.
+          throw firstError;
+        }
       }
       this.status = {
         ...this.status,
@@ -339,8 +353,11 @@ export class ProxyManager {
         });
         latencyMs = Date.now() - t0;
         webReachable = webRes.status >= 200 && webRes.status < 400;
+        if (webRes.status >= 400 && webRes.status !== 404 && !error) {
+          error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { status: webRes.status });
+        }
       } catch (err) {
-        error = err instanceof Error ? err.message : String(err);
+        error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }
 
       try {
@@ -354,9 +371,12 @@ export class ProxyManager {
             timeoutMs: 9000,
           });
           apiReachable = apiRes.status > 0 && apiRes.status < 500;
+          if (apiRes.status >= 500 && !error) {
+            error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { status: apiRes.status });
+          }
         }
       } catch (err) {
-        if (!error) error = err instanceof Error ? err.message : String(err);
+        if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }
 
       try {
@@ -367,7 +387,7 @@ export class ProxyManager {
         });
         cdnReachable = cdnRes.status > 0 && cdnRes.status < 500;
       } catch (err) {
-        if (!error) error = err instanceof Error ? err.message : String(err);
+        if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }
     } else {
       error = 'Локальный прокси-порт недоступен';

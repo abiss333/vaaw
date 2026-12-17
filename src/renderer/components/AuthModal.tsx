@@ -194,7 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                  Настроить прокси / VLESS
+                  Настроить прокси
                 </button>
 
                 <button

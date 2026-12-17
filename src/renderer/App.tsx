@@ -3197,8 +3197,7 @@ export const App: React.FC = () => {
                     1. Настроить сеть / URL подписки
                   </div>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Поддержка подписок <code className="text-zinc-300">https://...</code>, ссылок{' '}
-                    <code className="text-zinc-300">vless://</code>, <code className="text-zinc-300">ss://</code> и SOCKS5.
+                    Поддержка ссылок подписки <code className="text-zinc-300">https://...</code> и прямых ссылок от вашего провайдера.
                   </p>
                 </button>
 

@@ -1,4 +1,5 @@
 import { app, shell } from 'electron';
+import http from 'node:http';
 import https from 'node:https';
 import {
   buildUpdateStatus,
@@ -23,6 +24,13 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 let cached: { status: UpdateStatus; fetchedAt: number } | null = null;
 let inFlight: Promise<UpdateStatus> | null = null;
+
+// Выбранный прокси для всех запросов проверки обновлений (см. AGENTS.md: GitHub тоже идёт через прокси).
+let agentProvider: (() => http.Agent | undefined) | null = null;
+export function setUpdateCheckAgentProvider(provider: (() => http.Agent | undefined) | null): void {
+  agentProvider = provider;
+}
+const selectedAgent = (): http.Agent | undefined => agentProvider?.();
 
 type UpdateAvailableListener = (status: UpdateStatus) => void;
 const updateAvailableListeners = new Set<UpdateAvailableListener>();
@@ -62,6 +70,7 @@ function fetchLatestReleaseJson(): Promise<unknown> {
           'X-GitHub-Api-Version': '2022-11-28',
         },
         timeout: REQUEST_TIMEOUT_MS,
+        agent: selectedAgent(),
       },
       (response) => {
         const statusCode = response.statusCode ?? 0;
@@ -75,6 +84,7 @@ function fetchLatestReleaseJson(): Promise<unknown> {
                 Accept: 'application/vnd.github+json',
               },
               timeout: REQUEST_TIMEOUT_MS,
+              agent: selectedAgent(),
             })
             .on('error', reject)
             .on('response', (redirected) => readBody(redirected, resolve, reject));
