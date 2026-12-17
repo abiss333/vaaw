@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -13,12 +13,13 @@ import type { ScPlayHistoryEntry, ScTrack } from '../../shared/types';
 import {
   WAVE_ACTIVITIES,
   WAVE_CHARACTERS,
-  WAVE_GENRES,
-  WAVE_MOODS,
+  createDefaultWaveSettings,
+  normalizeWaveSettings,
   type WaveSettings,
   type WaveTrackItem,
   waveHasCustomFilter,
 } from '../../shared/wave';
+import { WaveInterestsPicker } from './WaveInterestsPicker';
 import { TrackList } from './TrackList';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
@@ -100,6 +101,14 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   currentTrackId,
 }) => {
   const [tuningOpen, setTuningOpen] = useState(false);
+  // Draft редактируется локально и применяется только по «Применить и обновить волну»,
+  // чтобы каждый чип не перезагружал выдачу.
+  const [draft, setDraft] = useState<WaveSettings>(waveSettings);
+  useEffect(() => {
+    if (tuningOpen) setDraft(waveSettings);
+    // waveSettings намеренно не в зависимостях: внешнее обновление не должно затирать черновик
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tuningOpen]);
   const [showTracks, setShowTracks] = useState(true);
 
   const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
@@ -385,52 +394,54 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </button>
             </div>
 
-            {(
-              [
-                { title: 'Настроение', options: WAVE_MOODS, value: waveSettings.mood, apply: (id: string) => onChangeSettings({ ...waveSettings, mood: id as WaveSettings['mood'] }) },
-                { title: 'Жанр', options: WAVE_GENRES, value: waveSettings.genre, apply: (id: string) => onChangeSettings({ ...waveSettings, genre: id as WaveSettings['genre'] }) },
-                { title: 'Активность', options: WAVE_ACTIVITIES, value: waveSettings.activity, apply: (id: string) => onChangeSettings({ ...waveSettings, activity: id as WaveSettings['activity'] }) },
-              ] as const
-            ).map((group) => (
-              <div key={group.title}>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">{group.title}</p>
-                <div className="flex flex-wrap gap-2">
-                  {group.options.map((opt) => {
-                    const active = group.value === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => group.apply(opt.id)}
-                        className="h-8 px-3.5 rounded-full text-[12px] font-medium border transition cursor-pointer"
-                        style={
-                          active
-                            ? {
-                                backgroundColor: `color-mix(in srgb, ${accentColor} 22%, transparent)`,
-                                borderColor: accentColor,
-                                color: '#fff',
-                              }
-                            : { borderColor: 'rgba(255,255,255,0.09)', color: '#c4c4cc', background: 'rgba(255,255,255,0.03)' }
-                        }
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Жанры и настроение</p>
+              <WaveInterestsPicker
+                genres={draft.genres ?? []}
+                moods={draft.moods ?? []}
+                onChange={(next) => setDraft((d) => ({ ...d, genres: next.genres, moods: next.moods }))}
+                accentColor={accentColor}
+              />
+            </div>
+
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Активность</p>
+              <div className="flex flex-wrap gap-2">
+                {WAVE_ACTIVITIES.map((opt) => {
+                  const active = draft.activity === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setDraft((d) => ({ ...d, activity: opt.id }))}
+                      className="h-8 px-3.5 rounded-full text-[12px] font-medium border transition cursor-pointer"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: `color-mix(in srgb, ${accentColor} 22%, transparent)`,
+                              borderColor: accentColor,
+                              color: '#fff',
+                            }
+                          : { borderColor: 'rgba(255,255,255,0.09)', color: '#c4c4cc', background: 'rgba(255,255,255,0.03)' }
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
-            ))}
+            </div>
 
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Характер</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {WAVE_CHARACTERS.map((opt) => {
-                  const active = waveSettings.character === opt.id;
+                  const active = draft.character === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => onChangeSettings({ ...waveSettings, character: opt.id })}
+                      onClick={() => setDraft((d) => ({ ...d, character: opt.id }))}
                       className="rounded-2xl border p-3 text-left transition cursor-pointer"
                       style={
                         active
@@ -446,7 +457,27 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </div>
             </div>
 
-            <p className="text-[11px] text-zinc-600">Новая настройка применится к следующей выдаче волны (кнопка «Обновить»).</p>
+            <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => setDraft(createDefaultWaveSettings())}
+                className="h-10 px-4 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+              >
+                Сбросить
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSettings(normalizeWaveSettings(draft));
+                  setTuningOpen(false);
+                }}
+                className="h-10 px-5 rounded-xl text-xs font-bold text-white flex items-center gap-2 transition cursor-pointer hover:brightness-110"
+                style={{ background: `linear-gradient(135deg, ${accentColor}, color-mix(in srgb, ${accentColor} 55%, #7c3aed))` }}
+              >
+                <RefreshCw className="w-4 h-4" />
+                Применить и обновить волну
+              </button>
+            </div>
           </div>
         </div>
       )}

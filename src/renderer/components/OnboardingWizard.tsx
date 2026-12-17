@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,10 +9,10 @@ import {
   X,
 } from 'lucide-react';
 import {
-  COLD_START_INTERESTS,
   COLD_START_INTEREST_MAX,
   COLD_START_INTEREST_MIN,
 } from '../../shared/coldStart';
+import { WaveInterestsPicker } from './WaveInterestsPicker';
 import type { ImportProxyUrlResult, ScAuthState } from '../../shared/types';
 import type { LoginProvider } from '../../shared/auth';
 
@@ -67,6 +67,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   // Шаг 3 — интересы
   const [selected, setSelected] = useState<string[]>([]);
+  const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
   const [savingInterests, setSavingInterests] = useState(false);
 
   useEffect(() => {
@@ -80,22 +81,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       setPendingInsecure(null);
       setInsecureAccepted(false);
       setSelected([]);
+      setSelectedMoods([]);
       setClosing(false);
     }
   }, [open]);
 
-  const genreInterests = useMemo(() => COLD_START_INTERESTS.filter((i) => i.kind === 'genre'), []);
-  const moodInterests = useMemo(() => COLD_START_INTERESTS.filter((i) => i.kind === 'mood'), []);
-
   if (!open) return null;
 
-  const toggleInterest = (id: string) => {
-    setSelected((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      if (prev.length >= COLD_START_INTEREST_MAX) return prev;
-      return [...prev, id];
-    });
-  };
+  const totalSelected = selected.length + selectedMoods.length;
 
   const finish = async (interests: string[] | null) => {
     if (closing) return;
@@ -186,26 +179,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     }
   };
 
-  const canSaveInterests = selected.length >= COLD_START_INTEREST_MIN && selected.length <= COLD_START_INTEREST_MAX;
-
-  const renderInterestChip = (id: string, label: string) => {
-    const active = selected.includes(id);
-    return (
-      <button
-        key={id}
-        type="button"
-        aria-pressed={active}
-        onClick={() => toggleInterest(id)}
-        className={`h-8 px-3 rounded-full text-[11px] font-medium border transition cursor-pointer ${
-          active
-            ? 'bg-[color-mix(in_srgb,var(--wc-accent)_35%,transparent)] border-[color-mix(in_srgb,var(--wc-accent)_65%,transparent)] text-white'
-            : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/20'
-        }`}
-      >
-        {label}
-      </button>
-    );
-  };
+  const canSaveInterests = totalSelected >= COLD_START_INTEREST_MIN && totalSelected <= COLD_START_INTEREST_MAX;
 
   return (
     <div className="fixed inset-0 z-[220] bg-black/75 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Первый запуск Driftune">
@@ -378,19 +352,25 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             <div>
               <h2 className="text-base font-semibold text-white">Что слушаете?</h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Выберите от {COLD_START_INTEREST_MIN} до {COLD_START_INTEREST_MAX} интересов — так «Моя волна» соберётся до первых лайков. Интересы хранятся только на этом компьютере и не отправляются в SoundCloud.
+                Выберите от {COLD_START_INTEREST_MIN} до {COLD_START_INTEREST_MAX} интересов (до 5 жанров и 3 настроений) — так «Моя волна» соберётся до первых лайков. Интересы хранятся только на этом компьютере и не отправляются в SoundCloud.
               </p>
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-500">Жанры</span>
-                <span className="text-[10px] text-zinc-600 tabular-nums">Выбрано: {selected.length}/{COLD_START_INTEREST_MAX}</span>
+                <span className="text-[10px] uppercase tracking-wider text-zinc-500">Жанры и настроения</span>
+                <span className="text-[10px] text-zinc-600 tabular-nums">Выбрано: {totalSelected}/{COLD_START_INTEREST_MAX}</span>
               </div>
-              <div className="flex flex-wrap gap-1.5">{genreInterests.map((i) => renderInterestChip(i.id, i.label))}</div>
-            </div>
-            <div>
-              <div className="mb-1.5 text-[10px] uppercase tracking-wider text-zinc-500">Настроение</div>
-              <div className="flex flex-wrap gap-1.5">{moodInterests.map((i) => renderInterestChip(i.id, i.label))}</div>
+              <WaveInterestsPicker
+                genres={selected}
+                moods={selectedMoods}
+                onChange={(next) => {
+                  const nextTotal = next.genres.length + next.moods.length;
+                  if (nextTotal <= COLD_START_INTEREST_MAX) {
+                    setSelected(next.genres);
+                    setSelectedMoods(next.moods);
+                  }
+                }}
+              />
             </div>
             <div className="flex items-center justify-between pt-1">
               <button type="button" onClick={() => setStep(2)} className="h-9 px-3 text-xs text-zinc-500 hover:text-zinc-200 cursor-pointer">Назад</button>
@@ -399,7 +379,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <button
                   type="button"
                   disabled={!canSaveInterests || savingInterests}
-                  onClick={() => { setSavingInterests(true); void finish(selected).finally(() => setSavingInterests(false)); }}
+                  onClick={() => { setSavingInterests(true); void finish([...selected, ...selectedMoods]).finally(() => setSavingInterests(false)); }}
                   className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
                 >
                   {savingInterests ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}

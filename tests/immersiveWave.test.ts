@@ -12,7 +12,7 @@ it('renders the hero and preserves wave start, tuning and local exclusion action
   const onChangeSettings = vi.fn(), onStartOrToggleWave = vi.fn(), onDislikeWaveTrack = vi.fn();
   act(() => root.render(createElement(ImmersiveWave, {
     accentColor: 'rgb(80, 90, 100)',
-    waveSettings: { mood: 'calm', activity: 'any', character: 'balanced', genre: 'all' },
+    waveSettings: { mood: 'calm', activity: 'any', character: 'balanced', genre: 'all', genres: [], moods: [] },
     waveTracks: [{ track, reason: '', score: 1 }],
     loading: false, loadingMore: false,
     isPlaying: true, isWavePlaying: true, isWaveMode: true,

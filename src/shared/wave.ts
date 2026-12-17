@@ -3,6 +3,7 @@ import type { ScTrack } from './types';
 export type WaveMood = 'any' | 'energetic' | 'happy' | 'calm' | 'sad' | 'dark' | 'romantic';
 export type WaveActivity = 'any' | 'drive' | 'workout' | 'focus' | 'party' | 'sleep';
 export type WaveCharacter = 'balanced' | 'favorite' | 'discovery' | 'unfamiliar';
+/** Устаревшее одиночное поле жанра (мигрирует в genres при чтении). */
 export type WaveGenreFilter =
   | 'all'
   | 'wave-electronic'
@@ -12,11 +13,19 @@ export type WaveGenreFilter =
   | 'dnb'
   | 'ambient-lofi';
 
+/** Максимум жанров / настроений в выборе волны. */
+export const WAVE_MAX_GENRES = 5;
+export const WAVE_MAX_MOODS = 3;
+
 export interface WaveSettings {
   mood: WaveMood;
   activity: WaveActivity;
   character: WaveCharacter;
   genre: WaveGenreFilter;
+  /** Выбранные жанры (id из WAVE_GENRE_OPTIONS), до WAVE_MAX_GENRES. */
+  genres: string[];
+  /** Выбранные настроения (id из WAVE_MOODS без «any»), до WAVE_MAX_MOODS. */
+  moods: string[];
 }
 
 export interface WaveTrackItem {
@@ -111,6 +120,140 @@ export const WAVE_MOODS: WaveOptionMeta<WaveMood>[] = [
   },
 ];
 
+export type WaveGenreGroupId =
+  | 'electronics'
+  | 'hiphop'
+  | 'rock'
+  | 'pop'
+  | 'dance'
+  | 'calm'
+  | 'other';
+
+export const WAVE_GENRE_GROUPS: Array<{ id: WaveGenreGroupId; label: string }> = [
+  { id: 'electronics', label: 'Электроника' },
+  { id: 'hiphop', label: 'Хип-хоп и рэп' },
+  { id: 'rock', label: 'Рок и альтернатива' },
+  { id: 'pop', label: 'Поп и инди' },
+  { id: 'dance', label: 'Танцевальная' },
+  { id: 'calm', label: 'Спокойная' },
+  { id: 'other', label: 'Другое' },
+];
+
+export interface WaveGenreOption {
+  id: string;
+  label: string;
+  group: WaveGenreGroupId;
+  searchKeywords: string[];
+  tagHints: string[];
+}
+
+export const WAVE_GENRE_OPTIONS: WaveGenreOption[] = [
+  // Электроника
+  { id: 'electronic', label: 'Electronic', group: 'electronics', searchKeywords: ['electronic'], tagHints: ['electronic', 'electronica', 'edm', 'electro'] },
+  { id: 'wave', label: 'Wave', group: 'electronics', searchKeywords: ['wave'], tagHints: ['wave', 'dark wave', 'dreamwave', 'outrun'] },
+  { id: 'synthwave', label: 'Synthwave', group: 'electronics', searchKeywords: ['synthwave'], tagHints: ['synthwave', 'retrowave', 'outrun', 'synth'] },
+  { id: 'future-garage', label: 'Future Garage', group: 'electronics', searchKeywords: ['future garage'], tagHints: ['future garage', 'garage', '2-step', 'uk garage'] },
+  { id: 'hyperpop', label: 'Hyperpop', group: 'electronics', searchKeywords: ['hyperpop'], tagHints: ['hyperpop', 'hyper pop', 'digicore', 'gachecore'] },
+  { id: 'dubstep', label: 'Dubstep', group: 'electronics', searchKeywords: ['dubstep'], tagHints: ['dubstep', 'brostep', 'riddim', '140'] },
+  // Хип-хоп и рэп
+  { id: 'hip-hop', label: 'Hip-Hop', group: 'hiphop', searchKeywords: ['hip hop'], tagHints: ['hip-hop', 'hip hop', 'hiphop', 'rap'] },
+  { id: 'rap-ru', label: 'Rap RU', group: 'hiphop', searchKeywords: ['русский рэп'], tagHints: ['русский рэп', 'rap ru', 'rus rap', 'рэп'] },
+  { id: 'trap', label: 'Trap', group: 'hiphop', searchKeywords: ['trap'], tagHints: ['trap', 'future trap', 'trap music'] },
+  { id: 'drill', label: 'Drill', group: 'hiphop', searchKeywords: ['drill'], tagHints: ['drill', 'uk drill', 'brooklyn drill', 'ny drill'] },
+  { id: 'phonk', label: 'Phonk', group: 'hiphop', searchKeywords: ['phonk'], tagHints: ['phonk', 'drift phonk', 'memphis', 'drift'] },
+  // Рок и альтернатива
+  { id: 'rock', label: 'Rock', group: 'rock', searchKeywords: ['rock'], tagHints: ['rock', 'rock music', 'classic rock', 'hard rock'] },
+  { id: 'alternative', label: 'Alternative', group: 'rock', searchKeywords: ['alternative'], tagHints: ['alternative', 'alt rock', 'alt', 'alt-rock'] },
+  { id: 'indie', label: 'Indie', group: 'rock', searchKeywords: ['indie'], tagHints: ['indie', 'indie rock', 'indie pop', 'indie electronic'] },
+  { id: 'punk', label: 'Punk', group: 'rock', searchKeywords: ['punk'], tagHints: ['punk', 'punk rock', 'pop punk', 'hardcore'] },
+  { id: 'metal', label: 'Metal', group: 'rock', searchKeywords: ['metal'], tagHints: ['metal', 'heavy metal', 'metalcore', 'nu metal'] },
+  // Поп и инди
+  { id: 'pop', label: 'Pop', group: 'pop', searchKeywords: ['pop'], tagHints: ['pop', 'pop music', 'dance pop', 'electropop'] },
+  { id: 'dream-pop', label: 'Dream Pop', group: 'pop', searchKeywords: ['dream pop'], tagHints: ['dream pop', 'dreampop', 'shoegaze', 'dream'] },
+  { id: 'r&b', label: 'R&B', group: 'pop', searchKeywords: ['r&b'], tagHints: ['r&b', 'rnb', 'alt r&b', 'contemporary r&b'] },
+  { id: 'soul', label: 'Soul', group: 'pop', searchKeywords: ['soul'], tagHints: ['soul', 'neo soul', 'soulful', 'motown'] },
+  // Танцевальная
+  { id: 'house', label: 'House', group: 'dance', searchKeywords: ['house'], tagHints: ['house', 'deep house', 'tech house', 'progressive house'] },
+  { id: 'techno', label: 'Techno', group: 'dance', searchKeywords: ['techno'], tagHints: ['techno', 'melodic techno', 'minimal techno', 'detroit techno'] },
+  { id: 'trance', label: 'Trance', group: 'dance', searchKeywords: ['trance'], tagHints: ['trance', 'psytrance', 'progressive trance', 'uplifting trance'] },
+  { id: 'drum-and-bass', label: 'Drum & Bass', group: 'dance', searchKeywords: ['drum and bass'], tagHints: ['drum and bass', 'dnb', 'liquid dnb', 'jungle'] },
+  // Спокойная
+  { id: 'lofi', label: 'Lo-Fi', group: 'calm', searchKeywords: ['lofi hip hop'], tagHints: ['lofi', 'lo-fi', 'lofi hip hop', 'chillhop'] },
+  { id: 'ambient', label: 'Ambient', group: 'calm', searchKeywords: ['ambient'], tagHints: ['ambient', 'drone', 'ambient electronic', 'soundscape'] },
+  { id: 'classical', label: 'Classical', group: 'calm', searchKeywords: ['classical'], tagHints: ['classical', 'neoclassical', 'piano', 'orchestral'] },
+  { id: 'folk', label: 'Folk', group: 'calm', searchKeywords: ['folk'], tagHints: ['folk', 'indie folk', 'folk music', 'singer-songwriter'] },
+  // Другое
+  { id: 'soundtrack', label: 'Soundtrack', group: 'other', searchKeywords: ['soundtrack'], tagHints: ['soundtrack', 'ost', 'score', 'film score'] },
+  { id: 'reggaeton', label: 'Reggaeton', group: 'other', searchKeywords: ['reggaeton'], tagHints: ['reggaeton', 'latin', 'dembow', 'perreo'] },
+  { id: 'jazz', label: 'Jazz', group: 'other', searchKeywords: ['jazz'], tagHints: ['jazz', 'jazz rap', 'bebop', 'cool jazz'] },
+  { id: 'blues', label: 'Blues', group: 'other', searchKeywords: ['blues'], tagHints: ['blues', 'blues rock', 'electric blues'] },
+  { id: 'reggae', label: 'Reggae', group: 'other', searchKeywords: ['reggae'], tagHints: ['reggae', 'dancehall', 'ska', 'dub'] },
+  { id: 'acoustic', label: 'Acoustic', group: 'other', searchKeywords: ['acoustic'], tagHints: ['acoustic', 'unplugged', 'acoustic cover'] },
+];
+
+const GENRE_OPTION_BY_ID = new Map(WAVE_GENRE_OPTIONS.map((g) => [g.id, g]));
+
+export function findWaveGenreOption(id: string): WaveGenreOption | undefined {
+  return GENRE_OPTION_BY_ID.get(id);
+}
+
+/** Поиск по названию жанра для пикера: подстрока без учёта регистра по label и id. */
+export function filterWaveGenreOptions(query: string): WaveGenreOption[] {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) return WAVE_GENRE_OPTIONS;
+  return WAVE_GENRE_OPTIONS.filter(
+    (g) => g.label.toLowerCase().includes(q) || g.id.toLowerCase().includes(q)
+  );
+}
+
+const LEGACY_GENRE_TO_NEW: Record<WaveGenreFilter, string[]> = {
+  all: [],
+  'wave-electronic': ['electronic', 'wave'],
+  phonk: ['phonk'],
+  hiphop: ['hip-hop'],
+  'house-techno': ['house', 'techno'],
+  dnb: ['drum-and-bass'],
+  'ambient-lofi': ['ambient', 'lofi'],
+};
+
+/** Нормализация настроек волны: валидация id, дедупликация, лимиты, миграция legacy-полей. */
+export function normalizeWaveSettings(raw: Partial<WaveSettings> | null | undefined): WaveSettings {
+  const source = raw || {};
+  const genres: string[] = [];
+  const moodIds: string[] = [];
+  const moodSet = new Set(WAVE_MOODS.filter((m) => m.id !== 'any').map((m) => m.id));
+  if (Array.isArray(source.genres)) {
+    for (const id of source.genres) {
+      if (typeof id === 'string' && GENRE_OPTION_BY_ID.has(id) && !genres.includes(id)) genres.push(id);
+      if (genres.length >= WAVE_MAX_GENRES) break;
+    }
+  }
+  if (genres.length === 0 && source.genre && source.genre !== 'all') {
+    for (const id of LEGACY_GENRE_TO_NEW[source.genre] || []) {
+      if (GENRE_OPTION_BY_ID.has(id) && !genres.includes(id) && genres.length < WAVE_MAX_GENRES) {
+        genres.push(id);
+      }
+    }
+  }
+  if (Array.isArray(source.moods)) {
+    for (const id of source.moods) {
+      if (typeof id === 'string' && moodSet.has(id as WaveMood) && !moodIds.includes(id)) moodIds.push(id);
+      if (moodIds.length >= WAVE_MAX_MOODS) break;
+    }
+  }
+  if (moodIds.length === 0 && source.mood && source.mood !== 'any' && moodSet.has(source.mood)) {
+    moodIds.push(source.mood);
+  }
+  return {
+    mood: 'any',
+    activity: source.activity && WAVE_ACTIVITIES.some((a) => a.id === source.activity) ? source.activity : 'any',
+    character: source.character && WAVE_CHARACTERS.some((c) => c.id === source.character) ? source.character : 'balanced',
+    genre: 'all',
+    genres,
+    moods: moodIds,
+  };
+}
+
 export const WAVE_ACTIVITIES: WaveOptionMeta<WaveActivity>[] = [
   { id: 'any', label: 'Любое', searchKeywords: [], tagHints: [] },
   {
@@ -152,52 +295,14 @@ export const WAVE_CHARACTERS: Array<{ id: WaveCharacter; label: string; descript
   { id: 'unfamiliar', label: 'Незнакомое', description: 'Только новые треки, которых ещё не было' },
 ];
 
-export const WAVE_GENRES: WaveOptionMeta<WaveGenreFilter>[] = [
-  { id: 'all', label: 'Все', searchKeywords: [], tagHints: [] },
-  {
-    id: 'wave-electronic',
-    label: 'Wave / Electronic',
-    searchKeywords: ['wave electronic', 'future garage'],
-    tagHints: ['wave', 'electronic', 'future', 'garage', 'synth'],
-  },
-  {
-    id: 'phonk',
-    label: 'Phonk',
-    searchKeywords: ['phonk drift'],
-    tagHints: ['phonk', 'drift', 'memphis'],
-  },
-  {
-    id: 'hiphop',
-    label: 'Hip-Hop / Rap',
-    searchKeywords: ['cloud rap', 'alternative hip hop'],
-    tagHints: ['hip-hop', 'hip hop', 'rap', 'trap', 'cloud'],
-  },
-  {
-    id: 'house-techno',
-    label: 'House / Techno',
-    searchKeywords: ['deep house', 'melodic techno'],
-    tagHints: ['house', 'techno', 'tech', 'deep'],
-  },
-  {
-    id: 'dnb',
-    label: 'Drum & Bass',
-    searchKeywords: ['liquid drum and bass', 'jungle dnb'],
-    tagHints: ['drum', 'bass', 'dnb', 'liquid', 'jungle'],
-  },
-  {
-    id: 'ambient-lofi',
-    label: 'Ambient / Lo-Fi',
-    searchKeywords: ['ambient electronic', 'chillwave'],
-    tagHints: ['ambient', 'lofi', 'lo-fi', 'chill', 'downtempo'],
-  },
-];
-
 export function createDefaultWaveSettings(): WaveSettings {
   return {
     mood: 'any',
     activity: 'any',
     character: 'balanced',
     genre: 'all',
+    genres: [],
+    moods: [],
   };
 }
 
@@ -391,11 +496,12 @@ function findOption<T extends string>(list: WaveOptionMeta<T>[], id: T): WaveOpt
 
 /** Есть ли у пользователя выбранные фильтры волны (кроме характера по умолчанию «balanced»). */
 export function waveHasCustomFilter(settings: WaveSettings): boolean {
+  const wave = normalizeWaveSettings(settings);
   return (
-    settings.mood !== 'any' ||
-    settings.activity !== 'any' ||
-    settings.genre !== 'all' ||
-    settings.character !== 'balanced'
+    wave.moods.length > 0 ||
+    wave.genres.length > 0 ||
+    wave.activity !== 'any' ||
+    wave.character !== 'balanced'
   );
 }
 
@@ -414,14 +520,17 @@ export function waveEmptyState(settings: WaveSettings): { title: string; subtitl
 }
 
 export function buildWaveSearchQueries(settings: WaveSettings, tasteGenres: string[] = []): string[] {
+  const normalized = normalizeWaveSettings(settings);
   const queries: string[] = [];
-  const moodMeta = findOption(WAVE_MOODS, settings.mood);
-  const actMeta = findOption(WAVE_ACTIVITIES, settings.activity);
-  const genreMeta = findOption(WAVE_GENRES, settings.genre);
-
-  queries.push(...moodMeta.searchKeywords);
-  queries.push(...actMeta.searchKeywords);
-  queries.push(...genreMeta.searchKeywords);
+  // Каждый выбранный жанр даёт свой поисковый запрос (до 2), плюс один по настроению.
+  for (const id of normalized.genres.slice(0, 2)) {
+    const opt = findWaveGenreOption(id);
+    if (opt) queries.push(...opt.searchKeywords.slice(0, 1));
+  }
+  const moodMeta = WAVE_MOODS.find((m) => normalized.moods.includes(m.id));
+  if (moodMeta) queries.push(...moodMeta.searchKeywords.slice(0, 1));
+  const actMeta = findOption(WAVE_ACTIVITIES, normalized.activity);
+  queries.push(...actMeta.searchKeywords.slice(0, 1));
 
   if (queries.length === 0 && tasteGenres.length > 0) {
     for (const g of tasteGenres.slice(0, 2)) {
@@ -504,9 +613,12 @@ export function dedupeAndRankWaveTracks(
   const dislikedArtistSet = new Set<number>(dislikedArtistIds);
   const dislikedTagSet = new Set(dislikedTags.map((t) => t.toLowerCase().trim()).filter((t) => t.length >= 3));
 
-  const moodMeta = findOption(WAVE_MOODS, settings.mood);
-  const actMeta = findOption(WAVE_ACTIVITIES, settings.activity);
-  const genreMeta = findOption(WAVE_GENRES, settings.genre);
+  const wave = normalizeWaveSettings(settings);
+  const actMeta = findOption(WAVE_ACTIVITIES, wave.activity);
+  const selectedMoods = WAVE_MOODS.filter((m) => m.id !== 'any' && wave.moods.includes(m.id));
+  const selectedGenres = wave.genres
+    .map((id) => findWaveGenreOption(id))
+    .filter((g): g is WaveGenreOption => Boolean(g));
 
   const seenIds = new Set<number>(excludeIdSet);
   const seenExact = new Set<string>();
@@ -540,12 +652,12 @@ export function dedupeAndRankWaveTracks(
       continue;
     }
 
-    if (settings.character === 'unfamiliar' && (likedSet.has(t.id) || historySet.has(t.id))) {
+    if (wave.character === 'unfamiliar' && (likedSet.has(t.id) || historySet.has(t.id))) {
       filteredDuplicatesCount++;
       continue;
     }
 
-    if (settings.character !== 'favorite' && recentHistorySet.has(t.id)) {
+    if (wave.character !== 'favorite' && recentHistorySet.has(t.id)) {
       filteredDuplicatesCount++;
       continue;
     }
@@ -588,9 +700,13 @@ export function dedupeAndRankWaveTracks(
       score -= 8;
     }
 
-    if (moodMeta.id !== 'any') {
-      const hits = moodMeta.tagHints.filter((h) => textBlob.includes(h)).length;
-      score += hits > 0 ? Math.min(44, 18 + hits * 11) : -18;
+    if (selectedMoods.length > 0) {
+      let best = Number.NEGATIVE_INFINITY;
+      for (const m of selectedMoods) {
+        const hits = m.tagHints.filter((h) => textBlob.includes(h)).length;
+        best = Math.max(best, hits > 0 ? Math.min(44, 18 + hits * 11) : -18);
+      }
+      score += best;
     }
 
     if (actMeta.id !== 'any') {
@@ -598,9 +714,13 @@ export function dedupeAndRankWaveTracks(
       score += hits > 0 ? Math.min(36, 14 + hits * 10) : -14;
     }
 
-    if (genreMeta.id !== 'all') {
-      const hits = genreMeta.tagHints.filter((h) => textBlob.includes(h)).length;
-      score += hits > 0 ? Math.min(48, 28 + hits * 10) : -28;
+    if (selectedGenres.length > 0) {
+      let best = Number.NEGATIVE_INFINITY;
+      for (const g of selectedGenres) {
+        const hits = g.tagHints.filter((h) => textBlob.includes(h)).length;
+        best = Math.max(best, hits > 0 ? Math.min(48, 28 + hits * 10) : -28);
+      }
+      score += best;
     }
 
     // User likes profile affinity (genres + tags + liked artists)
@@ -617,17 +737,17 @@ export function dedupeAndRankWaveTracks(
     }
 
     if (artistId && (likedArtistSet.has(artistId) || followingSet.has(artistId))) {
-      score += settings.character === 'favorite' ? 24 : settings.character === 'unfamiliar' ? -10 : 14;
+      score += wave.character === 'favorite' ? 24 : wave.character === 'unfamiliar' ? -10 : 14;
     }
 
-    if (settings.character === 'favorite' && likedSet.has(t.id)) {
+    if (wave.character === 'favorite' && likedSet.has(t.id)) {
       score += 20;
     } else if (likedSet.has(t.id)) {
       score -= 8;
     }
 
     // Older history no longer blocks: it is a soft demotion so the pool stays large.
-    if (settings.character !== 'favorite' && historySet.has(t.id)) {
+    if (wave.character !== 'favorite' && historySet.has(t.id)) {
       score -= 12;
     }
 
@@ -649,7 +769,7 @@ export function dedupeAndRankWaveTracks(
       if (tagHits > 0) score -= 8;
     }
 
-    if (settings.character === 'discovery') {
+    if (wave.character === 'discovery') {
       const ageDays = t.created_at
         ? Math.max(0, (Date.now() - new Date(t.created_at).getTime()) / 86_400_000)
         : 365;

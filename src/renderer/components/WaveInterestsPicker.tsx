@@ -1,0 +1,211 @@
+import React, { useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import {
+  WAVE_GENRE_GROUPS,
+  WAVE_MAX_GENRES,
+  WAVE_MAX_MOODS,
+  WAVE_MOODS,
+  filterWaveGenreOptions,
+  findWaveGenreOption,
+} from '../../shared/wave';
+
+export interface WaveInterestsValue {
+  genres: string[];
+  moods: string[];
+}
+
+interface WaveInterestsPickerProps {
+  genres: string[];
+  moods: string[];
+  onChange: (next: WaveInterestsValue) => void;
+  accentColor?: string;
+}
+
+const moodOptions = WAVE_MOODS.filter((m) => m.id !== 'any');
+
+/**
+ * Единый выбор жанров (до 5) и настроений (до 3) для «Моей волны»:
+ * поиск, группы, чипы выбранного сверху с крестиком.
+ */
+export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
+  genres,
+  moods,
+  onChange,
+  accentColor,
+}) => {
+  const [query, setQuery] = useState('');
+  const accent = accentColor || 'var(--wc-accent, #ff5500)';
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const visibleGenres = useMemo(() => filterWaveGenreOptions(trimmedQuery), [trimmedQuery]);
+  const visibleMoods = useMemo(
+    () =>
+      trimmedQuery
+        ? moodOptions.filter((m) => m.label.toLowerCase().includes(trimmedQuery) || m.id.toLowerCase().includes(trimmedQuery))
+        : moodOptions,
+    [trimmedQuery]
+  );
+
+  const toggleGenre = (id: string) => {
+    const next = genres.includes(id)
+      ? genres.filter((g) => g !== id)
+      : genres.length >= WAVE_MAX_GENRES
+        ? genres
+        : [...genres, id];
+    onChange({ genres: next, moods });
+  };
+  const toggleMood = (id: string) => {
+    const next = moods.includes(id)
+      ? moods.filter((m) => m !== id)
+      : moods.length >= WAVE_MAX_MOODS
+        ? moods
+        : [...moods, id];
+    onChange({ genres, moods: next });
+  };
+
+  const selectedChips = [
+    ...genres.map((id) => ({ kind: 'genre' as const, id, label: findWaveGenreOption(id)?.label || id })),
+    ...moods.map((id) => ({ kind: 'mood' as const, id, label: moodOptions.find((m) => m.id === id)?.label || id })),
+  ];
+  const total = selectedChips.length;
+
+  const chipClass = (active: boolean, disabled: boolean) =>
+    `h-8 px-3 rounded-full text-[12px] font-medium border transition ${
+      active
+        ? 'text-white cursor-pointer'
+        : disabled
+          ? 'bg-white/[0.02] border-white/[0.05] text-zinc-600 cursor-not-allowed'
+          : 'bg-white/[0.03] border-white/[0.09] text-zinc-300 hover:text-white hover:border-white/25 cursor-pointer'
+    }`;
+  const chipStyle = (active: boolean): React.CSSProperties | undefined =>
+    active
+      ? {
+          background: `color-mix(in srgb, ${accent} 28%, transparent)`,
+          borderColor: `color-mix(in srgb, ${accent} 62%, transparent)`,
+        }
+      : undefined;
+
+  const renderGroups = () => {
+    if (trimmedQuery && visibleGenres.length === 0 && visibleMoods.length === 0) {
+      return <p className="text-xs text-zinc-500 py-3 text-center">Ничего не найдено по «{query.trim()}»</p>;
+    }
+    return (
+      <>
+        {WAVE_GENRE_GROUPS.map((group) => {
+          const inGroup = visibleGenres.filter((g) => g.group === group.id);
+          if (inGroup.length === 0) return null;
+          return (
+            <div key={group.id}>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-1.5">{group.label}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {inGroup.map((g) => {
+                  const active = genres.includes(g.id);
+                  const disabled = !active && genres.length >= WAVE_MAX_GENRES;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={disabled}
+                      onClick={() => toggleGenre(g.id)}
+                      className={chipClass(active, disabled)}
+                      style={chipStyle(active)}
+                      title={disabled ? `Можно выбрать не больше ${WAVE_MAX_GENRES} жанров` : g.label}
+                    >
+                      {g.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        {visibleMoods.length > 0 && (
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-1.5">Настроение (до {WAVE_MAX_MOODS})</p>
+            <div className="flex flex-wrap gap-1.5">
+              {visibleMoods.map((m) => {
+                const active = moods.includes(m.id);
+                const disabled = !active && moods.length >= WAVE_MAX_MOODS;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={active}
+                    disabled={disabled}
+                    onClick={() => toggleMood(m.id)}
+                    className={chipClass(active, disabled)}
+                    style={chipStyle(active)}
+                    title={disabled ? `Можно выбрать не больше ${WAVE_MAX_MOODS} настроений` : m.label}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Выбранное сверху с крестиком */}
+      <div className="flex flex-wrap items-center gap-1.5 min-h-[32px]">
+        {selectedChips.length === 0 ? (
+          <span className="text-[11px] text-zinc-600">Ничего не выбрано — волна соберётся из ваших лайков и истории</span>
+        ) : (
+          <>
+            {selectedChips.map((chip) => (
+              <span
+                key={`${chip.kind}:${chip.id}`}
+                className="inline-flex items-center gap-1.5 h-7 pl-3 pr-1.5 rounded-full text-[11px] font-semibold text-white border"
+                style={{
+                  background: `color-mix(in srgb, ${accent} 30%, transparent)`,
+                  borderColor: `color-mix(in srgb, ${accent} 60%, transparent)`,
+                }}
+              >
+                {chip.label}
+                <button
+                  type="button"
+                  onClick={() => (chip.kind === 'genre' ? toggleGenre(chip.id) : toggleMood(chip.id))}
+                  aria-label={`Убрать ${chip.label}`}
+                  className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            <span className="text-[10px] text-zinc-500 tabular-nums ml-1">{total} из {WAVE_MAX_GENRES + WAVE_MAX_MOODS}</span>
+          </>
+        )}
+      </div>
+
+      {/* Поиск */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Найти жанр…"
+          aria-label="Найти жанр или настроение"
+          className="w-full h-9 pl-10 pr-9 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-zinc-600 outline-none focus:border-white/25"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="Очистить поиск"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/10 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="space-y-3">{renderGroups()}</div>
+    </div>
+  );
+};

@@ -24,7 +24,7 @@ const makeTrack = (
   ...overrides,
 } as ScTrack);
 
-const baseSettings = { mood: 'any' as const, activity: 'any' as const, character: 'balanced' as const, genre: 'all' as const };
+const baseSettings = { mood: 'any' as const, activity: 'any' as const, character: 'balanced' as const, genre: 'all' as const, genres: [] as string[], moods: [] as string[] };
 const candidate = (id: number, title: string, artistId: number, artistName: string, overrides: Partial<ScTrack> = {}) => ({
   track: makeTrack(id, title, artistId, artistName, overrides),
   sourceReason: '',

@@ -5,6 +5,8 @@
  * пока у пользователя нет лайков и истории.
  */
 
+import { WAVE_GENRE_OPTIONS, WAVE_MOODS } from './wave';
+
 export const COLD_START_INTEREST_MIN = 3;
 export const COLD_START_INTEREST_MAX = 10;
 
@@ -18,42 +20,20 @@ export interface ColdStartInterest {
 }
 
 export const COLD_START_INTERESTS: ColdStartInterest[] = [
-  // Жанры
-  { id: 'pop', label: 'Поп', query: 'pop', kind: 'genre' },
-  { id: 'hip-hop', label: 'Хип-хоп', query: 'hip hop', kind: 'genre' },
-  { id: 'trap', label: 'Трэп', query: 'trap', kind: 'genre' },
-  { id: 'phonk', label: 'Фонк', query: 'phonk', kind: 'genre' },
-  { id: 'lofi', label: 'Лоуфай', query: 'lofi hip hop', kind: 'genre' },
-  { id: 'techno', label: 'Техно', query: 'techno', kind: 'genre' },
-  { id: 'house', label: 'Хаус', query: 'house', kind: 'genre' },
-  { id: 'drum-and-bass', label: 'Драм-н-бейс', query: 'drum and bass', kind: 'genre' },
-  { id: 'ambient', label: 'Эмбиент', query: 'ambient', kind: 'genre' },
-  { id: 'rock', label: 'Рок', query: 'rock', kind: 'genre' },
-  { id: 'indie', label: 'Инди', query: 'indie', kind: 'genre' },
-  { id: 'metal', label: 'Метал', query: 'metal', kind: 'genre' },
-  { id: 'jazz', label: 'Джаз', query: 'jazz', kind: 'genre' },
-  { id: 'classical', label: 'Классика', query: 'classical', kind: 'genre' },
-  { id: 'electronic', label: 'Электронная', query: 'electronic', kind: 'genre' },
-  { id: 'synthwave', label: 'Синтвейв', query: 'synthwave', kind: 'genre' },
-  { id: 'rnb', label: 'R&B', query: 'r&b', kind: 'genre' },
-  { id: 'soul', label: 'Соул', query: 'soul', kind: 'genre' },
-  { id: 'punk', label: 'Панк', query: 'punk', kind: 'genre' },
-  { id: 'blues', label: 'Блюз', query: 'blues', kind: 'genre' },
-  { id: 'reggae', label: 'Регги', query: 'reggae', kind: 'genre' },
-  { id: 'folk', label: 'Фолк', query: 'folk', kind: 'genre' },
-  { id: 'soundtrack', label: 'Саундтреки', query: 'soundtrack', kind: 'genre' },
-  { id: 'acoustic', label: 'Акустика', query: 'acoustic', kind: 'genre' },
-  // Настроения
-  { id: 'chill', label: 'Спокойный', query: 'chill', kind: 'mood' },
-  { id: 'melancholic', label: 'Меланхоличный', query: 'melancholic', kind: 'mood' },
-  { id: 'energy', label: 'Энергичный', query: 'energy', kind: 'mood' },
-  { id: 'dance', label: 'Танцевальный', query: 'dance', kind: 'mood' },
-  { id: 'cozy', label: 'Уютный', query: 'cozy', kind: 'mood' },
-  { id: 'night-drive', label: 'Ночной', query: 'night drive', kind: 'mood' },
-  { id: 'focus', label: 'Для концентрации', query: 'focus', kind: 'mood' },
-  { id: 'workout', label: 'Для тренировки', query: 'workout', kind: 'mood' },
-  { id: 'romantic', label: 'Романтичный', query: 'romantic', kind: 'mood' },
-  { id: 'morning', label: 'Утренний', query: 'morning', kind: 'mood' },
+  // Жанры — из общего каталога WAVE_GENRE_OPTIONS (id совпадают)
+  ...WAVE_GENRE_OPTIONS.map((g) => ({
+    id: g.id,
+    label: g.label,
+    query: g.searchKeywords[0] || g.label.toLowerCase(),
+    kind: 'genre' as const,
+  })),
+  // Настроения — из общего каталога WAVE_MOODS (без «любое»)
+  ...WAVE_MOODS.filter((m) => m.id !== 'any').map((m) => ({
+    id: m.id,
+    label: m.label,
+    query: m.searchKeywords[0] || m.label.toLowerCase(),
+    kind: 'mood' as const,
+  })),
 ];
 
 const byId = new Map(COLD_START_INTERESTS.map((i) => [i.id, i]));
