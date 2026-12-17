@@ -1,5 +1,6 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
+import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
@@ -338,7 +339,10 @@ export const App: React.FC = () => {
   }, [realBridge, demoFallbackBridge, authState.isDemoMode, authState.isAuthenticated]);
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [sessionBannerHidden, setSessionBannerHidden] = useState(false);
+  // Слёт сессии (HTTP 401): одно окно на эпизод, трек не прерывается,
+  // вкладка и очередь сохраняются до повторного входа.
+  const sessionExpiryRef = useRef(new SessionExpiryController());
+  const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
 
@@ -847,6 +851,8 @@ export const App: React.FC = () => {
   }, [handleNavStep]);
 
   const canLoadAccountData = authState.isAuthenticated || authState.isDemoMode;
+  const sessionExpired = isSessionExpired(authState);
+  const canRenderAccountView = isSessionContentAllowed(canLoadAccountData, sessionExpired);
 
   const unreadNotificationsCount = useMemo(
     () => notificationsItems.filter((item) => !seenNotificationIds.has(item.id)).length,
@@ -1116,6 +1122,26 @@ export const App: React.FC = () => {
       markAllNotificationsRead(notificationsItems);
     }
   }, [activeNav.type, notificationsItems, markAllNotificationsRead]);
+
+  // Окно «Нужно войти снова»: один раз за эпизод отклонения сессии
+  useEffect(() => {
+    const effect = sessionExpiryRef.current.update(authState);
+    if (effect === 'show') setSessionExpiredOpen(true);
+    else if (authState.isAuthenticated || authState.isDemoMode) setSessionExpiredOpen(false);
+  }, [authState]);
+
+  // Escape закрывает окно «Нужно войти снова» (как «Позже»)
+  useEffect(() => {
+    if (!sessionExpiredOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        sessionExpiryRef.current.dismiss();
+        setSessionExpiredOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sessionExpiredOpen]);
 
   // Silent 60s background refresh of notifications & unread messages
   useEffect(() => {
@@ -2988,15 +3014,15 @@ export const App: React.FC = () => {
       style={{ backgroundColor: immersive ? '#000' : 'var(--bg-base)' }}
       className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}${immersive ? ' app-immersive' : ''}`}
     >
-      {!sessionBannerHidden && !authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
-        <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-amber-200">SoundCloud отклонил сессию. Данные аккаунта не удалены, но для синхронизации нужен новый вход.</p>
-            <button type="button" className="w-6 h-6 -mt-0.5 -mr-1 rounded-md text-zinc-500 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center cursor-pointer shrink-0" aria-label="Скрыть сообщение" title="Скрыть до перезапуска" onClick={() => setSessionBannerHidden(true)}>×</button>
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <button className="rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] px-3 py-2 hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] cursor-pointer" onClick={() => setAuthModalOpen(true)}>Войти в SoundCloud</button>
-            <button className="rounded-lg px-3 py-2 text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] cursor-pointer" onClick={() => { void realBridge.getAuthState(true).then(setAuthState).catch(() => undefined); }}>Повторить проверку</button>
+      {sessionExpiredOpen && (
+        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
+          <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>Позже</button>
+              <button type="button" className="rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_32%,transparent)] transition cursor-pointer" onClick={() => { setSessionExpiredOpen(false); setAuthModalOpen(true); }}>Войти в SoundCloud</button>
+            </div>
           </div>
         </div>
       )}
@@ -3144,7 +3170,7 @@ export const App: React.FC = () => {
                 onInstallUpdate={() => void realBridge.installUpdateNow()}
               />
             </div>
-          ) : !canLoadAccountData ? (
+          ) : !canRenderAccountView ? (
             <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
