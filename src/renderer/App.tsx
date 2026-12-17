@@ -485,6 +485,25 @@ export const App: React.FC = () => {
     createDefaultUiCustomization()
   );
 
+
+  // Реальная позиция воспроизведения, а не редкий таймер: подсветка текста и прогресс
+  // читают медиаэлемент/демо напрямую с дросселяцией ~10 Гц. Пауза и перемотка
+  // подхватываются сразу, без накопления сдвига.
+  useEffect(() => {
+    if (!isPlaying) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (t: number) => {
+      if (t - last >= 100) {
+        last = t;
+        const pos = audioRef.current?.getPositionMs();
+        if (typeof pos === 'number' && Number.isFinite(pos)) setCurrentMs(pos);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isPlaying]);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mainScrollRef = useRef<HTMLElement>(null);
   const audioRef = useRef<AudioEngine | null>(null);

@@ -22,6 +22,9 @@ import type { ScTrack, ScWaveformData, TrackLyricsResult } from '../../shared/ty
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
 import type { RepeatMode } from './PlayerBar';
 import { WaveformBar } from './WaveformBar';
+import { findActiveLyricsLineIndex } from '../../shared/lyrics';
+import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
+import { LyricsOffsetControls } from './LyricsOffsetControls';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -105,6 +108,15 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
   const [copied, setCopied] = useState(false);
   const lyricsRef = useRef<HTMLDivElement | null>(null);
+  const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track.id));
+  useEffect(() => {
+    setLyricsOffsetMs(loadLyricsOffsetMs(track.id));
+  }, [track.id]);
+  const handleLyricsOffsetChange = (nextMs: number) => {
+    const clamped = clampLyricsOffsetMs(nextMs);
+    setLyricsOffsetMs(clamped);
+    saveLyricsOffsetMs(track.id, clamped);
+  };
 
   const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
   const effectiveDuration = durationMs > 0 ? durationMs : track.duration || 0;
@@ -120,18 +132,15 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
     return [] as string[];
   }, [lyrics]);
 
+  const playbackMs = currentMs + lyricsOffsetMs;
   const activeLine = useMemo(() => {
     if (lyrics?.syncedLines && lyrics.syncedLines.length > 0) {
-      let idx = 0;
-      for (let i = 0; i < lyrics.syncedLines.length; i += 1) {
-        if (lyrics.syncedLines[i].timeMs <= currentMs) idx = i;
-        else break;
-      }
-      return idx;
+      return findActiveLyricsLineIndex(lyrics.syncedLines, playbackMs);
     }
     if (lyricLines.length > 1) return Math.min(lyricLines.length - 1, Math.floor(progress * lyricLines.length));
     return -1;
-  }, [lyrics, lyricLines.length, currentMs, progress]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lyrics, lyricLines.length, playbackMs, progress]);
 
   useEffect(() => {
     if (activeLine < 0) return;
@@ -313,9 +322,14 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
       {showLyrics && (
         <aside className="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
           <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[#0e0e12] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 pt-5 pb-2">
+            <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500">Текст песни</span>
-              <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-600">{lyricSource}</span>
+              <div className="flex items-center gap-3">
+                {lyrics?.syncedLines && lyrics.syncedLines.length > 0 && (
+                  <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
+                )}
+                <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-600">{lyricSource}</span>
+              </div>
             </div>
             <div
               ref={lyricsRef}

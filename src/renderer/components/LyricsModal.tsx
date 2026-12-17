@@ -12,6 +12,9 @@ import {
 } from 'lucide-react';
 import type { ScTrack, TrackLyricsResult } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
+import { findActiveLyricsLineIndex } from '../../shared/lyrics';
+import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
+import { LyricsOffsetControls } from './LyricsOffsetControls';
 
 interface LyricsModalProps {
   open: boolean;
@@ -39,6 +42,17 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [showRawDescription, setShowRawDescription] = useState(false);
   const activeLineRef = useRef<HTMLButtonElement | null>(null);
+  const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track?.id));
+
+  useEffect(() => {
+    setLyricsOffsetMs(loadLyricsOffsetMs(track?.id));
+  }, [track?.id, open]);
+
+  const handleLyricsOffsetChange = (nextMs: number) => {
+    const clamped = clampLyricsOffsetMs(nextMs);
+    setLyricsOffsetMs(clamped);
+    saveLyricsOffsetMs(track?.id, clamped);
+  };
 
   useEffect(() => {
     setShowRawDescription(false);
@@ -55,15 +69,11 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   }, [open, onClose]);
 
   const syncedLines = lyrics?.syncedLines;
+  const playbackMs = currentMs + lyricsOffsetMs;
   const activeSyncIndex = useMemo(() => {
     if (!isCurrentTrack || !syncedLines || syncedLines.length === 0) return -1;
-    let idx = -1;
-    for (let i = 0; i < syncedLines.length; i++) {
-      if (syncedLines[i].timeMs <= currentMs + 250) idx = i;
-      else break;
-    }
-    return idx;
-  }, [isCurrentTrack, syncedLines, currentMs]);
+    return findActiveLyricsLineIndex(syncedLines, playbackMs);
+  }, [isCurrentTrack, syncedLines, playbackMs]);
 
   useEffect(() => {
     if (activeSyncIndex >= 0 && activeLineRef.current) {
@@ -162,6 +172,9 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             </div>
           ) : syncedLines && syncedLines.length > 0 && !showRawDescription ? (
             <div className="space-y-2 py-2">
+              <div className="flex items-center justify-end pb-1">
+                <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
+              </div>
               {syncedLines.map((line, i) => {
                 const isActive = i === activeSyncIndex;
                 const isPast = activeSyncIndex >= 0 && i < activeSyncIndex;
@@ -170,7 +183,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                     key={`${line.timeMs}-${i}`}
                     ref={isActive ? activeLineRef : undefined}
                     type="button"
-                    onClick={() => isCurrentTrack && onSeek?.(line.timeMs)}
+                    onClick={() => isCurrentTrack && onSeek?.(Math.max(0, line.timeMs - lyricsOffsetMs))}
                     disabled={!isCurrentTrack || !onSeek}
                     style={
                       isActive
