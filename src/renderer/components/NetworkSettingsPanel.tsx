@@ -94,6 +94,53 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     parsedSummary.valid && !parsedSummary.insecure && sniLooksLikeIp
   );
 
+  // Reality + не-TCP транспорт: такая пара детерминированно не подключается.
+  const realityWrongTransport = Boolean(
+    parsedSummary.valid
+    && 'transport' in parsedSummary && parsedSummary.transport
+    && parsedSummary.transport !== 'tcp'
+    && 'security' in parsedSummary && parsedSummary.security === 'reality'
+  );
+
+  // Разбор последних строк лога sing-box — объясняем известные фатальные ошибки.
+  const singBoxLogHint = useMemo(() => {
+    const lines = connectionStatus?.logs;
+    if (!lines?.length) return null;
+    const text = lines.join('\n').toLowerCase();
+    if (text.includes('reality verification failed')) {
+      return {
+        title: 'Reality: сервер не подтверждает клиента (reality verification failed)',
+        steps: [
+          'Сравните с личным кабинетом провайдера: pbk (public key), sid (short id, если он задан — обязан быть в ссылке) и sni (домен-маскировка, IP не подходит).',
+          'Reality работает только поверх type=tcp (с flow=xtls-rprx-vision); пара Reality + type=ws не подключается в принципе.',
+          'Проверьте системное время Windows: REALITY чувствителен к рассинхрону (Параметры → Время и язык → Синхронизировать сейчас).',
+          'Если провайдер сменил ключ или узел — возьмите свежую ссылку целиком и замените старую.',
+          'Значения pbk/sid/sni/fp можно посмотреть глазиком в поле «Ссылка» — сверьтесь с личным кабинетом, не вводя их наугад.',
+        ],
+      };
+    }
+    if (text.includes('ip sans') || text.includes('x509') || text.includes('certificate')) {
+      return {
+        title: 'Проверка сертификата не прошла',
+        steps: [
+          'Проверьте, что в ссылке задан sni=<домен> (из личного кабинета провайдера), а не IP-адрес.',
+          'Если sni задан и совпадает с кабинетом — проверьте системное время Windows.',
+          'Критический крайний случай: allowInsecure=1 (проверка сертификата отключится).',
+        ],
+      };
+    }
+    if (text.includes('record header too large') || text.includes('handshake failure')) {
+      return {
+        title: 'Сервер не принял рукопожатие',
+        steps: [
+          'Обычно это означает, что тип транспорта/порт ссылки не соответствует настройке сервера (например, WS вместо TCP/TLS).',
+          'Сверьте type=, path=, host= и порт с личным кабинетом провайдера или запросите свежую ссылку.',
+        ],
+      };
+    }
+    return null;
+  }, [connectionStatus?.logs]);
+
   // Дискретные действия (выбор профиля, чекбоксы, добавление/удаление, импорт) сразу
   // сохраняются и применяются — как остальные тумблеры настроек. Текстовые поля
   // остаются в черновике до «Сохранить и применить» (учёт щадящего поведения прокси).
@@ -521,6 +568,16 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 </div>
               </div>
 
+              {realityWrongTransport && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-rose-500/10 border-rose-500/30 text-rose-200">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Reality требует <code className="text-rose-100">type=tcp</code> (с <code className="text-rose-100">flow=xtls-rprx-vision</code>).
+                    В ссылке указан другой транспорт — подключение не установится ни при каких ключах.
+                    Возьмите у провайдера корректную ссылку или исправьте <code className="text-rose-100">type=</code>.
+                  </span>
+                </div>
+              )}
               {showIpSniHint && (
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -573,6 +630,17 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     ? connectionStatus.logs.join('\n')
                     : 'Логов пока нет.'}
                 </pre>
+              )}
+              {singBoxLogHint && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-100">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="font-semibold">{singBoxLogHint.title}</p>
+                    <ul className="mt-1.5 list-disc pl-4 space-y-1 text-amber-200/90">
+                      {singBoxLogHint.steps.map((step, i) => <li key={i}>{step}</li>)}
+                    </ul>
+                  </div>
+                </div>
               )}
             </div>
           )}
