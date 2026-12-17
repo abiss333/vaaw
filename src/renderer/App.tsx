@@ -67,6 +67,9 @@ import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
 import { MiniPlayerView } from './components/MiniPlayerView';
 import { MyWaveView } from './components/MyWaveView';
+import { ImmersiveWave } from './components/ImmersiveWave';
+import { ImmersiveNowPlaying } from './components/ImmersiveNowPlaying';
+import { ImmersiveSettings } from './components/ImmersiveSettings';
 import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
 import { NowPlayingOverlay } from './components/NowPlayingOverlay';
@@ -299,14 +302,15 @@ interface PlaybackSnapshot {
 }
 
 export const App: React.FC = () => {
-  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic'>(() => {
+  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic' | 'immersive'>(() => {
     try {
       const saved = localStorage.getItem('driftune-design-v2');
-      if (saved === 'minimal' || saved === 'modern' || saved === 'classic') return saved;
+      if (saved === 'minimal' || saved === 'modern' || saved === 'classic' || saved === 'immersive') return saved;
       return localStorage.getItem('driftune-music-design') === 'classic' ? 'classic' : 'minimal';
     } catch { return 'minimal'; }
   });
   const modernMusicUI = design !== 'classic';
+  const immersive = design === 'immersive';
   const toggleMusicUI = () => setDesign(current => current === 'classic' ? 'minimal' : 'classic');
   useEffect(() => {
     try { localStorage.setItem('driftune-design-v2', design); } catch { /* storage may be unavailable */ }
@@ -339,6 +343,7 @@ export const App: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
+  const immersiveFullBleed = immersive && activeNav.type === 'settings';
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
     createNavHistory<NavSection>({ type: 'wave' })
   );
@@ -455,6 +460,13 @@ export const App: React.FC = () => {
     buildFallbackPalette('#ff5500')
   );
   const [lyricsModalOpen, setLyricsModalOpen] = useState(false);
+  const [lyricsPanelEnabled, setLyricsPanelEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('driftune-show-lyrics-panel') !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [lyricsTrack, setLyricsTrack] = useState<ScTrack | null>(null);
   const [lyricsData, setLyricsData] = useState<TrackLyricsResult | null>(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
@@ -1771,6 +1783,14 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  // Immersive player shows the lyrics panel inline; fetch silently when it opens.
+  useEffect(() => {
+    if (immersive && nowPlayingOpen && currentTrack) {
+      void fetchLyricsForTrack(currentTrack);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [immersive, nowPlayingOpen, currentTrack?.id, fetchLyricsForTrack]);
+
   const openLyricsForTrack = useCallback(
     (track: ScTrack) => {
       setLyricsModalOpen(true);
@@ -2965,8 +2985,8 @@ export const App: React.FC = () => {
 
   return (
     <div
-      style={{ backgroundColor: 'var(--bg-base)' }}
-      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}`}
+      style={{ backgroundColor: immersive ? '#000' : 'var(--bg-base)' }}
+      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}${immersive ? ' app-immersive' : ''}`}
     >
       {!sessionBannerHidden && !authState.isAuthenticated && !authState.isDemoMode && authState.error?.includes('HTTP 401') && (
         <div role="alert" className="fixed top-16 right-5 z-[150] max-w-sm rounded-xl border border-amber-400/30 bg-zinc-950 p-4 text-sm shadow-xl">
@@ -3038,6 +3058,7 @@ export const App: React.FC = () => {
 
       {/* Main Workspace */}
       <div className="flex-1 min-h-0 flex relative z-10">
+        {!immersiveFullBleed && (
         <Sidebar
           minimal={design === 'minimal'} accountName={authState.user?.username} isDemoMode={authState.isDemoMode}
           onDropTrack={(track, playlistId) => {
@@ -3075,11 +3096,34 @@ export const App: React.FC = () => {
           onCloseFloating={() => setFloatingSidebarOpen(false)}
           accentColor={effectiveAccent}
         />
+        )}
 
         {/* Scrollable Content */}
-        <main ref={mainScrollRef} className="app-content @container flex-1 min-w-0 overflow-y-auto px-6 py-5">
-          <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>
-          {activeNav.type === 'settings' && settings ? (
+        <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
+          {activeNav.type === 'settings' && settings && immersive ? (
+            <ImmersiveSettings
+              settings={settings}
+              connectionStatus={connectionStatus}
+              authState={authState}
+              design={design}
+              onDesignChange={setDesign}
+              onSaveAndApply={handleSaveSettings}
+              onRunDiagnostics={() => realBridge.runDiagnostics()}
+              onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+              onOpenAuthModal={() => setAuthModalOpen(true)}
+              onOpenMyProfile={openMyProfileOrAuth}
+              onOpenCustomization={() => setCustomizationOpen(true)}
+              onNavigate={(target) => navigateTo({ type: target })}
+              updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
+              onInstallUpdate={() => void realBridge.installUpdateNow()}
+              lyricsPanelEnabled={lyricsPanelEnabled}
+              onToggleLyricsPanel={(v) => {
+                setLyricsPanelEnabled(v);
+                try { localStorage.setItem('driftune-show-lyrics-panel', v ? '1' : '0'); } catch { /* ignore */ }
+              }}
+            />
+          ) : activeNav.type === 'settings' && settings ? (
             <div className="max-w-5xl mx-auto pb-8">
               <SettingsView
                   onUiCustomizationChange={handleUiCustomizationChange}
@@ -3163,8 +3207,8 @@ export const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto space-y-6 pb-8">
-              {authState.isDemoMode && !authState.isAuthenticated && (
+            <div className={immersiveFullBleed ? 'h-full' : immersive ? 'max-w-[1440px] mx-auto space-y-6 pb-8' : 'max-w-5xl mx-auto space-y-6 pb-8'}>
+              {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 wc-accent-light shrink-0" />
@@ -3183,7 +3227,37 @@ export const App: React.FC = () => {
               )}
 
               {/* VIEW: MY WAVE */}
-              {activeNav.type === 'wave' && (
+              {activeNav.type === 'wave' && immersive && (
+                <ImmersiveWave
+                  accentColor={effectiveAccent}
+                  waveSettings={waveSettings}
+                  waveTracks={waveTracks}
+                  loading={waveLoading}
+                  loadingMore={waveLoadingMore}
+                  isPlaying={isPlaying}
+                  isWavePlaying={waveModeActive && isPlaying}
+                  isWaveMode={waveModeActive}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  density={uiCustomization.density}
+                  history={historyItems}
+                  onChangeSettings={handleWaveSettingsChange}
+                  onStartOrToggleWave={handleStartOrToggleWave}
+                  onRefreshWave={() => void loadMyWave(waveSettings, false, { startPlaying: true })}
+                  onLoadMoreWave={() => void loadMyWave(waveSettings, true)}
+                  onPlayTrack={handlePlayWaveFromList}
+                  onTogglePlayPause={handleTogglePlay}
+                  onToggleLike={handleToggleLikeSync}
+                  onToggleRepost={handleToggleRepostSync}
+                  onAddToPlaylist={openPlaylistPicker}
+                  onAddToQueue={handleAddToQueue}
+                  onDislikeWaveTrack={handleDislikeWaveTrack}
+                  onOpenArtist={openArtistProfile}
+                  onOpenLyrics={openLyricsForTrack}
+                  currentTrackId={currentTrack?.id}
+                />
+              )}
+              {activeNav.type === 'wave' && !immersive && (
                 <div>
                 <MyWaveView
                   modern={modernMusicUI}
@@ -4171,7 +4245,47 @@ export const App: React.FC = () => {
       />
 
       {/* Fullscreen Now Playing Overlay */}
-      {nowPlayingOpen && currentTrack && (
+      {nowPlayingOpen && currentTrack && immersive && (
+        <ImmersiveNowPlaying
+          track={currentTrack}
+          waveform={waveform}
+          isPlaying={isPlaying}
+          currentMs={currentMs}
+          durationMs={durationMs}
+          bufferedRatio={bufferedRatio}
+          volume={volume}
+          shuffle={shuffle}
+          repeat={repeat}
+          isLiked={likedSet.has(currentTrack.id)}
+          isReposted={repostedSet.has(currentTrack.id)}
+          eqEnabled={equalizer.enabled}
+          accentColor={effectiveAccent}
+          lyrics={lyricsData}
+          lyricsLoading={lyricsLoading}
+          showLyrics={lyricsPanelEnabled}
+          onClose={() => setNowPlayingOpen(false)}
+          onTogglePlay={handleTogglePlay}
+          onNext={handleNext}
+          onPrev={handlePrev}
+          onSeek={(ms) => {
+            audioRef.current?.seek(ms);
+            setCurrentMs(ms);
+          }}
+          onVolumeChange={handleVolumeChange}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          onCycleRepeat={() =>
+            setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
+          }
+          onDislike={() => handleDislikeWaveTrack(currentTrack)}
+          onToggleLike={() => void handleToggleLike(currentTrack)}
+          onToggleRepost={() => void handleToggleRepost(currentTrack)}
+          onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
+          onAddToQueue={() => handleAddToQueue(currentTrack)}
+          onOpenEqualizer={() => setEqualizerOpen(true)}
+          onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+        />
+      )}
+      {nowPlayingOpen && currentTrack && !immersive && (
         <NowPlayingOverlay
           track={currentTrack}
           waveform={waveform}

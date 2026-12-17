@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Settings,
   Shield,
+  Sparkles,
   User,
   Volume2,
 } from 'lucide-react';
@@ -42,8 +43,8 @@ interface SettingsViewProps {
   onOpenAuthModal: () => void;
   onOpenMyProfile: () => void;
   onOpenCustomization: () => void;
-  design?: 'minimal' | 'modern' | 'classic';
-  onDesignChange?: (design: 'minimal' | 'modern' | 'classic') => void;
+  design?: 'minimal' | 'modern' | 'classic' | 'immersive';
+  onDesignChange?: (design: 'minimal' | 'modern' | 'classic' | 'immersive') => void;
   /** Состояние установки обновления: скачивается или готово к установке. */
   updateInstall?: UpdateInstallState | null;
   onInstallUpdate?: () => void;
@@ -268,12 +269,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {activeTab === 'player' && <div className="space-y-4">
         {design && onDesignChange && <section className="p-5 rounded-2xl border border-white/10" aria-label="Оформление приложения">
           <h2 className="text-sm font-medium">Оформление приложения</h2>
-          <p className="text-xs text-zinc-500 mt-1">Минимализм — спокойная лента референса, Студия — расширенный вид, Классика — прежний интерфейс.</p>
+          <p className="text-xs text-zinc-500 mt-1">Минимализм — спокойная лента референса, Студия — расширенный вид, Классика — прежний интерфейс, Иммерсив — тёмный чёрный с текстом песни рядом с плеером.</p>
           <div className="design-options" role="radiogroup" aria-label="Оформление">
             {([
               { id: 'minimal', name: 'Минимализм', description: 'Плоские строки, тихая навигация и точка входа — «Моя волна»', Icon: Minus },
               { id: 'modern', name: 'Студия', description: 'Афиши, подсветка и расширенные панели «Моей волны» и очереди', Icon: LayoutGrid },
               { id: 'classic', name: 'Классика', description: 'Старый добрый интерфейс Driftune', Icon: ListMusic },
+              { id: 'immersive', name: 'Иммерсив', description: 'Тёмный чёрный, крупные карточки и текст песни рядом с плеером', Icon: Sparkles },
             ] as const).map(({ id, name, description, Icon }) => {
               const selected = design === id;
               return <button key={id} type="button" role="radio" aria-checked={selected} className={`design-option ${selected ? 'is-active' : ''}`} onClick={() => onDesignChange(id)}>
