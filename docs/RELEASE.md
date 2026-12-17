@@ -3,6 +3,7 @@
 Releases are produced by CI; manual steps are only packaging and publishing.
 
 1. Bump `version` in `package.json` and `package-lock.json` (`npm version X.Y.Z --no-git-tag-version`). Minor versions for features, patch for fixes.
+   Also add the in-app «Что нового» article for this version: `src/renderer/services/changelog.ts` (`CHANGELOG_ENTRIES`, top of the list) — without it the update window shows a generic fallback instead of the patch article.
 2. Push to the release branch. CI runs typecheck+tests and the Windows build (NSIS installer + `latest.yml`/`.blockmap` + `SHA256SUMS.txt`).
 3. Download the `Driftune-Setup-<ver>-x64` artifact from the workflow run, verify every hash against the attached `SHA256SUMS.txt` **before** publishing.
 4. Create the GitHub Release from `.github/RELEASE_TEMPLATE.md`, attach **all** of:

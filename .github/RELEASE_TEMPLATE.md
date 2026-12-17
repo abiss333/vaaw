@@ -25,6 +25,7 @@ This build is not yet Authenticode-signed (an application to SignPath Foundation
 
 ## Checks performed
 - [ ] `npm run typecheck` and `npm test` (N tests, M files)
+- [ ] `src/renderer/services/changelog.ts` contains the «Что нового» article for this version
 - [ ] Windows build in CI: https://github.com/abiss333/vaaw/actions/runs/<run-id> (NSIS + `latest.yml` + `.blockmap`)
 - [ ] Manual smoke on a real account: sign in → wave → queue/shuffle → like → lyrics → sign out
 - [ ] NSIS upgrade path smoke: v(N-1) → vN update offer → quitAndInstall → settings/session intact

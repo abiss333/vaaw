@@ -47,6 +47,7 @@ import {
 } from '../shared/longTrackMemory';
 import type { SleepTimerSetting } from '../shared/sleepTimer';
 import { version as appVersion } from '../../package.json';
+import { getChangelogEntry, type ChangelogEntry } from './services/changelog';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -449,6 +450,7 @@ export const App: React.FC = () => {
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [whatsNewNotes, setWhatsNewNotes] = useState<string | null>(null);
   const [whatsNewReleaseUrl, setWhatsNewReleaseUrl] = useState<string | null>(null);
+  const [whatsNewEntry, setWhatsNewEntry] = useState<ChangelogEntry | null>(null);
   const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>(null);
   const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
   const [sleepNow, setSleepNow] = useState(() => Date.now());
@@ -2422,6 +2424,14 @@ export const App: React.FC = () => {
       if (last !== appVersion) {
         localStorage.setItem(KEY, appVersion);
         setWhatsNewOpen(true);
+        const bundled = getChangelogEntry(appVersion);
+        setWhatsNewEntry(bundled);
+        if (bundled) {
+          // Встроенная статья — ни сети, ни зависимости от ответа GitHub
+          setWhatsNewNotes(null);
+          setWhatsNewReleaseUrl(`https://github.com/abiss333/vaaw/releases/tag/v${appVersion}`);
+          return;
+        }
         realBridge
           .getUpdateStatus()
           .then((status) => {
@@ -4607,7 +4617,24 @@ export const App: React.FC = () => {
               </button>
             </div>
             <div className="px-6 py-5 max-h-72 overflow-y-auto">
-              {whatsNewNotes ? (
+              {whatsNewEntry ? (
+                <div className="space-y-4">
+                  <p className="text-[13px] leading-snug font-semibold text-white">{whatsNewEntry.headline}</p>
+                  {whatsNewEntry.sections.map((section) => (
+                    <section key={section.title}>
+                      <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 mb-1.5">{section.title}</h3>
+                      <ul className="space-y-1.5">
+                        {section.items.map((item) => (
+                          <li key={item.slice(0, 48)} className="flex gap-2 text-xs leading-relaxed text-zinc-200">
+                            <span className="mt-[5px] w-1 h-1 rounded-full bg-[var(--wc-accent)] shrink-0" aria-hidden="true" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              ) : whatsNewNotes ? (
                 <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">{whatsNewNotes}</pre>
               ) : (
                 <p className="text-xs leading-relaxed text-zinc-300">Исправления и улучшения. Подробный список изменений — на странице релиза.</p>
