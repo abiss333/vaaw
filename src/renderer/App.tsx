@@ -572,6 +572,8 @@ export const App: React.FC = () => {
   const crossfadeStateRef = useRef<{ trackId: number | null }>({ trackId: null });
   /** true, пока во время кроссфейда резолвится/грузится следующий стрим (страховка от двойного срабатывания). */
   const crossfadeInFlightRef = useRef(false);
+  /** Отложенный коммит UI на момент начала fade (см. engine.onCrossfadeStart). */
+  const pendingFadeUiCommitRef = useRef<(() => void) | null>(null);
   const isPlayingRef = useRef(isPlaying);
   const shuffleRef = useRef(shuffle);
   const repeatRef = useRef(repeat);
@@ -1703,18 +1705,15 @@ export const App: React.FC = () => {
       }
       shufflePlayedIndicesRef.current.add(index);
 
+      // Байпас-бейдж для ВХОДЯЩЕГО трека: выставляется после резолва потока,
+      // применяется тем же коммитом UI (applyTrackUi), а не раньше.
+      const pendingBadge = { note: null as string | null };
+
+      // Логические рефы применяются сразу: они нужны движку, handleNext и crossfadeCheck.
       queueRef.current = targetQueue;
       currentIndexRef.current = index;
       currentTrackRef.current = track;
       crossfadeStateRef.current = { trackId: null };
-      setQueue(targetQueue);
-      setCurrentIndex(index);
-      setIsLoadingStream(true);
-      setCurrentMs(0);
-      setDurationMs(track.duration || 0);
-      setBufferedRatio(0);
-      setWaveform(null);
-      setBypassBadge(null);
       streamRetryStageRef.current = { trackId: track.id, stage: 0 };
       recordedPlayTrackIdRef.current = null;
       waveSessionPlayedIdsRef.current.add(track.id);
@@ -1722,31 +1721,74 @@ export const App: React.FC = () => {
       waveSessionPlayedFpsRef.current.add(playedFp);
       persistWavePlayed(track.id, playedFp);
 
-      const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
-      void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
-        if (requestId !== playRequestRef.current) return;
-        setCoverPalette(pal);
-        setAccentColor(pal.primary);
-      });
+      // Коммит UI (шапка, прогресс, лирика, палитра обложки, волноформа).
+      // Для кроссфейда откладывается до момента, когда новый трек реально начал звучать
+      // (колбэк engine.onCrossfadeStart → pendingFadeUiCommitRef), чтобы интерфейс не
+      // переключался раньше слышимого аудио.
+      const applyTrackUi = () => {
+        setQueue(targetQueue);
+        setCurrentIndex(index);
+        setCurrentMs(0);
+        setDurationMs(track.duration || 0);
+        setBufferedRatio(0);
+        setWaveform(null);
+        setBypassBadge(pendingBadge.note);
 
-      if (track.waveform_url) {
-        void dataBridgeRef.current
-          .getWaveform(track.waveform_url)
-          .then((wf) => { if (requestId === playRequestRef.current) setWaveform(wf); })
-          .catch(() => { if (requestId === playRequestRef.current) setWaveform(null); });
+        const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+        void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
+          if (requestId !== playRequestRef.current) return;
+          setCoverPalette(pal);
+          setAccentColor(pal.primary);
+        });
+
+        if (track.waveform_url) {
+          void dataBridgeRef.current
+            .getWaveform(track.waveform_url)
+            .then((wf) => { if (requestId === playRequestRef.current) setWaveform(wf); })
+            .catch(() => { if (requestId === playRequestRef.current) setWaveform(null); });
+        }
+      };
+
+      if (options.crossfade) {
+        pendingFadeUiCommitRef.current = applyTrackUi;
+      } else {
+        setIsLoadingStream(true);
+        applyTrackUi();
       }
 
       try {
         const stream = await dataBridgeRef.current.resolveTrackStream(track);
         if (requestId !== playRequestRef.current) return;
+        let badgeNote: string | null = null;
         if (stream.bypassSource && stream.bypassSource !== 'direct') {
-          setBypassBadge(stream.bypassNote || 'Обход ограничения РФ/РБ');
+          badgeNote = stream.bypassNote || 'Обход ограничения РФ/РБ';
         } else if (stream.snipped) {
-          setBypassBadge(stream.bypassNote || 'Отрывок 30 сек.');
+          badgeNote = stream.bypassNote || 'Отрывок 30 сек.';
+        }
+        pendingBadge.note = badgeNote;
+        // Не-кроссфейд путь: applyTrackUi уже отработал (пока note ещё не было известно) —
+        // бейдж ставим здесь. Для кроссфейда его применит отложенный applyTrackUi на старте fade.
+        if (!options.crossfade) {
+          setBypassBadge(badgeNote);
         }
         const engine = audioRef.current;
         const fading = options.crossfade && engine ? await engine.crossfadeTo(track, stream) : false;
+        if (fading) {
+          // Штатный путь: applyTrackUi уже дёрнулся колбэком onCrossfadeStart внутри beginFade.
+          // Страховка на случай, если fade стартовал, но коммит не дошёл (например, гонка поколений).
+          if (pendingFadeUiCommitRef.current) {
+            const flush = pendingFadeUiCommitRef.current;
+            pendingFadeUiCommitRef.current = null;
+            flush();
+          }
+        }
         if (!fading) {
+          if (pendingFadeUiCommitRef.current) {
+            // Фейд не стартовал (например, пауза нажалась во время резолва) — переходим сразу.
+            const flush = pendingFadeUiCommitRef.current;
+            pendingFadeUiCommitRef.current = null;
+            flush();
+          }
           // Пауза/стоп, нажатый во время резолва кроссфейда, не должен сам запускать звук:
           // загружаем трек и тут же ставим на паузу — UI остаётся консистентным.
           const stillWanted = engine?.isPlaybackWanted() ?? true;
@@ -1773,6 +1815,8 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         if (requestId !== playRequestRef.current) return;
+        // Поток не резолвлен — откладывать нечего: UI и так показывает «старый» трек.
+        pendingFadeUiCommitRef.current = null;
         showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
         setIsPlaying(false);
       } finally {
@@ -2031,6 +2075,12 @@ export const App: React.FC = () => {
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
       onEnded: () => trackEndedRef.current(),
+      onCrossfadeStart: () => {
+        // Только в обработчике начинается слышимый fade — фиксируем UI на новый трек.
+        const flush = pendingFadeUiCommitRef.current;
+        pendingFadeUiCommitRef.current = null;
+        flush?.();
+      },
       onError: (msg) => {
         const active = currentTrackRef.current;
         const retry = streamRetryStageRef.current;
