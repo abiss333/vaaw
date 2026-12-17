@@ -164,7 +164,10 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
       transport,
       security,
       flow: params.get('flow') || undefined,
-      sni: params.get('sni') || undefined,
+      // Providers often omit sni and put the certificate domain in the WS Host header.
+      // Validate TLS against that domain instead of the raw (often IP) server — an IP literal
+      // without IP SANs always fails verification.
+      sni: params.get('sni') || params.get('serverName') || params.get('server_name') || params.get('host') || undefined,
       fp: normalizeUtlsFingerprint(params.get('fp') || params.get('fingerprint')),
       pbk: params.get('pbk') || undefined,
       sid: params.get('sid') || undefined,
@@ -251,7 +254,7 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
       password,
       transport: params.get('type') || 'tcp',
       security: params.get('security') || 'tls',
-      sni: params.get('sni') || hostPort.host,
+      sni: params.get('sni') || params.get('serverName') || params.get('server_name') || params.get('host') || hostPort.host,
       fp: normalizeUtlsFingerprint(params.get('fp') || params.get('fingerprint')),
       alpn: alpnRaw ? alpnRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
       allowInsecure: params.get('allowInsecure') === '1' || params.get('insecure') === '1',
