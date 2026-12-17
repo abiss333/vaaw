@@ -17,6 +17,7 @@ import {
   WAVE_MOODS,
   type WaveSettings,
   type WaveTrackItem,
+  waveHasCustomFilter,
 } from '../../shared/wave';
 import { TrackList } from './TrackList';
 import { formatDuration, getHighResArtwork } from '../utils/format';
@@ -293,8 +294,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 </div>
               ) : (
                 <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] px-6 py-12 text-center">
-                  <p className="text-sm font-semibold text-zinc-300">Волна пока пуста</p>
-                  <p className="mt-1 text-xs text-zinc-500">Нажмите «Обновить» или измените настройки волны</p>
+                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков, и волна подстроится под вас'}</p>
+                  <p className="mt-1 text-xs text-zinc-500">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
                   <button
                     type="button"
                     onClick={onRefreshWave}

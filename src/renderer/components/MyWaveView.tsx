@@ -22,6 +22,7 @@ import {
   WAVE_MOODS,
   type WaveSettings,
   type WaveTrackItem,
+  waveEmptyState,
 } from '../../shared/wave';
 import { TrackList } from './TrackList';
 import { WaveStudio } from './WaveStudio';
@@ -204,8 +205,8 @@ export const MyWaveView: React.FC<MyWaveViewProps> = ({
             onAddToQueue={onAddToQueue}
             onOpenArtist={onOpenArtist}
             onOpenLyrics={onOpenLyrics}
-            emptyTitle={loading ? 'Собираем вашу волну…' : 'Нет треков под выбранные фильтры'}
-            emptySubtitle="Попробуйте выбрать другое настроение или жанр"
+            emptyTitle={loading ? 'Собираем вашу волну…' : waveEmptyState(waveSettings).title}
+            emptySubtitle={waveEmptyState(waveSettings).subtitle}
           />
 
           {waveTracks.length > 0 && (

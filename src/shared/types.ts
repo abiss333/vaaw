@@ -307,6 +307,10 @@ export interface AppSettings {
   autoUpdateCheck?: boolean;
   /** Кроссфейд между треками, секунд (0 — выключен, 5–12 — включён). */
   crossfadeSec?: number;
+  /** Интересы, выбранные при первом запуске. Локальный холодный старт волны; на сервер не отправляются. */
+  coldStartInterests?: string[];
+  /** Мастер «Первого запуска» завершён (показан один раз; можно открыть заново из настроек). */
+  onboardingCompleted?: boolean;
 }
 
 export interface StreamResolveOptions {

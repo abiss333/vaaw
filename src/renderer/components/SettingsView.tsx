@@ -48,6 +48,8 @@ interface SettingsViewProps {
   /** Состояние установки обновления: скачивается или готово к установке. */
   updateInstall?: UpdateInstallState | null;
   onInstallUpdate?: () => void;
+  /** «Пройти настройку заново» — мастер первого запуска. */
+  onRerunOnboarding?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -66,6 +68,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onDesignChange,
   updateInstall,
   onInstallUpdate,
+  onRerunOnboarding,
 }) => {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -146,6 +149,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+        {onRerunOnboarding && (
+          <button
+            type="button"
+            onClick={onRerunOnboarding}
+            className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+          >
+            Пройти настройку заново
+          </button>
+        )}
         <button
           type="button"
           onClick={handleSave}
@@ -158,6 +171,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         >
           {saving ? 'Сохранение…' : 'Сохранить изменения'}
         </button>
+        </div>
       </div>
 
       {/* Compact Account Bar */}

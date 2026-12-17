@@ -52,6 +52,7 @@ import type {
   ScPlaylist,
   ScRecommendationsBundle,
   ScStreamItem,
+  ImportProxyUrlResult,
   ScTrack,
   ScUser,
   ScUserProfileData,
@@ -61,6 +62,7 @@ import type {
 } from '../shared/types';
 import { clampEqualizerBands, createDefaultEqualizerSettings } from '../shared/equalizer';
 import { AuthModal } from './components/AuthModal';
+import { OnboardingWizard } from './components/OnboardingWizard';
 import { CustomizationModal } from './components/CustomizationModal';
 import { EqualizerModal } from './components/EqualizerModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
@@ -432,6 +434,7 @@ export const App: React.FC = () => {
   // Modals & Overlays
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [equalizerOpen, setEqualizerOpen] = useState(false);
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
@@ -741,6 +744,7 @@ export const App: React.FC = () => {
             : readInitialVolume();
 
         setSettings({ ...s, ui: normalizedUi, volume: persistedVol });
+        if (s.onboardingCompleted !== true) setOnboardingOpen(true);
         crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
         audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
         setUiCustomization(normalizedUi);
@@ -2228,6 +2232,7 @@ export const App: React.FC = () => {
           likedArtistIds: Array.from(artistIdsSet),
           tasteGenres,
           tasteTags,
+          coldStartInterests: settings?.coldStartInterests,
           skippedArtistIds,
           dislikedArtistIds: blockedForGeneration.artistIds,
           dislikedTags: blockedForGeneration.tags,
@@ -2292,6 +2297,7 @@ export const App: React.FC = () => {
       waveTracks,
       showToast,
       playIndex,
+      settings,
     ]
   );
 
@@ -2767,6 +2773,41 @@ export const App: React.FC = () => {
     showToast('Настройки сохранены и применены');
   };
 
+  const completeOnboarding = async (interests: string[] | null) => {
+    try {
+      if (settings) {
+        const next = {
+          ...settings,
+          ...(interests && interests.length >= 3 ? { coldStartInterests: interests } : {}),
+          onboardingCompleted: true,
+        };
+        const saved = await realBridge.saveSettings(next);
+        setSettings(saved);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось сохранить настройку', 'error');
+    } finally {
+      setOnboardingOpen(false);
+    }
+  };
+
+  const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
+    if (!settings) throw new Error('Настройки ещё не загружены');
+    const filtered =
+      res.sourceType === 'subscription'
+        ? settings.profiles.filter((p) => p.subscriptionUrl !== target)
+        : settings.profiles;
+    const next = {
+      ...settings,
+      activeProfileId: res.profiles[0].id,
+      profiles: [...filtered, ...res.profiles],
+    };
+    const saved = await realBridge.saveSettings(next);
+    setSettings(saved);
+    const status = await realBridge.getConnectionStatus();
+    setConnectionStatus(status);
+  };
+
   // Infinite scroll pagination loaders with concurrency guard
   const runPagedLoad = async (fn: () => Promise<void>) => {
     if (loadingMoreRef.current) return;
@@ -3140,6 +3181,7 @@ export const App: React.FC = () => {
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
               onOpenCustomization={() => setCustomizationOpen(true)}
+              onRerunOnboarding={() => setOnboardingOpen(true)}
               onNavigate={(target) => navigateTo({ type: target })}
               updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
               onInstallUpdate={() => void realBridge.installUpdateNow()}
@@ -3164,6 +3206,7 @@ export const App: React.FC = () => {
                 onOpenAuthModal={() => setAuthModalOpen(true)}
                 onOpenMyProfile={openMyProfileOrAuth}
                 onOpenCustomization={() => setCustomizationOpen(true)}
+                onRerunOnboarding={() => setOnboardingOpen(true)}
                 design={design}
                 onDesignChange={setDesign}
                 updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
@@ -4432,6 +4475,25 @@ export const App: React.FC = () => {
           showToast('Изображение подтверждено в публичном профиле SoundCloud');
         }}
       />}
+
+      {/* First-launch onboarding (3 шага) */}
+      <OnboardingWizard
+        open={onboardingOpen}
+        isElectron={realBridge.isElectron}
+        authState={authState}
+        hasLikes={displayLikesCount > 0}
+        onOpenLoginWindow={async (provider) => {
+          const next = await realBridge.openLoginWindow(provider);
+          setAuthState(next);
+        }}
+        onLoginWithToken={async (token) => {
+          const next = await realBridge.loginWithToken(token);
+          setAuthState(next);
+        }}
+        onImportProxy={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
+        onApplyProxyProfiles={applyOnboardingProxyProfiles}
+        onFinish={completeOnboarding}
+      />
 
       {/* Auth Modal */}
       <AuthModal
