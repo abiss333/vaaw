@@ -179,12 +179,17 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}
       <div className="flex-1 min-w-0 flex flex-col justify-center gap-5 pl-10 xl:pl-16 pr-6 lg:pr-4 py-6 overflow-y-auto">
         <div className="flex items-center gap-6 xl:gap-10">
-          {/* Артворк */}
-          <div className="shrink-0">
+          {/* Артворк: клик сворачивает полноэкранный плеер, как и стрелка */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Свернуть плеер"
+            className="shrink-0 rounded-[28px] transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer"
+          >
             {art ? (
               <img
                 src={art}
-                alt={track.title}
+                alt={`${track.title} — свернуть плеер`}
                 className="w-44 sm:w-56 xl:w-72 2xl:w-80 aspect-square rounded-[28px] object-cover border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               />
             ) : (
@@ -193,7 +198,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 {initials(track.title)}
               </div>
             )}
-          </div>
+          </button>
 
           {/* Мета */}
           <div className="min-w-0 max-w-xl">
