@@ -321,6 +321,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   {isSignedIn ? 'Сменить аккаунт' : 'Войти'}
                 </button>
               </Row>
+              <Row
+                title="Поддерживать сессию SoundCloud"
+                sub="Эксперимент, по умолчанию выключен. Открывает скрытую страницу soundcloud.com при ошибке 401 и раз в 6 часов, чтобы подхватить обновлённый токен. Не гарантирует, что вход не слетит."
+              >
+                <Toggle
+                  on={draft.keepSessionAlive === true}
+                  onChange={(v) => apply({ ...draft, keepSessionAlive: v })}
+                  label="Поддерживать сессию SoundCloud"
+                  accent={accent}
+                />
+              </Row>
             </Card>
           )}
 
@@ -493,6 +504,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                     Перезапустить и обновить
                   </button>
                 ) : (
+                  <>
+                  {!updateInstall && updateStatus?.updateAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => void getBridge().openUpdatePage()}
+                      title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
+                      className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                    >
+                      Скачать вручную
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => void handleCheckUpdates()}
@@ -501,6 +523,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   >
                     {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
                   </button>
+                  </>
                 )}
               </Row>
               {updateInstall?.phase === 'downloading' && (
@@ -530,8 +553,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               <Row title="Автор" sub="Leather Robot">
                 <span />
               </Row>
-              <div className="px-5 py-4 text-[11px] leading-relaxed text-zinc-600">
-                На свой страх и риск. См. legal/TERMS.md, legal/PRIVACY.md и legal/THIRD_PARTY_NOTICES.md в репозитории проекта.
+              <div className="px-5 py-4 text-[11px] leading-relaxed text-zinc-500 space-y-1.5" aria-label="Правовая информация">
+                <p className="text-zinc-300 font-medium text-[12px]">Правовая информация</p>
+                <p>Driftune — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>
+                <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>
               </div>
             </Card>
           )}

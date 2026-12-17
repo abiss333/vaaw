@@ -1,6 +1,6 @@
 # Driftune
 
-Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.12.6**.
+Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.12.7**.
 
 Стек: Electron, React, TypeScript, Vite. Репозиторий: https://github.com/abiss333/vaaw
 
