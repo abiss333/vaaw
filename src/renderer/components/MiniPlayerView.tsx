@@ -23,7 +23,6 @@ import { formatDuration, getHighResArtwork } from '../utils/format';
 import { VolumeSlider } from './VolumeSlider';
 
 interface MiniPlayerViewProps {
-  modern?: boolean;
   track: ScTrack | null;
   isPlaying: boolean;
   isLoading: boolean;
@@ -62,7 +61,6 @@ function clamp(n: number, min: number, max: number): number {
 }
 
 export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
-  modern = false,
   track,
   isPlaying,
   isLoading,
@@ -283,7 +281,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
       style={{
         background: `linear-gradient(145deg, ${palette.backdrop} 0%, #090910 56%, ${palette.backdrop} 100%)`,
       }}
-      className={`mini-surface ${modern ? 'mini-modern' : ''} relative h-screen w-screen text-zinc-100 flex flex-col justify-between overflow-hidden select-none border border-white/15 rounded-xl transition-colors duration-700`}
+      className="mini-surface mini-modern relative h-screen w-screen text-zinc-100 flex flex-col justify-between overflow-hidden select-none border border-white/15 rounded-xl transition-colors duration-700"
     >
       {/* Multi-stop ambient artwork gradients */}
       <div

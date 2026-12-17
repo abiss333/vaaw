@@ -77,18 +77,15 @@ import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
 import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
 import { MiniPlayerView } from './components/MiniPlayerView';
-import { MyWaveView } from './components/MyWaveView';
 import { ImmersiveWave } from './components/ImmersiveWave';
 import { ImmersiveNowPlaying } from './components/ImmersiveNowPlaying';
 import { ImmersiveSettings } from './components/ImmersiveSettings';
 import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
-import { NowPlayingOverlay } from './components/NowPlayingOverlay';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
 import { PlaylistPickerModal } from './components/PlaylistPickerModal';
 import { ProfileView } from './components/ProfileView';
 import { QueueDrawer } from './components/QueueDrawer';
-import { SettingsView, type SettingsTab } from './components/SettingsView';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
@@ -313,19 +310,13 @@ interface PlaybackSnapshot {
 }
 
 export const App: React.FC = () => {
-  const [design, setDesign] = useState<'minimal' | 'modern' | 'classic' | 'immersive'>(() => {
-    try {
-      const saved = localStorage.getItem('driftune-design-v2');
-      if (saved === 'minimal' || saved === 'modern' || saved === 'classic' || saved === 'immersive') return saved;
-      return localStorage.getItem('driftune-music-design') === 'classic' ? 'classic' : 'minimal';
-    } catch { return 'minimal'; }
-  });
-  const modernMusicUI = design !== 'classic';
-  const immersive = design === 'immersive';
-  const toggleMusicUI = () => setDesign(current => current === 'classic' ? 'minimal' : 'classic');
+  // Единственный дизайн — иммерсив. Старые значения design в localStorage игнорируются и подчищаются.
   useEffect(() => {
-    try { localStorage.setItem('driftune-design-v2', design); } catch { /* storage may be unavailable */ }
-  }, [design]);
+    try {
+      localStorage.removeItem('driftune-design-v2');
+      localStorage.removeItem('driftune-music-design');
+    } catch { /* storage may be unavailable */ }
+  }, []);
   const realBridge = useMemo(() => getBridge(), []);
   const demoFallbackBridge = useMemo(() => createBrowserDemoBridge(), []);
 
@@ -357,7 +348,7 @@ export const App: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
-  const immersiveFullBleed = immersive && activeNav.type === 'settings';
+  const immersiveFullBleed = activeNav.type === 'settings';
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
     createNavHistory<NavSection>({ type: 'wave' })
   );
@@ -434,7 +425,6 @@ export const App: React.FC = () => {
     playlists: [],
     users: [],
   });
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>('network');
   const [loadingView, setLoadingView] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
@@ -1846,11 +1836,11 @@ export const App: React.FC = () => {
 
   // Immersive player shows the lyrics panel inline; fetch silently when it opens.
   useEffect(() => {
-    if (immersive && nowPlayingOpen && currentTrack) {
+    if (nowPlayingOpen && currentTrack) {
       void fetchLyricsForTrack(currentTrack);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [immersive, nowPlayingOpen, currentTrack?.id, fetchLyricsForTrack]);
+  }, [nowPlayingOpen, currentTrack?.id, fetchLyricsForTrack]);
 
   const openLyricsForTrack = useCallback(
     (track: ScTrack) => {
@@ -2424,19 +2414,6 @@ export const App: React.FC = () => {
     void loadMyWave(waveSettings, false, { startPlaying: true });
   }, [waveModeActive, handleTogglePlay, waveTracks, playIndex, loadMyWave, waveSettings]);
 
-  const handleNextWaveTrack = useCallback(() => {
-    if (waveModeActive) {
-      handleNext();
-    } else if (waveTracks.length > 0) {
-      setWaveModeActive(true);
-      void playIndex(
-        waveTracks.map((w) => w.track),
-        waveTracks.length > 1 ? 1 : 0,
-        { historyMode: 'push' }
-      );
-    }
-  }, [waveModeActive, handleNext, waveTracks, playIndex]);
-
   const handleDislikeWaveTrack = useCallback(
     (track: ScTrack) => {
       const fp = buildFingerprintString(track);
@@ -2772,18 +2749,16 @@ export const App: React.FC = () => {
     showToast(where === 'next' ? `Следующим: ${track.title}` : `Добавлено в очередь: ${track.title}`);
   }, [applyQueueEdit, playIndex, showToast]);
 
-  const [discordStatus, setDiscordStatus] = useState('Выключено');
   const discordPlayback = useRef({ currentTrack, isPlaying, currentMs, durationMs });
   discordPlayback.current = { currentTrack, isPlaying, currentMs, durationMs };
   useEffect(() => {
-    let cancelled = false;
     const update = () => {
       const { currentTrack: track, isPlaying: playing, currentMs: position, durationMs: duration } = discordPlayback.current;
       void realBridge.updateDiscordPresence(track ? { title: track.title, artist: track.user?.username || '', playing, position: position / 1000, duration: duration / 1000, url: track.permalink_url } : null)
-        .then((status) => { if (!cancelled) setDiscordStatus(status); }).catch(() => { if (!cancelled) setDiscordStatus('Discord недоступен'); });
+        .catch(() => { /* Discord недоступен — presence просто не обновится */ });
     };
     update(); const timer = setInterval(update, 15000);
-    return () => { cancelled = true; clearInterval(timer); };
+    return () => { clearInterval(timer); };
   }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
 
   const eqSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -3137,7 +3112,6 @@ export const App: React.FC = () => {
   if (miniPlayer) {
     return (
       <MiniPlayerView
-        modern={modernMusicUI}
         track={currentTrack}
         isPlaying={isPlaying}
         isLoading={isLoadingStream}
@@ -3183,8 +3157,8 @@ export const App: React.FC = () => {
 
   return (
     <div
-      style={{ backgroundColor: immersive ? '#000' : 'var(--bg-base)' }}
-      className={`h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative ${modernMusicUI ? 'app-modern' : 'app-classic'} ${design === 'minimal' ? 'app-minimal' : ''}${immersive ? ' app-immersive' : ''}`}
+      style={{ backgroundColor: '#000' }}
+      className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative app-immersive"
     >
       {sessionExpiredOpen && (
         <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
@@ -3248,7 +3222,6 @@ export const App: React.FC = () => {
         proxySwitching={proxySwitching}
         onToggleProxy={(enabled) => void handleToggleProxyWidget(enabled)}
         onOpenNetworkSettings={() => {
-          setSettingsTab('network');
           navigateTo({ type: 'settings' });
         }}
         accentColor={effectiveAccent}
@@ -3258,7 +3231,6 @@ export const App: React.FC = () => {
       <div className="flex-1 min-h-0 flex relative z-10">
         {!immersiveFullBleed && (
         <Sidebar
-          minimal={design === 'minimal'} accountName={authState.user?.username} isDemoMode={authState.isDemoMode}
           onDropTrack={(track, playlistId) => {
             if (playlistId !== undefined) {
               void handleAddTrackToPlaylist(playlistId, track.id).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось добавить трек', 'error'));
@@ -3268,7 +3240,6 @@ export const App: React.FC = () => {
           }}
           activeNav={activeNav}
           onSelectNav={navigateTo}
-          onOpenMyProfile={openMyProfileOrAuth}
           isWavePlaying={waveModeActive && isPlaying}
           likesCount={displayLikesCount}
           unreadMessagesCount={unreadMessagesCount}
@@ -3299,13 +3270,11 @@ export const App: React.FC = () => {
         {/* Scrollable Content */}
         <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
-          {activeNav.type === 'settings' && settings && immersive ? (
+          {activeNav.type === 'settings' && settings ? (
             <ImmersiveSettings
               settings={settings}
               connectionStatus={connectionStatus}
               authState={authState}
-              design={design}
-              onDesignChange={setDesign}
               onSaveAndApply={handleSaveSettings}
               onRunDiagnostics={() => realBridge.runDiagnostics()}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
@@ -3323,29 +3292,6 @@ export const App: React.FC = () => {
                 try { localStorage.setItem('driftune-show-lyrics-panel', v ? '1' : '0'); } catch { /* ignore */ }
               }}
             />
-          ) : activeNav.type === 'settings' && settings ? (
-            <div className="max-w-5xl mx-auto pb-8">
-              <SettingsView
-                  onUiCustomizationChange={handleUiCustomizationChange}
-                  discordStatus={discordStatus}
-                settings={settings}
-                connectionStatus={connectionStatus}
-                authState={authState}
-                initialTab={settingsTab}
-                onSaveAndApply={handleSaveSettings}
-                onRunDiagnostics={() => realBridge.runDiagnostics()}
-                onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
-                onOpenAuthModal={() => setAuthModalOpen(true)}
-                onOpenMyProfile={openMyProfileOrAuth}
-                onOpenCustomization={() => setCustomizationOpen(true)}
-                onRerunOnboarding={() => setOnboardingOpen(true)}
-                onReportProblem={() => void handleReportProblem()}
-                design={design}
-                onDesignChange={setDesign}
-                updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
-                onInstallUpdate={() => void realBridge.installUpdateNow()}
-              />
-            </div>
           ) : !canRenderAccountView ? (
             <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
@@ -3408,7 +3354,7 @@ export const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className={immersiveFullBleed ? 'h-full' : immersive ? 'max-w-[1440px] mx-auto space-y-6 pb-8' : 'max-w-5xl mx-auto space-y-6 pb-8'}>
+            <div className={immersiveFullBleed ? 'h-full' : 'max-w-[1440px] mx-auto space-y-6 pb-8'}>
               {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
@@ -3428,7 +3374,7 @@ export const App: React.FC = () => {
               )}
 
               {/* VIEW: MY WAVE */}
-              {activeNav.type === 'wave' && immersive && (
+              {activeNav.type === 'wave' && (
                 <ImmersiveWave
                   accentColor={effectiveAccent}
                   waveSettings={waveSettings}
@@ -3458,39 +3404,6 @@ export const App: React.FC = () => {
                   currentTrackId={currentTrack?.id}
                 />
               )}
-              {activeNav.type === 'wave' && !immersive && (
-                <div>
-                <MyWaveView
-                  modern={modernMusicUI}
-                  waveSettings={waveSettings}
-                  waveTracks={waveTracks}
-                  loading={waveLoading}
-                  loadingMore={waveLoadingMore}
-                  isWavePlaying={waveModeActive && isPlaying}
-                  isWaveMode={waveModeActive}
-                  currentTrack={currentTrack}
-                  isPlaying={isPlaying}
-                  likedSet={likedSet}
-                  repostedSet={repostedSet}
-                  density={uiCustomization.density}
-                  accentColor={effectiveAccent}
-                  onChangeSettings={handleWaveSettingsChange}
-                  onStartOrToggleWave={handleStartOrToggleWave}
-                  onRefreshWave={() => void loadMyWave(waveSettings, false, { startPlaying: true })}
-                  onLoadMoreWave={() => void loadMyWave(waveSettings, true)}
-                  onNextWaveTrack={handleNextWaveTrack}
-                  onDislikeWaveTrack={handleDislikeWaveTrack}
-                  onPlayTrack={handlePlayWaveFromList}
-                  onTogglePlayPause={handleTogglePlay}
-                  onToggleLike={handleToggleLikeSync}
-                  onToggleRepost={handleToggleRepostSync}
-                  onAddToPlaylist={openPlaylistPicker}
-                  onAddToQueue={handleAddToQueue}
-                  onOpenArtist={openArtistProfile}
-                  onOpenLyrics={openLyricsForTrack}
-                />
-                </div>
-              )}
 
               {/* VIEW: FEED */}
               {activeNav.type === 'feed' && (
@@ -3498,12 +3411,11 @@ export const App: React.FC = () => {
                   <div className="feed-heading flex flex-wrap items-end justify-between gap-4">
                     <div>
                       <h1 className="text-2xl font-bold text-white">Лента</h1>
-                      {design === 'minimal' && <p className="feed-subtitle">Новые треки и репосты ваших подписок</p>}
                     </div>
                   </div>
-                  {design === 'minimal' && <FeedControls tracks={feedRows.map(row => row.track)} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />}
-                  {/* Quick Stats Cards retained in the studio and classic designs. */}
-                  {design !== 'minimal' && <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
+                  <FeedControls tracks={feedRows.map(row => row.track)} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />
+                  {/* Quick Stats Cards */}
+                  <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
                     <button
                       type="button"
                       onClick={() => navigateTo({ type: 'likes' })}
@@ -3547,10 +3459,9 @@ export const App: React.FC = () => {
                         {historyItems[0]?.track ? `${historyItems[0].track.user?.username || 'Неизвестный артист'} — ${historyItems[0].track.title}` : 'Пока пусто'}
                       </div>
                     </button>
-                  </div>}
+                  </div>
 
-                  {design === 'minimal' && feedRows.length > 0 && <div className="feed-table-head"><span>Название</span><span>Прослушивания</span><span>Время</span></div>}
-                  <div className={design === 'minimal' ? 'feed-minimal-list' : undefined}><TrackList
+                  <div><TrackList
                     onDislike={handleDislikeWaveTrack}
                     rows={feedRows}
                     currentTrackId={currentTrack?.id}
@@ -4372,7 +4283,6 @@ export const App: React.FC = () => {
         </main>
 
         <QueueDrawer
-          modern={modernMusicUI} onToggleDesign={toggleMusicUI}
           open={showQueue} queue={queue} currentIndex={currentIndex} accentColor={effectiveAccent} isPlaying={isPlaying}
           likedSet={likedSet} repostedSet={repostedSet}
           onSelectIndex={(idx) => void playIndex(queueRef.current, idx)} onTogglePlay={handleTogglePlay}
@@ -4450,7 +4360,7 @@ export const App: React.FC = () => {
       />
 
       {/* Fullscreen Now Playing Overlay */}
-      {nowPlayingOpen && currentTrack && immersive && (
+      {nowPlayingOpen && currentTrack && (
         <ImmersiveNowPlaying
           track={currentTrack}
           waveform={waveform}
@@ -4488,46 +4398,6 @@ export const App: React.FC = () => {
           onAddToQueue={() => handleAddToQueue(currentTrack)}
           onOpenEqualizer={() => setEqualizerOpen(true)}
           onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
-        />
-      )}
-      {nowPlayingOpen && currentTrack && !immersive && (
-        <NowPlayingOverlay
-          track={currentTrack}
-          waveform={waveform}
-          isPlaying={isPlaying}
-          currentMs={currentMs}
-          durationMs={durationMs}
-          bufferedRatio={bufferedRatio}
-          volume={volume}
-          shuffle={shuffle}
-          repeat={repeat}
-          isLiked={likedSet.has(currentTrack.id)}
-          isReposted={repostedSet.has(currentTrack.id)}
-          eqEnabled={equalizer.enabled}
-          accentColor={effectiveAccent}
-          coverPalette={coverPalette}
-          onClose={() => setNowPlayingOpen(false)}
-          onTogglePlay={handleTogglePlay}
-          onNext={handleNext}
-          onPrev={handlePrev}
-          onSeek={(ms) => {
-            audioRef.current?.seek(ms);
-            setCurrentMs(ms);
-          }}
-          onVolumeChange={handleVolumeChange}
-        onToggleMute={() => handleToggleMute(volume)}
-          onToggleShuffle={() => setShuffle((s) => !s)}
-          onCycleRepeat={() =>
-            setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'))
-          }
-          onDislike={() => handleDislikeWaveTrack(currentTrack)}
-          onToggleLike={() => void handleToggleLike(currentTrack)}
-          onToggleRepost={() => void handleToggleRepost(currentTrack)}
-          onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
-          onAddToQueue={() => handleAddToQueue(currentTrack)}
-          onOpenEqualizer={() => setEqualizerOpen(true)}
-          onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
-          onOpenLyrics={() => openLyricsForTrack(currentTrack)}
         />
       )}
 

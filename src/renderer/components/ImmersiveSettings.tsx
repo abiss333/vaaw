@@ -5,9 +5,6 @@ import {
   Clock,
   Compass,
   Heart,
-  LayoutGrid,
-  ListMusic,
-  Minus,
   Music,
   RefreshCw,
   Shield,
@@ -15,7 +12,6 @@ import {
   User,
   Volume2,
   Palette,
-  Sparkles,
   Info,
 } from 'lucide-react';
 import type {
@@ -37,8 +33,6 @@ export interface ImmersiveSettingsProps {
   settings: AppSettings;
   connectionStatus: ConnectionStatus | null;
   authState: ScAuthState;
-  design?: 'minimal' | 'modern' | 'classic' | 'immersive';
-  onDesignChange?: (design: 'minimal' | 'modern' | 'classic' | 'immersive') => void;
   onSaveAndApply: (next: AppSettings) => Promise<void>;
   onRunDiagnostics: () => Promise<NetworkDiagnostics>;
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
@@ -146,8 +140,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   settings,
   connectionStatus,
   authState,
-  design,
-  onDesignChange,
   onSaveAndApply,
   onRunDiagnostics,
   onImportFromUrl,
@@ -418,26 +410,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Внешний вид ===== */}
           {section === 'appearance' && (
             <Card title="Внешний вид" Icon={Palette} accent={accent}>
-              <div className="px-5 py-4">
-                <p className="text-[13px] font-semibold text-zinc-100">Оформление</p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">Иммерсив — чистый чёрный, крупная типографика и текст песни рядом с плеером</p>
-                <div className="design-options mt-3" role="radiogroup" aria-label="Оформление">
-                  {([
-                    { id: 'minimal', name: 'Минимализм', description: 'Плоские строки, тихая навигация и точка входа — «Моя волна»', Icon: Minus },
-                    { id: 'modern', name: 'Студия', description: 'Афиши, подсветка и расширенные панели «Моей волны» и очереди', Icon: LayoutGrid },
-                    { id: 'classic', name: 'Классика', description: 'Старый добрый интерфейс Driftune', Icon: ListMusic },
-                    { id: 'immersive', name: 'Иммерсив', description: 'Чистый чёрный, крупные карточки, текст песни рядом с плеером', Icon: Sparkles },
-                  ] as const).map(({ id, name, description, Icon }) => {
-                    const selected = design === id;
-                    return (
-                      <button key={id} type="button" role="radio" aria-checked={selected} className={`design-option ${selected ? 'is-active' : ''}`} onClick={() => onDesignChange?.(id)}>
-                        <span className="design-option-head"><Icon className="w-4 h-4" /><span className="design-option-name">{name}</span>{selected && <CheckCircle2 className="design-option-check w-4 h-4" />}</span>
-                        <span className="design-option-desc">{description}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
               <Row title="Цвет и панели" sub="Акцентный цвет, скругления, прозрачности и типографика">
                 <button type="button" onClick={onOpenCustomization} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer">
                   Открыть кастомизацию

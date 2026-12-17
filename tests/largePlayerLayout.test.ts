@@ -1,12 +1,12 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { NowPlayingOverlay } from '../src/renderer/components/NowPlayingOverlay';
+import { ImmersiveNowPlaying } from '../src/renderer/components/ImmersiveNowPlaying';
 import type { ScTrack } from '../src/shared/types';
 const noop = () => undefined;
 function render() {
-  return renderToStaticMarkup(React.createElement(NowPlayingOverlay, {
-    track: { id: 1, title: 'Track', duration: 86000, user: { id: 2, username: 'Artist' } } as ScTrack,
+  return renderToStaticMarkup(React.createElement(ImmersiveNowPlaying, {
+    track: { id: 1, title: 'Track', duration: 86000, artwork_url: 'https://img.soundcloud.com/t500x500/test.jpg', user: { id: 2, username: 'Artist' } } as ScTrack,
     waveform: null, isPlaying: false, currentMs: 0, durationMs: 86000, bufferedRatio: 0,
     volume: .5, shuffle: false, repeat: 'off', isLiked: true, isReposted: false, eqEnabled: false,
     accentColor: '#223dff', onClose: noop, onTogglePlay: noop, onNext: noop, onPrev: noop,
@@ -18,13 +18,12 @@ function render() {
 describe('large player layout regression', () => {
   it('renders exactly one collapse button', () => {
     const html = render();
-    expect(html.match(/aria-label="Свернуть большой плеер"/g)).toHaveLength(1);
-    expect(html.match(/Свернуть<\/button>/g)).toHaveLength(1);
+    expect(html.match(/aria-label="Свернуть плеер"/g)).toHaveLength(1);
   });
-  it('does not render a top mini-player button or clipped artwork glow', () => {
+  it('does not render a mini-player button or a clipped artwork glow', () => {
     const html = render();
     expect(html).not.toContain('Режим мини-плеера');
-    const artwork = html.match(/<div data-player-artwork[^>]*>/)?.[0];
+    const artwork = html.match(/<img[^>]*>/)?.[0];
     expect(artwork).toBeDefined(); expect(artwork).not.toContain('box-shadow');
   });
   it('does not append hex opacity to rgb colors', () => {

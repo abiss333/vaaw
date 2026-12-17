@@ -48,19 +48,18 @@ describe('queue and track actions', () => {
 
 describe('new queue surface', () => {
   it('separates current and upcoming tracks while preserving actions and rollback', () => {
-    const onLike = vi.fn(), onDislike = vi.fn(), onToggleDesign = vi.fn(), onClearUpcoming = vi.fn();
-    act(() => root.render(createElement(QueueDrawer, { modern: true, onToggleDesign, open: true, queue: [a,b], currentIndex: 0, accentColor: '#5599ff', isPlaying: true, likedSet: new Set<number>(), repostedSet: new Set<number>(), onLike, onDislike, onSelectIndex: vi.fn(), onTogglePlay: vi.fn(), onRemoveIndex: vi.fn(), onMove: vi.fn(), onPlayNext: vi.fn(), onClearUpcoming, onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
+    const onLike = vi.fn(), onDislike = vi.fn(), onClearUpcoming = vi.fn();
+    act(() => root.render(createElement(QueueDrawer, { open: true, queue: [a,b], currentIndex: 0, accentColor: '#5599ff', isPlaying: true, likedSet: new Set<number>(), repostedSet: new Set<number>(), onLike, onDislike, onSelectIndex: vi.fn(), onTogglePlay: vi.fn(), onRemoveIndex: vi.fn(), onMove: vi.fn(), onPlayNext: vi.fn(), onClearUpcoming, onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
     expect(host.querySelector('.studio-current-card')?.textContent).toContain('Track 1');
     expect(host.querySelector('.studio-queue-rows')?.textContent).toContain('Track 2');
     click(host.querySelector('[aria-label="Не предлагать в моей волне: Track 1"]')!); expect(onDislike).toHaveBeenCalledWith(a);
     click(host.querySelector('[aria-label="Лайкнуть трек"]')!); expect(onLike).toHaveBeenCalledWith(a);
     click(host.querySelector('[aria-label="Действия: Track 2"]')!); click(buttonByText('Не предлагать в моей волне')); expect(onDislike).toHaveBeenCalledWith(b);
     click(buttonByText('Очистить')); expect(onClearUpcoming).toHaveBeenCalledOnce();
-    click(host.querySelector('[aria-label="Перейти на классический интерфейс приложения"]')!); expect(onToggleDesign).toHaveBeenCalledOnce();
   });
   it('accepts a drop on the current track', () => {
     const onMove = vi.fn();
-    act(() => root.render(createElement(QueueDrawer, { modern: true, open: true, queue: [a,b], currentIndex: 0, accentColor: '#ff5500', isPlaying: true, likedSet: new Set<number>(), repostedSet: new Set<number>(), onLike: vi.fn(), onDislike: vi.fn(), onSelectIndex: vi.fn(), onTogglePlay: vi.fn(), onRemoveIndex: vi.fn(), onMove, onPlayNext: vi.fn(), onClearUpcoming: vi.fn(), onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
+    act(() => root.render(createElement(QueueDrawer, { open: true, queue: [a,b], currentIndex: 0, accentColor: '#ff5500', isPlaying: true, likedSet: new Set<number>(), repostedSet: new Set<number>(), onLike: vi.fn(), onDislike: vi.fn(), onSelectIndex: vi.fn(), onTogglePlay: vi.fn(), onRemoveIndex: vi.fn(), onMove, onPlayNext: vi.fn(), onClearUpcoming: vi.fn(), onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
     const rows = [...host.querySelectorAll('[draggable="true"]')]; const data = new Map<string,string>();
     const transfer = { effectAllowed: '', dropEffect: '', setData: (key: string, val: string) => data.set(key,val), getData: (key: string) => data.get(key) ?? '', get types() { return [...data.keys()]; } };
     for (const [type, row] of [['dragstart', rows[1]], ['dragover', rows[0]], ['drop', rows[0]]] as const) { const event = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: transfer }); act(() => row.dispatchEvent(event)); }
