@@ -199,7 +199,17 @@
 button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2px solid var(--wc-accent-light); outline-offset:3px; position:relative; z-index:30; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
 
-.track-drop-hover { outline:2px solid var(--wc-accent-light) !important; background:var(--wc-accent-glow) !important; }
+/* Дроп-цель при перетаскивании трека: мягкое акцентное свечение вместо жёсткой рамки и сплошной заливки */
+.track-drop-hover {
+  outline: none !important;
+  background: color-mix(in srgb, var(--wc-accent) 15%, transparent) !important;
+  border-color: color-mix(in srgb, var(--wc-accent) 55%, transparent) !important;
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--wc-accent) 65%, transparent),
+    0 0 16px color-mix(in srgb, var(--wc-accent) 45%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--wc-accent) 22%, transparent) !important;
+  transition: box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
 
 .track-drop-hover * { pointer-events: none; }
 .sidebar-compact { width:68px !important; }
