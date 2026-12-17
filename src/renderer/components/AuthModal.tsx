@@ -13,6 +13,7 @@ import type { LoginProvider } from '../../shared/auth';
 import type { ScAuthState } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { AppLogo } from './AppLogo';
 
 interface AuthModalProps {
   open: boolean;
@@ -131,9 +132,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <div className="space-y-4">
-                <div>
-                  <h3 className="text-xl font-semibold text-white">Добро пожаловать в Driftune</h3>
-                  <p className="text-xs text-zinc-400 mt-2 leading-relaxed">Выбери способ входа. Аккаунт подключится автоматически — копировать токены не нужно.</p>
+                <div className="flex items-center gap-3">
+                  <AppLogo size={44} className="w-11 h-11 rounded-xl shadow shrink-0" title="Driftune" />
+                  <div>
+                    <h3 className="text-xl font-semibold text-white">Добро пожаловать в Driftune</h3>
+                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">Выбери способ входа. Аккаунт подключится автоматически — копировать токены не нужно.</p>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {([

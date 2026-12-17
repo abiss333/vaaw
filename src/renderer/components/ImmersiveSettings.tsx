@@ -5,7 +5,6 @@ import {
   Clock,
   Compass,
   Heart,
-  Music,
   RefreshCw,
   Shield,
   SlidersHorizontal,
@@ -25,6 +24,7 @@ import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from 
 import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { AppLogo } from './AppLogo';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
 import { CustomizationModal } from './CustomizationModal';
@@ -541,7 +541,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
-                <Music className="w-5 h-5 text-zinc-600" />
+                <AppLogo size={22} accent={accent} className="w-5 h-5" title="Driftune" />
               </Row>
               <Row title="Автор" sub="Leather Robot">
                 <span />

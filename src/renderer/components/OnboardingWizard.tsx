@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Loader2,
-  Music,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -13,6 +12,7 @@ import {
   COLD_START_INTEREST_MIN,
 } from '../../shared/coldStart';
 import { WaveInterestsPicker } from './WaveInterestsPicker';
+import { AppLogo } from './AppLogo';
 import type { ImportProxyUrlResult, ScAuthState } from '../../shared/types';
 import type { LoginProvider } from '../../shared/auth';
 
@@ -187,9 +187,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center">
-              <Music className="w-4 h-4 text-white" />
-            </div>
+            <AppLogo size={36} className="w-9 h-9 rounded-2xl shadow" title="Driftune" />
             <div>
               <h1 className="text-sm font-bold text-white">Добро пожаловать в Driftune</h1>
               <p className="text-[11px] text-zinc-400">Три шага — и «Моя волна» заработает</p>

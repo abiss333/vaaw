@@ -1,4 +1,5 @@
 import { SearchSuggestions } from './SearchSuggestions';
+import { AppLogo } from './AppLogo';
 import { RecentSearches } from './RecentSearches';
 import type { SearchResultBundle } from '../../shared/types';
 import React, { memo, useEffect, useRef, useState } from 'react';
@@ -25,7 +26,6 @@ import {
   Square,
   User,
   UserPlus,
-  Waves,
   X,
 } from 'lucide-react';
 import type {
@@ -248,14 +248,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 : 'border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-100'
             }`}
           >
-            <span
-              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
-              style={{
-                background: `linear-gradient(135deg, ${accentColor}, var(--wc-accent-light))`,
-              }}
-            >
-              <Waves className="w-3 h-3 text-white" />
-            </span>
+            <AppLogo size={20} accent={accentColor} className="w-5 h-5 shrink-0 rounded-[4px] shadow-sm" title="Driftune" />
             <span
               style={{ fontSize: 10, letterSpacing: '.14em', fontWeight: 700, color: '#898a98' }}
               className="uppercase"

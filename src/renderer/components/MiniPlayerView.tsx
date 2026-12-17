@@ -14,7 +14,6 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  Waves,
   X,
 } from 'lucide-react';
 import type { ScTrack, TrackLyricsResult, WindowBounds } from '../../shared/types';
@@ -22,6 +21,7 @@ import { buildFallbackPalette, type ArtworkPalette } from '../utils/color';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { VolumeSlider } from './VolumeSlider';
 import { ArtworkImage } from './ArtworkImage';
+import { AppLogo } from './AppLogo';
 
 interface MiniPlayerViewProps {
   track: ScTrack | null;
@@ -346,14 +346,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             headerVisible ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <span
-            className="w-4 h-4 rounded-md flex items-center justify-center shadow"
-            style={{
-              background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-            }}
-          >
-            <Waves className="w-2.5 h-2.5 text-white" />
-          </span>
+          <AppLogo size={16} accent={accentColor} className="w-4 h-4 rounded-[3px] shadow" title="Driftune" />
           <span>Driftune</span>
         </div>
 
