@@ -39,6 +39,7 @@ import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
+import { copySupportReportToClipboard } from './supportReport';
 import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
 
 
@@ -485,6 +486,9 @@ function registerIpcHandlers(): void {
     void checkForUpdatesInteractive();
     return checkForUpdates({ manual: true });
   });
+  ipcMain.handle('support:copyReport', () =>
+    copySupportReportToClipboard({ getConnectionStatus: () => proxyManager?.getStatus() ?? null })
+  );
   ipcMain.handle('update:getStatus', () => getUpdateStatus());
   ipcMain.handle('update:openPage', () => openUpdatePage());
   ipcMain.handle('update:install', () => installDownloadedUpdateNow());

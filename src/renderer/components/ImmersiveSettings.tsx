@@ -53,6 +53,8 @@ export interface ImmersiveSettingsProps {
   onToggleLyricsPanel?: (v: boolean) => void;
   /** «Пройти настройку заново» — мастер первого запуска. */
   onRerunOnboarding?: () => void;
+  /** «Сообщить о проблеме» — копирует санитизированный лог в буфер. */
+  onReportProblem?: () => void;
 }
 
 const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
@@ -158,6 +160,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   lyricsPanelEnabled,
   onToggleLyricsPanel,
   onRerunOnboarding,
+  onReportProblem,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>('playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -556,6 +559,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               <Row title="Автор" sub="Leather Robot">
                 <span />
               </Row>
+              {onReportProblem && (
+                <Row title="Сообщить о проблеме" sub="Копирует санитизированный лог в буфер: токены, cookie и ссылки скрыты">
+                  <button
+                    type="button"
+                    onClick={onReportProblem}
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                  >
+                    Копировать отчёт
+                  </button>
+                </Row>
+              )}
               {onRerunOnboarding && (
                 <Row title="Первоначальная настройка" sub="Вход, прокси и интересы для «Моей волны» — можно пройти заново">
                   <button

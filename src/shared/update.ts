@@ -15,6 +15,8 @@ export interface ParsedRelease {
   url: string;
   publishedAt: string | null;
   assets: ReleaseAsset[];
+  /** Краткое тело релиза (ограничено по длине, без HTML). */
+  notes: string | null;
 }
 
 export interface UpdateStatus {
@@ -29,6 +31,8 @@ export interface UpdateStatus {
   checkedAt: string | null;
   /** Human-readable reason when the check failed; null on success. */
   error: string | null;
+  /** Тело релиза с GitHub (обрезано); показывается в «Что нового» после обновления. */
+  releaseNotes: string | null;
 }
 
 /** Normalize a Git tag like "v0.12.0" / "0.12.0" to a bare semver triple, or null if invalid. */
@@ -102,6 +106,8 @@ export function parseLatestRelease(payload: unknown): ParsedRelease {
     })
     .filter((asset): asset is ReleaseAsset => asset !== null);
 
+  const body = typeof record.body === 'string' ? record.body : '';
+  const notes = body.replace(/\r\n/g, '\n').trim().slice(0, 1500) || null;
   return {
     version,
     tagName: tagName as string,
@@ -109,6 +115,7 @@ export function parseLatestRelease(payload: unknown): ParsedRelease {
     url: htmlUrl,
     publishedAt: typeof record.published_at === 'string' ? record.published_at : null,
     assets,
+    notes,
   };
 }
 
@@ -130,6 +137,7 @@ export function buildUpdateStatus(
       assetSize: null,
       checkedAt: new Date().toISOString(),
       error,
+      releaseNotes: null,
     };
   }
   const asset = pickInstallerAsset(release.assets);
@@ -144,6 +152,7 @@ export function buildUpdateStatus(
     assetSize: asset?.size ?? null,
     checkedAt: new Date().toISOString(),
     error: null,
+    releaseNotes: release.notes,
   };
 }
 
@@ -176,5 +185,6 @@ export function initialUpdateStatus(currentVersion: string): UpdateStatus {
     assetSize: null,
     checkedAt: null,
     error: null,
+    releaseNotes: null,
   };
 }

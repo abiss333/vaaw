@@ -618,6 +618,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       assetSize: null,
       checkedAt: new Date().toISOString(),
       error: null,
+      releaseNotes: null,
     }),
     getUpdateStatus: async (): Promise<UpdateStatus> => ({
       currentVersion: appVersion,
@@ -630,7 +631,14 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       assetSize: null,
       checkedAt: null,
       error: null,
+      releaseNotes: null,
     }),
+    copySupportReport: async () => {
+      if (typeof window !== 'undefined' && window.driftune?.copySupportReport) {
+        return window.driftune.copySupportReport();
+      }
+      return { ok: false, error: 'Доступно только в настольном приложении' };
+    },
     openUpdatePage: async () => {
       if (typeof window !== 'undefined') {
         window.open('https://github.com/abiss333/vaaw/releases', '_blank', 'noopener');

@@ -485,6 +485,8 @@ export interface DriftuneBridge {
 
   checkForUpdates: () => Promise<UpdateStatus>;
   getUpdateStatus: () => Promise<UpdateStatus>;
+  /** Скопировать санитизированный диагностический отчёт в буфер. */
+  copySupportReport: () => Promise<{ ok: boolean; chars?: number; error?: string }>;
   openUpdatePage: () => Promise<void>;
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
   onUpdateDownloading: (cb: (version: string) => void) => () => void;

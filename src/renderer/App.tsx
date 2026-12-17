@@ -18,6 +18,7 @@ import {
   Shuffle,
   Sparkles,
   UserPlus,
+  X,
 } from 'lucide-react';
 import {
   createDefaultUiCustomization,
@@ -43,6 +44,7 @@ import {
   writeLongTrackMemory,
 } from '../shared/longTrackMemory';
 import type { SleepTimerSetting } from '../shared/sleepTimer';
+import { version as appVersion } from '../../package.json';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -441,6 +443,9 @@ export const App: React.FC = () => {
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [whatsNewNotes, setWhatsNewNotes] = useState<string | null>(null);
+  const [whatsNewReleaseUrl, setWhatsNewReleaseUrl] = useState<string | null>(null);
   const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>(null);
   const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
   const [sleepNow, setSleepNow] = useState(() => Date.now());
@@ -2335,6 +2340,35 @@ export const App: React.FC = () => {
     ]
   );
 
+  // «Что нового» один раз после обновления версии
+  useEffect(() => {
+    try {
+      const KEY = 'driftune-last-seen-version';
+      const last = localStorage.getItem(KEY);
+      if (last === null) {
+        localStorage.setItem(KEY, appVersion);
+        return;
+      }
+      if (last !== appVersion) {
+        localStorage.setItem(KEY, appVersion);
+        setWhatsNewOpen(true);
+        realBridge
+          .getUpdateStatus()
+          .then((status) => {
+            setWhatsNewNotes(status.releaseNotes ?? null);
+            setWhatsNewReleaseUrl(status.releaseUrl ?? null);
+          })
+          .catch(() => {
+            setWhatsNewNotes(null);
+            setWhatsNewReleaseUrl(null);
+          });
+      }
+    } catch {
+      // localStorage недоступен — модалка просто не покажется
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Load Wave initially when opening Wave tab
   useEffect(() => {
     if (activeNav.type === 'wave' && canLoadAccountData && waveTracks.length === 0 && !waveLoading) {
@@ -2875,6 +2909,19 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleReportProblem = async () => {
+    try {
+      const res = await realBridge.copySupportReport();
+      if (res?.ok) {
+        showToast('Отчёт скопирован в буфер — вставьте его в сообщение поддержке');
+      } else {
+        showToast(res?.error || 'Диагностику можно скопировать только в настольном приложении', 'error');
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Не удалось скопировать отчёт', 'error');
+    }
+  };
+
   const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
     if (!settings) throw new Error('Настройки ещё не загружены');
     const filtered =
@@ -3266,6 +3313,7 @@ export const App: React.FC = () => {
               onOpenMyProfile={openMyProfileOrAuth}
               onOpenCustomization={() => setCustomizationOpen(true)}
               onRerunOnboarding={() => setOnboardingOpen(true)}
+              onReportProblem={() => void handleReportProblem()}
               onNavigate={(target) => navigateTo({ type: target })}
               updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
               onInstallUpdate={() => void realBridge.installUpdateNow()}
@@ -3291,6 +3339,7 @@ export const App: React.FC = () => {
                 onOpenMyProfile={openMyProfileOrAuth}
                 onOpenCustomization={() => setCustomizationOpen(true)}
                 onRerunOnboarding={() => setOnboardingOpen(true)}
+                onReportProblem={() => void handleReportProblem()}
                 design={design}
                 onDesignChange={setDesign}
                 updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
@@ -4563,6 +4612,41 @@ export const App: React.FC = () => {
           showToast('Изображение подтверждено в публичном профиле SoundCloud');
         }}
       />}
+
+      {/* «Что нового» один раз после обновления */}
+      {whatsNewOpen && (
+        <div className="fixed inset-0 z-[215] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
+          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[#121218] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">Что нового в Driftune {appVersion}</h2>
+                  <p className="text-[11px] text-zinc-400">Обновление установлено</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-6 py-5 max-h-72 overflow-y-auto">
+              {whatsNewNotes ? (
+                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">{whatsNewNotes}</pre>
+              ) : (
+                <p className="text-xs leading-relaxed text-zinc-300">Исправления и улучшения. Подробный список изменений — на странице релиза.</p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2 px-6 pb-5">
+              {whatsNewReleaseUrl && (
+                <button type="button" onClick={() => void realBridge.openUpdatePage()} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">Открыть страницу релиза</button>
+              )}
+              <button type="button" onClick={() => setWhatsNewOpen(false)} className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 text-xs font-semibold text-white cursor-pointer">Отлично</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* First-launch onboarding (3 шага) */}
       <OnboardingWizard

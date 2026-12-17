@@ -50,6 +50,8 @@ interface SettingsViewProps {
   onInstallUpdate?: () => void;
   /** «Пройти настройку заново» — мастер первого запуска. */
   onRerunOnboarding?: () => void;
+  /** «Сообщить о проблеме» — копирует санитизированный лог в буфер. */
+  onReportProblem?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -69,6 +71,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   updateInstall,
   onInstallUpdate,
   onRerunOnboarding,
+  onReportProblem,
 }) => {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -150,6 +153,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+        {onReportProblem && (
+          <button
+            type="button"
+            onClick={onReportProblem}
+            title="Копирует санитизированный лог в буфер: токены, cookie и ссылки скрыты"
+            className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+          >
+            Сообщить о проблеме
+          </button>
+        )}
         {onRerunOnboarding && (
           <button
             type="button"
