@@ -2,7 +2,7 @@
 
 ## Baseline
 
-Windows x64 SoundCloud client (NSIS installer), currently 0.15.0. Electron + React + TypeScript + Vite. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
+Windows x64 SoundCloud client (NSIS installer), currently 0.19.0. Electron + React + TypeScript + Vite. The repository and GitHub Releases are public. There is no iOS app (removed in 0.17.0) and no portable build. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
 ## Writing style
 
@@ -18,8 +18,12 @@ User-facing copy (UI strings, release notes, docs) follows `.claude/skills/unslo
 - `src/main/preload.ts`, `src/shared/types.ts`: renderer bridge contract.
 - `src/renderer/App.tsx`: navigation, queues, playback, wave orchestration.
 - `src/renderer/services/audioEngine.ts`: HTML audio, HLS and demo synthesis.
-- `src/renderer/components/`: UI.
-- `tests/`: Vitest regressions.
+- `src/renderer/components/`: UI. There is one design (the former "immersive" one); the old minimal/studio/classic designs are gone.
+- `src/renderer/services/changelog.ts`: in-app «Что нового» articles, one per version.
+- `src/shared/customization.ts`, `CustomizationModal.tsx`: appearance settings (accent, surface theme, font scale, density, waveform style, glass blur, row borders).
+- `tests/`: Vitest regressions. `tests/visual/` and `scripts/visual-regression.mjs`: screenshot regression.
+- `legal/`, `LICENSE`, `SECURITY.md`: privacy policy, terms, third-party notices (sing-box is GPL-3.0, shipped as a separate process).
+- `docs/RELEASE.md`: release process. `.github/workflows/`: `checks.yml` (typecheck, tests, visual), `windows-build.yml` (NSIS build, GitHub Release on `v*` tags).
 
 ## Validation
 
@@ -27,11 +31,12 @@ User-facing copy (UI strings, release notes, docs) follows `.claude/skills/unslo
 npm ci
 npm run typecheck
 npm test
+npm run build:renderer && npm run test:visual
 ```
 
-Use `npm run dev` for the browser preview; `npm run dev:electron` for Electron development. Production builds need the downloaded Windows proxy binary (`scripts/download-sing-box.ps1`); `npm run build` deliberately refuses an incomplete release. CI runs typecheck and tests, not a Windows release.
+Use `npm run dev` for the browser preview; `npm run dev:electron` for Electron development. Production builds need the downloaded Windows proxy binary (`scripts/download-sing-box.ps1`); `npm run build` deliberately refuses an incomplete release. CI (`checks.yml`) runs typecheck, tests and the visual regression job on every push. The Windows installer is built by `windows-build.yml` on `v*` tags and on the working branch. Visual baselines live in `tests/visual/__snapshots__` and are generated only by the `visual-update` job on the CI runner (`gh workflow run checks.yml --ref <branch>`); do not regenerate them locally, local rendering differs.
 
-Baseline: 371 tests in 43 files passed (unreleased main, after PR #26). Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
+Baseline: 379 tests in 45 files passed on 0.19.0. Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
 
 ## Non-negotiable boundaries
 
@@ -43,6 +48,8 @@ Baseline: 371 tests in 43 files passed (unreleased main, after PR #26). Mocked a
 - Preserve selected network routing and `startupNetworkReady` barriers for network IPC. Do not silently bypass the selected proxy or weaken TLS.
 - Preserve `playRequestRef` guards, the separation of manual Next from repeat-one onEnded, fallback-track checks and normal AbortError handling.
 - Do not change the Chrome integration as part of unrelated fixes. Do not decrypt Chrome's cookie database.
+- The repository is public. Tests, fixtures and docs use only invented values (`example.com`, `11111111-2222-…`); never a real provider hostname, node, account name or proxy link. Screenshots and `design/` folders are not committed unless reviewed for secrets.
+- `legal/PRIVACY.md` must list every outbound host and everything stored locally. Any new network call, stored field or telemetry changes that file in the same commit.
 - Profile avatar/banner edits must synchronize to SoundCloud, not remain local or use an external/embedded browser editor.
 
 ## UI constraints / recent regressions
@@ -52,14 +59,16 @@ Baseline: 371 tests in 43 files passed (unreleased main, after PR #26). Mocked a
 - Palette values can be `rgb(...)`; do not append HEX alpha suffixes to them.
 - Current layer order: large player 70, app header/search 100, dialogs 200+, context menus 300, toast 350. A child's z-index cannot escape its ancestor stacking context. Check real hit targets as well as screenshots.
 - Use container queries where requested, not window-width breakpoints that ignore the queue/sidebar.
-- Removed controls: global corner rounding and glow intensity. Do not reintroduce nonfunctional controls.
+- Removed controls: global corner rounding, glow intensity and the equalizer. Do not reintroduce nonfunctional controls. Every appearance setting must visibly change the real interface (player bar, large player, track rows, sidebar, settings), not only its preview; add a test when you add one.
+- Prefer theme tokens and `rem` over hardcoded colors and `px` font sizes, otherwise surface theme and font scale stop applying to that component.
+- Hover and focus glows and rings must not be clipped by `overflow` or covered by a neighbor. Check the ancestor chain (`overflow`, `z-index`, `transform`, `filter`, `backdrop-filter`) and the real hit target.
 - Keep hover-only cover action icons, no pulsing covers, no track numbering or queue/wave counts. Credits must remain exactly `Leather Robot` and nonclickable.
 - Discord application ID is fixed: 1578140399854297218. Activity itself may be toggled.
 - Wave dislikes are local exclusions (ID and recording fingerprint), not a claim of an official SoundCloud dislike API.
 
 ## Release discipline
 
-Bump version for every new EXE compilation, including filename and Windows file properties. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Keep only the latest delivered release in the shared workspace. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
+Follow `docs/RELEASE.md`. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
 
 ## Collaboration
 
