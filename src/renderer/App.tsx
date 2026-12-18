@@ -100,6 +100,7 @@ import { ArtworkImage } from './components/ArtworkImage';
 import {
   buildFallbackPalette,
   extractArtworkPalette,
+  readableTextOn,
   type ArtworkPalette,
 } from './utils/color';
 import {
@@ -613,6 +614,7 @@ export const App: React.FC = () => {
     const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
 
     root.style.setProperty('--wc-accent', accent);
+    root.style.setProperty('--wc-on-accent', readableTextOn(accent));
     root.style.setProperty('--wc-logo-accent', uiCustomization.logoAccent);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
@@ -3504,7 +3506,8 @@ export const App: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setAuthModalOpen(true)}
-                    className="h-7 px-3 rounded-lg wc-accent-btn hover:brightness-110 text-[11px] font-semibold text-white cursor-pointer"
+                    style={{ color: readableTextOn(effectiveAccent) }}
+                    className="h-7 px-3 rounded-lg wc-accent-btn hover:brightness-110 text-[11px] font-semibold cursor-pointer"
                   >
                     Подключить свой SoundCloud
                   </button>
@@ -3920,8 +3923,9 @@ export const App: React.FC = () => {
                         style={{
                           backgroundColor: effectiveAccent,
                           boxShadow: `0 8px 20px ${effectiveAccent}40`,
+                          color: readableTextOn(effectiveAccent),
                         }}
-                        className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
+                        className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-white" />
                         Слушать все
@@ -4202,8 +4206,8 @@ export const App: React.FC = () => {
                               selectedPlaylist.tracks?.length &&
                               handlePlayTrackFromList(selectedPlaylist.tracks[0], selectedPlaylist.tracks)
                             }
-                            style={{ backgroundColor: effectiveAccent }}
-                            className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
+                            style={{ backgroundColor: effectiveAccent, color: readableTextOn(effectiveAccent) }}
+                            className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                           >
                             <Play className="w-4 h-4 fill-white" />
                             Запустить плейлист
@@ -4279,8 +4283,8 @@ export const App: React.FC = () => {
                       </div>
                       <button
                         type="submit"
-                        style={{ backgroundColor: effectiveAccent }}
-                        className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold text-white cursor-pointer"
+                        style={{ backgroundColor: effectiveAccent, color: readableTextOn(effectiveAccent) }}
+                        className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer"
                       >
                         Найти
                       </button>
@@ -4684,7 +4688,7 @@ export const App: React.FC = () => {
               {whatsNewReleaseUrl && (
                 <button type="button" onClick={() => void realBridge.openUpdatePage()} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">Открыть страницу релиза</button>
               )}
-              <button type="button" onClick={() => setWhatsNewOpen(false)} className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 text-xs font-semibold text-white cursor-pointer">Понятно</button>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: readableTextOn(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">Понятно</button>
             </div>
           </div>
         </div>

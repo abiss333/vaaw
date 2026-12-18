@@ -210,3 +210,19 @@ export async function extractArtworkGlow(src?: string | null, fallbackColor?: st
   const palette = await extractArtworkPalette(src, '#ff5500');
   return palette.primary;
 }
+
+const wcagLuminance = ([r, g, b]: [number, number, number]): number => {
+  const f = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+
+/** Текст, который заведомо читается на сплошной заливке `bg`: тёмный на светлом акценте, белый на тёмном. */
+export function readableTextOn(bg: string): string {
+  const lum = wcagLuminance(parseRgbOrHex(bg));
+  const contrastWhite = 1.05 / (lum + 0.05);
+  const contrastDark = (lum + 0.05) / 0.05;
+  return contrastWhite >= contrastDark ? '#ffffff' : '#1a0d00';
+}

@@ -410,7 +410,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         <div
                           className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
                             isMine
-                              ? 'wc-accent-bg text-white rounded-br-md shadow'
+                              ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] rounded-br-md shadow'
                               : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.08] text-zinc-100 rounded-bl-md'
                           }`}
                         >

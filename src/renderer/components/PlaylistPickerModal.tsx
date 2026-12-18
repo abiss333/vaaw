@@ -132,7 +132,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                         <div
                           className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
                             hasTrack
-                              ? 'wc-accent-bg text-white'
+                              ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)]'
                               : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-400'
                           }`}
                         >

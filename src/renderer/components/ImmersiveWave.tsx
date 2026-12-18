@@ -461,7 +461,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       }
                     >
                       <span className="block text-[12px] font-bold text-zinc-100">{opt.label}</span>
-                      <span className="block mt-1 text-[10px] leading-snug text-[color:var(--text-muted)]">{opt.description}</span>
+                      <span className="block mt-1 text-[10px] leading-snug text-zinc-300">{opt.description}</span>
                     </button>
                   );
                 })}

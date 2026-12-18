@@ -287,7 +287,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     />
                     <span className="text-xs font-medium leading-snug break-words">{prof.name}</span>
                   </div>
-                  <div className="text-[10px] text-[color:var(--text-muted)] mt-0.5 pl-3.5 flex items-center gap-1.5">
+                  <div className="text-[10px] text-zinc-300 mt-0.5 pl-3.5 flex items-center gap-1.5">
                     <span>{getBadgeForProfile(prof)}</span>
                     {prof.subscriptionUrl && <span>· Подписка</span>}
                   </div>
@@ -449,10 +449,11 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="flex-1">
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="connection-name-input">
                 Название подключения
               </label>
               <input
+                id="connection-name-input"
                 type="text"
                 value={activeProfile.name}
                 onChange={(e) => updateActiveProfile({ name: e.target.value })}
@@ -492,7 +493,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     }
                     className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
                       active
-                        ? 'wc-accent-bg text-white shadow'
+                        ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] shadow'
                         : 'text-zinc-400 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)]'
                     }`}
                   >
@@ -555,8 +556,9 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   </span>
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0 text-[11px] text-zinc-400">
-                  <span>Порт:</span>
+                  <label htmlFor="local-port-input">Порт:</label>
                   <input
+                    id="local-port-input"
                     type="number"
                     min={1024}
                     max={65535}
