@@ -151,7 +151,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           <div className="player-track w-[250px] lg:w-[330px] shrink-0 flex items-center gap-2.5 min-w-0">
             {track ? (
               <>
-                <button
+                <button aria-label="Развернуть экран воспроизведения"
                   type="button"
                   onClick={onOpenNowPlaying}
                   className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15 group cursor-pointer shadow-lg"
@@ -161,7 +161,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     <ArtworkImage src={art} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Music className="w-5 h-5 text-zinc-500" />
+                      <Music className="w-5 h-5 text-[color:var(--text-muted)]" />
                     </div>
                   )}
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
@@ -201,7 +201,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <button
+                  <button aria-label={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
                     type="button"
                     onClick={onToggleLike}
                     style={isLiked ? { color: accentColor } : undefined}
@@ -218,7 +218,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     />
                   </button>
 
-                  <button
+                  <button aria-label={isReposted ? 'Убрать репост' : 'Сделать репост'}
                     type="button"
                     onClick={onToggleRepost}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
@@ -233,7 +233,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
 
                   {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
 
-                  <button
+                  <button aria-label="Добавить в плейлист"
                     type="button"
                     onClick={onAddToPlaylist}
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] transition cursor-pointer"
@@ -258,7 +258,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">Включить мою волну</div>
-                  <div className="text-[11px] text-zinc-500 whitespace-nowrap">Поток из лайков и истории</div>
+                  <div className="text-[11px] text-[color:var(--text-muted)] whitespace-nowrap">Поток из лайков и истории</div>
                 </div>
               </button>
             )}
@@ -267,7 +267,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           {/* Center: Controls + SoundCloud Waveform */}
           <div className="player-transport flex-1 max-w-[440px] flex flex-col items-center gap-1 min-w-[260px]">
             <div className="flex items-center gap-3">
-              <button
+              <button aria-label="Перемешать"
                 type="button"
                 onClick={onToggleShuffle}
                 title="Перемешать"
@@ -279,7 +279,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 <Shuffle className="w-3.5 h-3.5" />
               </button>
 
-              <button
+              <button aria-label="Предыдущий трек"
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
@@ -289,7 +289,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 <SkipBack className="w-4 h-4 fill-current" />
               </button>
 
-              <button
+              <button aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
                 type="button"
                 onClick={onTogglePlay}
                 disabled={!track || isLoadingStream}
@@ -306,7 +306,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 )}
               </button>
 
-              <button
+              <button aria-label="Следующий трек"
                 type="button"
                 onClick={onNext}
                 disabled={!track}
@@ -432,7 +432,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       onClick={() => setSleepMenuOpen(false)}
                     />
                     <div className="fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
-                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">Таймер сна</div>
+                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Таймер сна</div>
                       {SLEEP_TIMER_MINUTES.map((minutes) => (
                         <button
                           key={minutes}
@@ -443,7 +443,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                           }`}
                         >
                           Через {minutes} мин
-                          {sleepSetting === minutes && <span className="text-[10px] text-zinc-500">включён</span>}
+                          {sleepSetting === minutes && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
                         </button>
                       ))}
                       <button
@@ -454,7 +454,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                         }`}
                       >
                         После окончания трека
-                        {sleepSetting === 'track' && <span className="text-[10px] text-zinc-500">включён</span>}
+                        {sleepSetting === 'track' && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
                       </button>
                       {sleepSetting !== null && (
                         <button

@@ -57,7 +57,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
           <div className="grid gap-3">{fields.map(({ key, label, hint }) => <label key={key} className="grid gap-1.5 text-xs text-zinc-300">
             <span className="font-medium text-zinc-400">{label}</span>
             {key === 'description' ? <textarea className={inputClass} rows={4} maxLength={10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} /> : <input className={inputClass} maxLength={key === 'country_code' ? 2 : 10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} />}
-            {hint && <span className="text-[11px] text-zinc-500">{hint}</span>}
+            {hint && <span className="text-[11px] text-[color:var(--text-muted)]">{hint}</span>}
           </label>)}</div>
           {error && <p role="alert" className="pic-error">{error}</p>}
         </div>

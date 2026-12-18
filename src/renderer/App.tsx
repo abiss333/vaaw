@@ -87,6 +87,7 @@ import { PlayerBar, type RepeatMode } from './components/PlayerBar';
 import { PlaylistPickerModal } from './components/PlaylistPickerModal';
 import { ProfileView } from './components/ProfileView';
 import { QueueDrawer } from './components/QueueDrawer';
+import { useEscapeKey } from './hooks/useEscapeKey';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
@@ -1138,6 +1139,9 @@ export const App: React.FC = () => {
     if (effect === 'show') setSessionExpiredOpen(true);
     else if (authState.isAuthenticated || authState.isDemoMode) setSessionExpiredOpen(false);
   }, [authState]);
+
+  // Escape закрывает диалог «Что нового»
+  useEscapeKey(() => setWhatsNewOpen(false), whatsNewOpen);
 
   // Escape закрывает окно «Нужно войти снова» (как «Позже»)
   useEffect(() => {
@@ -3473,7 +3477,7 @@ export const App: React.FC = () => {
               </div>
 
               <div className="pt-2 flex items-center justify-between border-t border-white/[0.07]">
-                <span className="text-xs text-zinc-500">Хотите сначала посмотреть интерфейс?</span>
+                <span className="text-xs text-[color:var(--text-muted)]">Хотите сначала посмотреть интерфейс?</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -3739,7 +3743,7 @@ export const App: React.FC = () => {
                                       />
                                     ) : (
                                       <div className="w-full h-full flex items-center justify-center">
-                                        <ListMusic className="w-8 h-8 text-zinc-600" />
+                                        <ListMusic className="w-8 h-8 text-[color:var(--text-muted)]" />
                                       </div>
                                     )}
                                     <div
@@ -3794,7 +3798,7 @@ export const App: React.FC = () => {
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center">
-                                    <Disc3 className="w-8 h-8 text-zinc-600" />
+                                    <Disc3 className="w-8 h-8 text-[color:var(--text-muted)]" />
                                   </div>
                                 )}
                                 <div
@@ -3940,13 +3944,13 @@ export const App: React.FC = () => {
                   </div>
 
                   <div className="relative max-w-sm">
-                    <Filter className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Filter className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={likesFilter}
                       onChange={(e) => setLikesFilter(e.target.value)}
                       placeholder="Фильтр по названию, артисту или жанру…"
-                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-zinc-500"
+                      className="w-full h-9 pl-9 pr-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-[color:var(--text-muted)]"
                     />
                   </div>
 
@@ -4162,7 +4166,7 @@ export const App: React.FC = () => {
                             />
                           ) : (
                             <div className="w-20 h-20 rounded-2xl bg-zinc-800 flex items-center justify-center shrink-0">
-                              <ListMusic className="w-8 h-8 text-zinc-500" />
+                              <ListMusic className="w-8 h-8 text-[color:var(--text-muted)]" />
                             </div>
                           )}
                           <div className="min-w-0">
@@ -4204,7 +4208,7 @@ export const App: React.FC = () => {
                             <Play className="w-4 h-4 fill-white" />
                             Запустить плейлист
                           </button>
-                          <button type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">Комментарии</button>
+                          <button aria-label="Комментарии к трекам" type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">Комментарии</button>
                         </div>
                       </div>
 
@@ -4270,7 +4274,7 @@ export const App: React.FC = () => {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Артист, трек, альбом или плейлист (RU / EN)…"
-                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-zinc-500"
+                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-[color:var(--text-muted)]"
                         />
                       </div>
                       <button
@@ -4307,7 +4311,7 @@ export const App: React.FC = () => {
                               <div className="text-xs font-semibold text-white truncate">
                                 {u.username}
                               </div>
-                              <div className="text-[11px] text-zinc-500 tabular-nums">
+                              <div className="text-[11px] text-[color:var(--text-muted)] tabular-nums">
                                 {formatCompactNumber(u.followers_count)} подп.
                               </div>
                             </div>
@@ -4371,7 +4375,7 @@ export const App: React.FC = () => {
                                 />
                               ) : (
                                 <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
-                                  <Disc3 className="w-5 h-5 text-zinc-500" />
+                                  <Disc3 className="w-5 h-5 text-[color:var(--text-muted)]" />
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
@@ -4416,7 +4420,7 @@ export const App: React.FC = () => {
                                 />
                               ) : (
                                 <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
-                                  <ListMusic className="w-5 h-5 text-zinc-500" />
+                                  <ListMusic className="w-5 h-5 text-[color:var(--text-muted)]" />
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
@@ -4469,7 +4473,7 @@ export const App: React.FC = () => {
       </div>
 
       {/* Bottom Persistent Player */}
-      <ErrorBoundary label="Плеер" fallback={<div className="h-16 flex items-center justify-center border-t border-white/10 text-[11px] text-zinc-500">Плеер временно недоступен — перезагрузите окно</div>}>
+      <ErrorBoundary label="Плеер" fallback={<div className="h-16 flex items-center justify-center border-t border-white/10 text-[11px] text-[color:var(--text-muted)]">Плеер временно недоступен — перезагрузите окно</div>}>
       <PlayerBar
         track={currentTrack}
         waveform={waveform}
@@ -4648,7 +4652,7 @@ export const App: React.FC = () => {
                   <p className="text-[11px] text-zinc-400">Обновление установлено</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 cursor-pointer">
+              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -4658,7 +4662,7 @@ export const App: React.FC = () => {
                   <p className="text-[13px] leading-snug font-semibold text-white">{whatsNewEntry.headline}</p>
                   {whatsNewEntry.sections.map((section) => (
                     <section key={section.title}>
-                      <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 mb-1.5">{section.title}</h3>
+                      <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)] mb-1.5">{section.title}</h3>
                       <ul className="space-y-1.5">
                         {section.items.map((item) => (
                           <li key={item.slice(0, 48)} className="flex gap-2 text-xs leading-relaxed text-zinc-200">

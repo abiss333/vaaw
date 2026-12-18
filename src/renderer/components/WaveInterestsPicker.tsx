@@ -29,7 +29,7 @@ export const waveChipClass = (active: boolean, disabled: boolean) =>
     active
       ? 'text-white cursor-pointer'
       : disabled
-        ? 'bg-white/[0.02] border-white/[0.05] text-zinc-600 cursor-not-allowed'
+        ? 'bg-white/[0.02] border-white/[0.05] text-[color:var(--text-muted)] cursor-not-allowed'
         : 'bg-white/[0.03] border-white/[0.09] text-zinc-300 hover:text-white hover:border-white/25 cursor-pointer'
   }`;
 /** Стили активного чипа (акцент с прозрачностью). */
@@ -92,7 +92,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
 
   const renderGroups = () => {
     if (trimmedQuery && visibleGenres.length === 0 && visibleMoods.length === 0) {
-      return <p className="text-xs text-zinc-500 py-3 text-center">Ничего не найдено по «{query.trim()}»</p>;
+      return <p className="text-xs text-[color:var(--text-muted)] py-3 text-center">Ничего не найдено по «{query.trim()}»</p>;
     }
     return (
       <>
@@ -101,7 +101,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
           if (inGroup.length === 0) return null;
           return (
             <div key={group.id}>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-1.5">{group.label}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{group.label}</p>
               <div className="flex flex-wrap gap-1.5">
                 {inGroup.map((g) => {
                   const active = genres.includes(g.id);
@@ -127,7 +127,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
         })}
         {visibleMoods.length > 0 && (
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-1.5">Настроение (до {WAVE_MAX_MOODS})</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">Настроение (до {WAVE_MAX_MOODS})</p>
             <div className="flex flex-wrap gap-1.5">
               {visibleMoods.map((m) => {
                 const active = moods.includes(m.id);
@@ -159,7 +159,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
       {/* Выбранное сверху с крестиком */}
       <div className="flex flex-wrap items-center gap-1.5 min-h-[32px]">
         {selectedChips.length === 0 ? (
-          <span className="text-[11px] text-zinc-600">Ничего не выбрано — волна соберётся из ваших лайков и истории</span>
+          <span className="text-[11px] text-[color:var(--text-muted)]">Ничего не выбрано — волна соберётся из ваших лайков и истории</span>
         ) : (
           <>
             {selectedChips.map((chip) => (
@@ -182,28 +182,28 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                 </button>
               </span>
             ))}
-            <span className="text-[10px] text-zinc-500 tabular-nums ml-1">{total} из {WAVE_MAX_GENRES + WAVE_MAX_MOODS}</span>
+            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums ml-1">{total} из {WAVE_MAX_GENRES + WAVE_MAX_MOODS}</span>
           </>
         )}
       </div>
 
       {/* Поиск */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[color:var(--text-muted)] pointer-events-none" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Найти жанр…"
           aria-label="Найти жанр или настроение"
-          className="w-full h-9 pl-10 pr-9 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-zinc-600 outline-none focus:border-white/25"
+          className="w-full h-9 pl-10 pr-9 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] outline-none focus:border-white/25"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label="Очистить поиск"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/10 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/10 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

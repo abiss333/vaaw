@@ -351,7 +351,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         </div>
 
         <div className="app-no-drag relative flex items-center gap-1">
-          <button
+          <button aria-label="Меню мини-плеера"
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             title="Меню мини-плеера"
@@ -366,7 +366,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
 
           {headerVisible && (
             <>
-              <button
+              <button aria-label="Развернуть полный плеер"
                 type="button"
                 onClick={onExitMiniPlayer}
                 title="Развернуть полный плеер"
@@ -501,7 +501,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                     i === activeSyncIndex
                       ? 'font-bold bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]'
                       : i < activeSyncIndex
-                        ? 'text-zinc-500'
+                        ? 'text-[color:var(--text-muted)]'
                         : 'text-zinc-300'
                   }`}
                 >
@@ -551,7 +551,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 <ArtworkImage src={cover} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Music className="w-1/3 h-1/3 text-zinc-500" />
+                  <Music className="w-1/3 h-1/3 text-[color:var(--text-muted)]" />
                 </div>
               )}
             </div>
@@ -572,7 +572,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             </div>
 
             {!isExpandedCard && (
-              <button
+              <button aria-label={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
                 type="button"
                 onClick={onToggleLike}
                 disabled={!track}
@@ -607,7 +607,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Случайный порядок (Shuffle)"
                 type="button"
                 onClick={onToggleShuffle}
                 title="Случайный порядок (Shuffle)"
@@ -625,7 +625,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 <Shuffle style={{ width: iconSize * 0.92, height: iconSize * 0.92 }} />
               </button>
 
-              <button
+              <button aria-label="Предыдущий трек"
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
@@ -636,7 +636,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 <SkipBack style={{ width: iconSize, height: iconSize }} className="fill-current" />
               </button>
 
-              <button
+              <button aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
                 type="button"
                 onClick={onTogglePlayPause}
                 disabled={!track && !isLoading}
@@ -662,7 +662,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 )}
               </button>
 
-              <button
+              <button aria-label="Следующий трек"
                 type="button"
                 onClick={onNext}
                 disabled={!track}
@@ -674,7 +674,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               </button>
 
               {isExpandedCard && (
-                <button
+                <button aria-label={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
                   type="button"
                   onClick={onToggleLike}
                   disabled={!track}

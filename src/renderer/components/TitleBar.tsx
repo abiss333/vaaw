@@ -182,7 +182,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
       <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
-          <button
+          <button aria-label="Назад (боковая кнопка мыши или Alt+←)"
             type="button"
             onClick={onGoBack}
             disabled={!canGoBack}
@@ -191,7 +191,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button
+          <button aria-label="Вперёд (боковая кнопка мыши или Alt+→)"
             type="button"
             onClick={onGoForward}
             disabled={!canGoForward}
@@ -219,7 +219,13 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
           </button>
 
           {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
-          <button
+          <button aria-label={
+              floatingSidebar
+                ? floatingSidebarOpen
+                  ? 'Скрыть медиатеку'
+                  : 'Открыть медиатеку'
+                : 'Driftune — Моя волна'
+            }
             type="button"
             onClick={floatingSidebar ? onToggleFloatingSidebarOpen : onNavigateHome}
             title={
@@ -352,7 +358,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
         {/* Right: Messenger, Notifications, Profile, Window controls */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           {/* SoundCloud Messenger quick button */}
-          <button
+          <button aria-label="Сообщения SoundCloud"
             type="button"
             onClick={onOpenMessages}
             title="Сообщения SoundCloud"
@@ -384,7 +390,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {/* Notifications Bell + Dropdown */}
           <div className="relative" ref={notifMenuRef}>
-            <button
+            <button aria-label="Уведомления"
               type="button"
               onClick={() => {
                 const next = !notifMenuOpen;
@@ -454,7 +460,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
                 <div className="flex-1 overflow-y-auto divide-y divide-white/[0.05]">
                   {notifications.length === 0 ? (
-                    <div className="py-10 px-4 text-center text-xs text-zinc-500">
+                    <div className="py-10 px-4 text-center text-xs text-[color:var(--text-muted)]">
                       {notificationsLoading ? 'Загрузка уведомлений…' : 'Пока нет новых уведомлений'}
                     </div>
                   ) : (
@@ -510,7 +516,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               />
                             ) : (
                               <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center">
-                                <Bell className="w-4 h-4 text-zinc-500" />
+                                <Bell className="w-4 h-4 text-[color:var(--text-muted)]" />
                               </div>
                             )}
                             <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 flex items-center justify-center">
@@ -546,7 +552,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                                 {item.playlist.title}
                               </div>
                             )}
-                            <div className="text-[10px] text-zinc-500 mt-0.5">
+                            <div className="text-[10px] text-[color:var(--text-muted)] mt-0.5">
                               {formatHistoryDate(item.created_at)}
                             </div>
                           </div>
@@ -559,7 +565,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
           </div>
 
-          <button
+          <button aria-label={authState.user ? 'Открыть мой профиль' : 'Войти в SoundCloud'}
             type="button"
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}

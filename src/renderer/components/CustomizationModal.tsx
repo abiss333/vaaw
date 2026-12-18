@@ -121,7 +121,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
+            <button aria-label="Сбросить оформление"
               type="button"
               onClick={() => onChange(createDefaultUiCustomization())}
               title="Сбросить оформление"
@@ -133,6 +133,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             {!inline && (            <button
               type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="w-8 h-8 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] flex items-center justify-center text-zinc-300 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -257,11 +258,11 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 Акцент логотипа
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <button aria-label="Вернуть фирменный синий"
                   type="button"
                   onClick={() => update({ logoAccent: LOGO_ACCENT_DEFAULT })}
                   title="Вернуть фирменный синий"
-                  className="text-[10px] uppercase tracking-wider text-zinc-500 hover:text-zinc-200 transition cursor-pointer"
+                  className="text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] hover:text-zinc-200 transition cursor-pointer"
                 >
                   Фирменный
                 </button>
@@ -280,7 +281,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               {LOGO_PRESETS.map((preset) => {
                 const selected = value.logoAccent.toLowerCase() === preset.color.toLowerCase();
                 return (
-                  <button
+                  <button aria-label={preset.name}
                     key={preset.id}
                     type="button"
                     onClick={() => update({ logoAccent: preset.color })}
@@ -302,7 +303,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 );
               })}
             </div>
-            <p className="text-[10px] leading-snug text-zinc-500">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
+            <p className="text-[10px] leading-snug text-[color:var(--text-muted)]">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
           </div>
 
           {/* Accent colors */}
@@ -325,7 +326,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               {ACCENT_PRESETS.map((preset) => {
                 const selected = value.accentColor.toLowerCase() === preset.color.toLowerCase();
                 return (
-                  <button
+                  <button aria-label={preset.name}
                     key={preset.id}
                     type="button"
                     onClick={() => update({ accentColor: preset.color })}

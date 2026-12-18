@@ -124,7 +124,7 @@ const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode }> 
   <div className="flex items-center justify-between gap-6 px-5 py-4">
     <div className="min-w-0">
       <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{title}</p>
-      {sub ? <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{sub}</p> : null}
+      {sub ? <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{sub}</p> : null}
     </div>
     <div className="shrink-0 flex items-center gap-2">{children}</div>
   </div>
@@ -341,7 +341,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
         style={
           active
             ? { background: `color-mix(in srgb, ${accent} 20%, transparent)`, color: accent }
-            : { color: '#71717a' }
+            : { color: 'var(--text-muted)' }
         }
       >
         <Icon className="w-5 h-5" />
@@ -612,7 +612,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 ) : (
                   <>
                   {!updateInstall && updateStatus?.updateAvailable && (
-                    <button
+                    <button aria-label="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
                       type="button"
                       onClick={() => void getBridge().openUpdatePage()}
                       title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
@@ -639,7 +639,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </div>
                 </div>
               )}
-              <div className="px-5 py-3.5 text-[12px] text-zinc-500">
+              <div className="px-5 py-3.5 text-[12px] text-[color:var(--text-muted)]">
                 Сейчас установлена {appVersion}
                 {updateInstall?.phase === 'ready' ? ' · обновление установится, когда вы закроете приложение' : ''}
                 {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
@@ -676,7 +676,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 </div>
               </Row>
               {settingsTransferNote && (
-                <div className="px-5 pb-3 -mt-2 text-[11px] text-zinc-500" role="status">{settingsTransferNote}</div>
+                <div className="px-5 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
               )}
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
                 <AppLogo size={22} className="w-5 h-5" title="Driftune" />
@@ -706,7 +706,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </button>
                 </Row>
               )}
-              <div className="px-5 py-4 text-[11px] leading-relaxed text-zinc-500 space-y-1.5" aria-label="Правовая информация">
+              <div className="px-5 py-4 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label="Правовая информация">
                 <p className="text-zinc-300 font-medium text-[12px]">Правовая информация</p>
                 <p>Driftune — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>
                 <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>

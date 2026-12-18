@@ -19,7 +19,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
       className="absolute top-full mt-2 left-0 right-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl p-1.5 z-[80]"
       onKeyDown={(event) => { if (event.key === 'Escape') onClose(); }}
     >
-      <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">Недавно искали</p>
+      <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">Недавно искали</p>
       {recents.map((query) => (
         <div key={query} className="group flex w-full items-center gap-1 rounded-xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]">
           <button
@@ -30,7 +30,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
             onClick={() => onSelect(query)}
             className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-2 text-left cursor-pointer"
           >
-            <Clock className="w-3.5 h-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+            <Clock className="w-3.5 h-3.5 shrink-0 text-[color:var(--text-muted)]" aria-hidden="true" />
             <span className="truncate text-xs text-zinc-100">{query}</span>
           </button>
           <button
@@ -39,7 +39,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
             title="Убрать из недавних"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onRemove(query)}
-            className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-zinc-500 opacity-70 hover:opacity-100 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[color:var(--text-muted)] opacity-70 hover:opacity-100 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

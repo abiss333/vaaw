@@ -377,7 +377,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         {tab === 'playlists' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {playlists.length === 0 ? (
-              <div className="col-span-full py-12 text-center text-xs text-zinc-500 rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+              <div className="col-span-full py-12 text-center text-xs text-[color:var(--text-muted)] rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
                 Плейлистов пока нет
               </div>
             ) : (
@@ -400,7 +400,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <ListMusic className="w-6 h-6 text-zinc-500" />
+                          <ListMusic className="w-6 h-6 text-[color:var(--text-muted)]" />
                         </div>
                       )}
                       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
@@ -490,10 +490,10 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
             ) : followers.items.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
                 <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
-                  <Users className="w-6 h-6 text-zinc-500" />
+                  <Users className="w-6 h-6 text-[color:var(--text-muted)]" />
                 </div>
                 <h3 className="text-sm font-semibold text-zinc-200">Подписчиков пока нет</h3>
-                <p className="text-xs text-zinc-500 mt-1 max-w-sm">
+                <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
                   Пользователи, подписавшиеся на этот аккаунт, отобразятся здесь.
                 </p>
               </div>
@@ -559,7 +559,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                         </div>
 
                         {!isSelf && (
-                          <button
+                          <button aria-label={isFollowerFollowed ? 'Отписаться' : 'Подписаться'}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();

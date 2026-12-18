@@ -153,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           ref={menuRef}
           className="relative px-4 pt-4 pb-2 flex items-center justify-between gap-2 border-b border-white/[0.05]"
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-600">Медиатека</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">Медиатека</span>
 
           <div className="sidebar-header-actions flex items-center gap-1">
             <button
@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               title="Действия медиатеки"
               aria-label="Действия медиатеки"
               aria-expanded={menuOpen}
-              className="w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
+              className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 onClick={onCloseFloating}
                 title="Скрыть панель"
                 aria-label="Скрыть панель"
-                className="w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
+                className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -201,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center justify-between gap-2.5 transition cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <Bell className="w-4 h-4 text-zinc-500" />
+                  <Bell className="w-4 h-4 text-[color:var(--text-muted)]" />
                   Уведомления
                 </span>
                 {unreadNotificationsCount > 0 && (
@@ -219,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 }}
                 className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center gap-2.5 transition cursor-pointer"
               >
-                <PictureInPicture2 className="w-4 h-4 text-zinc-500" />
+                <PictureInPicture2 className="w-4 h-4 text-[color:var(--text-muted)]" />
                 Мини-плеер
               </button>
 
@@ -246,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
         <div className="p-3 space-y-1">
           {/* Моя волна */}
-          <button
+          <button aria-label="Моя волна"
             type="button"
             data-nav="wave" title="Моя волна"
             onClick={() => handleNav({ type: 'wave' })}
@@ -270,7 +270,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           </button>
 
           {/* Мои лайки */}
-          <button
+          <button aria-label="Мои лайки"
             type="button"
             onDragOver={allowTrackDrop}
             onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
@@ -299,7 +299,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             const Icon = item.icon;
             const active = activeNav.type === item.id;
             return (
-              <button
+              <button aria-label={item.label}
                 key={item.id}
                 data-nav={item.id}
                 title={item.label}
@@ -309,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className={navButtonClass(active)}
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-zinc-500'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-[color:var(--text-muted)]'}`} />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
@@ -327,14 +327,14 @@ export const Sidebar: React.FC<SidebarProps> = memo(
 
         {/* Плейлисты */}
         <div className="flex-1 min-h-0 flex flex-col px-3 pt-2 pb-3">
-          <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-600">
+          <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
             <span>Плейлисты</span>
             <button
               type="button"
               onClick={onCreatePlaylist}
               title="Создать плейлист"
               aria-label="Создать плейлист"
-              className="w-6 h-6 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -365,7 +365,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             }}
           >
             {playlists.length === 0 ? (
-              <p className="px-2.5 py-2 text-xs text-zinc-600 col-span-4">
+              <p className="px-2.5 py-2 text-xs text-[color:var(--text-muted)] col-span-4">
                 Здесь появятся ваши плейлисты
               </p>
             ) : (
@@ -374,7 +374,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
                 const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
                 return (
-                  <button
+                  <button aria-label={pl.title}
                     key={pl.id}
                     data-tile-index={playlists.indexOf(pl)}
                     title={pl.title}
@@ -400,12 +400,12 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                       />
                     ) : (
                       <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
-                        <ListMusic className="w-3.5 h-3.5 text-zinc-500" />
+                        <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
                       </div>
                     )}
                     <div className="sidebar-playlist-details hidden">
                       <div className="text-xs font-medium truncate">{pl.title}</div>
-                      <div className="text-[11px] text-zinc-500 truncate">
+                      <div className="text-[11px] text-[color:var(--text-muted)] truncate">
                         {pl.track_count} треков
                       </div>
                     </div>
