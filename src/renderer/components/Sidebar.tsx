@@ -340,7 +340,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             </button>
           </div>
           <div
-            className="sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid grid-cols-4"
+            className={`sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
             role="grid"
             aria-label="Плейлисты"
             onKeyDown={(event) => {
