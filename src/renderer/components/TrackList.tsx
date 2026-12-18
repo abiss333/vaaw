@@ -106,15 +106,6 @@ const TrackRow = memo<TrackRowProps>(
         onDragStart={(event) => startTrackDrag(event, track)}
         onClick={handleRowClick}
         onContextMenu={(e) => onContextMenuTrack(e, track)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            e.stopPropagation();
-            handleRowClick();
-          }
-        }}
         style={
           isActive
             ? {
@@ -144,13 +135,21 @@ const TrackRow = memo<TrackRowProps>(
               <Music className="w-4 h-4 text-[color:var(--text-muted)]" />
             </div>
           )}
-          <div className="absolute inset-0 bg-black/55 flex items-center justify-center transition opacity-0 group-hover:opacity-100">
+          <button
+            type="button"
+            aria-label={isTrackPlaying ? `Пауза: ${track.title}` : `Слушать: ${track.title}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleRowClick();
+            }}
+            className="absolute inset-0 bg-black/55 flex items-center justify-center transition opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+          >
             {isTrackPlaying ? (
               <Pause className="w-4 h-4 text-white fill-white" />
             ) : (
               <Play className="w-4 h-4 text-white fill-white ml-0.5" />
             )}
-          </div>
+          </button>
         </div>
 
         {/* Title & Artist */}
@@ -189,7 +188,7 @@ const TrackRow = memo<TrackRowProps>(
         </div>
 
         {/* Plays / Timestamp */}
-        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 mr-1">
+        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-[color:var(--text-secondary)] tabular-nums shrink-0 mr-1">
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
@@ -246,7 +245,7 @@ const TrackRow = memo<TrackRowProps>(
             >
               <Repeat2 className="w-3.5 h-3.5" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
-                <span className="hidden sm:inline">{formatCompactNumber(track.reposts_count)}</span>
+                <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
               )}
             </button>
           )}
@@ -258,7 +257,7 @@ const TrackRow = memo<TrackRowProps>(
             style={
               isLiked
                 ? {
-                    color: accentColor,
+                    color: 'var(--wc-accent-light)',
                     backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
                   }
                 : undefined
@@ -272,7 +271,7 @@ const TrackRow = memo<TrackRowProps>(
               style={isLiked ? { fill: accentColor } : undefined}
             />
             {track.likes_count !== undefined && track.likes_count > 0 && (
-              <span className="hidden sm:inline">{formatCompactNumber(track.likes_count)}</span>
+              <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
             )}
           </button>
 

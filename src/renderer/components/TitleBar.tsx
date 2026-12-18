@@ -358,7 +358,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
         {/* Right: Messenger, Notifications, Profile, Window controls */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           {/* SoundCloud Messenger quick button */}
-          <button aria-label="Сообщения SoundCloud"
+          <button aria-label={unreadMessagesCount > 0 ? `Сообщения SoundCloud, непрочитанных: ${unreadMessagesCount}` : 'Сообщения SoundCloud'}
             type="button"
             onClick={onOpenMessages}
             title="Сообщения SoundCloud"
@@ -380,7 +380,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             <MessageSquare className="w-3.5 h-3.5" />
             {unreadMessagesCount > 0 && (
               <span
-                style={{ backgroundColor: accentColor }}
+                style={{ backgroundColor: accentColor }} aria-hidden="true"
                 className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center leading-none shadow"
               >
                 {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
@@ -390,7 +390,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {/* Notifications Bell + Dropdown */}
           <div className="relative" ref={notifMenuRef}>
-            <button aria-label="Уведомления"
+            <button aria-label={unreadNotificationsCount > 0 ? `Уведомления, непрочитанных: ${unreadNotificationsCount}` : 'Уведомления'}
               type="button"
               onClick={() => {
                 const next = !notifMenuOpen;
@@ -422,7 +422,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               <Bell className="w-3.5 h-3.5" />
               {unreadNotificationsCount > 0 && (
                 <span
-                  style={{ backgroundColor: accentColor }}
+                  style={{ backgroundColor: accentColor }} aria-hidden="true"
                   className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center leading-none shadow"
                 >
                   {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
@@ -565,11 +565,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
           </div>
 
-          <button aria-label={authState.user ? 'Открыть мой профиль' : 'Войти в SoundCloud'}
+          <button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? 'Демо-режим' : 'Войти в SoundCloud'}
             type="button"
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
-            title={authState.user ? 'Открыть мой профиль' : 'Войти в SoundCloud'}
+            title={authState.user ? `Профиль: ${authState.user.username}` : authState.isDemoMode ? 'Демо-режим' : 'Войти в SoundCloud'}
             className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
           >
             {authState.user?.avatar_url ? (
