@@ -65,6 +65,10 @@ test('bugfix: плитки плейлистов — рамка/фокус не �
 });
 
 test('bugfix: всплывающие меню плеера не выходят за край окна', async ({ page }) => {
+  // Собираем ошибки страницы — если клик уронит React, это попадёт в диагностику
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => { if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`); });
   const timerButton = page.getByRole('button', { name: 'Таймер сна' });
   await expect(timerButton).toBeVisible();
   await timerButton.click();
@@ -83,37 +87,30 @@ test('bugfix: всплывающие меню плеера не выходят �
   // Esc закрывает меню таймера сна (фон-бэкдроп больше не перекрывает экран)
   await page.keyboard.press('Escape');
   await expect(sleepMenu).toBeHidden();
-  // Меню действий с треком: кнопка «Действия» на первой строке списка (тот же обработчик, что и ПКМ по строке)
+  // Меню действий с треком: CSS-локатор (без role-движка) — меню монтируется порталом в body
+  const actionMenu = page.locator('div[role="group"][aria-label^="Действия:"]');
   const openMenuButton = page.locator('button[aria-label^="Действия:"]').first();
   await expect(openMenuButton).toBeVisible();
+  const buttonInfo = await openMenuButton.evaluate((el) => {
+    const h = el as HTMLElement;
+    const r = h.getBoundingClientRect();
+    const row = h.closest('[role="button"]') as HTMLElement | null;
+    return { label: h.getAttribute('aria-label'), rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`, rowRect: row ? JSON.stringify(row.getBoundingClientRect()) : 'no-row', outerHTML: h.outerHTML.slice(0, 300) };
+  });
   await openMenuButton.click();
-  const actionMenu = page.getByRole('group', { name: /Действия:/ });
-  // Диагностика CI: если меню не смонтировалось, вывести состояние DOM в сообщение об ошибке
-  await page.screenshot({ path: 'test-results/context-menu-diag.png', fullPage: true });
-  const menuCount = await actionMenu.count();
-  if (menuCount === 0) {
+  // Ждём монтирования портала; если за 5 секунд его нет — бросаем с полной диагностикой (попадёт в аннотации CI)
+  const mounted = await actionMenu.first().waitFor({ state: 'attached', timeout: 5_000 }).then(() => true, () => false);
+  if (!mounted) {
     const diag = await page.evaluate(() => {
-      const groups = Array.from(document.querySelectorAll('[role="group"]')).map((el) => {
+      const fixed = Array.from(document.querySelectorAll('div.fixed')).map((el) => {
         const h = el as HTMLElement;
         const cs = getComputedStyle(h);
         const r = h.getBoundingClientRect();
-        return {
-          label: el.getAttribute('aria-label'),
-          display: cs.display, visibility: cs.visibility, opacity: cs.opacity,
-          position: cs.position, zIndex: cs.zIndex,
-          rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`,
-          offsetParent: h.offsetParent?.tagName ?? 'null',
-        };
+        return { cls: (h.className || '').toString().slice(0, 90), role: h.getAttribute('role'), label: h.getAttribute('aria-label'), display: cs.display, visibility: cs.visibility, opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform.slice(0, 40), zIndex: cs.zIndex, rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}` };
       });
-      const buttons = Array.from(document.querySelectorAll('button[aria-label^="Действия:"]')).slice(0, 6).map((b) => {
-        const h = b as HTMLElement;
-        const r = h.getBoundingClientRect();
-        return { label: h.getAttribute('aria-label'), rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`, disabled: (b as HTMLButtonElement).disabled };
-      });
-      return { groups, buttons, innerWidth: window.innerWidth, innerHeight: window.innerHeight, scrollY: window.scrollY };
+      return { fixed, bodyChildren: Array.from(document.body.children).map((el) => el.tagName + '.' + (el.className || '').toString().slice(0, 40)), activeElement: document.activeElement?.tagName + ':' + (document.activeElement as HTMLElement).getAttribute('aria-label') };
     });
-    // Не падаем здесь — пусть toBeVisible() запротоколирует, что именно не нашлось; JSON диагностики выгружаем в ошибку ниже.
-    console.log('CONTEXT-MENU-DIAG', JSON.stringify(diag));
+    throw new Error(`меню действий не смонтировалось после клика. button=${JSON.stringify(buttonInfo)} pageErrors=${JSON.stringify(pageErrors)} diag=${JSON.stringify(diag)}`);
   }
   await expect(actionMenu).toBeVisible();
   const menuBox = await actionMenu.boundingBox();
