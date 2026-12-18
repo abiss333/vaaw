@@ -24,6 +24,7 @@ import type { ArtworkPalette } from '../utils/color';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
+import { Tooltip } from './Tooltip';
 import { WaveformBar } from './WaveformBar';
 import { ArtworkImage } from './ArtworkImage';
 
@@ -357,25 +358,29 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             />
 
             {onOpenLyrics && (
-              <button
-                type="button"
-                onClick={onOpenLyrics}
-                disabled={!track}
-                title="Текст песни / описание"
-                className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white disabled:opacity-35 flex items-center justify-center cursor-pointer"
-              >
-                <Quote className="w-3.5 h-3.5" />
-              </button>
+              <Tooltip label="Текст песни / описание" align="end">
+                <button
+                  type="button"
+                  onClick={onOpenLyrics}
+                  disabled={!track}
+                  aria-label="Текст песни или описание"
+                  className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white disabled:opacity-35 flex items-center justify-center cursor-pointer"
+                >
+                  <Quote className="w-3.5 h-3.5" />
+                </button>
+              </Tooltip>
             )}
 
-            <button
-              type="button"
-              onClick={onEnterMiniPlayer}
-              title="Режим мини-плеера"
-              className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
-            >
-              <PictureInPicture2 className="w-3.5 h-3.5" />
-            </button>
+            <Tooltip label="Режим мини-плеера" align="end">
+              <button
+                type="button"
+                onClick={onEnterMiniPlayer}
+                aria-label="Режим мини-плеера"
+                className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
+              >
+                <PictureInPicture2 className="w-3.5 h-3.5" />
+              </button>
+            </Tooltip>
 
             {onSetSleepTimer && (
               <div className="relative">
@@ -453,10 +458,12 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               </div>
             )}
 
+            <Tooltip label="Очередь воспроизведения" align="end">
             <button
               type="button"
               onClick={onToggleQueue}
-              title="Очередь воспроизведения"
+              aria-label="Очередь воспроизведения"
+              aria-pressed={showQueue}
               style={
                 showQueue
                   ? {
@@ -471,6 +478,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             >
               <ListOrdered className="w-3.5 h-3.5" />
             </button>
+            </Tooltip>
           </div>
         </div>
       </footer>
