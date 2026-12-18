@@ -226,6 +226,26 @@ export async function assertNoCollapsedIcons(page: Page, selector: string, minPx
       const roots = Array.from(document.querySelectorAll(sel));
       const found: string[] = [];
       const isButton = (el: Element) => el.tagName.toLowerCase() === 'button';
+      // Накопить масштаб предков (getBoundingClientRect уже включает transform-scale артбордов:
+      // в галерее big-player отрендерен в артборде scale(0.58) — иконки 16px там по построению
+      // измеряются как ~9.3px без какого-либо дефекта вёрстки). Сравниваем «проектный» размер:
+      // svg.width / ancestorScale. Баг «схлопнутая иконка» (flex-shrink: 0) масштабом не маскируется —
+      // даже с учётом scale() иконка в 0 px так и останется 0 px.
+      const ancestorScale = (el: Element): { sx: number; sy: number } => {
+        let sx = 1;
+        let sy = 1;
+        let node = el.parentElement;
+        while (node) {
+          const t = getComputedStyle(node).transform;
+          if (t && t !== 'none') {
+            const m = new DOMMatrixReadOnly(t);
+            sx *= Math.hypot(m.a, m.b);
+            sy *= Math.hypot(m.c, m.d);
+          }
+          node = node.parentElement;
+        }
+        return { sx, sy };
+      };
       for (const root of roots) {
         const scope = new Set<Element>();
         if (isButton(root)) scope.add(root);
@@ -234,10 +254,12 @@ export async function assertNoCollapsedIcons(page: Page, selector: string, minPx
           for (const svg of Array.from(btn.querySelectorAll('svg'))) {
             const r = svg.getBoundingClientRect();
             if (r.width === 0 && r.height === 0) continue; // скрытые иконки (не рендерятся) не считаются
-            if (r.width < min || r.height < min) {
+            const { sx, sy } = ancestorScale(svg);
+            const design = { width: r.width / sx, height: r.height / sy };
+            if (design.width < min || design.height < min) {
               const h = btn as HTMLElement;
               const label = h.getAttribute('aria-label') || h.getAttribute('title') || h.textContent?.trim().slice(0, 40) || h.className.toString().slice(0, 40);
-              found.push(`«${label}» :: svg ${r.width.toFixed(1)}x${r.height.toFixed(1)} px < ${min}px`);
+              found.push(`«${label}» :: svg ${design.width.toFixed(1)}x${design.height.toFixed(1)} px < ${min}px (rendered ${r.width.toFixed(1)}x${r.height.toFixed(1)}, ancestor scale x${sx.toFixed(2)})`);
             }
           }
         }

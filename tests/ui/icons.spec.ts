@@ -28,7 +28,11 @@ test('иконки ≥10px: галерея компонентов (все сек
 // раскрытые «плавающие» поверхности, которые тоже должны проходить правило
 test('иконки ≥10px: большой плеер', async ({ page }) => {
   await openDemoApp(page);
-  await page.getByRole('button', { name: 'Развернуть экран воспроизведения' }).first().click();
+  // Пустой плеер не показывает кнопку разворота — запускаем волну, чтобы плеер наполнился
+  await page.getByRole('button', { name: 'Слушать волну' }).first().click();
+  const expand = page.getByRole('button', { name: 'Развернуть экран воспроизведения' }).first();
+  await expand.waitFor({ state: 'visible', timeout: 10_000 });
+  await expand.click();
   await assertNoCollapsedIcons(page, 'body', 10);
 });
 

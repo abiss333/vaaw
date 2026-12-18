@@ -83,7 +83,11 @@ test.describe('a11y: серьёзные/критичные нарушения о
   test('большой плеер', async ({ page }) => {
     test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
     await openDemoApp(page);
-    await page.getByRole('button', { name: 'Развернуть экран воспроизведения' }).first().click();
+    // Пустой плеер не показывает кнопку разворота — запускаем волну, чтобы плеер наполнился
+    await page.getByRole('button', { name: 'Слушать волну' }).first().click();
+    const expand = page.getByRole('button', { name: 'Развернуть экран воспроизведения' }).first();
+    await expand.waitFor({ state: 'visible', timeout: 10_000 });
+    await expand.click();
     const results = await new AxeBuilder({ page }).analyze();
     const summary = summarize(results);
     expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');

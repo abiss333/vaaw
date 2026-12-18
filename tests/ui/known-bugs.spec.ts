@@ -220,7 +220,9 @@ test('регрессия: иконки heart/repost/play ≥14px, счётчик
   // Переключаем все строки (лайкнут↔не лайкнут, репост↔не репост): у части строк фон/акцент
   // становится шире/уже — проверяем геометрию в обоих состояниях, затем возвращаем как было.
   const likes = rows.locator('button[data-track-like]');
-  const reposts = rows.locator('button[title="Сделать репост"]');
+  // Набор кнопок репоста — объединённый селектор (заголовок кнопки меняется при клике),
+  // индексы не «плывут» в процессе переключения
+  const reposts = rows.locator('button[title="Сделать репост"], button[title="Убрать репост"]');
   const likeCount = await likes.count();
   for (let i = 0; i < likeCount; i++) await likes.nth(i).click();
   const repostCount = await reposts.count();
@@ -229,5 +231,5 @@ test('регрессия: иконки heart/repost/play ≥14px, счётчик
   expect(active, `иконки сжаты/обрезаны/вылезают (состояние «лайкнут/репостнут»):\n${active.join('\n')}`).toEqual([]);
   // Возвращаем исходное состояние
   for (let i = 0; i < likeCount; i++) await rows.locator('button[data-track-like]').nth(i).click();
-  for (let i = 0; i < repostCount; i++) await rows.locator('button[title="Убрать репост"]').nth(i).click();
+  for (let i = 0; i < repostCount; i++) await rows.locator('button[title="Сделать репост"], button[title="Убрать репост"]').nth(i).click();
 });
