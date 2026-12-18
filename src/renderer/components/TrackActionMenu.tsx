@@ -37,12 +37,17 @@ export function TrackActionMenu(props: TrackActionMenuProps) {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const closeOutside = (event: MouseEvent) => { if (!ref.current?.contains(event.target as Node)) props.onClose(); };
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); props.onClose(); } };
-    const scroll = (event: Event) => { if (!ref.current?.contains(event.target as Node)) props.onClose(); };
+    // Не закрываем меню по scroll: событие прилетает из любого контейнера (capture), в т.ч. от
+    // re-measure виртуального списка — меню само позиционируется в пределах окна (см. useLayoutEffect).
     document.addEventListener('mousedown', closeOutside); window.addEventListener('keydown', key, true);
-    window.addEventListener('scroll', scroll, true); window.addEventListener('resize', props.onClose);
+    window.addEventListener('resize', props.onClose);
     ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    return () => { document.removeEventListener('mousedown', closeOutside); window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', props.onClose); if (previousFocus?.isConnected) previousFocus.focus(); };
-  }, [props.onClose]);
+    return () => { document.removeEventListener('mousedown', closeOutside); window.removeEventListener('keydown', key, true); window.removeEventListener('resize', props.onClose); if (previousFocus?.isConnected) previousFocus.focus(); };
+    // Регистрируем слушатели один раз при монтировании: родитель каждый рендер передаёт
+    // новый inline-onClose, и перепривязка каждый тик плеера (~250 мс) воровала фокус обратно
+    // на кнопку-триггер и могла закрыть меню через побочный скролл.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const action = (label: string, fn?: () => void, danger = false) => fn && <button type="button" onClick={() => { props.onClose(); fn(); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] ${danger ? 'text-rose-300' : 'text-zinc-200'}`}>{label}</button>;
   return createPortal(<div ref={ref} role="group" aria-label={`Действия: ${props.track.title}`} onContextMenu={e => e.preventDefault()} style={{ left: Math.max(8, Math.min(props.x, window.innerWidth - 258)), top: Math.max(8, Math.min(props.y, window.innerHeight - 450)) }} className="fixed z-[300] w-[246px] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5">
     <div className="px-3 py-2 border-b border-white/10 mb-1"><p className="text-xs font-semibold text-white truncate">{props.track.title}</p><p className="text-xs text-zinc-400 truncate">{props.track.user?.username}</p></div>
