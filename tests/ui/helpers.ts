@@ -65,11 +65,22 @@ export async function openDemoApp(page: Page): Promise<void> {
   }
 }
 
+/** Ждём загрузки веб-шрифтов и декодирования всех картинок — иначе locator-снимки плывут на ~1% пикселей между ранами. */
+const waitForMediaReady = () =>
+  document.fonts.ready.then(() =>
+    Promise.all(
+      Array.from(document.images).map((img) =>
+        typeof img.decode === 'function' ? img.decode().catch(() => undefined) : Promise.resolve()
+      )
+    )
+  );
+
 /** Открыть скрытую галерею компонентов (в тестовой сборке с VITE_UI_GALLERY=1). */
 export async function openGallery(page: Page): Promise<void> {
   await page.addInitScript(DEMO_INIT_SCRIPT);
   await page.goto('/#/ui-gallery', { waitUntil: 'load', timeout: 45_000 });
   await page.addStyleTag({ content: FREEZE_CSS });
+  await page.evaluate(waitForMediaReady);
   await page.waitForSelector('[data-gallery-section="player-buttons"]', { timeout: 15_000 });
 }
 
