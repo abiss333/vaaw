@@ -233,7 +233,9 @@ const TrackRow = memo<TrackRowProps>(
           </button>
 
           {onToggleRepost && (
-            <button aria-label={isReposted ? 'Убрать репост' : 'Сделать репост'}
+            <button aria-label={track.reposts_count && track.reposts_count > 0
+                ? `${isReposted ? 'Убрать репост' : 'Сделать репост'}: ${formatCompactNumber(track.reposts_count)}`
+                : isReposted ? 'Убрать репост' : 'Сделать репост'}
               type="button"
               onClick={() => onToggleRepost(track)}
               title={isReposted ? 'Убрать репост' : 'Сделать репост'}
@@ -250,7 +252,9 @@ const TrackRow = memo<TrackRowProps>(
             </button>
           )}
 
-          <button aria-label={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
+          <button aria-label={track.likes_count && track.likes_count > 0
+            ? `${isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}: ${formatCompactNumber(track.likes_count)}`
+            : isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
             type="button"
             onClick={() => onToggleLike(track)}
             data-track-like title={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
