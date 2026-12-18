@@ -243,9 +243,9 @@ const TrackRow = memo<TrackRowProps>(
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
-              } w-[4.5rem] justify-center tabular-nums`}
+              } w-14 justify-center tabular-nums`}
             >
-              <Repeat2 className="w-3.5 h-3.5 shrink-0" />
+              <Repeat2 className="w-3.5 h-3.5" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
                 <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
               )}
@@ -266,12 +266,12 @@ const TrackRow = memo<TrackRowProps>(
                   }
                 : undefined
             }
-            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-[4.5rem] justify-center ${
+            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-14 justify-center ${
               isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
             <Heart
-              className="w-3.5 h-3.5 shrink-0"
+              className="w-3.5 h-3.5"
               style={isLiked ? { fill: accentColor } : undefined}
             />
             {track.likes_count !== undefined && track.likes_count > 0 && (
