@@ -81,6 +81,10 @@ export async function openGallery(page: Page): Promise<void> {
   await page.goto('/#/ui-gallery', { waitUntil: 'load', timeout: 45_000 });
   await page.addStyleTag({ content: FREEZE_CSS });
   await page.evaluate(waitForMediaReady);
+  // Два кадра после декодирования: onLoad → setState → React removes скелетон-плитки — снимок делается только после этого
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  );
   await page.waitForSelector('[data-gallery-section="player-buttons"]', { timeout: 15_000 });
 }
 
