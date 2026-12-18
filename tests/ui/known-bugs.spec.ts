@@ -80,8 +80,10 @@ test('bugfix: всплывающие меню плеера не выходят �
   expect(box!.x + box!.width, 'меню вылезает за правый край окна').toBeLessThanOrEqual(viewport!.width);
   expect(box!.y + box!.height, 'меню вылезает за нижний край окна').toBeLessThanOrEqual(viewport!.height);
 
-  // Контекстное меню трека: клик правой кнопкой по первой строке волны
+  // Esc закрывает меню таймера сна (фон-бэкдроп больше не перекрывает экран)
   await page.keyboard.press('Escape');
+  await expect(sleepMenu).toBeHidden();
+  // Контекстное меню трека: клик правой кнопкой по первой строке волны
   const row = page.locator('.track-row-opt').first();
   await row.click({ button: 'right' });
   const actionMenu = page.getByRole('group', { name: /Действия:/ });

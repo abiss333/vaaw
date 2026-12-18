@@ -91,6 +91,9 @@
   background: color-mix(in srgb, var(--wc-accent) 16%, transparent);
 }
 
+/* Плитки плейлистов: внутренние отступы дают место фокус-рамке/свечению, отрицательный margin сохраняет внешнюю геометрию */
+.sidebar-playlist-icons { padding: 6px; margin: -6px; }
+
 .wc-media-play-btn {
   background: #fff;
   color: #000;

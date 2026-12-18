@@ -1,4 +1,4 @@
-import React, { memo, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   FolderPlus,
   Heart,
@@ -117,6 +117,19 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
   }) => {
     const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
   const sleepButtonRef = useRef<HTMLButtonElement | null>(null);
+  // Esc закрывает меню таймера сна
+  useEffect(() => {
+    if (!sleepMenuOpen) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setSleepMenuOpen(false);
+        sleepButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [sleepMenuOpen]);
   const [sleepMenuPos, setSleepMenuPos] = useState<{ bottom: number; right: number } | null>(null);
   const toggleSleepMenu = () => {
     const button = sleepButtonRef.current;

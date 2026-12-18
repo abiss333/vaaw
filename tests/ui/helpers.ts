@@ -140,14 +140,15 @@ export async function assertInsideClipAncestors(
             contains,
           });
           if (!contains) {
+            const fmt = (r: DOMRect) => `(${Math.round(r.left)},${Math.round(r.top)})–(${Math.round(r.right)},${Math.round(r.bottom)})`;
             violations.push(
-              `${node.tagName.toLowerCase()}.${(node.className || '').toString().split(' ')[0]} (overflow=${overflow}/${overflowX}/${overflowY} clipPath=${clipPath}) не вмещает расширенный на ${expand}px прямоугольник`,
+              `${node.tagName.toLowerCase()}.${(node.className || '').toString().split(' ')[0]} (overflow=${overflow}/${overflowX}/${overflowY} clipPath=${clipPath}) не вмещает rect ${fmt(expanded as DOMRect)}; cRect ${fmt(cRect)}`,
             );
           }
         }
         node = node.parentElement;
       }
-      return { rect: { ...rect }, violations, chain };
+      return { rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }, expanded, violations, chain };
     },
     { selector, expandPx },
   );
