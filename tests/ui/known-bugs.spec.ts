@@ -100,6 +100,15 @@ test('bugfix: всплывающие меню плеера не выходят �
   await openMenuButton.click();
   // Ждём монтирования портала; если за 5 секунд его нет — бросаем с полной диагностикой (попадёт в аннотации CI)
   const mounted = await actionMenu.first().waitFor({ state: 'attached', timeout: 5_000 }).then(() => true, () => false);
+  if (mounted) {
+    // Таймлайн: сколько времени меню прожило (аннотация покажет в случае провала toBeVisible)
+    const timeline: string[] = [];
+    for (const wait of [0, 250, 250, 500, 1000]) {
+      if (wait) await page.waitForTimeout(wait);
+      timeline.push(`t+${timeline.reduce((acc, _, i) => acc + [0, 250, 250, 500, 1000][i], 0)}ms:${await actionMenu.count()}`);
+    }
+    console.log('TIMELINE', timeline.join(' '));
+  }
   if (!mounted) {
     const diag = await page.evaluate(() => {
       const fixed = Array.from(document.querySelectorAll('div.fixed')).map((el) => {
