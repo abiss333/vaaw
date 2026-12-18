@@ -83,9 +83,10 @@ test('bugfix: всплывающие меню плеера не выходят �
   // Esc закрывает меню таймера сна (фон-бэкдроп больше не перекрывает экран)
   await page.keyboard.press('Escape');
   await expect(sleepMenu).toBeHidden();
-  // Контекстное меню трека: клик правой кнопкой по первой строке волны
-  const row = page.locator('.track-row-opt').first();
-  await row.click({ button: 'right' });
+  // Меню действий с треком: кнопка «Действия» на первой строке списка (тот же обработчик, что и ПКМ по строке)
+  const openMenuButton = page.locator('button[aria-label^="Действия:"]').first();
+  await expect(openMenuButton).toBeVisible();
+  await openMenuButton.click();
   const actionMenu = page.getByRole('group', { name: /Действия:/ });
   await expect(actionMenu).toBeVisible();
   const menuBox = await actionMenu.boundingBox();
