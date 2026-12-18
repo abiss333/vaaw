@@ -341,7 +341,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           </div>
           <div
             className={`sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
-            role="grid"
+            role="group"
             aria-label="Плейлисты"
             onKeyDown={(event) => {
               const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];

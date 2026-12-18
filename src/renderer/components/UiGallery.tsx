@@ -132,6 +132,7 @@ const DiscoverCard: React.FC<{ title: string; subtitle: string; hovered?: boolea
 const PlaylistTileReplica: React.FC<{ title: string; active?: boolean; force?: 'hover' | 'focus'; noCover?: boolean }> = ({ title, active, force, noCover }) => (
   <button
     type="button"
+    aria-label={title}
     data-force-hover={force === 'hover' || undefined}
     data-force-focus={force === 'focus' || undefined}
     style={active ? { background: `color-mix(in srgb, ${ACCENT} 15%, transparent)`, borderColor: `color-mix(in srgb, ${ACCENT} 40%, transparent)` } : undefined}
@@ -418,7 +419,7 @@ export const UiGallery: React.FC = () => {
         {/* 10. Всплывающие меню */}
         <Section id="menus" title="Всплывающие меню" hint="Реплики стилей TrackActionMenu и меню таймера сна (статично, без портала).">
           <div className="flex flex-wrap items-start gap-6">
-            <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="menu" aria-label="Действия: пример трека">
+            <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label="Действия: пример трека">
               <div className="px-3 py-2 border-b border-white/10 mb-1">
                 <p className="text-xs font-semibold text-white truncate">{DEMO_TRACKS[0].title}</p>
                 <p className="text-xs text-zinc-400 truncate">{DEMO_TRACKS[0].user?.username}</p>
@@ -430,7 +431,7 @@ export const UiGallery: React.FC = () => {
               <ItemAction label="Комментарии" />
               <ItemAction label="Удалить из плейлиста" danger />
             </div>
-            <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="menu" aria-label="Таймер сна">
+            <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="group" aria-label="Таймер сна">
               <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Таймер сна</div>
               {[15, 30, 60].map((m) => (
                 <button key={m} type="button" className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${m === 30 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'}`}>
