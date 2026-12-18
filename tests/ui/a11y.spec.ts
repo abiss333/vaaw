@@ -5,7 +5,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openDemoApp, openGallery } from './helpers';
+import { goToScene, openDemoApp, openGallery } from './helpers';
 
 const SERIOUS = new Set(['serious', 'critical']);
 
@@ -34,6 +34,75 @@ test.describe('a11y: серьёзные/критичные нарушения о
   test('галерея компонентов', async ({ page }) => {
     test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
     await openGallery(page);
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  test('лента', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await goToScene(page, 'feed');
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  test('мои лайки', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await goToScene(page, 'likes');
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  test('история', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await goToScene(page, 'history');
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  // Все разделы настроек по одному (Аккаунт / Воспроизведение / Внешний вид / Сеть и прокси / О приложении)
+  const SETTINGS_SECTIONS = ['Аккаунт', 'Воспроизведение', 'Внешний вид', 'Сеть и прокси', 'О приложении'] as const;
+  for (const label of SETTINGS_SECTIONS) {
+    test(`настройки — «${label}»`, async ({ page }) => {
+      test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+      await openDemoApp(page);
+      await goToScene(page, 'settings');
+      await page.getByRole('button', { name: label, exact: true }).first().click();
+      const results = await new AxeBuilder({ page }).analyze();
+      const summary = summarize(results);
+      expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+    });
+  }
+
+  test('большой плеер', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await page.getByRole('button', { name: 'Развернуть экран воспроизведения' }).first().click();
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  test('очередь воспроизведения', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await page.getByRole('button', { name: 'Очередь воспроизведения' }).click();
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
+  test('модалка «Настроить волну»', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await page.getByRole('button', { name: 'Настроить' }).click();
+    await page.getByRole('heading', { name: 'Настроить волну' }).waitFor();
     const results = await new AxeBuilder({ page }).analyze();
     const summary = summarize(results);
     expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');

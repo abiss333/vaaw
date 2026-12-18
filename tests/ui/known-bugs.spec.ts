@@ -152,3 +152,82 @@ test('bugfix: подсказка появляется рядом со своей
   expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(viewport!.width);
   expect(tooltipBox!.y).toBeGreaterThanOrEqual(0);
 });
+
+/**
+ * Геометрический регрессионный тест на длинные счётчики в строках треков (баг «иконки сжимаются до точки»).
+ * Проверяет НЕ пиксели, а реальные размеры (getBoundingClientRect) и переполнение текста — ловит
+ * именно flex-shrink иконок, которое визуальный допуск 2% пропускал.
+ * Ожидает значения из демо-данных (999.9K / 1.2M / 99.9K) — худший случай.
+ */
+test('регрессия: иконки heart/repost/play ≥14px, счётчики не обрезаны, кнопки в своих контейнерах', async ({ page }) => {
+  // Раскладка одинакова на обоих DSF — прогоняем только DSF 1, чтобы не дублировать CI-время
+  test.skip(test.info().project.name.includes('@1.5x'), 'DSF не влияет на раскладку — достаточно DSF 1');
+  const rows = page.locator('.track-row-opt');
+  const rowCount = await rows.count();
+  expect(rowCount, 'демо-данные должны рендерить строки треков').toBeGreaterThan(0);
+
+  const collectViolations = () =>
+    rows.evaluateAll((rowEls) => {
+      const issues: string[] = [];
+      const BUTTONS: Array<{ name: string; selector: string; container: 'actions' | 'art' }> = [
+        { name: 'heart', selector: 'button[data-track-like]', container: 'actions' },
+        { name: 'repost', selector: 'button[title="Сделать репост"], button[title="Убрать репост"]', container: 'actions' },
+        { name: 'play', selector: 'button[aria-label^="Слушать:"], button[aria-label^="Пауза:"]', container: 'art' },
+      ];
+      rowEls.forEach((row, index) => {
+        const rowRect = (row as HTMLElement).getBoundingClientRect();
+        for (const { name, selector, container } of BUTTONS) {
+          const btn = row.querySelector(selector) as HTMLElement | null;
+          if (!btn) {
+            issues.push(`row ${index}: ${name} — кнопка не найдена`);
+            continue;
+          }
+          const br = btn.getBoundingClientRect();
+          const svg = btn.querySelector('svg');
+          if (!svg) {
+            issues.push(`row ${index}: ${name} — svg не найден в кнопке`);
+          } else {
+            const sr = svg.getBoundingClientRect();
+            if (sr.width < 14 || sr.height < 14) {
+              issues.push(`row ${index}: ${name} — svg ${sr.width.toFixed(1)}x${sr.height.toFixed(1)} px < 14px (кнопка ${br.width.toFixed(1)}x${br.height.toFixed(1)} px)`);
+            }
+          }
+          // Счётчик не обрезан: scrollWidth не больше clientWidth (+1px допуск на сабпиксель)
+          const counter = btn.querySelector('.sm\\:inline') as HTMLElement | null;
+          if (counter && counter.scrollWidth > counter.clientWidth + 1) {
+            issues.push(`row ${index}: ${name} — счётчик обрезан (scrollWidth ${counter.scrollWidth} > clientWidth ${counter.clientWidth})`);
+          }
+          // Кнопка не выходит за свой контейнер (.track-row-actions или обложка .track-row-art)
+          const c = (container === 'art' ? row.querySelector('.track-row-art') : row.querySelector('.track-row-actions')) as HTMLElement | null;
+          if (c) {
+            const cr = c.getBoundingClientRect();
+            if (br.right > cr.right + 1 || br.left < cr.left - 1) {
+              issues.push(`row ${index}: ${name} — кнопка [${br.left.toFixed(1)}..${br.right.toFixed(1)}] вне контейнера [${cr.left.toFixed(1)}..${cr.right.toFixed(1)}]`);
+            }
+          }
+          // И сам контейнер действий не вылезает за строку
+          if (container === 'actions' && br.right > rowRect.right + 1) {
+            issues.push(`row ${index}: ${name} — кнопка вылезает за правый край строки (${br.right.toFixed(1)} > ${rowRect.right.toFixed(1)})`);
+          }
+        }
+      });
+      return issues;
+    });
+
+  const initial = await collectViolations();
+  expect(initial, `иконки сжаты/обрезаны/вылезают (исходное состояние строк):\n${initial.join('\n')}`).toEqual([]);
+
+  // Переключаем все строки (лайкнут↔не лайкнут, репост↔не репост): у части строк фон/акцент
+  // становится шире/уже — проверяем геометрию в обоих состояниях, затем возвращаем как было.
+  const likes = rows.locator('button[data-track-like]');
+  const reposts = rows.locator('button[title="Сделать репост"]');
+  const likeCount = await likes.count();
+  for (let i = 0; i < likeCount; i++) await likes.nth(i).click();
+  const repostCount = await reposts.count();
+  for (let i = 0; i < repostCount; i++) await reposts.nth(i).click();
+  const active = await collectViolations();
+  expect(active, `иконки сжаты/обрезаны/вылезают (состояние «лайкнут/репостнут»):\n${active.join('\n')}`).toEqual([]);
+  // Возвращаем исходное состояние
+  for (let i = 0; i < likeCount; i++) await rows.locator('button[data-track-like]').nth(i).click();
+  for (let i = 0; i < repostCount; i++) await rows.locator('button[title="Убрать репост"]').nth(i).click();
+});

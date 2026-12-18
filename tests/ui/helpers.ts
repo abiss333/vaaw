@@ -214,3 +214,37 @@ export async function auditStackingChain(page: Page, selector: string): Promise<
     return out;
   }, selector);
 }
+
+/**
+ * Общее правило «иконки не схлопываются»: находит все svg внутри кнопок в пределах
+ * корней `selector` и падает, если любой svg отрисован меньше minPx по ширине или высоте.
+ * По умолчанию 10 px — ниже этого иконка превращается в точку.
+ */
+export async function assertNoCollapsedIcons(page: Page, selector: string, minPx = 10): Promise<void> {
+  const issues = await page.evaluate(
+    ({ selector: sel, min }) => {
+      const roots = Array.from(document.querySelectorAll(sel));
+      const found: string[] = [];
+      const isButton = (el: Element) => el.tagName.toLowerCase() === 'button';
+      for (const root of roots) {
+        const scope = new Set<Element>();
+        if (isButton(root)) scope.add(root);
+        for (const btn of Array.from(root.querySelectorAll('button'))) scope.add(btn);
+        for (const btn of scope) {
+          for (const svg of Array.from(btn.querySelectorAll('svg'))) {
+            const r = svg.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue; // скрытые иконки (не рендерятся) не считаются
+            if (r.width < min || r.height < min) {
+              const h = btn as HTMLElement;
+              const label = h.getAttribute('aria-label') || h.getAttribute('title') || h.textContent?.trim().slice(0, 40) || h.className.toString().slice(0, 40);
+              found.push(`«${label}» :: svg ${r.width.toFixed(1)}x${r.height.toFixed(1)} px < ${min}px`);
+            }
+          }
+        }
+      }
+      return found;
+    },
+    { selector, min: minPx },
+  );
+  expect(issues, `иконки меньше ${minPx}px в «${selector}»:\n${issues.join('\n')}`).toEqual([]);
+}
