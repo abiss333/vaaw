@@ -88,6 +88,17 @@ test('bugfix: всплывающие меню плеера не выходят �
   await expect(openMenuButton).toBeVisible();
   await openMenuButton.click();
   const actionMenu = page.getByRole('group', { name: /Действия:/ });
+  // Диагностика CI: если меню не смонтировалось, вывести состояние DOM в сообщение об ошибке
+  const menuCount = await actionMenu.count();
+  if (menuCount === 0) {
+    const diag = await page.evaluate(() => {
+      const groups = Array.from(document.querySelectorAll('[role="group"]')).map((el) => el.getAttribute('aria-label'));
+      const strayMenus = Array.from(document.querySelectorAll('.fixed.z-\\[300\\]')).map((el) => el.tagName + ':' + (el as HTMLElement).className.slice(0, 60));
+      const clicked = document.activeElement ? `${document.activeElement.tagName}[aria=${document.activeElement.getAttribute('aria-label')}]` : 'none';
+      return { groups, strayMenus, clicked, innerWidth: window.innerWidth, innerHeight: window.innerHeight };
+    });
+    expect(diag.groups.some((g) => g?.startsWith('Действия')), `меню не смонтировалось: ${JSON.stringify(diag)}`).toBe(true);
+  }
   await expect(actionMenu).toBeVisible();
   const menuBox = await actionMenu.boundingBox();
   expect(menuBox).not.toBeNull();
