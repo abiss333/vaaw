@@ -125,6 +125,22 @@ export async function assertInsideClipAncestors(
           (clipPath !== 'none');
         if (clips) {
           const cRect = node.getBoundingClientRect();
+          // Диагностика: все CSS-правила (все листы), чьё имя совпадает с элементом — nth сверка каскада
+          const matched: string[] = [];
+          for (const sheet of Array.from(document.styleSheets)) {
+            try {
+              for (const rule of Array.from(sheet.cssRules)) {
+                const r = rule as CSSStyleRule;
+                if (r.selectorText && r.style) {
+                  let matchesSel = false;
+                  try { matchesSel = node.matches(r.selectorText); } catch { matchesSel = false; }
+                  if (matchesSel && /padding|overflow/i.test(r.style.cssText)) {
+                    matched.push(`${r.selectorText} => ${r.style.cssText}`.slice(0, 160));
+                  }
+                }
+              }
+            } catch { /* cross-origin sheet */ }
+          }
           const contains =
             expanded.left >= cRect.left - 0.5 &&
             expanded.top >= cRect.top - 0.5 &&
@@ -138,7 +154,8 @@ export async function assertInsideClipAncestors(
             overflowY,
             clipPath,
             contains,
-          });
+            ...(matched.length ? { rules: matched.slice(0, 25) } : {}),
+          } as ClipAudit & { rules?: string[] });
           if (!contains) {
             const fmt = (r: DOMRect) => `(${Math.round(r.left)},${Math.round(r.top)})–(${Math.round(r.right)},${Math.round(r.bottom)})`;
             violations.push(
