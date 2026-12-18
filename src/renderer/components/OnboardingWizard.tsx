@@ -259,7 +259,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                     <button
                       type="submit"
                       disabled={authBusy || !token.trim()}
-                      className="h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-zinc-200 disabled:opacity-40 cursor-pointer"
+                      className="h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 disabled:opacity-40 cursor-pointer"
                     >
                       Подключить
                     </button>
@@ -273,7 +273,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer"
               >
                 {isSignedIn ? 'Продолжить' : 'Пропустить вход'}
               </button>
@@ -336,7 +336,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 {!proxyConnected && (
                   <button type="button" onClick={goNextFromProxy} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Пропустить</button>
                 )}
-                <button type="button" onClick={goNextFromProxy} className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer">
+                <button type="button" onClick={goNextFromProxy} className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer">
                   Продолжить
                 </button>
               </div>

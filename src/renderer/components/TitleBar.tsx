@@ -348,7 +348,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               onClick={onOpenNetworkSettings}
               title="Настройки сети и прокси"
               aria-label="Настройки сети и прокси"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer"
             >
               <Settings className="w-4 h-4" />
             </button>

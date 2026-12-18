@@ -203,7 +203,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
             type="button"
             onClick={() => setQuery('')}
             aria-label="Очистить поиск"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/10 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

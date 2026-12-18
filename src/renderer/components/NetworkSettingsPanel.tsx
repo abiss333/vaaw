@@ -529,7 +529,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     aria-label={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
                     aria-pressed={uriVisible}
                     title={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] flex items-center justify-center transition cursor-pointer"
                   >
                     {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -740,7 +740,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           <button
             type="button"
             onClick={() => persist(draft)}
-            className="h-9 px-4 rounded-xl text-xs font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.06] hover:bg-white/[0.1] transition cursor-pointer"
+            className="h-9 px-4 rounded-xl text-xs font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] transition cursor-pointer"
           >
             Сохранить и применить
           </button>

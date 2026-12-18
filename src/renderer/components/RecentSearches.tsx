@@ -39,7 +39,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
             title="Убрать из недавних"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onRemove(query)}
-            className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[color:var(--text-muted)] opacity-70 hover:opacity-100 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[color:var(--text-muted)] opacity-70 hover:opacity-100 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] transition cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

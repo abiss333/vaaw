@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               title="Действия медиатеки"
               aria-label="Действия медиатеки"
               aria-expanded={menuOpen}
-              className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
+              className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 onClick={onCloseFloating}
                 title="Скрыть панель"
                 aria-label="Скрыть панель"
-                className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] flex items-center justify-center transition cursor-pointer"
+                className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   if (floating) onCloseFloating();
                   onOpenCustomization();
                 }}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center gap-2.5 transition cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
               >
                 <Palette className="w-4 h-4" style={{ color: accentColor }} />
                 Кастомизация и кнопки
@@ -198,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <button
                 type="button"
                 onClick={() => handleNav({ type: 'notifications' })}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center justify-between gap-2.5 transition cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-between gap-2.5 transition cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
                   <Bell className="w-4 h-4 text-[color:var(--text-muted)]" />
@@ -217,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   setMenuOpen(false);
                   onEnterMiniPlayer();
                 }}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.05] flex items-center gap-2.5 transition cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
               >
                 <PictureInPicture2 className="w-4 h-4 text-[color:var(--text-muted)]" />
                 Мини-плеер
@@ -334,7 +334,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               onClick={onCreatePlaylist}
               title="Создать плейлист"
               aria-label="Создать плейлист"
-              className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
