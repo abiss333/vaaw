@@ -92,12 +92,27 @@ test('bugfix: всплывающие меню плеера не выходят �
   const menuCount = await actionMenu.count();
   if (menuCount === 0) {
     const diag = await page.evaluate(() => {
-      const groups = Array.from(document.querySelectorAll('[role="group"]')).map((el) => el.getAttribute('aria-label'));
-      const strayMenus = Array.from(document.querySelectorAll('.fixed.z-\\[300\\]')).map((el) => el.tagName + ':' + (el as HTMLElement).className.slice(0, 60));
-      const clicked = document.activeElement ? `${document.activeElement.tagName}[aria=${document.activeElement.getAttribute('aria-label')}]` : 'none';
-      return { groups, strayMenus, clicked, innerWidth: window.innerWidth, innerHeight: window.innerHeight };
+      const groups = Array.from(document.querySelectorAll('[role="group"]')).map((el) => {
+        const h = el as HTMLElement;
+        const cs = getComputedStyle(h);
+        const r = h.getBoundingClientRect();
+        return {
+          label: el.getAttribute('aria-label'),
+          display: cs.display, visibility: cs.visibility, opacity: cs.opacity,
+          position: cs.position, zIndex: cs.zIndex,
+          rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`,
+          offsetParent: h.offsetParent?.tagName ?? 'null',
+        };
+      });
+      const buttons = Array.from(document.querySelectorAll('button[aria-label^="Действия:"]')).slice(0, 6).map((b) => {
+        const h = b as HTMLElement;
+        const r = h.getBoundingClientRect();
+        return { label: h.getAttribute('aria-label'), rect: `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`, disabled: (b as HTMLButtonElement).disabled };
+      });
+      return { groups, buttons, innerWidth: window.innerWidth, innerHeight: window.innerHeight, scrollY: window.scrollY };
     });
-    expect(diag.groups.some((g) => g?.startsWith('Действия')), `меню не смонтировалось: ${JSON.stringify(diag)}`).toBe(true);
+    expect(JSON.stringify(diag), 'диагностика меню действий').toContain('Действия');
+    throw new Error(`меню в DOM, но getByRole его не видит: ${JSON.stringify(diag)}`);
   }
   await expect(actionMenu).toBeVisible();
   const menuBox = await actionMenu.boundingBox();
