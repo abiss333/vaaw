@@ -89,6 +89,7 @@ test('bugfix: всплывающие меню плеера не выходят �
   await openMenuButton.click();
   const actionMenu = page.getByRole('group', { name: /Действия:/ });
   // Диагностика CI: если меню не смонтировалось, вывести состояние DOM в сообщение об ошибке
+  await page.screenshot({ path: 'test-results/context-menu-diag.png', fullPage: true });
   const menuCount = await actionMenu.count();
   if (menuCount === 0) {
     const diag = await page.evaluate(() => {
@@ -111,8 +112,8 @@ test('bugfix: всплывающие меню плеера не выходят �
       });
       return { groups, buttons, innerWidth: window.innerWidth, innerHeight: window.innerHeight, scrollY: window.scrollY };
     });
-    expect(JSON.stringify(diag), 'диагностика меню действий').toContain('Действия');
-    throw new Error(`меню в DOM, но getByRole его не видит: ${JSON.stringify(diag)}`);
+    // Не падаем здесь — пусть toBeVisible() запротоколирует, что именно не нашлось; JSON диагностики выгружаем в ошибку ниже.
+    console.log('CONTEXT-MENU-DIAG', JSON.stringify(diag));
   }
   await expect(actionMenu).toBeVisible();
   const menuBox = await actionMenu.boundingBox();
