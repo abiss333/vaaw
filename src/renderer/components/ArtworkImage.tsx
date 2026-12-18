@@ -58,6 +58,27 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
     );
   }
 
+  const isDataUri = typeof src === 'string' && src.startsWith('data:');
+
+  // data:-URI (все демо-обложки и плейсхолдеры) декодируются практически синхронно — рендерим
+  // картинку сразу и без скелетона, иначе между ранами снимков всплывает ~1% пикселей
+  // (плитка↔картинка). Для сетевых URL скелетон остаётся.
+  if (showImage && isDataUri) {
+    return (
+      <span className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
+        <img
+          src={src}
+          alt={alt || ''}
+          loading={loading}
+          decoding="sync"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      </span>
+    );
+  }
+
   // Пока картинка грузится — пульсирующая плитка-скелет с теми же инициалами: вместо пустого чёрного квадрата и скачка вёрстки
   return (
     <span className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
