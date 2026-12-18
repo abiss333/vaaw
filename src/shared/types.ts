@@ -475,7 +475,7 @@ export interface DriftuneBridge {
   postTrackComment: (trackId: number, body: string) => Promise<ScComment>;
   uploadProfileImage: (kind: 'avatar' | 'banner', dataUrl: string) => Promise<ScUser>;
   updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
-  updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string } | null) => Promise<string>;
+  updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string } | null) => Promise<string>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;

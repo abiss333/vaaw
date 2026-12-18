@@ -2873,7 +2873,9 @@ export const App: React.FC = () => {
   useEffect(() => {
     const update = () => {
       const { currentTrack: track, isPlaying: playing, currentMs: position, durationMs: duration } = discordPlayback.current;
-      void realBridge.updateDiscordPresence(track ? { title: track.title, artist: track.user?.username || '', playing, position: position / 1000, duration: duration / 1000, url: track.permalink_url } : null)
+      const artwork = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url ?? undefined) : '';
+      const artworkUrl = artwork.startsWith('https://') ? artwork : undefined;
+      void realBridge.updateDiscordPresence(track ? { title: track.title, artist: track.user?.username || '', playing, position: position / 1000, duration: duration / 1000, url: track.permalink_url, artworkUrl } : null)
         .catch(() => { /* Discord недоступен — presence просто не обновится */ });
     };
     update(); const timer = setInterval(update, 15000);

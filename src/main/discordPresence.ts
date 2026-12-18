@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 
-export interface PresenceUpdate { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string }
+export interface PresenceUpdate { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string }
 /** Local Discord IPC only. No user token, Discord login, or remote server. */
 export class DiscordPresence {
   private socket: net.Socket | null = null;
@@ -29,19 +29,8 @@ export class DiscordPresence {
     this.socket.write(Buffer.concat([header, data]));
   }
   private sendActivity() {
-    const current = this.activity;
-    const position = current ? Math.max(0, current.position) : 0;
-    this.send(1, { cmd: 'SET_ACTIVITY', nonce: randomUUID(), args: { pid: process.pid,
-      activity: current ? {
-        type: 2, details: current.title.slice(0, 128) || 'Driftune',
-        state: `${current.playing ? '' : 'Пауза · '}${current.artist}`.slice(0, 128),
-        ...(current.playing && current.duration > position ? { timestamps: {
-          start: Math.floor(Date.now() / 1000 - position), end: Math.floor(Date.now() / 1000 + current.duration - position),
-        } } : {}),
-        ...(current.url?.startsWith('https://soundcloud.com/') ? { buttons: [{ label: 'Слушать в SoundCloud', url: current.url }] } : {}),
-        instance: false,
-      } : null,
-    } });
+    this.send(1, { cmd: 'SET_ACTIVITY', nonce: randomUUID(),
+      args: { pid: process.pid, activity: buildPresenceActivity(this.activity) } });
   }
   private async connect() {
     this.pending = true; this.lastAttempt = Date.now();
@@ -88,4 +77,41 @@ export class DiscordPresence {
     if (this.ready) { this.activity = null; this.sendActivity(); }
     this.socket?.destroy(); this.socket = null; this.ready = false; this.clientId = ''; this.status = 'Выключено';
   }
+}
+
+
+export interface PresenceActivity {
+  type: 2;
+  details: string;
+  state: string;
+  timestamps?: { start: number; end: number };
+  buttons?: Array<{ label: string; url: string }>;
+  assets?: { large_image: string; large_text: string };
+  instance: false;
+}
+
+/**
+ * Чистая сборка Rich Presence payload (без IO) — вынесена ради юнит-тестов.
+ * assets.large_image отправляем только для публичного https-URL (Discord сам проксирует его через
+ * свой медиа-прокси). data:-URI и прочие схемы игнорируем — иначе Discord сломает SET_ACTIVITY.
+ * `large_text` — то, что друзья видят при наведении на большую картинку.
+ */
+export function buildPresenceActivity(current: PresenceUpdate | null, nowMs: number = Date.now()): PresenceActivity | null {
+  if (!current) return null;
+  const position = Math.max(0, current.position);
+  const title = current.title.slice(0, 128) || 'Driftune';
+  const artwork = typeof current.artworkUrl === 'string' && current.artworkUrl.startsWith('https://')
+    ? current.artworkUrl.slice(0, 256)
+    : '';
+  return {
+    type: 2,
+    details: title,
+    state: `${current.playing ? '' : 'Пауза · '}${current.artist}`.slice(0, 128),
+    ...(current.playing && current.duration > position ? { timestamps: {
+      start: Math.floor(nowMs / 1000 - position), end: Math.floor(nowMs / 1000 + current.duration - position),
+    } } : {}),
+    ...(current.url?.startsWith('https://soundcloud.com/') ? { buttons: [{ label: 'Слушать в SoundCloud', url: current.url }] } : {}),
+    ...(artwork ? { assets: { large_image: artwork, large_text: title } } : {}),
+    instance: false,
+  };
 }
