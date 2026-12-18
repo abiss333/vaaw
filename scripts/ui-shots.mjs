@@ -30,5 +30,7 @@ run(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
   'test',
   '-c',
   'playwright.config.ts',
-  ...(update ? ['--update-snapshots'] : []),
+  // При пересъёмке эталонов известные баги не участвуют — иначе ui:shots --update падает
+  // там, где ассерты ещё красные, и базовые снимки не закоммичены workflow-джобой.
+  ...(update ? ['--update-snapshots', '--grep-invert', 'bugfix'] : []),
 ]);
