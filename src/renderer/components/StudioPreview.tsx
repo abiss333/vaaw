@@ -109,7 +109,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
       </div>
 
       {/* Волноформа: доля сыгранного подкрашена, высота — живой звук */}
-      <div className="custom-preview-wave" aria-label="Волноформа демо-трека">
+      <div className="custom-preview-wave" role="img" aria-label="Волноформа демо-трека">
         {levels.map((level, i) => {
           const played = i / STUDIO_BAR_COUNT <= progress;
           const style: React.CSSProperties = {
