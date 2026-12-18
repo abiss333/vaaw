@@ -416,3 +416,20 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2
     animation: none;
   }
 }
+
+/* ===== Галерея компонентов (только dev/demo-сборка): принудительные состояния для скриншотов =====
+   data-force-hover / data-force-focus воспроизводят тот же визуал, что и :hover / :focus-visible,
+   без мыши и без перемещения фокуса — для детерминированных снимков. */
+.gallery { color:#f4f4f6; }
+.gallery [data-force-focus] { outline:2px solid var(--wc-accent-light) !important; outline-offset:3px; position:relative; z-index:30; }
+.gallery .wc-media-btn[data-force-hover]:not(:disabled) { background: color-mix(in srgb, var(--wc-accent) 16%, transparent); }
+.gallery .wc-media-btn[data-force-active]:not(:disabled) { background: color-mix(in srgb, var(--wc-accent) 26%, transparent); transform: scale(0.96); }
+.gallery .wc-media-play-btn[data-force-hover]:not(:disabled) { filter: brightness(1.12); }
+.gallery .wc-media-play-btn[data-force-active]:not(:disabled) { filter: brightness(0.94); transform: scale(0.95); }
+.gallery .wc-track-row[data-force-hover] { background-color: var(--wc-row-bg-hover); border-color: var(--wc-row-border-hover); }
+.gallery .track-row-opt[data-force-hover] { background-color: color-mix(in srgb, var(--wc-accent) 10%, var(--bg-elevated)); border-color: color-mix(in srgb, var(--wc-accent) 35%, transparent); }
+.gallery .gallery-tile[data-force-hover] { background: rgba(255,255,255,0.04); }
+.gallery .gallery-chip[data-force-hover]:not(:disabled) { color:#fff; border-color: rgba(255,255,255,0.25); }
+.gallery .gallery-icon-btn[data-force-hover] { background: rgba(255,255,255,0.05); color:#fff; }
+.gallery input[data-force-hover],.gallery textarea[data-force-hover],.gallery select[data-force-hover] { border-color: rgba(255,255,255,0.16); }
+.gallery .gallery-settings-like[data-force-hover] { background: rgba(255,255,255,0.02); }
