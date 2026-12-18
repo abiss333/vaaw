@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Toggle } from './Toggle';
 import {
   AudioWaveform,
   CheckCircle2,
@@ -95,24 +96,7 @@ const writeLocal = (key: string, value: string): void => {
 
 // NOTE: «Качество звука» и «Выравнивание громкости» ниже — декоративные переключатели
 // (по макету), реального влияния на поток нет; состояние хранится только локально.
-const Toggle: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: string; accent: string }> = ({ on, onChange, label, accent }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={on}
-    aria-label={label}
-    onClick={() => onChange(!on)}
-    className="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0"
-    style={{ background: on ? accent : '#26262c' }}
-  >
-    <span
-      className="absolute top-[2px] w-5 h-5 rounded-full bg-white shadow transition-all duration-200"
-      style={{ left: on ? 22 : 2 }}
-    />
-  </button>
-);
-
-const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
+export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
   title,
   Icon,
   accent,

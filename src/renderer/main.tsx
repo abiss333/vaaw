@@ -96,10 +96,41 @@ function migrateLegacyStorage(): void {
 
 migrateLegacyStorage();
 
+// Галерея компонентов: только dev-режим (vite dev) и тестовая демо-сборка (VITE_UI_GALLERY=1,
+// так собирает `npm run ui:shots`). В релизной сборке флаг не задан, DEV=false — ветка вырезается
+// на этапе бандлинга, чанк галереи в dist не попадает и маршрут /#/ui-gallery не существует.
+// Дополнительная страховка: даже в тестовой сборке страница не рендерится под window.driftune
+// (Windows-приложение). Сами тесты гоняют галерею в браузере без пресловутого моста.
+const loadUiGallery =
+  import.meta.env.DEV || import.meta.env.VITE_UI_GALLERY === '1'
+    ? () => import('./components/UiGallery').then((m) => ({ default: m.UiGallery }))
+    : null;
+const UiGalleryLazy = loadUiGallery ? React.lazy(loadUiGallery) : null;
+
+const isUiGalleryRoute = (): boolean => {
+  if (!UiGalleryLazy) return false;
+  if (typeof window !== 'undefined' && window.driftune) return false;
+  return window.location.hash.startsWith('#/ui-gallery');
+};
+
+const galleryRequested = isUiGalleryRoute();
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AppErrorBoundary>
-      <App />
+      {galleryRequested && UiGalleryLazy ? (
+        <React.Suspense
+          fallback={
+            <div className="h-screen w-screen bg-[var(--bg-base)] text-zinc-400 flex items-center justify-center text-xs">
+              Загрузка галереи…
+            </div>
+          }
+        >
+          <UiGalleryLazy />
+        </React.Suspense>
+      ) : (
+        <App />
+      )}
     </AppErrorBoundary>
   </React.StrictMode>
 );

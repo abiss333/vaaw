@@ -23,6 +23,24 @@ interface WaveInterestsPickerProps {
 
 const moodOptions = WAVE_MOODS.filter((m) => m.id !== 'any');
 
+/** Классы чипа жанра/настроения — единый источник для пикера и галереи компонентов. */
+export const waveChipClass = (active: boolean, disabled: boolean) =>
+  `h-8 px-3 rounded-full text-[12px] font-medium border transition ${
+    active
+      ? 'text-white cursor-pointer'
+      : disabled
+        ? 'bg-white/[0.02] border-white/[0.05] text-zinc-600 cursor-not-allowed'
+        : 'bg-white/[0.03] border-white/[0.09] text-zinc-300 hover:text-white hover:border-white/25 cursor-pointer'
+  }`;
+/** Стили активного чипа (акцент с прозрачностью). */
+export const waveChipStyle = (active: boolean, accent: string): React.CSSProperties | undefined =>
+  active
+    ? {
+        background: `color-mix(in srgb, ${accent} 28%, transparent)`,
+        borderColor: `color-mix(in srgb, ${accent} 62%, transparent)`,
+      }
+    : undefined;
+
 /**
  * Единый выбор жанров (до 5) и настроений (до 3) для «Моей волны»:
  * поиск, группы, чипы выбранного сверху с крестиком.
@@ -69,21 +87,8 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
   ];
   const total = selectedChips.length;
 
-  const chipClass = (active: boolean, disabled: boolean) =>
-    `h-8 px-3 rounded-full text-[12px] font-medium border transition ${
-      active
-        ? 'text-white cursor-pointer'
-        : disabled
-          ? 'bg-white/[0.02] border-white/[0.05] text-zinc-600 cursor-not-allowed'
-          : 'bg-white/[0.03] border-white/[0.09] text-zinc-300 hover:text-white hover:border-white/25 cursor-pointer'
-    }`;
-  const chipStyle = (active: boolean): React.CSSProperties | undefined =>
-    active
-      ? {
-          background: `color-mix(in srgb, ${accent} 28%, transparent)`,
-          borderColor: `color-mix(in srgb, ${accent} 62%, transparent)`,
-        }
-      : undefined;
+  const chipClass = (active: boolean, disabled: boolean) => waveChipClass(active, disabled);
+  const chipStyle = (active: boolean): React.CSSProperties | undefined => waveChipStyle(active, accent);
 
   const renderGroups = () => {
     if (trimmedQuery && visibleGenres.length === 0 && visibleMoods.length === 0) {
