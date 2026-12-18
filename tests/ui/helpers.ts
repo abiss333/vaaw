@@ -148,14 +148,27 @@ export async function assertInsideClipAncestors(
         }
         node = node.parentElement;
       }
-      return { rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }, expanded, violations, chain };
+      const tcs = getComputedStyle(target);
+      const parent = target.parentElement ? getComputedStyle(target.parentElement) : null;
+      const gp = target.parentElement?.parentElement ? getComputedStyle(target.parentElement.parentElement) : null;
+      const targetInfo = {
+        rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+        width: tcs.width, minWidth: tcs.minWidth, maxWidth: tcs.maxWidth, position: tcs.position,
+        flexBasis: tcs.flexBasis, gridColumn: tcs.gridColumn, justifySelf: tcs.justifySelf, alignSelf: tcs.alignSelf,
+        parentClass: (target.parentElement?.className || '').toString().slice(0, 120),
+        parentWidth: parent?.width, parentMinWidth: parent?.minWidth,
+        gridTemplateColumns: parent?.gridTemplateColumns, padding: parent?.padding, gap: parent?.gap,
+        grandParentClass: (target.parentElement?.parentElement?.className || '').toString().slice(0, 120),
+        grandParentWidth: gp?.width,
+      };
+      return { targetInfo, rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }, expanded, violations, chain };
     },
     { selector, expandPx },
   );
   expect(report, `Аудит обрезки ${selector}`).not.toHaveProperty('error');
   expect(
     (report as { violations: string[] }).violations,
-    `Элемент ${selector} обрезается предком(ами):\n${JSON.stringify((report as { chain: ClipAudit[] }).chain, null, 2)}`,
+    `Элемент ${selector} обрезается предком(ами):\ntarget: ${JSON.stringify((report as { targetInfo: unknown }).targetInfo, null, 1)}\nchain: ${JSON.stringify((report as { chain: ClipAudit[] }).chain, null, 1)}`,
   ).toEqual([]);
 }
 
