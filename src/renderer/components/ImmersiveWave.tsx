@@ -147,14 +147,14 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   const playingWave = isWavePlaying;
 
   return (
-    <div className="bg-black text-zinc-100 @container">
-      <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-7">
+    <div className="text-zinc-100 @container">
+      <div className="space-y-7">
         {/* ===== Hero: «Моя волна» ===== */}
         <section
           className="relative overflow-hidden rounded-[28px] border border-white/[0.06] px-8 py-10 xl:px-12 xl:py-12"
           style={{
             background:
-              'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, #17100c 0%, #100d0f 55%, #0c0b0d 100%)',
+              'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, color-mix(in srgb, var(--wc-accent) 9%, var(--bg-elevated)) 0%, var(--bg-elevated) 55%, var(--bg-base) 100%)',
           }}
         >
           <div className="wave-hero-grid">
@@ -256,7 +256,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
                     onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
                     title={`Слушали ${relTime(entry.played_at)} · ПКМ — действия с треком`}
-                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
+                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
                   >
                     {art ? (
                       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
@@ -272,7 +272,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       <span className="block mt-0.5 text-[12px] text-zinc-500 truncate">
                         {track.user?.username || 'Unknown Artist'}
                       </span>
-                      <span className="block mt-2 h-[3px] rounded-full bg-[#1d1d24] overflow-hidden">
+                      <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                         <span
                           className="block h-full rounded-full"
                           style={{ width: `${pct}%`, background: accentColor }}
@@ -338,7 +338,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   emptySubtitle="Нажмите «Обновить» или измените настройки волны"
                 />
               ) : loading ? (
-                <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] p-6 space-y-3">
+                <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] p-6 space-y-3">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="flex items-center gap-3 animate-pulse">
                       <div className="w-11 h-11 rounded-lg bg-white/[0.05]" />
@@ -351,7 +351,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] px-6 py-12 text-center">
+                <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] px-6 py-12 text-center">
                   <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков — волна получит точку отсчёта'}</p>
                   <p className="mt-1 text-xs text-zinc-500">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
                   <button
@@ -390,7 +390,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
           onClick={() => setTuningOpen(false)}
         >
           <div
-            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#101014] p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[var(--bg-elevated)] p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

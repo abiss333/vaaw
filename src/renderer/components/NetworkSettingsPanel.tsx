@@ -258,7 +258,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   return (
     <div className="flex flex-col md:flex-row gap-5 min-h-0">
       {/* Left sidebar: Connections */}
-      <aside className="w-full md:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0c0c13)] p-4 flex flex-col gap-3">
+      <aside className="w-full md:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           Подключения ({draft.profiles.length})
         </div>

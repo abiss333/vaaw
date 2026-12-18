@@ -179,7 +179,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const isConnected = connectionStatus?.state === 'connected';
 
     return (
-      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 border-b border-white/[0.06] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)]/90 backdrop-blur-xl select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           <button
@@ -425,7 +425,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             </button>
 
             {notifMenuOpen && (
-              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121b)]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
+              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
                 <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
@@ -513,7 +513,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                                 <Bell className="w-4 h-4 text-zinc-500" />
                               </div>
                             )}
-                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121b)] border border-white/15 flex items-center justify-center">
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 flex items-center justify-center">
                               <BadgeIcon
                                 className="w-2.5 h-2.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
@@ -589,7 +589,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {profileMenu && <>
             <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />
-            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#191923)] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
+            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
           </>}
           {isElectron && (
             <div className="flex items-center ml-1 border-l border-white/[0.08] pl-1">

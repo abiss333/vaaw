@@ -130,7 +130,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)]/92 wc-glass px-4 flex items-center justify-center z-30 select-none">
+      <footer className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] px-4 flex items-center justify-center z-30 select-none">
         {/* Centered unified cluster: cover + title, transport controls + waveform, and volume/tools */}
         <div className="w-full max-w-[1200px] mx-auto flex items-center justify-center gap-4 lg:gap-6">
           {/* Active Track Info (pulled toward center) */}
@@ -344,7 +344,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Right cluster (pulled toward center): Volume, Lyrics, Mini-player, Queue */}
-          <div className="player-tools shrink-0 flex items-center gap-2">
+          <div className="player-tools min-w-[250px] lg:min-w-[330px] shrink-0 flex items-center justify-end gap-1.5">
             <VolumeSlider
               volume={volume}
               isMuted={volume === 0}

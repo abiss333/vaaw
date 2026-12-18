@@ -169,7 +169,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     return (
       <div className="profile-surface space-y-6">
         {/* Profile Hero */}
-        <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]">
+        <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]">
           {banner ? (
             <ArtworkImage
               src={banner}

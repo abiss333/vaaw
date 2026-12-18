@@ -167,7 +167,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
     <div
       data-testid="immersive-now-playing"
       onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
-      className="fixed top-12 inset-x-0 bottom-0 z-[70] bg-black text-zinc-100 flex overflow-hidden select-none"
+      className="fixed top-12 inset-x-0 bottom-0 z-[70] text-zinc-100 flex overflow-hidden select-none"
+      style={{ backgroundColor: 'var(--bg-base)' }}
     >
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}
       <div className="flex-1 min-w-0 flex flex-col justify-center gap-5 px-6 lg:px-10 xl:px-14 py-6 overflow-y-auto">
@@ -322,7 +323,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
       {/* ===== Правая колонка: текст песни ===== */}
       {showLyrics && (
         <aside className="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
-          <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[#0e0e12] flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--bg-elevated)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500">Текст песни</span>
               <div className="flex items-center gap-3">

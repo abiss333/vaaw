@@ -100,8 +100,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
         aria-label={inline ? undefined : 'Студия кастомизации'}
         className={
           inline
-            ? 'app-dialog rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#111119)] border border-white/15 shadow-2xl overflow-hidden'
-            : 'custom-side-panel absolute inset-y-0 right-0 w-[min(420px,100vw)] h-full flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,#111119)] border-l border-white/15 shadow-2xl overflow-hidden'
+            ? 'app-dialog rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl overflow-hidden'
+            : 'custom-side-panel absolute inset-y-0 right-0 w-[min(420px,100vw)] h-full flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border-l border-white/15 shadow-2xl overflow-hidden'
         }
       >
         {/* Header */}

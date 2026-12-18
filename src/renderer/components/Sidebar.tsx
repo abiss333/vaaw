@@ -142,7 +142,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
 
     const asideBody = (
       <aside
-        style={{ backgroundColor: '#050507' }}
         className={'app-sidebar ' + (compact ? 'sidebar-compact ' : '') + (
           floating
             ? 'sidebar-floating-panel fixed top-14 left-3 bottom-[98px] w-[264px] z-[46] flex flex-col rounded-2xl border select-none overflow-hidden'
@@ -182,7 +181,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           </div>
 
           {menuOpen && (
-            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[#141419] border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
+            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[var(--bg-elevated)] border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
               <button
                 type="button"
                 onClick={() => {

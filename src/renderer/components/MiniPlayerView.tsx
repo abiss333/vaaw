@@ -380,7 +380,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
 
           {/* Contextual dropdown menu */}
           {menuOpen && (
-            <div className="absolute right-0 top-8 w-52 p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#14141f)]/95 border border-white/15 shadow-2xl backdrop-blur-xl space-y-0.5 text-left z-50">
+            <div className="absolute right-0 top-8 w-52 p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 border border-white/15 shadow-2xl backdrop-blur-xl space-y-0.5 text-left z-50">
               <button
                 type="button"
                 disabled={!track}

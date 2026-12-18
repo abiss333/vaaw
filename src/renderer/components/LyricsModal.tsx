@@ -113,7 +113,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="app-dialog w-full max-w-2xl max-h-[84vh] flex flex-col rounded-3xl border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/95 shadow-2xl overflow-hidden"
+        className="app-dialog w-full max-w-2xl max-h-[84vh] flex flex-col rounded-3xl border border-white/15 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

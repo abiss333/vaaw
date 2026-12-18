@@ -31,8 +31,8 @@ class AppErrorBoundary extends React.Component<
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="h-screen w-screen bg-[#09090d] text-zinc-100 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,#12121a)] border border-white/10 p-6 shadow-2xl space-y-4">
+        <div className="h-screen w-screen bg-[var(--bg-base)] text-zinc-100 flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/10 p-6 shadow-2xl space-y-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-rose-400">
               Восстановление интерфейса Driftune
             </div>

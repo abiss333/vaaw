@@ -119,7 +119,7 @@ const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: st
   aside,
   children,
 }) => (
-  <section className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] overflow-hidden">
+  <section className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] overflow-hidden">
     <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
       <div className="flex items-center gap-2.5 min-w-0">
         <span
@@ -366,7 +366,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
 
   return (
-    <div className="h-full flex bg-black text-zinc-100 overflow-hidden">
+    <div className="h-full flex text-zinc-100 overflow-hidden" style={{ backgroundColor: 'var(--bg-base)' }}>
       {/* ===== Утилитарная рейка (иконки) ===== */}
       <nav aria-label="Разделы приложения" className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 border-r border-white/[0.05]">
         {RAIL.map(({ id, label, Icon }) => railButton(id, label, Icon))}

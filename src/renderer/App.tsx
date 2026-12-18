@@ -3291,7 +3291,7 @@ export const App: React.FC = () => {
       onOpenLyrics={openLyricsForTrack}
     >
     <div
-      style={{ backgroundColor: '#000', zoom: uiScale, height: `${100 / uiScale}vh`, width: `${100 / uiScale}vw` }}
+      style={{ backgroundColor: 'var(--bg-base)', zoom: uiScale, height: `${100 / uiScale}vh`, width: `${100 / uiScale}vw` }}
       className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative app-immersive"
     >
       {sessionExpiredOpen && (
@@ -3427,7 +3427,7 @@ export const App: React.FC = () => {
               }}
             />
           ) : !canRenderAccountView ? (
-            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)]/90 backdrop-blur-xl shadow-2xl space-y-6">
+            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/90 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
                 Driftune для Windows
@@ -3591,7 +3591,7 @@ export const App: React.FC = () => {
                                 src={art.src}
                                 alt=""
                                 fallbackText={art.title}
-                                className="w-9 h-9 rounded-lg border border-[#0b0b10] shadow-md pointer-events-none"
+                                className="w-9 h-9 rounded-lg border border-black/70 shadow-md pointer-events-none"
                               />
                             </TrackRmbSpan>
                           ))}
@@ -4637,7 +4637,7 @@ export const App: React.FC = () => {
       {/* «Что нового» один раз после обновления */}
       {whatsNewOpen && (
         <div className="fixed inset-0 z-[215] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
-          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[#121218] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center">

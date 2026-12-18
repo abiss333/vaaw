@@ -50,7 +50,7 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="app-dialog w-full max-w-4xl max-h-[90vh] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,#101018)] shadow-2xl flex flex-col overflow-hidden">
+      <div className="app-dialog w-full max-w-4xl max-h-[90vh] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
@@ -85,7 +85,7 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
           />
         </div>
 
-        <div className="px-6 py-3.5 border-t border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,#0b0b10)] flex items-center justify-end gap-2.5 shrink-0">
+        <div className="px-6 py-3.5 border-t border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] flex items-center justify-end gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
