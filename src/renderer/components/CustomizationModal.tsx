@@ -208,7 +208,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     className="p-2.5 rounded-xl border border-white/[0.09] bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-left transition cursor-pointer"
                   >
                     <div className="text-xs font-semibold text-white truncate">{bundle.name}</div>
-                    <div className="text-[10px] text-zinc-400 mt-0.5 line-clamp-1">
+                    <div className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">
                       {bundle.description}
                     </div>
                   </button>
@@ -262,7 +262,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   type="button"
                   onClick={() => update({ logoAccent: LOGO_ACCENT_DEFAULT })}
                   title="Вернуть фирменный синий"
-                  className="text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] hover:text-zinc-200 transition cursor-pointer"
+                  className="text-[11px] uppercase tracking-wider text-[color:var(--text-muted)] hover:text-zinc-200 transition cursor-pointer"
                 >
                   Фирменный
                 </button>
@@ -277,7 +277,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 </label>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {LOGO_PRESETS.map((preset) => {
                 const selected = value.logoAccent.toLowerCase() === preset.color.toLowerCase();
                 return (
@@ -303,7 +303,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 );
               })}
             </div>
-            <p className="text-[10px] leading-snug text-[color:var(--text-muted)]">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
+            <p className="text-[11px] leading-snug text-[color:var(--text-muted)]">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
           </div>
 
           {/* Accent colors */}
@@ -430,7 +430,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
                   Свечение от обложки
                 </div>
-                <div className="text-[10px] text-zinc-400 mt-0.5">
+                <div className="text-[11px] text-zinc-400 mt-0.5">
                   Подцветка под трек
                 </div>
               </div>
@@ -449,7 +449,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   <LayoutTemplate className="w-3.5 h-3.5 text-zinc-300" />
                   Всплывающее меню
                 </div>
-                <div className="text-[10px] text-zinc-400 mt-0.5">
+                <div className="text-[11px] text-zinc-400 mt-0.5">
                   Медиатека поверх экрана
                 </div>
               </div>
@@ -465,7 +465,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] cursor-pointer hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-white">Матовое стекло</div>
-                <div className="text-[10px] text-zinc-400 mt-0.5">
+                <div className="text-[11px] text-zinc-400 mt-0.5">
                   Размытие панелей
                 </div>
               </div>
