@@ -210,7 +210,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 <span className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400">{track.user?.username || 'Unknown Artist'}</span>
               )}
             </div>
-            <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-zinc-500 tabular-nums">
+            <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
               {track.playback_count !== undefined && `${formatCompactNumber(track.playback_count)} прослушиваний`}
               {track.likes_count !== undefined && ` · ${formatCompactNumber(track.likes_count)} лайков`}
               {track.reposts_count !== undefined && ` · ${formatCompactNumber(track.reposts_count)} репостов`}
@@ -229,7 +229,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             height={64}
             onSeek={onSeek}
           />
-          <div className="mt-1 flex items-center justify-between text-[11px] text-zinc-500 tabular-nums">
+          <div className="mt-1 flex items-center justify-between text-[11px] text-[color:var(--text-muted)] tabular-nums">
             <span>{formatDuration(currentMs)}</span>
             <span>{formatDuration(effectiveDuration)}</span>
           </div>
@@ -239,7 +239,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         <div className="flex items-center justify-center gap-6">
           <div className="flex items-center gap-5">
             <button type="button" onClick={onToggleShuffle} aria-label="Перемешать" aria-pressed={shuffle}
-                    className={`transition cursor-pointer ${shuffle ? '' : 'text-zinc-600 hover:text-zinc-300'}`}
+                    className={`transition cursor-pointer ${shuffle ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-300'}`}
                     style={shuffle ? { color: accentColor } : undefined}>
               <Shuffle className="w-5 h-5" />
             </button>
@@ -254,13 +254,13 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               <SkipForward className="w-6 h-6 fill-current" />
             </button>
             <button type="button" onClick={onCycleRepeat} aria-label="Режим повтора"
-                    className={`transition cursor-pointer ${repeat !== 'off' ? '' : 'text-zinc-600 hover:text-zinc-300'}`}
+                    className={`transition cursor-pointer ${repeat !== 'off' ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-300'}`}
                     style={repeat !== 'off' ? { color: accentColor } : undefined}>
               {repeatIcon}
             </button>
           </div>
           <div className="flex items-center gap-3">
-            <Volume2 className="w-4 h-4 text-zinc-500" />
+            <Volume2 className="w-4 h-4 text-[color:var(--text-muted)]" />
             <input
               type="range"
               min={0}
@@ -271,7 +271,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               className="w-24 xl:w-32 cursor-pointer"
               style={{ accentColor }}
             />
-            <span className="text-[11px] text-zinc-500 tabular-nums w-8">{Math.round(volume * 100)}%</span>
+            <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums w-8">{Math.round(volume * 100)}%</span>
           </div>
         </div>
 
@@ -325,12 +325,12 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         <aside className="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
           <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--bg-elevated)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500">Текст песни</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">Текст песни</span>
               <div className="flex items-center gap-3">
                 {lyrics?.syncedLines && lyrics.syncedLines.length > 0 && (
                   <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
                 )}
-                <span className="text-[10px] tracking-[0.14em] uppercase text-zinc-600">{lyricSource}</span>
+                <span className="text-[10px] tracking-[0.14em] uppercase text-[color:var(--text-muted)]">{lyricSource}</span>
               </div>
             </div>
             <div
@@ -354,8 +354,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                         state === 'active'
                           ? 'text-2xl font-extrabold leading-snug text-white'
                           : state === 'past'
-                            ? 'text-xl font-semibold leading-snug text-zinc-600'
-                            : 'text-xl font-semibold leading-snug text-zinc-500'
+                            ? 'text-xl font-semibold leading-snug text-[color:var(--text-muted)]'
+                            : 'text-xl font-semibold leading-snug text-[color:var(--text-muted)]'
                       }
                     >
                       {line.trim() ? line : ' '}
@@ -365,8 +365,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center gap-3 pt-10">
                   <Music className="w-8 h-8 text-zinc-700" />
-                  <p className="text-sm font-semibold text-zinc-500">Текст для этого трека не найден</p>
-                  <p className="text-[11px] text-zinc-600 max-w-[240px]">Показываем тексты, когда SoundCloud, описание трека или LRCLIB ими располагает.</p>
+                  <p className="text-sm font-semibold text-[color:var(--text-muted)]">Текст для этого трека не найден</p>
+                  <p className="text-[11px] text-[color:var(--text-muted)] max-w-[240px]">Показываем тексты, когда SoundCloud, описание трека или LRCLIB ими располагает.</p>
                 </div>
               )}
             </div>

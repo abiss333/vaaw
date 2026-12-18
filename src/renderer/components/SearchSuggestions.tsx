@@ -44,7 +44,7 @@ export function SearchSuggestions({ query, search, onTrack, onArtist, onPlaylist
     {!loading && !error && !rows.length && <p className="p-3 text-xs text-zinc-400">Ничего не найдено</p>}
     {rows.map((row) => <button key={row.key} type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onContextMenu={row.track && trackMenu ? (event) => { const t = row.track; if (t && trackMenu) trackMenu.openTrackMenu(event, t); } : undefined} onClick={() => { row.action(); onClose(); }} className="flex w-full items-center gap-2 rounded-xl p-2 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] focus:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-left cursor-pointer">
       {row.image ? <ArtworkImage src={getHighResArtwork(row.image)} alt="" fallbackText={row.title} className="w-8 h-8 rounded-lg" /> : <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)]" />}
-      <span className="min-w-0 flex-1"><span className="block truncate text-xs text-zinc-100">{row.title}</span><span className="block truncate text-[10px] text-zinc-400">{row.subtitle || row.kind}</span></span><span className="text-[10px] text-zinc-500 shrink-0">{row.kind}</span>
+      <span className="min-w-0 flex-1"><span className="block truncate text-xs text-zinc-100">{row.title}</span><span className="block truncate text-[10px] text-zinc-400">{row.subtitle || row.kind}</span></span><span className="text-[10px] text-[color:var(--text-muted)] shrink-0">{row.kind}</span>
     </button>)}
   </div>;
 }

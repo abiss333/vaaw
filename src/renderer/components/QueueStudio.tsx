@@ -5,6 +5,7 @@ import { TrackActionMenu } from './TrackActionMenu';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
 import { ArtworkImage } from './ArtworkImage';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 const QUEUE_DRAG = 'application/x-driftune-queue-index';
 export function QueueStudio(p: QueueDrawerProps) {
@@ -56,6 +57,9 @@ export function QueueStudio(p: QueueDrawerProps) {
     setKbIndex((value) => (value === null || value >= p.queue.length ? null : value));
   }, [p.queue.length]);
 
+  // Esc закрывает очередь (capture — раньше фоновых обработчиков)
+  useEscapeKey(p.onClose, p.open);
+
   if (!p.open) return null;
   const current = p.queue[p.currentIndex];
   const upcoming = p.queue.map((_, i) => i).filter(i => i > p.currentIndex);
@@ -94,7 +98,7 @@ export function QueueStudio(p: QueueDrawerProps) {
           </div>
         </div>
       </section>}
-      <div className="studio-queue-section-head"><div><div className="studio-queue-label">ДАЛЕЕ</div><p>Следующие треки</p></div>{p.currentIndex >= 0 && upcoming.length > 0 && <button type="button" onClick={p.onClearUpcoming} title="Удалить следующие треки и остановить автодобавление волны">Очистить</button>}</div>
+      <div className="studio-queue-section-head"><div><div className="studio-queue-label">ДАЛЕЕ</div><p>Следующие треки</p></div>{p.currentIndex >= 0 && upcoming.length > 0 && <button aria-label="Удалить следующие треки и остановить автодобавление волны" type="button" onClick={p.onClearUpcoming} title="Удалить следующие треки и остановить автодобавление волны">Очистить</button>}</div>
       {p.queue.length === 0 ? <div className="studio-queue-empty"><Music2 size={24} /><strong>Здесь будет ваша музыка</strong><span>Запустите трек или добавьте его в очередь.</span>{p.onStartWave && <button type="button" className="studio-empty-cta" onClick={p.onStartWave}><Play size={12} fill="currentColor" /> Слушать волну</button>}</div> : upcoming.length ? <div className="studio-queue-rows">{upcoming.map(row)}</div> : <div className="studio-queue-empty studio-queue-empty-small">Следующих треков пока нет.</div>}
       {previous.length > 0 && <section className="studio-queue-previous"><div className="studio-queue-label">РАНЕЕ В ОЧЕРЕДИ</div><div className="studio-queue-rows">{previous.map(row)}</div></section>}
     </div>

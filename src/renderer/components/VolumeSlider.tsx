@@ -67,7 +67,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
         compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
       } ${hovering || dragging ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)]' : ''}`}
     >
-      <button
+      <button aria-label={effectiveVol > 0 ? 'Выключить звук' : 'Включить звук'}
         type="button"
         onClick={onToggleMute}
         title={effectiveVol > 0 ? 'Выключить звук' : 'Включить звук'}

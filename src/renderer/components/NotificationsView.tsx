@@ -134,12 +134,12 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
           <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
-            <Bell className="w-6 h-6 text-zinc-500" />
+            <Bell className="w-6 h-6 text-[color:var(--text-muted)]" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">
             {loading ? 'Загрузка уведомлений…' : 'Пока нет уведомлений'}
           </h3>
-          <p className="text-xs text-zinc-500 mt-1 max-w-sm">
+          <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
             Здесь отображаются новые релизы подписок, лайки, репосты, комментарии и новые подписчики.
           </p>
         </div>
@@ -228,7 +228,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   )}
 
                   {item.track && (
-                    <button
+                    <button aria-label="Открыть трек в SoundCloud"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -247,7 +247,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                       {item.playlist.title}
                     </div>
                   )}
-                  <div className="text-[11px] text-zinc-500 mt-0.5">
+                  <div className="text-[11px] text-[color:var(--text-muted)] mt-0.5">
                     {formatHistoryDate(item.created_at)}
                   </div>
                 </div>

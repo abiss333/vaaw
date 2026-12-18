@@ -30,7 +30,7 @@ export const LyricsOffsetControls: React.FC<LyricsOffsetControlsProps> = ({ offs
         onClick={() => onChange(0)}
         className={`h-6 px-2 rounded-md text-[11px] font-semibold tabular-nums cursor-pointer transition border ${
           offsetMs === 0
-            ? 'text-zinc-600 border-transparent cursor-default'
+            ? 'text-[color:var(--text-muted)] border-transparent cursor-default'
             : 'text-zinc-300 hover:text-white hover:bg-white/[0.07] border-white/[0.08]'
         }`}
         aria-label="Сбросить подстройку текста"

@@ -134,7 +134,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                 <ArtworkImage src={cover} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Music className="w-5 h-5 text-zinc-500" />
+                  <Music className="w-5 h-5 text-[color:var(--text-muted)]" />
                 </div>
               )}
             </div>
@@ -152,7 +152,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
           <div className="relative flex items-center gap-1.5 shrink-0">
             {textToCopy && (
-              <button
+              <button aria-label="Копировать текст"
                 type="button"
                 onClick={handleCopy}
                 title="Копировать текст"
@@ -165,6 +165,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              aria-label="Закрыть"
               className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -205,7 +206,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                       isActive
                         ? 'text-base sm:text-lg font-bold bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                         : isPast
-                          ? 'text-sm text-zinc-500'
+                          ? 'text-sm text-[color:var(--text-muted)]'
                           : 'text-sm text-zinc-300'
                     }`}
                   >
@@ -235,7 +236,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
           ) : (
             <div className="py-14 text-center space-y-3">
               <div className="w-12 h-12 mx-auto rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border border-white/10 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-zinc-500" />
+                <FileText className="w-5 h-5 text-[color:var(--text-muted)]" />
               </div>
               <div className="text-sm font-medium text-zinc-200">
                 Текст песни не найден
@@ -261,7 +262,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
         {/* Footer switch between Lyrics & Original SoundCloud Description when both exist */}
         {lyrics?.description && lyrics.plainLyrics && (
           <div className="px-5 py-2.5 border-t border-white/[0.08] bg-black/25 flex items-center justify-between text-xs">
-            <span className="text-zinc-500">
+            <span className="text-[color:var(--text-muted)]">
               {showRawDescription ? 'Показано описание трека SoundCloud' : 'Доступно описание автора'}
             </span>
             <button

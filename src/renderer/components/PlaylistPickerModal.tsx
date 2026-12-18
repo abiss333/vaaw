@@ -3,6 +3,7 @@ import { Check, FolderPlus, Globe, ListMusic, Lock, Plus, X } from 'lucide-react
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface PlaylistPickerModalProps {
   open: boolean;
@@ -25,6 +26,8 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
   onRemoveTrack,
   onCreatePlaylist,
 }) => {
+  // Esc закрывает выбор плейлиста
+  useEscapeKey(onClose, open);
   const [newTitle, setNewTitle] = useState('');
   const [isPublic, setIsPublic] = useState(true);
   const [busyId, setBusyId] = useState<string | number | null>(null);
@@ -89,7 +92,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                 Ваши плейлисты на SoundCloud
               </div>
               {ownPlaylists.length === 0 ? (
-                <p className="text-xs text-zinc-500 py-2">
+                <p className="text-xs text-[color:var(--text-muted)] py-2">
                   У вас пока нет собственных плейлистов — создайте первый ниже.
                 </p>
               ) : (
@@ -115,7 +118,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                             <ArtworkImage src={art} alt="" fallbackText={pl.title} className="w-9 h-9 rounded-lg shrink-0" />
                           ) : (
                             <div className="w-9 h-9 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
-                              <ListMusic className="w-4 h-4 text-zinc-500" />
+                              <ListMusic className="w-4 h-4 text-[color:var(--text-muted)]" />
                             </div>
                           )}
                           <div className="min-w-0">
@@ -156,7 +159,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Например: Ночная подборка"
-              className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-zinc-600 wc-accent-focus outline-none"
+              className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
             />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 p-0.5 rounded-lg bg-black/40 border border-white/[0.08]">

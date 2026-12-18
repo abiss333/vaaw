@@ -141,7 +141,7 @@ const TrackRow = memo<TrackRowProps>(
             <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <Music className="w-4 h-4 text-zinc-500" />
+              <Music className="w-4 h-4 text-[color:var(--text-muted)]" />
             </div>
           )}
           <div className="absolute inset-0 bg-black/55 flex items-center justify-center transition opacity-0 group-hover:opacity-100">
@@ -189,12 +189,12 @@ const TrackRow = memo<TrackRowProps>(
         </div>
 
         {/* Plays / Timestamp */}
-        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-zinc-500 tabular-nums shrink-0 mr-1">
+        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 mr-1">
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
             <span title="Прослушивания" className="flex items-center gap-1 w-16 justify-end">
-              <Play className="w-3 h-3 text-zinc-500" />
+              <Play className="w-3 h-3 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
             </span>
           ) : null}
@@ -203,45 +203,45 @@ const TrackRow = memo<TrackRowProps>(
         {/* Actions: Repost, Like, Playlist, Queue */}
         <div className="track-row-actions flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           {onAddToPlaylist && (
-            <button
+            <button aria-label="Добавить в плейлист"
               type="button"
               onClick={() => onAddToPlaylist(track)}
               title="Добавить в плейлист"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
           )}
 
           {onRemoveFromPlaylist && (
-            <button
+            <button aria-label="Удалить из этого плейлиста"
               type="button"
               onClick={() => onRemoveFromPlaylist(track)}
               title="Удалить из этого плейлиста"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}
 
-          <button
+          <button aria-label="Добавить в очередь"
             type="button"
             onClick={() => onAddToQueue(track)}
             title="Добавить в очередь"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
           >
             <ListPlus className="w-3.5 h-3.5" />
           </button>
 
           {onToggleRepost && (
-            <button
+            <button aria-label={isReposted ? 'Убрать репост' : 'Сделать репост'}
               type="button"
               onClick={() => onToggleRepost(track)}
               title={isReposted ? 'Убрать репост' : 'Сделать репост'}
               className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
-                  : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
+                  : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
               } w-14 justify-center tabular-nums`}
             >
               <Repeat2 className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ const TrackRow = memo<TrackRowProps>(
             </button>
           )}
 
-          <button
+          <button aria-label={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
             type="button"
             onClick={() => onToggleLike(track)}
             data-track-like title={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
@@ -264,7 +264,7 @@ const TrackRow = memo<TrackRowProps>(
                 : undefined
             }
             className={`h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-14 justify-center ${
-              isLiked ? '' : 'text-zinc-500 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
+              isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
             <Heart
@@ -328,10 +328,10 @@ export const TrackList: React.FC<TrackListProps> = memo(
       return (
         <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border wc-row-border bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
           <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
-            <Music className="w-6 h-6 text-zinc-500" />
+            <Music className="w-6 h-6 text-[color:var(--text-muted)]" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">{emptyTitle}</h3>
-          <p className="text-xs text-zinc-500 mt-1 max-w-sm">{emptySubtitle}</p>
+          <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">{emptySubtitle}</p>
           {emptyActionLabel && onEmptyAction && (
             <button
               type="button"

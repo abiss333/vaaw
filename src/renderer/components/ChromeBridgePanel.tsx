@@ -32,8 +32,8 @@ export function ChromeBridgePanel() {
     </ol>}
     {status?.pairingCode && <div className="rounded-lg bg-black/30 p-3"><div className="text-[10px] text-zinc-400">Одноразовый код · 3 минуты</div><div className="font-mono text-2xl tracking-[0.3em] select-all text-orange-200">{status.pairingCode}</div></div>}
     {status?.pendingAccount && <div className="rounded-lg border border-amber-500/30 p-3 text-xs space-y-2"><p>В Chrome другой аккаунт: <b>{status.pendingAccount.username}</b> (ID {status.pendingAccount.id}). Автоматическое переключение заблокировано.</p><button className={button} disabled={busy} onClick={() => void run(() => bridge.confirmChromeAccount())}>Я подтверждаю переключение на этот аккаунт</button></div>}
-    {status?.lastSync && <p className="text-[10px] text-zinc-500">Проверено: {new Date(status.lastSync).toLocaleString('ru-RU')}</p>}
-    <p className="text-[10px] text-zinc-500 leading-relaxed">Chrome должен работать. После запуска Driftune автоподхват занимает до минуты. Фоновое восстановление токена подготовлено, но выключено: запросы к сайту не выполняются.</p>
+    {status?.lastSync && <p className="text-[10px] text-[color:var(--text-muted)]">Проверено: {new Date(status.lastSync).toLocaleString('ru-RU')}</p>}
+    <p className="text-[10px] text-[color:var(--text-muted)] leading-relaxed">Chrome должен работать. После запуска Driftune автоподхват занимает до минуты. Фоновое восстановление токена подготовлено, но выключено: запросы к сайту не выполняются.</p>
     {error && <p role="alert" className="text-xs text-rose-300 break-words">{error}</p>}
   </section>;
 }

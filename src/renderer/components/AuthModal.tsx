@@ -14,6 +14,7 @@ import type { ScAuthState } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface AuthModalProps {
   open: boolean;
@@ -38,6 +39,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onToggleDemoMode,
   onOpenNetwork,
 }) => {
+  // Esc закрывает модалку авторизации (как клик по фону/крестик)
+  useEscapeKey(onClose, open);
   const [tokenInput, setTokenInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -150,11 +154,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>)}
                 </div>
                 <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin()} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? 'Ожидание завершения входа…' : 'Открыть окно входа'}</button>
-                <p className="text-[11px] text-zinc-500 leading-relaxed">Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси Driftune. Google может ограничить вход из встроенных браузеров.</p>
+                <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси Driftune. Google может ограничить вход из встроенных браузеров.</p>
               </div>
 
               <details className="rounded-xl border border-white/[0.07] p-3">
-                <summary className="text-[11px] text-zinc-500 cursor-pointer">Технический резервный способ</summary>
+                <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer">Технический резервный способ</summary>
               <form onSubmit={handleTokenLogin} className="space-y-3">
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1.5">
@@ -166,9 +170,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
                     placeholder="2-295124-123456789-xxxxxxxxxxxxxx"
-                    className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-zinc-600 wc-accent-focus outline-none"
+                    className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
-                  <p className="text-[11px] text-zinc-500 mt-1.5 leading-relaxed">
+                  <p className="text-[11px] text-[color:var(--text-muted)] mt-1.5 leading-relaxed">
                     Только для диагностики. Для обычного входа используй кнопки выше.
                   </p>
                 </div>

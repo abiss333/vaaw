@@ -261,7 +261,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     {art ? (
                       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
                     ) : (
-                      <div className="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold text-zinc-500 bg-gradient-to-br from-violet-700/60 to-indigo-950/80">
+                      <div className="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold text-[color:var(--text-muted)] bg-gradient-to-br from-violet-700/60 to-indigo-950/80">
                         {(track.title || '?').slice(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -269,7 +269,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       <span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
                         {track.title}
                       </span>
-                      <span className="block mt-0.5 text-[12px] text-zinc-500 truncate">
+                      <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
                         {track.user?.username || 'Unknown Artist'}
                       </span>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
@@ -279,7 +279,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                         />
                       </span>
                     </span>
-                    <span className="text-[11px] text-zinc-500 tabular-nums shrink-0 self-start">
+                    <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 self-start">
                       {formatDuration(track.duration)}
                     </span>
                   </button>
@@ -346,14 +346,14 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                         <div className="h-3 rounded bg-white/[0.06] w-2/5" />
                         <div className="h-2.5 rounded bg-white/[0.04] w-1/4" />
                       </div>
-                      <Loader2 className="w-4 h-4 animate-spin text-zinc-600" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[color:var(--text-muted)]" />
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] px-6 py-12 text-center">
                   <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков — волна получит точку отсчёта'}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
+                  <p className="mt-1 text-xs text-[color:var(--text-muted)]">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
                   <button
                     type="button"
                     onClick={onRefreshWave}
@@ -399,14 +399,14 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 type="button"
                 onClick={() => setTuningOpen(false)}
                 aria-label="Закрыть"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.06] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Жанры и настроение</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Жанры и настроение</p>
               <WaveInterestsPicker
                 genres={draft.genres ?? []}
                 moods={draft.moods ?? []}
@@ -416,7 +416,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Активность</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Активность</p>
               <div className="flex flex-wrap gap-2">
                 {WAVE_ACTIVITIES.map((opt) => {
                   const active = draft.activity === opt.id;
@@ -444,7 +444,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-2">Характер</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Характер</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {WAVE_CHARACTERS.map((opt) => {
                   const active = draft.character === opt.id;
@@ -461,7 +461,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       }
                     >
                       <span className="block text-[12px] font-bold text-zinc-100">{opt.label}</span>
-                      <span className="block mt-1 text-[10px] leading-snug text-zinc-500">{opt.description}</span>
+                      <span className="block mt-1 text-[10px] leading-snug text-[color:var(--text-muted)]">{opt.description}</span>
                     </button>
                   );
                 })}

@@ -287,20 +287,20 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     />
                     <span className="text-xs font-medium leading-snug break-words">{prof.name}</span>
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-0.5 pl-3.5 flex items-center gap-1.5">
+                  <div className="text-[10px] text-[color:var(--text-muted)] mt-0.5 pl-3.5 flex items-center gap-1.5">
                     <span>{getBadgeForProfile(prof)}</span>
                     {prof.subscriptionUrl && <span>· Подписка</span>}
                   </div>
                 </div>
 
                 {draft.profiles.length > 1 && (
-                  <button
+                  <button aria-label="Удалить профиль"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteProfile(prof.id);
                     }}
-                    className="p-1 rounded text-zinc-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    className="p-1 rounded text-[color:var(--text-muted)] hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
                     title="Удалить профиль"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -351,6 +351,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
+                aria-label="Закрыть импорт"
                 className="p-1 text-zinc-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -362,7 +363,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               value={importInput}
               onChange={(e) => setImportInput(e.target.value)}
               placeholder="https://sub.example.com/xxxx  или  ссылка узла"
-              className="w-full p-2.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-white placeholder:text-zinc-600 focus:border-emerald-500/60 outline-none resize-none"
+              className="w-full p-2.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] focus:border-emerald-500/60 outline-none resize-none"
             />
 
             <div className="flex items-center justify-between gap-2">
@@ -519,7 +520,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     value={activeProfile.uri}
                     onChange={(e) => updateActiveProfile({ uri: e.target.value })}
                     placeholder="Вставьте ссылку из письма или личного кабинета провайдера…"
-                    className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 wc-accent-focus outline-none"
+                    className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
                   <button
                     type="button"
@@ -527,7 +528,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     aria-label={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
                     aria-pressed={uriVisible}
                     title={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
                   >
                     {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -657,7 +658,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 placeholder="socks5://127.0.0.1:10808"
                 className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white wc-accent-focus outline-none"
               />
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[11px] text-[color:var(--text-muted)]">
                 Совместимо с Nekoray (2080), v2rayN (10808), Hiddify (12334) и личными SOCKS5/HTTP прокси.
               </p>
             </div>
@@ -733,7 +734,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
         {/* Явное сохранение для текстовых правок (ссылка, порт, имя) */}
         <div className="flex items-center justify-end gap-2">
-          <span className="text-[10px] text-zinc-500 mr-auto">Чекбоксы и выбор подключения применяются сразу; правки полей — по кнопке</span>
+          <span className="text-[10px] text-[color:var(--text-muted)] mr-auto">Чекбоксы и выбор подключения применяются сразу; правки полей — по кнопке</span>
           <button
             type="button"
             onClick={() => persist(draft)}

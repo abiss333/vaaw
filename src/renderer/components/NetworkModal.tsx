@@ -7,6 +7,7 @@ import type {
   NetworkDiagnostics,
 } from '../../shared/types';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface NetworkModalProps {
   open: boolean;
@@ -27,6 +28,8 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
   onRunDiagnostics,
   onImportFromUrl,
 }) => {
+  // Esc закрывает окно сети
+  useEscapeKey(onClose, open);
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
 
@@ -68,6 +71,7 @@ export const NetworkModal: React.FC<NetworkModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Закрыть"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />

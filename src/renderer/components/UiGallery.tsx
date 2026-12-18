@@ -49,16 +49,16 @@ const Section: React.FC<{ id: string; title: string; hint?: string; children: Re
     <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.06] pb-3">
       <div>
         <h2 className="text-sm font-bold tracking-tight text-zinc-100">{title}</h2>
-        {hint ? <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{hint}</p> : null}
       </div>
-      <code className="text-[10px] text-zinc-600 shrink-0">{id}</code>
+      <code className="text-[10px] text-[color:var(--text-muted)] shrink-0">{id}</code>
     </div>
     {children}
   </section>
 );
 
 const StateLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="w-20 shrink-0 text-right text-[10px] font-semibold uppercase tracking-wider text-zinc-600 self-center">{children}</span>
+  <span className="w-20 shrink-0 text-right text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)] self-center">{children}</span>
 );
 
 /** Статичная реплика строки трека из TrackList для насильственных состояний (hover/focus).
@@ -79,9 +79,9 @@ const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; not
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-semibold text-zinc-100 truncate">{track.title}</div>
-        <div className="text-[11px] text-zinc-500 truncate mt-0.5">{track.user?.username}</div>
+        <div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5">{track.user?.username}</div>
       </div>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 w-16 text-center">{note}</span>
+      <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)] w-16 text-center">{note}</span>
     </div>
   );
 };
@@ -98,7 +98,7 @@ const WaveContinueCard: React.FC<{ track: ScTrack; hovered?: boolean }> = ({ tra
       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold text-zinc-100 truncate">{track.title}</span>
-        <span className="block mt-0.5 text-[12px] text-zinc-500 truncate">{track.user?.username}</span>
+        <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">{track.user?.username}</span>
         <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
           <span className="block h-full rounded-full" style={{ width: '42%', background: ACCENT }} />
         </span>
@@ -141,7 +141,7 @@ const PlaylistTileReplica: React.FC<{ title: string; active?: boolean; force?: '
   >
     {noCover ? (
       <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
-        <ListMusic className="w-3.5 h-3.5 text-zinc-500" />
+        <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
       </div>
     ) : (
       <ArtworkImage src={DEMO_PLAYLISTS[0].artwork_url ?? null} alt="" fallbackText={title} className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10" />
@@ -180,7 +180,7 @@ export const UiGallery: React.FC = () => {
               dev · demo
             </span>
           </div>
-          <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[color:var(--text-muted)] max-w-2xl leading-relaxed">
             Скрытая страница дизайн-системы для автоматических визуальных тестов. Только демонстрационные данные —
             без реального аккаунта и без токенов. В релизной сборке маршрут <code className="text-zinc-400">/#/ui-gallery</code> отсутствует.
             Состояния наведения и фокуса заданы атрибутами <code className="text-zinc-400">data-force-hover</code> / <code className="text-zinc-400">data-force-focus</code>.
@@ -239,7 +239,7 @@ export const UiGallery: React.FC = () => {
               <button type="button" disabled title="Загрузка потока" aria-label="Загрузка потока" aria-busy="true" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-70 text-white flex items-center justify-center" style={{ backgroundColor: accent }}>
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               </button>
-              <span className="text-[11px] text-zinc-500">Поток готовится — кнопка Play неактивна с индикатором загрузки.</span>
+              <span className="text-[11px] text-[color:var(--text-muted)]">Поток готовится — кнопка Play неактивна с индикатором загрузки.</span>
             </div>
           </div>
         </Section>
@@ -263,7 +263,7 @@ export const UiGallery: React.FC = () => {
                 >
                   <PictureInPicture2 className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{note}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">{note}</span>
               </div>
             ))}
             <div className="flex flex-col items-center gap-2">
@@ -272,7 +272,7 @@ export const UiGallery: React.FC = () => {
                   <PictureInPicture2 className="w-3.5 h-3.5" />
                 </button>
               </Tooltip>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 mt-6">С подсказкой</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)] mt-6">С подсказкой</span>
             </div>
           </div>
         </Section>
@@ -298,7 +298,7 @@ export const UiGallery: React.FC = () => {
             <TrackRowReplica track={DEMO_TRACKS[3]} force="focus" note="Focus" />
           </div>
           <details className="group">
-            <summary className="text-[11px] text-zinc-500 cursor-pointer select-none">Компактная плотность (compact)</summary>
+            <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer select-none">Компактная плотность (compact)</summary>
             <div className="mt-2">
               <TrackList
                 rows={DEMO_ROWS.slice(0, 3)}
@@ -344,7 +344,7 @@ export const UiGallery: React.FC = () => {
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`}>Phonk</button>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-hover="">Wave</button>
             <button type="button" className={`${waveChipClass(true, false)} gallery-chip`} style={waveChipStyle(true, accent)} aria-pressed="true">Ambient</button>
-            <button type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled title="Можно выбрать не больше 5 жанров">Drill</button>
+            <button aria-label="Можно выбрать не больше 5 жанров" type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled title="Можно выбрать не больше 5 жанров">Drill</button>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-focus="">Lo-Fi</button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -354,7 +354,7 @@ export const UiGallery: React.FC = () => {
                 <X className="w-3 h-3" />
               </button>
             </span>
-            <span className="text-[10px] text-zinc-500 tabular-nums">1 из 8</span>
+            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">1 из 8</span>
           </div>
         </Section>
 
@@ -380,7 +380,7 @@ export const UiGallery: React.FC = () => {
               <input type="text" readOnly value="" placeholder="Поиск артистов, треков, альбомов, плейлистов…" aria-label="Поиск (фокус)" data-force-focus="" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs" />
             </div>
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-zinc-600 absolute left-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 pointer-events-none" />
               <input type="text" readOnly disabled placeholder="Поиск недоступен" aria-label="Поиск недоступен" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs opacity-40 cursor-not-allowed" />
             </div>
             <div>
@@ -396,18 +396,18 @@ export const UiGallery: React.FC = () => {
         {/* 9. Карточка настроек */}
         <Section id="settings-cards" title="Карточка настроек" hint="Настоящий SettingsCard из ImmersiveSettings: заголовок с иконкой, aside, строки с переключателями.">
           <div className="max-w-xl">
-            <SettingsCard title="Воспроизведение" Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Демо</span>}>
+            <SettingsCard title="Воспроизведение" Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Демо</span>}>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-zinc-100 leading-snug">Качество звука</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">Приоритет стабильности над битрейтом в слабой сети</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">Приоритет стабильности над битрейтом в слабой сети</p>
                 </div>
                 <Toggle on={toggleA} onChange={setToggleA} label="Качество звука" accent={accent} />
               </div>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-zinc-100 leading-snug">Выравнивание громкости</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">Нормализация громкости между треками</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">Нормализация громкости между треками</p>
                 </div>
                 <Toggle on={toggleB} onChange={setToggleB} label="Выравнивание громкости" accent={accent} />
               </div>
@@ -431,11 +431,11 @@ export const UiGallery: React.FC = () => {
               <ItemAction label="Удалить из плейлиста" danger />
             </div>
             <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="menu" aria-label="Таймер сна">
-              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-zinc-500">Таймер сна</div>
+              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Таймер сна</div>
               {[15, 30, 60].map((m) => (
                 <button key={m} type="button" className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${m === 30 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'}`}>
                   Через {m} мин
-                  {m === 30 && <span className="text-[10px] text-zinc-500">включён</span>}
+                  {m === 30 && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
                 </button>
               ))}
               <button type="button" className="w-full h-9 px-3 rounded-xl text-left text-xs text-zinc-300 hover:bg-white/5 hover:text-white cursor-pointer transition">После окончания трека</button>
@@ -633,19 +633,19 @@ export const UiGallery: React.FC = () => {
           <div className="flex flex-wrap items-end gap-8">
             <div className="flex flex-col items-center gap-2">
               <ArtworkImage src={DEMO_TRACKS[0].artwork_url ?? null} alt="Обложка трека" fallbackText={DEMO_TRACKS[0].title} className="w-24 h-24 rounded-2xl bg-zinc-800 border border-white/10" />
-              <span className="text-[10px] text-zinc-500">Обложка</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">Обложка</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <ArtworkImage src={null} alt="Обложка трека" fallbackText={DEMO_TRACKS[1].title} className="w-24 h-24 rounded-2xl border border-white/10" />
-              <span className="text-[10px] text-zinc-500">Обложка — заглушка</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">Обложка — заглушка</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <ArtworkImage src={DEMO_USER.avatar_url ?? null} alt="Аватар" fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full bg-zinc-800 border border-white/10" />
-              <span className="text-[10px] text-zinc-500">Аватар</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">Аватар</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <ArtworkImage src={null} alt="Аватар" fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full border border-white/10" />
-              <span className="text-[10px] text-zinc-500">Аватар — заглушка</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">Аватар — заглушка</span>
             </div>
           </div>
         </Section>
@@ -684,7 +684,7 @@ export const UiGallery: React.FC = () => {
               onAddToQueue={noop}
             />
           </div>
-          <p className="text-xs text-zinc-500 text-center py-4 max-w-md mx-auto">Ничего не найдено по «фанк» — проверьте написание или очистите запрос.</p>
+          <p className="text-xs text-[color:var(--text-muted)] text-center py-4 max-w-md mx-auto">Ничего не найдено по «фанк» — проверьте написание или очистите запрос.</p>
           <noscript>
             <p className="text-xs text-rose-400">Галерея требует JavaScript.</p>
           </noscript>

@@ -198,7 +198,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             onClick={() => void finish(null)}
             aria-label="Пропустить всё"
             title="Пропустить всё"
-            className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 transition cursor-pointer"
+            className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -215,7 +215,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               />
             </React.Fragment>
           ))}
-          <span className="ml-auto text-[10px] uppercase tracking-wider text-zinc-500 tabular-nums">Шаг {step} из 3</span>
+          <span className="ml-auto text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] tabular-nums">Шаг {step} из 3</span>
         </div>
 
         {/* Step 1: вход */}
@@ -246,7 +246,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   {isElectron ? 'Войти через SoundCloud' : 'Войти через SoundCloud (в приложении)'}
                 </button>
                 <form onSubmit={loginWithTokenSubmit} className="space-y-2">
-                  <label className="block text-[11px] text-zinc-500">или вставьте токен</label>
+                  <label className="block text-[11px] text-[color:var(--text-muted)]">или вставьте токен</label>
                   <div className="flex gap-2">
                     <input
                       type="password"
@@ -254,7 +254,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                       autoComplete="off"
                       onChange={(e) => setToken(e.target.value)}
                       placeholder="oauth_token"
-                      className="flex-1 h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white font-mono placeholder:text-zinc-600 outline-none focus:border-white/25"
+                      className="flex-1 h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white font-mono placeholder:text-[color:var(--text-muted)] outline-none focus:border-white/25"
                     />
                     <button
                       type="submit"
@@ -269,7 +269,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </>
             )}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[10px] text-zinc-600">Без входа поиск и волна не работают с вашим аккаунтом</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">Без входа поиск и волна не работают с вашим аккаунтом</span>
               <button
                 type="button"
                 onClick={() => setStep(2)}
@@ -314,7 +314,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   value={proxyInput}
                   onChange={(e) => setProxyInput(e.target.value)}
                   placeholder="https://sub.example.com/xxxx  или  ссылка узла"
-                  className="w-full p-3 rounded-2xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-zinc-600 outline-none focus:border-emerald-500/50 resize-none"
+                  className="w-full p-3 rounded-2xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] outline-none focus:border-emerald-500/50 resize-none"
                 />
                 <button
                   type="button"
@@ -331,10 +331,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <p className={`text-[11px] ${proxyMessage.isError ? 'text-rose-300' : 'text-emerald-300'}`}>{proxyMessage.text}</p>
             )}
             <div className="flex items-center justify-between pt-1">
-              <button type="button" onClick={() => setStep(1)} className="h-9 px-3 text-xs text-zinc-500 hover:text-zinc-200 cursor-pointer">Назад</button>
+              <button type="button" onClick={() => setStep(1)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Назад</button>
               <div className="flex items-center gap-2">
                 {!proxyConnected && (
-                  <button type="button" onClick={goNextFromProxy} className="h-9 px-3 text-xs text-zinc-500 hover:text-zinc-200 cursor-pointer">Пропустить</button>
+                  <button type="button" onClick={goNextFromProxy} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Пропустить</button>
                 )}
                 <button type="button" onClick={goNextFromProxy} className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer">
                   Продолжить
@@ -355,8 +355,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-500">Жанры и настроения</span>
-                <span className="text-[10px] text-zinc-600 tabular-nums">Выбрано: {totalSelected}/{COLD_START_INTEREST_MAX}</span>
+                <span className="text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Жанры и настроения</span>
+                <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">Выбрано: {totalSelected}/{COLD_START_INTEREST_MAX}</span>
               </div>
               <WaveInterestsPicker
                 genres={selected}
@@ -371,9 +371,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               />
             </div>
             <div className="flex items-center justify-between pt-1">
-              <button type="button" onClick={() => setStep(2)} className="h-9 px-3 text-xs text-zinc-500 hover:text-zinc-200 cursor-pointer">Назад</button>
+              <button type="button" onClick={() => setStep(2)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Назад</button>
               <div className="flex items-center gap-2">
-                <button type="button" disabled={savingInterests} onClick={() => void finish(null)} className="h-9 px-3 text-xs text-zinc-500 hover:text-zinc-200 disabled:opacity-40 cursor-pointer">Пропустить</button>
+                <button type="button" disabled={savingInterests} onClick={() => void finish(null)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 disabled:opacity-40 cursor-pointer">Пропустить</button>
                 <button
                   type="button"
                   disabled={!canSaveInterests || savingInterests}
