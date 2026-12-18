@@ -92,7 +92,7 @@
 }
 
 /* Плитки плейлистов: внутренние отступы дают место фокус-рамке/свечению без обрезки overflow-контейнером */
-.sidebar-playlist-icons { padding: 6px; }
+.app-immersive .app-sidebar .sidebar-playlist-icons { padding: 6px; } /* выше по специфичности, чем .sidebar-compact > div:nth-of-type(3) > div:nth-child(2) { padding-right: 0 } */
 
 .wc-media-play-btn {
   background: #fff;
