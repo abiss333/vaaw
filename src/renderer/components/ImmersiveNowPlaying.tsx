@@ -295,12 +295,12 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             Репост
           </button>
           <button type="button" onClick={onAddToPlaylist}
-                  className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white hover:bg-white/[0.07] transition cursor-pointer">
+                  className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold wc-pill wc-pill--chip transition cursor-pointer">
             <FolderPlus className="w-4 h-4" />
             В плейлист
           </button>
           <button type="button" onClick={onDislike}
-                  className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white hover:bg-white/[0.07] transition cursor-pointer">
+                  className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold wc-pill wc-pill--chip transition cursor-pointer">
             <ThumbsDown className="w-4 h-4" />
             Не нравится
           </button>
@@ -308,11 +308,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
           <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" title="Добавить в очередь"
-                  className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
+                  className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
           </button>
           <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" title="Копировать ссылку"
-                  className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
+                  className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>
           </div>

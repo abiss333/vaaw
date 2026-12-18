@@ -615,7 +615,7 @@ export const App: React.FC = () => {
 
     root.style.setProperty('--wc-accent', accent);
     root.style.setProperty('--wc-on-accent', readableTextOn(accent));
-    root.style.setProperty('--wc-logo-accent', uiCustomization.logoAccent);
+    root.style.setProperty('--wc-logo-accent', uiCustomization.accentColor);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
     root.style.setProperty('--wc-accent-border', hexToRgba(accent, 0.38));
@@ -640,6 +640,9 @@ export const App: React.FC = () => {
   const uiScale = uiCustomization.fontScale === 'compact' ? 0.92 : uiCustomization.fontScale === 'large' ? 1.1 : 1;
 
   const navigateTo = useCallback((nextNav: NavSection) => {
+    // Любой переход (настройки, DRIFTUNE, сайдбар, уведомления…) закрывает полноэкранный плеер —
+    // иначе экран «обложки» остаётся поверх нового раздела.
+    setNowPlayingOpen(false);
     const cur = activeNavRef.current;
     if (isSameNav(cur, nextNav)) return;
     if (mainScrollRef.current) {
@@ -653,6 +656,7 @@ export const App: React.FC = () => {
   }, []);
 
   const handleNavStep = useCallback((direction: 'back' | 'forward') => {
+    setNowPlayingOpen(false);
     const now = performance.now();
     if (now - lastNavStepAtRef.current < 80) return;
     lastNavStepAtRef.current = now;
@@ -3282,7 +3286,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <LogoAccentContext.Provider value={uiCustomization.logoAccent}>
+    <LogoAccentContext.Provider value={uiCustomization.accentColor}>
     <TrackMenuProvider
       currentTrackId={currentTrack?.id}
       isPlaying={isPlaying}
@@ -3308,7 +3312,7 @@ export const App: React.FC = () => {
             <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
             <div className="mt-6 flex items-center justify-end gap-2">
-              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>Позже</button>
+              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>Позже</button>
               <button type="button" className="rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_32%,transparent)] transition cursor-pointer" onClick={() => { setSessionExpiredOpen(false); setAuthModalOpen(true); }}>Войти в SoundCloud</button>
             </div>
           </div>

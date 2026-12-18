@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { mixWithWhite, normalizeHexColor, LOGO_ACCENT_DEFAULT } from '../../shared/customization';
+import { mixWithWhite, normalizeHexColor } from '../../shared/customization';
 import brandLogo from '../assets/driftune-logo.png';
 import { useLogoAccent } from '../services/logoAccent';
 import { useRecoloredLogo } from '../services/logoRecolor';
@@ -18,7 +18,7 @@ export const APP_LOGO_BG = { top: '#253c68', bottom: '#0f1f3d' } as const;
 interface AppLogoProps {
   /** Размер стороны в px (логотип квадратный). */
   size?: number;
-  /** Акцентный цвет волны: hex или CSS-переменная (по умолчанию — --wc-logo-accent, фирменный синий). */
+  /** Акцентный цвет волны: hex или CSS-переменная (по умолчанию — акцент интерфейса из uiCustomization). */
   accent?: string;
   className?: string;
   /** Неоновое свечение волны (для мелких размеров можно отключить). */
@@ -35,9 +35,11 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 }) => {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const ctxAccent = useLogoAccent();
-  // Приоритет: явный prop → контекст (uiCustomization.logoAccent) → фирменный синий.
-  const effective = (accent && accent.trim()) || (ctxAccent && ctxAccent.trim()) || LOGO_ACCENT_DEFAULT;
-  const isBrand = effective.trim().toLowerCase() === LOGO_ACCENT_DEFAULT.toLowerCase();
+  // Приоритет: явный prop → контекст (uiCustomization.accentColor) → фирменный акцент.
+  // Фирменный синий остаётся спецкейсом: при нём рисуем оригинальный растровый арт без перекраски.
+  const brandBlue = '#2f8df7';
+  const effective = (accent && accent.trim()) || (ctxAccent && ctxAccent.trim()) || '#ff5500';
+  const isBrand = effective.trim().toLowerCase() === brandBlue;
   const isHexAccent = /^#[0-9a-f]{6}$/i.test(effective.trim());
   // Другие hex-акценты: тот же растровый арт, перекрашенный через canvas (форма и свечение исходные).
   const recolored = useRecoloredLogo(!isBrand && isHexAccent ? effective.trim() : null);

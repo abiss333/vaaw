@@ -181,7 +181,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               <button
                 type="button"
                 onClick={() => setTuningOpen(true)}
-                className="h-12 px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer"
+                className="h-12 px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
                 Настроить
@@ -298,7 +298,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 type="button"
                 onClick={onRefreshWave}
                 disabled={loading}
-                className="h-8 px-3.5 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-300 border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer disabled:opacity-50"
+                className="h-8 px-3.5 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-300 border border-white/[0.1] bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 Обновить
@@ -307,7 +307,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 type="button"
                 onClick={() => setShowTracks((v) => !v)}
                 aria-label={showTracks ? 'Скрыть список' : 'Показать список'}
-                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-zinc-400 border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] hover:text-white transition cursor-pointer"
+                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-zinc-400 border border-white/[0.1] bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
               >
                 {showTracks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
@@ -370,7 +370,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     type="button"
                     onClick={onLoadMoreWave}
                     disabled={loadingMore}
-                    className="h-10 px-6 rounded-xl border text-xs font-semibold text-zinc-200 bg-white/[0.05] hover:bg-white/[0.09] transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
+                    className="h-10 px-6 rounded-xl border text-xs font-semibold text-zinc-200 bg-white/[0.05] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-2"
                     style={{ borderColor: `color-mix(in srgb, ${accentColor} 35%, transparent)` }}
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
@@ -399,7 +399,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 type="button"
                 onClick={() => setTuningOpen(false)}
                 aria-label="Закрыть"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -472,7 +472,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               <button
                 type="button"
                 onClick={() => setDraft(createDefaultWaveSettings())}
-                className="h-10 px-4 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+                className="h-10 px-4 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
               >
                 Сбросить
               </button>

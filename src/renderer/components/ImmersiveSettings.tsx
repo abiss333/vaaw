@@ -434,7 +434,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 )}
               </Row>
               <Row title="Профиль" sub="Любимые треки, подписчики и редактирование профиля">
-                <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer">
+                <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer">
                   Открыть профиль
                 </button>
                 <button type="button" onClick={onOpenAuthModal} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-[#1a0d00] transition cursor-pointer hover:brightness-110" style={{ background: accent }}>
@@ -616,7 +616,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                       type="button"
                       onClick={() => void getBridge().openUpdatePage()}
                       title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
-                      className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                      className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                     >
                       Скачать вручную
                     </button>
@@ -625,7 +625,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                     type="button"
                     onClick={() => void handleCheckUpdates()}
                     disabled={checkingUpdate}
-                    className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer disabled:opacity-50"
+                    className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-50"
                   >
                     {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
                   </button>
@@ -654,11 +654,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 sub="Темы, прокси (включая URI — файл храните в тайне) и медиа-хоткеи. Без аккаунта, истории и лайков"
               >
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={exportSettings} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center gap-1.5">
+                  <button type="button" onClick={exportSettings} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5">
                     <Download className="w-3.5 h-3.5" />
                     Экспорт
                   </button>
-                  <button type="button" onClick={() => fileInputRef.current?.click()} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center gap-1.5">
+                  <button type="button" onClick={() => fileInputRef.current?.click()} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
                     Импорт
                   </button>
@@ -689,7 +689,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   <button
                     type="button"
                     onClick={onReportProblem}
-                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                   >
                     Копировать отчёт
                   </button>
@@ -700,7 +700,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   <button
                     type="button"
                     onClick={onRerunOnboarding}
-                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer"
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                   >
                     Пройти настройку заново
                   </button>

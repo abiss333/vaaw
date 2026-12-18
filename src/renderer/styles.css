@@ -440,3 +440,37 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .gallery .gallery-icon-btn[data-force-hover] { background: rgba(255,255,255,0.05); color:#fff; }
 .gallery input[data-force-hover],.gallery textarea[data-force-hover],.gallery select[data-force-hover] { border-color: rgba(255,255,255,0.16); }
 .gallery .gallery-settings-like[data-force-hover] { background: rgba(255,255,255,0.02); }
+
+/* ===== Кнопки «как в настройках» =====
+   Эталон интерактивных кнопок приложения: скругление 12px, полужирный текст,
+   мягкая акцентная подложка при наведении; активные — акцентная подложка + светлый акцент. */
+.wc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border-radius: .75rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1b0;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.wc-pill:hover { background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }
+.wc-pill.is-active, .wc-pill[aria-pressed="true"], .wc-pill[aria-current="true"] {
+  background: color-mix(in srgb, var(--wc-accent) 15%, transparent);
+  color: color-mix(in srgb, var(--wc-accent) 68%, #ffffff);
+}
+.wc-pill:disabled { opacity: .4; pointer-events: none; }
+/* Видимый «чип» для кнопок, которые раньше были outlined-чипами */
+.wc-pill--chip { border-color: rgba(255,255,255,.09); background: rgba(255,255,255,.04); color: #dcdce2; }
+.wc-pill--chip:hover { border-color: color-mix(in srgb, var(--wc-accent) 40%, transparent); background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }
+/* Иконочные квадратные кнопки в духе рельсы настроек */
+.wc-icon-pill { border-radius: .75rem; color: #a1a1b0; }
+.wc-icon-pill:hover { background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }
+.wc-icon-pill.is-active, .wc-icon-pill[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--wc-accent) 20%, transparent);
+  color: var(--wc-accent-light);
+}
+.wc-icon-pill:disabled { opacity: .4; pointer-events: none; }

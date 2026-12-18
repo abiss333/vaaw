@@ -68,11 +68,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <h2 className="text-sm font-semibold text-zinc-100">В этом разделе что-то сломалось</h2>
         <p className="text-[11px] text-[color:var(--text-muted)] max-w-md break-words">{String(error.message || error)}</p>
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <button type="button" onClick={this.reset} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
+          <button type="button" onClick={this.reset} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
             <RotateCcw className="w-3.5 h-3.5" />
             Перезагрузить раздел
           </button>
-          <button type="button" onClick={this.copyReport} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
+          <button type="button" onClick={this.copyReport} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
             <ClipboardCopy className="w-3.5 h-3.5" />
             {copied ? 'Отчёт скопирован' : 'Копировать отчёт'}
           </button>

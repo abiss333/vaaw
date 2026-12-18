@@ -20,7 +20,7 @@ export const LyricsOffsetControls: React.FC<LyricsOffsetControlsProps> = ({ offs
       <button
         type="button"
         onClick={() => adjust(-step)}
-        className="h-6 px-2 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.07] border border-white/[0.08] cursor-pointer transition tabular-nums"
+        className="h-6 px-2 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] border border-white/[0.08] cursor-pointer transition tabular-nums"
         aria-label="Текст на 0,5 секунды раньше"
       >
         −0.5 с
@@ -31,7 +31,7 @@ export const LyricsOffsetControls: React.FC<LyricsOffsetControlsProps> = ({ offs
         className={`h-6 px-2 rounded-md text-[11px] font-semibold tabular-nums cursor-pointer transition border ${
           offsetMs === 0
             ? 'text-[color:var(--text-muted)] border-transparent cursor-default'
-            : 'text-zinc-300 hover:text-white hover:bg-white/[0.07] border-white/[0.08]'
+            : 'text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] border-white/[0.08]'
         }`}
         aria-label="Сбросить подстройку текста"
         title={offsetMs === 0 ? 'Подстройка не задана' : 'Нажмите, чтобы сбросить'}
@@ -42,7 +42,7 @@ export const LyricsOffsetControls: React.FC<LyricsOffsetControlsProps> = ({ offs
       <button
         type="button"
         onClick={() => adjust(step)}
-        className="h-6 px-2 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/[0.07] border border-white/[0.08] cursor-pointer transition tabular-nums"
+        className="h-6 px-2 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] border border-white/[0.08] cursor-pointer transition tabular-nums"
         aria-label="Текст на 0,5 секунды позже"
       >
         +0.5 с
