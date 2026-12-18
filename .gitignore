@@ -43,13 +43,7 @@ link.json
 .DS_Store
 Thumbs.db
 
-# iOS local build artifacts (Libbox.xcframework is built from pinned sing-box in CI)
-ios/Frameworks/
-ios/*.ipa
-ios/build/
-ios/Payload/
-ios/*.xcodeproj/
-
 # Private working files — never commit
 design/
 screenshots/
+tests/visual/.actual/

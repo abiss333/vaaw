@@ -5,7 +5,6 @@ import {
   Clock,
   Compass,
   Heart,
-  Music,
   RefreshCw,
   Shield,
   SlidersHorizontal,
@@ -25,10 +24,14 @@ import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from 
 import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { AppLogo } from './AppLogo';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
 import { CustomizationModal } from './CustomizationModal';
 import type { UiCustomizationSettings } from '../../shared/customization';
+import { normalizeUiCustomization } from '../../shared/customization';
+import { normalizeCrossfadeSec } from '../../shared/crossfade';
+import { Download, Upload } from 'lucide-react';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
@@ -216,6 +219,128 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     }
   };
 
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [settingsTransferNote, setSettingsTransferNote] = useState<string | null>(null);
+
+  // Экспорт: тема/оформление, прокси-профили (включая URI), медиа-хоткеи и основные параметры воспроизведения.
+  // НЕ экспортируется: аккаунт и сессия, история/лайки, состояние волны, токены SoundCloud.
+  // Файл содержит URI прокси (может включать пароли/ключи) — храните его как секрет.
+  const exportSettings = (): void => {
+    const payload = {
+      app: 'driftune',
+      kind: 'settings-export',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        ui: draft.ui ?? settings.ui,
+        volume: typeof draft.volume === 'number' ? draft.volume : settings.volume,
+        crossfadeSec: draft.crossfadeSec ?? 0,
+        audioQuality: draft.audioQuality ?? settings.audioQuality,
+        profiles: draft.profiles ?? [],
+        activeProfileId: draft.activeProfileId,
+        autoConnectProxy: draft.autoConnectProxy,
+        autoBypassGeoBlocked: draft.autoBypassGeoBlocked,
+        useCloudflareDns: draft.useCloudflareDns,
+        globalShortcuts: draft.globalShortcuts,
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'driftune-settings.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setSettingsTransferNote('Настройки выгружены в driftune-settings.json (содержит URI прокси — не публикуйте файл)');
+  };
+
+  const importSettings = async (file: File): Promise<void> => {
+    try {
+      const parsed = JSON.parse(await file.text()) as {
+        app?: string;
+        kind?: string;
+        version?: number;
+        settings?: {
+          ui?: unknown;
+          volume?: unknown;
+          crossfadeSec?: unknown;
+          audioQuality?: unknown;
+          profiles?: unknown;
+          activeProfileId?: unknown;
+          autoConnectProxy?: unknown;
+          autoBypassGeoBlocked?: unknown;
+          useCloudflareDns?: unknown;
+          globalShortcuts?: unknown;
+        };
+      };
+      if (parsed?.app !== 'driftune' || parsed?.kind !== 'settings-export' || typeof parsed?.settings !== 'object') {
+        setSettingsTransferNote('Файл не похож на настройки Driftune');
+        return;
+      }
+      if (typeof parsed.version === 'number' && parsed.version > 1) {
+        setSettingsTransferNote('Файл создан более новой версией Driftune');
+        return;
+      }
+      const s = parsed.settings;
+      const ui = normalizeUiCustomization(s?.ui as Parameters<typeof normalizeUiCustomization>[0]);
+      const volumeRaw = s?.volume;
+      const volume = typeof volumeRaw === 'number' && Number.isFinite(volumeRaw) ? Math.min(1, Math.max(0, volumeRaw)) : draft.volume;
+      const crossfadeSec = normalizeCrossfadeSec(s?.crossfadeSec);
+      const audioQuality = s?.audioQuality === 'hls' || s?.audioQuality === 'progressive' || s?.audioQuality === 'auto' ? s.audioQuality : draft.audioQuality;
+      // Профили: только валидные записи с корректными полями; мусор отбрасываем
+      const PROXY_MODES: ReadonlySet<string> = new Set(['direct', 'proxy', 'singbox-uri']);
+      const cleanString = (value: unknown, max = 2048): string => (typeof value === 'string' ? value.slice(0, max) : '');
+      const profiles = Array.isArray(s?.profiles)
+        ? s.profiles
+            .map((raw): AppSettings['profiles'][number] | null => {
+              if (!raw || typeof raw !== 'object') return null;
+              const p = raw as Record<string, unknown>;
+              const mode = cleanString(p.mode, 32);
+              const id = cleanString(p.id, 128);
+              const uri = cleanString(p.uri);
+              const proxyUrl = cleanString(p.proxyUrl);
+              if (!PROXY_MODES.has(mode)) return null;
+              if (mode === 'singbox-uri' && !uri) return null;
+              if (!id) return null;
+              const localPortRaw = p.localPort;
+              const localPort = typeof localPortRaw === 'number' && Number.isFinite(localPortRaw) && localPortRaw > 0 && localPortRaw < 65536 ? Math.floor(localPortRaw) : 17890;
+              return {
+                id,
+                name: cleanString(p.name, 128) || 'Импортированный профиль',
+                mode: mode as AppSettings['profiles'][number]['mode'],
+                uri,
+                proxyUrl,
+                localPort,
+                ...(typeof p.subscriptionUrl === 'string' && p.subscriptionUrl.trim() ? { subscriptionUrl: cleanString(p.subscriptionUrl) } : {}),
+              };
+            })
+            .filter((p): p is AppSettings['profiles'][number] => p !== null)
+        : undefined;
+      const nextProfiles = profiles ?? draft.profiles;
+      const activeProfileIdRaw = cleanString(s?.activeProfileId, 128);
+      const activeProfileId = activeProfileIdRaw && nextProfiles?.some((p) => p.id === activeProfileIdRaw)
+        ? activeProfileIdRaw
+        : nextProfiles?.[0]?.id ?? draft.activeProfileId;
+      const boolOr = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
+      await apply({
+        ...draft,
+        ui,
+        volume: volume ?? draft.volume,
+        crossfadeSec,
+        audioQuality,
+        profiles: nextProfiles,
+        activeProfileId,
+        autoConnectProxy: boolOr(s?.autoConnectProxy, draft.autoConnectProxy),
+        autoBypassGeoBlocked: boolOr(s?.autoBypassGeoBlocked, draft.autoBypassGeoBlocked ?? false),
+        useCloudflareDns: boolOr(s?.useCloudflareDns, draft.useCloudflareDns ?? false),
+        globalShortcuts: boolOr(s?.globalShortcuts, draft.globalShortcuts),
+      });
+      setSettingsTransferNote('Настройки импортированы');
+    } catch {
+      setSettingsTransferNote('Не удалось прочитать файл настроек');
+    }
+  };
+
   const isSignedIn = authState.isAuthenticated || authState.isDemoMode;
 
   const railButton = (id: ImmersiveNavTarget, label: string, Icon: React.ComponentType<{ className?: string }>) => {
@@ -280,8 +405,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
               style={
                 dirty
-                  ? { color: '#fbbf24', borderColor: 'rgba(251,191,36,0.35)', background: 'rgba(251,191,36,0.08)' }
-                  : { color: '#34d399', borderColor: 'rgba(52,211,153,0.35)', background: 'rgba(52,211,153,0.08)' }
+                  ? { color: 'var(--wc-warning)', borderColor: 'color-mix(in srgb, var(--wc-warning) 35%, transparent)', background: 'color-mix(in srgb, var(--wc-warning) 8%, transparent)' }
+                  : { color: 'var(--wc-success)', borderColor: 'color-mix(in srgb, var(--wc-success) 35%, transparent)', background: 'color-mix(in srgb, var(--wc-success) 8%, transparent)' }
               }
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -540,8 +665,37 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               <Row title="Версия" sub="Driftune для Windows">
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
+              <Row
+                title="Настройки приложения"
+                sub="Темы, прокси (включая URI — файл храните в тайне) и медиа-хоткеи. Без аккаунта, истории и лайков"
+              >
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={exportSettings} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center gap-1.5">
+                    <Download className="w-3.5 h-3.5" />
+                    Экспорт
+                  </button>
+                  <button type="button" onClick={() => fileInputRef.current?.click()} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5" />
+                    Импорт
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void importSettings(file);
+                      event.target.value = '';
+                    }}
+                  />
+                </div>
+              </Row>
+              {settingsTransferNote && (
+                <div className="px-5 pb-3 -mt-2 text-[11px] text-zinc-500" role="status">{settingsTransferNote}</div>
+              )}
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
-                <Music className="w-5 h-5 text-zinc-600" />
+                <AppLogo size={22} className="w-5 h-5" title="Driftune" />
               </Row>
               <Row title="Автор" sub="Leather Robot">
                 <span />

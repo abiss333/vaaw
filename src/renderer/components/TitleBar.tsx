@@ -1,4 +1,5 @@
 import { SearchSuggestions } from './SearchSuggestions';
+import { AppLogo } from './AppLogo';
 import { RecentSearches } from './RecentSearches';
 import type { SearchResultBundle } from '../../shared/types';
 import React, { memo, useEffect, useRef, useState } from 'react';
@@ -25,7 +26,6 @@ import {
   Square,
   User,
   UserPlus,
-  Waves,
   X,
 } from 'lucide-react';
 import type {
@@ -37,6 +37,7 @@ import type {
 } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -151,6 +152,9 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [notifMenuOpen, setNotifMenuOpen] = useState(false);
     const notifMenuRef = useRef<HTMLDivElement>(null);
+    const trackMenu = useTrackMenu();
+    // Треки из уведомлений — для контекста «играть из списка»
+    const notifTrackList = notifications.map((n) => n.track).filter((t): t is ScTrack => Boolean(t));
 
     useEffect(() => {
       if (!notifMenuOpen) return;
@@ -244,15 +248,13 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 : 'border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-100'
             }`}
           >
+            <AppLogo size={20} className="w-5 h-5 shrink-0 rounded-[4px] shadow-sm" title="Driftune" />
             <span
-              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
-              style={{
-                background: `linear-gradient(135deg, ${accentColor}, var(--wc-accent-light))`,
-              }}
+              style={{ fontSize: 10, letterSpacing: '.14em', fontWeight: 700, color: '#898a98' }}
+              className="uppercase"
             >
-              <Waves className="w-3 h-3 text-white" />
+              Driftune
             </span>
-            <span className="font-semibold text-xs tracking-tight text-white">Driftune</span>
             {floatingSidebar && (
               <ChevronDown
                 className={`w-3 h-3 text-zinc-400 transition-transform ${
@@ -480,6 +482,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                       return (
                         <div
                           key={item.id}
+                          onContextMenu={
+                            item.track && trackMenu
+                              ? (event) => {
+                                  setNotifMenuOpen(false);
+                                  trackMenu.openTrackMenu(event, item.track!, notifTrackList);
+                                }
+                              : undefined
+                          }
                           onClick={() => {
                             setNotifMenuOpen(false);
                             if (item.track) onPlayNotificationTrack(item.track);

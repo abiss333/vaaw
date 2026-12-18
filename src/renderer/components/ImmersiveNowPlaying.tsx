@@ -25,6 +25,7 @@ import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
 import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -107,6 +108,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   }, [onClose]);
 
   const [copied, setCopied] = useState(false);
+  const trackMenu = useTrackMenu();
   const lyricsRef = useRef<HTMLDivElement | null>(null);
   const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track.id));
   useEffect(() => {
@@ -164,6 +166,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   return (
     <div
       data-testid="immersive-now-playing"
+      onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
       className="fixed top-12 inset-x-0 bottom-0 z-[70] bg-black text-zinc-100 flex overflow-hidden select-none"
     >
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}
@@ -285,7 +288,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           <button type="button" onClick={onToggleRepost} aria-pressed={isReposted}
                   className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border transition cursor-pointer"
                   style={isReposted
-                    ? { borderColor: 'rgba(52,211,153,0.5)', color: '#34d399', background: 'rgba(52,211,153,0.12)' }
+                    ? { borderColor: 'color-mix(in srgb, var(--wc-success) 50%, transparent)', color: 'var(--wc-success)', background: 'color-mix(in srgb, var(--wc-success) 12%, transparent)' }
                     : { borderColor: 'rgba(255,255,255,0.09)', color: '#d4d4d8', background: 'rgba(255,255,255,0.03)' }}>
             <Repeat2 className="w-4 h-4" />
             Репост
@@ -303,11 +306,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
-          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" data-tip="Добавить в очередь"
+          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" title="Добавить в очередь"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
           </button>
-          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" data-tip="Копировать ссылку"
+          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" title="Копировать ссылку"
                   className="w-10 h-10 rounded-full inline-flex items-center justify-center border border-white/[0.09] bg-white/[0.03] text-zinc-300 hover:text-white transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>

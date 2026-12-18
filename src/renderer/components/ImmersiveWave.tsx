@@ -21,6 +21,7 @@ import {
 } from '../../shared/wave';
 import { WaveInterestsPicker } from './WaveInterestsPicker';
 import { TrackList } from './TrackList';
+import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 
@@ -100,6 +101,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   onOpenLyrics,
   currentTrackId,
 }) => {
+  const trackMenu = useTrackMenu();
   const [tuningOpen, setTuningOpen] = useState(false);
   // Draft редактируется локально и применяется только по «Применить и обновить волну»,
   // чтобы каждый чип не перезагружал выдачу.
@@ -114,12 +116,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
   const collageArts = useMemo(() => {
     const seen = new Set<string>();
-    const arts: Array<{ src: string; title: string }> = [];
+    const arts: Array<{ src: string; title: string; track: ScTrack }> = [];
     for (const track of flatTracks) {
       const src = getHighResArtwork(track.artwork_url);
       if (src && !seen.has(src)) {
         seen.add(src);
-        arts.push({ src, title: track.title });
+        arts.push({ src, title: track.title, track });
       }
       if (arts.length >= 4) break;
     }
@@ -161,7 +163,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               className="text-[11px] font-bold tracking-[0.22em] uppercase"
               style={{ color: accentColor }}
             >
-              Ваша музыка · Ваше настроение
+              Поток треков из ваших лайков и истории
             </p>
             <h1 className="mt-4 text-6xl xl:text-7xl font-black leading-[1.02] tracking-tight text-white">
               Моя волна<span style={{ color: accentColor }}>.</span>
@@ -200,13 +202,19 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   .map((position, i) => {
                     const art = collageArts[i];
                     return (
-                      <ArtworkImage
+                      <div
                         key={art.src}
-                        src={art.src}
-                        alt=""
-                        fallbackText={art.title}
-                        className={`${position} object-cover border border-white/10 shadow-2xl shadow-black/50`}
-                      />
+                        className={`${position} overflow-hidden border border-white/10 shadow-2xl shadow-black/50`}
+                        title={`${art.title} · ПКМ — действия с треком`}
+                        onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, art.track, flatTracks) : undefined}
+                      >
+                        <ArtworkImage
+                          src={art.src}
+                          alt=""
+                          fallbackText={art.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     );
                   })}
               </div>
@@ -236,7 +244,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
         {continueListening.length > 0 && (
           <section>
             <h2 className="text-[15px] font-extrabold text-zinc-100 tracking-tight mb-3">Продолжить слушать</h2>
-            <div className="flex gap-3 min-w-0">
+            <div className="flex flex-wrap gap-3 min-w-0">
               {continueListening.map((entry) => {
                 const track = entry.track;
                 const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
@@ -245,9 +253,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   <button
                     key={track.id}
                     type="button"
-                    onClick={() => onPlayTrack(track, flatTracks.length ? flatTracks : [track])}
-                    title={`Слушали ${relTime(entry.played_at)}`}
-                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-0 min-w-0"
+                    onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
+                    onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
+                    title={`Слушали ${relTime(entry.played_at)} · ПКМ — действия с треком`}
+                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[#0d0d10] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
                   >
                     {art ? (
                       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
@@ -343,7 +352,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 </div>
               ) : (
                 <div className="rounded-2xl border border-white/[0.06] bg-[#0d0d10] px-6 py-12 text-center">
-                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков, и волна подстроится под вас'}</p>
+                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков — волна получит точку отсчёта'}</p>
                   <p className="mt-1 text-xs text-zinc-500">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
                   <button
                     type="button"
@@ -365,7 +374,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     style={{ borderColor: `color-mix(in srgb, ${accentColor} 35%, transparent)` }}
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
-                    {loadingMore ? 'Загрузка следующих треков…' : 'Загрузить ещё под вайб'}
+                    {loadingMore ? 'Загрузка следующих треков…' : 'Загрузить ещё'}
                   </button>
                 </div>
               )}

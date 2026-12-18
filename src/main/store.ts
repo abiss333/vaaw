@@ -9,6 +9,61 @@ import { normalizeCrossfadeSec } from '../shared/crossfade';
 import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
 
+/**
+ * The ui theme lives inside the main config, but this tiny sidecar file is
+ * rewritten on every settings save so the theme survives even if the main
+ * config file is lost, renamed by a migration, or recreated during an app
+ * update (e.g. product/folder renames). On load, a missing ui in the main
+ * config is recovered from this backup.
+ */
+export const UI_BACKUP_FILE_NAME = 'driftune-ui-customization.json';
+
+/**
+ * Секреты в конфиге (uri подписки, proxyUrl с учёткой) хранятся только в зашифрованном
+ * виде: safeStorage (DPAPI на Windows) + префикс enc:v1:. В памяти — всегда расшифрованные
+ * значения, шифрование происходит только на границе записи файла. Без safeStorage
+ * (например, тесты/Linux без keyring) — обратная совместимость: plaintext как раньше.
+ */
+const SECRET_FIELD_PREFIX = 'enc:v1:';
+
+function encryptAtRest(value: string): string {
+  if (!value) return value;
+  if (value.startsWith(SECRET_FIELD_PREFIX)) return value;
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      return SECRET_FIELD_PREFIX + safeStorage.encryptString(value).toString('base64');
+    }
+  } catch {
+    // safeStorage недоступен — пишем как есть (как и раньше)
+  }
+  return value;
+}
+
+function decryptAtRest(value: string): string {
+  if (!value || !value.startsWith(SECRET_FIELD_PREFIX)) return value;
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      return safeStorage.decryptString(Buffer.from(value.slice(SECRET_FIELD_PREFIX.length), 'base64'));
+    }
+  } catch {
+    // Повреждённое или чужое значение — не крашим загрузку, просто теряем ссылку
+    return '';
+  }
+  return '';
+}
+
+function mapProfilesAtRest<T extends { uri: string; proxyUrl: string }>(profiles: T[] | undefined, map: (v: string) => string): T[] | undefined {
+  if (!Array.isArray(profiles)) return profiles;
+  return profiles.map((profile) => ({
+    ...profile,
+    uri: typeof profile.uri === 'string' ? map(profile.uri) : profile.uri,
+    proxyUrl: typeof profile.proxyUrl === 'string' ? map(profile.proxyUrl) : profile.proxyUrl,
+    ...(typeof (profile as { subscriptionUrl?: unknown }).subscriptionUrl === 'string'
+      ? { subscriptionUrl: map((profile as { subscriptionUrl?: string }).subscriptionUrl as string) }
+      : {}),
+  }));
+}
+
 export interface PersistedStoreData {
   sessionCookieHash?: string;
   oauthTokenEncrypted?: string;
@@ -77,13 +132,16 @@ function migrateLegacyConfigFile(dir: string, newFilePath: string): void {
 
 export class AppStore {
   private filePath: string;
+  private uiBackupPath: string;
+  private dir: string;
   private data: PersistedStoreData;
 
   constructor(customDir?: string) {
-    const dir = customDir || app.getPath('userData');
-    fs.mkdirSync(dir, { recursive: true });
-    this.filePath = path.join(dir, 'driftune-config.json');
-    migrateLegacyConfigFile(dir, this.filePath);
+    this.dir = customDir || app.getPath('userData');
+    fs.mkdirSync(this.dir, { recursive: true });
+    this.filePath = path.join(this.dir, 'driftune-config.json');
+    this.uiBackupPath = path.join(this.dir, UI_BACKUP_FILE_NAME);
+    migrateLegacyConfigFile(this.dir, this.filePath);
     this.data = this.load();
   }
 
@@ -99,6 +157,12 @@ export class AppStore {
             ? Math.max(0, Math.min(1, rawVol))
             : defaults.volume;
         const { equalizer: _legacyEqLoad, ...parsedSettingsClean } = (parsed.settings || {}) as typeof parsed.settings & { equalizer?: unknown };
+        // Если ui-темы нет в основном конфиге (например, конфиг пересоздан при обновлении),
+        // восстанавливаем её из sidecar-бэкапа, сохранённого при прошлом сохранении настроек.
+        const configUi = parsed.settings?.ui;
+        const recoveredUi = configUi ?? (this.readUiBackup() as Parameters<typeof normalizeUiCustomization>[0]);
+        const ui = normalizeUiCustomization(recoveredUi);
+        this.writeUiBackup(ui);
         return {
           ...parsed,
           settings: {
@@ -110,8 +174,8 @@ export class AppStore {
             autoBypassGeoBlocked:
               parsed.settings?.autoBypassGeoBlocked ?? defaults.autoBypassGeoBlocked,
             volume: safeVol,
-            profiles: normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles),
-            ui: normalizeUiCustomization(parsed.settings?.ui),
+            profiles: mapProfilesAtRest(normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles), decryptAtRest) ?? normalizeProxyProfileNames(defaults.profiles),
+            ui,
             crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
           },
         };
@@ -119,8 +183,14 @@ export class AppStore {
     } catch {
       // Fallback to fresh defaults if corrupted
     }
+    const defaults = createDefaultSettings();
+    // Конфига нет вообще — пробуем восстановить тему из бэкапа (страховка от потери конфига при обновлении).
+    const recoveredUi = this.readUiBackup() as Parameters<typeof normalizeUiCustomization>[0];
+    if (recoveredUi) {
+      defaults.ui = normalizeUiCustomization(recoveredUi);
+    }
     return {
-      settings: createDefaultSettings(),
+      settings: defaults,
       userProfile: null,
       demoMode: false,
     };
@@ -128,7 +198,32 @@ export class AppStore {
 
   private save(): void {
     fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
-    fs.writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), 'utf8');
+    const atRest = JSON.parse(JSON.stringify(this.data)) as PersistedStoreData;
+    if (atRest.settings?.profiles) {
+      atRest.settings = {
+        ...atRest.settings,
+        profiles: mapProfilesAtRest(atRest.settings.profiles, encryptAtRest) ?? atRest.settings.profiles,
+      };
+    }
+    fs.writeFileSync(this.filePath, JSON.stringify(atRest, null, 2), 'utf8');
+  }
+
+  private readUiBackup(): unknown {
+    try {
+      if (!fs.existsSync(this.uiBackupPath)) return undefined;
+      return (JSON.parse(fs.readFileSync(this.uiBackupPath, 'utf8')) as { ui?: unknown })?.ui;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private writeUiBackup(ui: unknown): void {
+    try {
+      fs.mkdirSync(this.dir, { recursive: true });
+      fs.writeFileSync(this.uiBackupPath, JSON.stringify({ ui }, null, 2), 'utf8');
+    } catch {
+      // best effort — the main config still holds the theme
+    }
   }
 
   getSessionCookieHash(): string | undefined { return this.data.sessionCookieHash; }
@@ -145,6 +240,8 @@ export class AppStore {
         : this.data.settings.volume;
     // Старые сохранённые настройки эквалайзера игнорируем и вычищаем при записи.
     const { equalizer: _legacyEqualizer, ...settingsWithoutLegacyEq } = settings as AppSettings & { equalizer?: unknown };
+    const previousUi = this.data.settings?.ui;
+    const nextUi = normalizeUiCustomization(settings.ui ?? previousUi);
     this.data.settings = {
       ...settingsWithoutLegacyEq,
       profiles: normalizeProxyProfileNames(settings.profiles),
@@ -152,9 +249,10 @@ export class AppStore {
       minimizeToTray: true,
       globalShortcuts: true,
       volume: safeVol,
-      ui: normalizeUiCustomization(settings.ui),
+      ui: nextUi,
       crossfadeSec: normalizeCrossfadeSec(settings.crossfadeSec),
     };
+    this.writeUiBackup(nextUi);
     this.save();
     return this.data.settings;
   }

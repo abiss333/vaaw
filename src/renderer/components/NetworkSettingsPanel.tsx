@@ -760,7 +760,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             title="Автоматически обходит BLOCK/SNIP треки в РФ и РБ через резервный прокси-туннель, виджет SoundCloud и поиск доступных версий"
             className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer"
           >
-            <span className="text-xs text-zinc-200">Умный обход BLOCK/SNIP в РФ и РБ</span>
+            <span className="text-xs text-zinc-200">Автообход BLOCK/SNIP в РФ и РБ</span>
             <input
               type="checkbox"
               checked={draft.autoBypassGeoBlocked ?? true}

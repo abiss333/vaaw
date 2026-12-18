@@ -20,18 +20,19 @@ import {
   createDefaultUiCustomization,
   getSurfaceTheme,
   hexToRgba,
+  LOGO_ACCENT_DEFAULT,
   QUICK_THEME_BUNDLES,
   SURFACE_THEMES,
   type CardBorderLevel,
   type FontScale,
-  type GlowIntensity,
-  type PlayerButtonBg,
-  type PlayerButtonBorder,
   type SurfaceThemeId,
   type UiCustomizationSettings,
   type UiDensity,
   type WaveformStyle,
 } from '../../shared/customization';
+import { AppLogo } from './AppLogo';
+
+const LOGO_PRESETS = [{ id: 'brand', name: 'Фирменный', color: LOGO_ACCENT_DEFAULT }, ...ACCENT_PRESETS];
 
 const PREVIEW_BARS = [0.32,0.55,0.78,0.5,0.66,0.9,0.62,0.42,0.7,0.95,0.58,0.36,0.6,0.84,0.72,0.48,0.64,0.88,0.52,0.4,0.74,0.96,0.68,0.44,0.6,0.8,0.56,0.38,0.66,0.9,0.62,0.46,0.7,0.82,0.54,0.34,0.58,0.76,0.5,0.4,0.62,0.86,0.6,0.42,0.7,0.94,0.52,0.38,0.6];
 
@@ -67,23 +68,6 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
   };
 
   const previewTheme = getSurfaceTheme(value.themeMode);
-  const previewBtnBg = {
-    glass: 'rgba(255,255,255,0.08)',
-    solid: '#1d1d24',
-    tinted: `${value.accentColor}26`,
-    transparent: 'transparent',
-  }[value.playerBtnBg];
-  const previewBtnBorder = {
-    none: 'transparent',
-    subtle: 'rgba(255,255,255,0.1)',
-    accent: value.accentColor,
-    bright: 'rgba(255,255,255,0.4)',
-  }[value.playerBtnBorder];
-  const previewGlow = {
-    off: 'none',
-    soft: `0 0 14px ${hexToRgba(value.accentColor, 0.45)}`,
-    vivid: `0 0 18px ${hexToRgba(value.accentColor, 0.65)}, 0 0 46px ${hexToRgba(value.accentColor, 0.35)}`,
-  }[value.playerBtnGlow];
   const previewFont = { compact: 11, normal: 12, large: 14 }[value.fontScale];
   const previewPad = value.density === 'compact' ? '6px 12px' : '10px 12px';
   const previewBorder = {
@@ -93,10 +77,10 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
   }[value.cardBorderLevel];
   const barColor = value.accentColor;
   const btn = (size: number): React.CSSProperties => ({
-    width: size, height: size, borderRadius: 10,
+    width: size, height: size, borderRadius: size / 2,
     display: 'grid', placeItems: 'center',
-    background: previewBtnBg, border: `1px solid ${previewBtnBorder}`,
-    boxShadow: previewGlow, color: '#e8e8ee',
+    background: 'transparent', border: '1px solid transparent',
+    color: '#e8e8ee',
   });
 
   return (
@@ -265,6 +249,62 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             </div>
           </div>
 
+          {/* Logo accent */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                <AppLogo size={20} className="w-5 h-5 rounded-[4px]" glow={false} />
+                Акцент логотипа
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => update({ logoAccent: LOGO_ACCENT_DEFAULT })}
+                  title="Вернуть фирменный синий"
+                  className="text-[10px] uppercase tracking-wider text-zinc-500 hover:text-zinc-200 transition cursor-pointer"
+                >
+                  Фирменный
+                </button>
+                <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                  <span className="font-mono text-[11px] text-zinc-400">{value.logoAccent}</span>
+                  <input
+                    type="color"
+                    value={value.logoAccent}
+                    onChange={(e) => update({ logoAccent: e.target.value })}
+                    className="w-7 h-7 rounded-lg bg-transparent border border-white/15 cursor-pointer"
+                  />
+                </label>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {LOGO_PRESETS.map((preset) => {
+                const selected = value.logoAccent.toLowerCase() === preset.color.toLowerCase();
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => update({ logoAccent: preset.color })}
+                    title={preset.name}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                      selected
+                        ? 'bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_20%,transparent)] border-white/30 text-white'
+                        : 'bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-logo-accent,var(--wc-accent))_12%,transparent)] border-white/[0.08] text-zinc-300'
+                    }`}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center border border-white/20"
+                      style={{ backgroundColor: preset.color }}
+                    >
+                      {selected && <Check className="w-2.5 h-2.5 text-white" />}
+                    </span>
+                    <span className="text-xs font-medium truncate">{preset.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] leading-snug text-zinc-500">Неон волны в логотипе: шапка, мини-плеер, «О приложении», онбординг и окно входа. По умолчанию — фирменный синий.</p>
+          </div>
+
           {/* Accent colors */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
@@ -289,6 +329,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => update({ accentColor: preset.color })}
+                    title={preset.name}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       selected
                         ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border-white/30 text-white'
@@ -349,7 +390,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                Масштаб текста
+                Масштаб интерфейса
               </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(
@@ -499,153 +540,6 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                     </button>
                   );
                 })}
-              </div>
-            </div>
-          </div>
-
-          {/* Multimedia Player Buttons Customization */}
-          <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.09] space-y-3.5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  Кнопки мультимедиа
-                </div>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Фон, обводка и свечение кнопок управления плеером
-                </p>
-              </div>
-              {/* Live preview */}
-              <div className="flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.06]">
-                <span className="w-7 h-7 rounded-full wc-media-btn flex items-center justify-center text-zinc-200">
-                  <SkipBack className="w-3.5 h-3.5 fill-current" />
-                </span>
-                <span
-                  style={{ backgroundColor: value.accentColor }}
-                  className="w-8 h-8 rounded-full wc-media-play-btn flex items-center justify-center text-white"
-                >
-                  <Pause className="w-3.5 h-3.5 fill-white" />
-                </span>
-                <span className="w-7 h-7 rounded-full wc-media-btn flex items-center justify-center text-zinc-200">
-                  <SkipForward className="w-3.5 h-3.5 fill-current" />
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3">
-              {/* Background */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-medium text-zinc-400">Фон кнопок</div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(
-                    [
-                      ['glass', 'Стекло'],
-                      ['solid', 'Тёмный'],
-                      ['tinted', 'Акцент'],
-                      ['transparent', 'Чистый'],
-                    ] as Array<[PlayerButtonBg, string]>
-                  ).map(([id, label]) => {
-                    const active = (value.playerBtnBg || 'glass') === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => update({ playerBtnBg: id })}
-                        style={
-                          active
-                            ? {
-                                borderColor: value.accentColor,
-                                backgroundColor: hexToRgba(value.accentColor, 0.16),
-                              }
-                            : undefined
-                        }
-                        className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
-                          active
-                            ? 'text-white'
-                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Glow */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-medium text-zinc-400">Свечение</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(
-                    [
-                      ['off', 'Выкл'],
-                      ['soft', 'Мягкое'],
-                      ['vivid', 'Яркое'],
-                    ] as Array<[GlowIntensity, string]>
-                  ).map(([id, label]) => {
-                    const active = (value.playerBtnGlow || 'soft') === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => update({ playerBtnGlow: id })}
-                        style={
-                          active
-                            ? {
-                                borderColor: value.accentColor,
-                                backgroundColor: hexToRgba(value.accentColor, 0.16),
-                              }
-                            : undefined
-                        }
-                        className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
-                          active
-                            ? 'text-white'
-                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Border */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-medium text-zinc-400">Обводка</div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(
-                    [
-                      ['none', 'Нет'],
-                      ['subtle', 'Тонкая'],
-                      ['accent', 'Акцент'],
-                      ['bright', 'Яркая'],
-                    ] as Array<[PlayerButtonBorder, string]>
-                  ).map(([id, label]) => {
-                    const active = (value.playerBtnBorder || 'subtle') === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => update({ playerBtnBorder: id })}
-                        style={
-                          active
-                            ? {
-                                borderColor: value.accentColor,
-                                backgroundColor: hexToRgba(value.accentColor, 0.16),
-                              }
-                            : undefined
-                        }
-                        className={`h-8 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
-                          active
-                            ? 'text-white'
-                            : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border-white/[0.08] text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
             </div>
           </div>

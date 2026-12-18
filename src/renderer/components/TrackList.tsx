@@ -44,6 +44,9 @@ interface TrackListProps {
   onOpenLyrics?: (track: ScTrack) => void;
   emptyTitle?: string;
   emptySubtitle?: string;
+  /** Если задан — под пустым состоянием показывается CTA-кнопка. */
+  emptyActionLabel?: string;
+  onEmptyAction?: () => void;
 }
 
 interface TrackRowProps {
@@ -305,6 +308,8 @@ export const TrackList: React.FC<TrackListProps> = memo(
     onDislike,
     emptyTitle = 'Треки не найдены',
     emptySubtitle = 'Попробуйте изменить фильтр',
+    emptyActionLabel,
+    onEmptyAction,
   }) => {
     const flatTracks = useMemo(() => rows.map((r) => r.track), [rows]);
     const [ctxMenu, setCtxMenu] = useState<{ track: ScTrack; x: number; y: number } | null>(null);
@@ -327,6 +332,16 @@ export const TrackList: React.FC<TrackListProps> = memo(
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">{emptyTitle}</h3>
           <p className="text-xs text-zinc-500 mt-1 max-w-sm">{emptySubtitle}</p>
+          {emptyActionLabel && onEmptyAction && (
+            <button
+              type="button"
+              onClick={onEmptyAction}
+              className="mt-4 h-9 px-5 rounded-xl text-xs font-bold text-white transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2"
+              style={{ background: 'color-mix(in srgb, var(--wc-accent) 85%, #000)' }}
+            >
+              {emptyActionLabel}
+            </button>
+          )}
         </div>
       );
     }

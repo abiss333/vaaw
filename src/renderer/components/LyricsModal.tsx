@@ -16,6 +16,7 @@ import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
 import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
+import { useTrackMenu } from './TrackMenuProvider';
 
 interface LyricsModalProps {
   open: boolean;
@@ -40,6 +41,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   onSeek,
   onClose,
 }) => {
+  const trackMenu = useTrackMenu();
   const [copied, setCopied] = useState(false);
   const [showRawDescription, setShowRawDescription] = useState(false);
   const activeLineRef = useRef<HTMLButtonElement | null>(null);
@@ -115,7 +117,11 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+        <div
+          className="relative px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3"
+          onContextMenu={trackMenu && track ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
+          title="ПКМ — действия с треком"
+        >
           <div
             className="pointer-events-none absolute inset-0 opacity-25"
             style={{
