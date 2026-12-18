@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.main.json --noEmit",
     "test": "vitest run",
     "prebuild": "node scripts/verify-resources.cjs",
-    "test:visual": "node scripts/visual-regression.mjs"
+    "ui:shots": "node scripts/ui-shots.mjs",
+    "ui:update": "node scripts/ui-shots.mjs --update"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -24,6 +25,7 @@
     "socks-proxy-agent": "^8.0.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^20.17.0",
     "@types/react": "^18.3.0",

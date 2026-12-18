@@ -1,0 +1,185 @@
+/**
+ * Общие помощники для UI-тестов: детерминированное демо-состояние (как в visual-regression.mjs).
+ * Никаких токенов и реальной сети — только services/demoData.
+ */
+import { expect, type Page } from '@playwright/test';
+
+/** Замораживаем анимации/переходы и курсор, чтобы снимки не «плыли». */
+export const FREEZE_CSS =
+  '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+
+/** Инициализирующий скрипт: чистый localStorage + демо-флаги + зафиксированный Math.random и Date. */
+export const DEMO_INIT_SCRIPT = () => {
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+    // Первый запуск пропускаем: онбординг — модалка поверх всей оболочки
+    localStorage.setItem('driftune_browser_settings_v1', JSON.stringify({ onboardingCompleted: true }));
+    // Волна тасуется через Math.random — фиксируем генератор
+    let seed = 42;
+    Math.random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    // «Сейчас» в демо-данных — фиксированная дата, иначе снимки «текут»
+    const FROZEN = Date.UTC(2026, 11, 17, 15, 0, 0);
+    const NativeDate = Date;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    class FrozenDate extends NativeDate {
+      constructor(...args: any[]) {
+        switch (args.length) {
+          case 0: super(FROZEN); break;
+          case 1: super(args[0]); break;
+          case 2: super(args[0], args[1]); break;
+          case 3: super(args[0], args[1], args[2]); break;
+          case 4: super(args[0], args[1], args[2], args[3]); break;
+          case 5: super(args[0], args[1], args[2], args[3], args[4]); break;
+          case 6: super(args[0], args[1], args[2], args[3], args[4], args[5]); break;
+          default: super(args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
+        }
+      }
+      static now() { return FROZEN; }
+    }
+    Object.setPrototypeOf(FrozenDate, NativeDate);
+    window.Date = FrozenDate as DateConstructor;
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Открыть приложение в демо-режиме и дождаться готовности оболочки. */
+export async function openDemoApp(page: Page): Promise<void> {
+  await page.addInitScript(DEMO_INIT_SCRIPT);
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`);
+  });
+  await page.goto('/', { waitUntil: 'load', timeout: 45_000 });
+  await page.addStyleTag({ content: FREEZE_CSS });
+  try {
+    await page.waitForSelector('[data-nav="wave"]', { timeout: 30_000 });
+  } catch (error) {
+    const bodySnippet = await page.evaluate(() => (document.body?.innerHTML || '').slice(0, 600)).catch(() => '<evaluate failed>');
+    throw new Error(`Driftune не загрузился: ${String((error as Error)?.message || error)} | pageErrors: ${pageErrors.join(' ;; ') || 'none'} | body: ${bodySnippet}`);
+  }
+}
+
+/** Открыть скрытую галерею компонентов (в тестовой сборке с VITE_UI_GALLERY=1). */
+export async function openGallery(page: Page): Promise<void> {
+  await page.addInitScript(DEMO_INIT_SCRIPT);
+  await page.goto('/#/ui-gallery', { waitUntil: 'load', timeout: 45_000 });
+  await page.addStyleTag({ content: FREEZE_CSS });
+  await page.waitForSelector('[data-gallery-section="player-buttons"]', { timeout: 15_000 });
+}
+
+/** Перейти на экран приложения по data-nav и дождаться стабилизации. */
+export async function goToScene(page: Page, nav: string): Promise<void> {
+  await page.click(`[data-nav="${nav}"]`);
+  await page.waitForTimeout(700);
+  await page.addStyleTag({ content: FREEZE_CSS });
+}
+
+/** Проверить, что элемент не обрезан ни одним предком с overflow != visible/clip. */
+export interface ClipAudit {
+  tag: string;
+  className: string;
+  overflow: string;
+  overflowX: string;
+  overflowY: string;
+  clipPath: string;
+  contains: boolean;
+}
+
+export async function assertInsideClipAncestors(
+  page: Page,
+  selector: string,
+  expandPx: number,
+): Promise<void> {
+  const report = await page.evaluate(
+    ({ selector: sel, expandPx: expand }) => {
+      const target = document.querySelector(sel) as HTMLElement | null;
+      if (!target) return { error: `element not found: ${sel}` };
+      const rect = target.getBoundingClientRect();
+      const expanded = {
+        left: rect.left - expand,
+        top: rect.top - expand,
+        right: rect.right + expand,
+        bottom: rect.bottom + expand,
+      };
+      const chain: Array<{
+        tag: string; className: string; overflow: string; overflowX: string; overflowY: string; clipPath: string; contains: boolean;
+      }> = [];
+      let node: HTMLElement | null = target.parentElement;
+      const violations: string[] = [];
+      while (node && node !== document.documentElement) {
+        const style = getComputedStyle(node);
+        const overflow = style.overflow;
+        const overflowX = style.overflowX;
+        const overflowY = style.overflowY;
+        const clipPath = style.clipPath;
+        const clips =
+          (overflow !== 'visible' && overflow !== 'clip') ||
+          (overflowX !== 'visible' && overflowX !== 'clip') ||
+          (overflowY !== 'visible' && overflowY !== 'clip') ||
+          (clipPath !== 'none');
+        if (clips) {
+          const cRect = node.getBoundingClientRect();
+          const contains =
+            expanded.left >= cRect.left - 0.5 &&
+            expanded.top >= cRect.top - 0.5 &&
+            expanded.right <= cRect.right + 0.5 &&
+            expanded.bottom <= cRect.bottom + 0.5;
+          chain.push({
+            tag: node.tagName.toLowerCase(),
+            className: (node.className || '').toString().slice(0, 120),
+            overflow,
+            overflowX,
+            overflowY,
+            clipPath,
+            contains,
+          });
+          if (!contains) {
+            violations.push(
+              `${node.tagName.toLowerCase()}.${(node.className || '').toString().split(' ')[0]} (overflow=${overflow}/${overflowX}/${overflowY} clipPath=${clipPath}) не вмещает расширенный на ${expand}px прямоугольник`,
+            );
+          }
+        }
+        node = node.parentElement;
+      }
+      return { rect: { ...rect }, violations, chain };
+    },
+    { selector, expandPx },
+  );
+  expect(report, `Аудит обрезки ${selector}`).not.toHaveProperty('error');
+  expect(
+    (report as { violations: string[] }).violations,
+    `Элемент ${selector} обрезается предком(ами):\n${JSON.stringify((report as { chain: ClipAudit[] }).chain, null, 2)}`,
+  ).toEqual([]);
+}
+
+/** Собрать "интересные" свойства цепочки предков (для диагностики в отчёте/логах). */
+export async function auditStackingChain(page: Page, selector: string): Promise<Array<Record<string, string>>> {
+  return page.evaluate((sel) => {
+    const target = document.querySelector(sel) as HTMLElement | null;
+    if (!target) return [{ error: `element not found: ${sel}` }];
+    const out: Array<Record<string, string>> = [];
+    let node: HTMLElement | null = target;
+    while (node && node !== document.documentElement && out.length < 12) {
+      const s = getComputedStyle(node);
+      out.push({
+        tag: node.tagName.toLowerCase(),
+        class: (node.className || '').toString().slice(0, 80),
+        overflow: s.overflow,
+        zIndex: s.zIndex,
+        transform: s.transform === 'none' ? 'none' : 'yes',
+        filter: s.filter === 'none' ? 'none' : 'yes',
+        backdropFilter: s.backdropFilter === 'none' ? 'none' : 'yes',
+        isolation: s.isolation,
+        position: s.position,
+      });
+      node = node.parentElement;
+    }
+    return out;
+  }, selector);
+}

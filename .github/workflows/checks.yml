@@ -44,14 +44,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build:renderer
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:visual -- --update
+      - run: npm run ui:update
       - name: Commit refreshed baselines
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/visual/__snapshots__
+          git add tests/ui/__snapshots__
           if git diff --cached --quiet; then echo "baselines unchanged"; exit 0; fi
           git commit -m "test: visual baselines refreshed on ubuntu-latest CI runner"
           git push origin HEAD:${{ github.ref_name }}
@@ -71,13 +70,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build:renderer
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:visual
+      - run: npm run ui:shots
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-diffs
-          path: tests/visual/.actual/
+          name: ui-visual-diffs
+          path: test-results/
           if-no-files-found: ignore
           retention-days: 7

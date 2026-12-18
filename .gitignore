@@ -47,3 +47,6 @@ Thumbs.db
 design/
 screenshots/
 tests/visual/.actual/
+
+# Playwright
+test-results/
