@@ -92,7 +92,7 @@
 }
 
 /* Плитки плейлистов: внутренние отступы дают место фокус-рамке/свечению без обрезки overflow-контейнером */
-.app-immersive .app-sidebar .sidebar-playlist-icons { padding: 6px; } /* выше по специфичности, чем .sidebar-compact > div:nth-of-type(3) > div:nth-child(2) { padding-right: 0 } */
+.sidebar-playlist-icons { padding: 6px; }
 
 .wc-media-play-btn {
   background: #fff;
@@ -224,7 +224,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2
 .sidebar-compact button > .min-w-0 { display:none; }
 .sidebar-compact > div:last-child > div:first-child > span { display:none; }
 .sidebar-compact > div:nth-of-type(3) > div:first-child { justify-content:center; padding:0 0 8px; }
-.sidebar-compact > div:nth-of-type(3) > div:nth-child(2) { padding-right:0; }
+.sidebar-compact > div:nth-of-type(3) > div:nth-child(2) { padding-right:6px; /* было 0 — фокус-рамка плиток обрезалась scroll-контейнером; inset 6px нужен под outline offset */ }
 .sidebar-compact button > span:last-child:not(:first-child) { display:none; }
 
 .sidebar-compact .sidebar-tools { width:220px; left:8px; right:auto; }
