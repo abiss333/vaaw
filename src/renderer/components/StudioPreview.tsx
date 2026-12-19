@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { Heart, Pause, Play } from 'lucide-react';
 import type { UiCustomizationSettings } from '../../shared/customization';
-import { hexToRgba, getSurfaceTheme } from '../../shared/customization';
+import { getSurfaceTheme, hexToRgba } from '../../shared/customization';
 import {
   STUDIO_BAR_COUNT,
   STUDIO_DEMO_TRACKS,
@@ -11,12 +11,42 @@ import {
 } from '../services/studioPreviewPlayer';
 
 /**
- * «Живой» предпросмотр оформления в Студии кастомизации.
- * Не картинка и не макет: кнопки управляют синтезированным демо-плеером
+ * «Живой» мини-экран приложения в Студии кастомизации.
+ * Не картинка и не макет: play/pause управляет синтезированным демо-плеером
  * (см. services/studioPreviewPlayer), полосы волны анимируются в темпе звука,
- * таймер/трек/состояние честные. Без AudioContext панель просто не заиграет
- * (кнопки останутся кликабельными, но безмолвными).
+ * таймер честные. Все настройки оформления отражаются здесь теми же
+ * CSS-токенами, что и в реальном интерфейсе (--bg-*, --wc-*): тема, акцент,
+ * стиль волны, масштаб, плотность, обводка строк, свечение, матовое стекло
+ * и плавающая боковая панель.
  */
+
+const PREVIEW_SIDEBAR_ITEMS = ['Моя волна', 'Лента', 'Мои лайки', 'История', 'Настройки'] as const;
+const PREVIEW_ACTIVE_NAV = 'Мои лайки';
+const PREVIEW_ACTIVE_ROW = 1;
+
+/** Демо-обложки (CSS-градиенты, без внешних ассетов). */
+const COVER_GRADIENTS = [
+  'linear-gradient(135deg,#ff7a3d,#5a1fb0)',
+  'linear-gradient(135deg,#22b8d4,#0b2a4a)',
+  'linear-gradient(135deg,#f0386b,#2a0b3a)',
+  'linear-gradient(135deg,#f5a524,#7a2a12)',
+  'linear-gradient(135deg,#22c58b,#0b3a2a)',
+] as const;
+
+const splitTitle = (title: string): { song: string; artist: string } => {
+  const idx = title.indexOf(' — ');
+  if (idx > 0) {
+    return { song: title.slice(0, idx), artist: title.slice(idx + 3) };
+  }
+  return { song: title, artist: '' };
+};
+
+const FONT_SCALE_ZOOM: Record<UiCustomizationSettings['fontScale'], number> = {
+  compact: 0.92,
+  normal: 1,
+  large: 1.1,
+};
+
 export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ value }) => {
   const [state, setState] = useState(() => studioPreviewPlayer.getState());
   const track = STUDIO_DEMO_TRACKS[state.trackIndex] ?? STUDIO_DEMO_TRACKS[0];
@@ -56,145 +86,173 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
   useEffect(() => () => studioPreviewPlayer.dispose(), []);
 
   const previewTheme = getSurfaceTheme(value.themeMode);
-  const previewFont = { compact: 11, normal: 12, large: 14 }[value.fontScale];
-  const previewPad = value.density === 'compact' ? '6px 12px' : '10px 12px';
-  const previewBorder = {
-    subtle: 'rgba(255,255,255,0.08)',
-    crisp: 'rgba(255,255,255,0.15)',
-    bright: 'rgba(255,255,255,0.32)',
-  }[value.cardBorderLevel];
+  const accent = value.accentColor;
+  const isPlaying = state.status === 'playing';
+  const compact = value.density === 'compact';
+  const zoom = FONT_SCALE_ZOOM[value.fontScale];
+
+  const rowPadding = compact ? '6px 10px' : '10px 10px';
+  const visibleTracks = STUDIO_DEMO_TRACKS.slice(0, compact ? 5 : 4);
 
   const progress = track.durationSec > 0 ? Math.min(1, state.elapsedSec / track.durationSec) : 0;
-  const isPlaying = state.status === 'playing';
-  const RepeatIcon = state.repeat === 'one' ? Repeat1 : Repeat;
+
+  // Параметры бара в духе WaveformBar: «Зеркальная» — скруглённые 3px, «Плотная» — 4px, «Линия» — низкая 2px
+  const barWidth = value.waveformStyle === 'minimal' ? 2 : value.waveformStyle === 'classic' ? 4 : 3;
+  const barRadius = value.waveformStyle === 'mirrored' ? 999 : 2;
+  const barMinHeight = value.waveformStyle === 'minimal' ? 2 : 8;
+  const barScale = value.waveformStyle === 'minimal' ? 0.24 : 1;
 
   return (
     <div
-      className="custom-preview"
-      style={{ background: previewTheme.bgElevated, borderColor: previewBorder }}
-      aria-label="Предпросмотр оформления — живой демо-плеер"
+      className="appearance-preview"
+      aria-label="Предпросмотр оформления — мини-экран приложения"
     >
-      <div className="custom-preview-head">
-        <span>Предпросмотр{isPlaying ? ' · играет' : ''}</span>
-        <span className="custom-preview-hex tabular-nums">
-          {formatClock(state.elapsedSec)} / {formatClock(track.durationSec)} · {value.accentColor.toUpperCase()}
+      <div className="appearance-preview-cap">
+        <span>Предпросмотр · обновляется сразу</span>
+        <span className="appearance-preview-hex">
+          {accent.toUpperCase()} · {previewTheme.name}
         </span>
       </div>
 
-      {/* Карточка трека */}
       <div
-        className="custom-preview-track"
-        style={{ padding: previewPad, borderColor: previewBorder, fontSize: previewFont, background: hexToRgba(value.accentColor, 0.16) }}
+        className="appearance-preview-window"
+        style={
+          {
+            zoom,
+            background: previewTheme.bgBase,
+            '--preview-sidebar-bg': previewTheme.bgSidebar,
+          } as React.CSSProperties
+        }
       >
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.toggle()}
-          aria-label={isPlaying ? 'Пауза' : 'Слушать демо'}
-          title={isPlaying ? 'Пауза' : 'Слушать демо'}
-          className="custom-preview-art cursor-pointer"
+        {/* Свечение от обложки — тот же эффект, что и за сценой приложения */}
+        <div
+          className="appearance-preview-glow"
+          aria-hidden="true"
           style={{
-            background: `linear-gradient(135deg, ${value.accentColor}, ${hexToRgba(value.accentColor, 0.35)})`,
+            opacity: value.adaptiveGlow ? 0.42 : 0,
+            background: `radial-gradient(ellipse at center, ${hexToRgba(accent, 0.55)} 0%, transparent 68%)`,
           }}
-        >
-          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="custom-preview-title truncate">{track.title}</div>
-          <div className="custom-preview-sub">{track.artistLine}</div>
+        />
+
+        {/* Заголовок окна */}
+        <div className="appearance-preview-titlebar" aria-hidden="true">
+          <span className="appearance-preview-logo" style={{ background: accent }} />
+          DRIFTUNE
         </div>
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.toggleLike()}
-          aria-pressed={state.liked}
-          aria-label={state.liked ? 'Убрать из лайков' : 'Нравится'}
-          title={state.liked ? 'Убрать из лайков' : 'Нравится'}
-          className="custom-preview-like cursor-pointer transition-transform active:scale-90"
-          style={{ color: value.accentColor }}
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill={state.liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M12 21s-7.5-4.9-10-9.3C.4 8.4 2.7 5 6.5 5c2.2 0 3.9 1.2 5.5 3.2C13.6 6.2 15.3 5 17.5 5c3.8 0 6.1 3.4 4.5 6.7C19.5 16.1 12 21 12 21z" />
-          </svg>
-        </button>
+
+        <div className="appearance-preview-body">
+          {/* Боковая панель: докнутая или плавающая (настройка «Плавающая боковая панель») */}
+          <nav
+            className={`appearance-preview-sidebar${value.floatingSidebar ? ' is-floating' : ''}`}
+            aria-label="Демо-разделы"
+            style={{ background: value.floatingSidebar ? previewTheme.bgElevated : 'var(--preview-sidebar-bg)' }}
+          >
+            {PREVIEW_SIDEBAR_ITEMS.map((item) => {
+              const active = item === PREVIEW_ACTIVE_NAV;
+              return (
+                <span
+                  key={item}
+                  aria-current={active ? 'page' : undefined}
+                  className={active ? 'is-active' : undefined}
+                  style={active ? { color: accent, background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.45) } : undefined}
+                >
+                  {item}
+                </span>
+              );
+            })}
+          </nav>
+
+          {/* Основная колонка: список «Мои лайки» */}
+          <div className="appearance-preview-main">
+            <h4>Мои лайки</h4>
+            <div className="appearance-preview-rows">
+              {visibleTracks.map((demo, i) => {
+                const active = i === PREVIEW_ACTIVE_ROW;
+                const { song, artist } = splitTitle(demo.title);
+                const cover = COVER_GRADIENTS[i % COVER_GRADIENTS.length];
+                return (
+                  <div
+                    key={demo.id}
+                    data-active={active || undefined}
+                    className="appearance-preview-row wc-row-border"
+                    style={{
+                      padding: rowPadding,
+                      background: active ? hexToRgba(accent, 0.16) : 'rgba(255,255,255,0.02)',
+                      borderColor: active ? hexToRgba(accent, 0.45) : 'var(--wc-row-border)',
+                    }}
+                  >
+                    <span className="appearance-preview-cover" style={{ background: cover }} aria-hidden="true" />
+                    <span className="appearance-preview-rowtext">
+                      <b>{song}</b>
+                      <small>{artist}</small>
+                    </span>
+                    <span className="appearance-preview-duration tabular-nums">
+                      {formatClock(demo.durationSec)}
+                    </span>
+                    <Heart
+                      className="appearance-preview-heart"
+                      style={{ color: active ? accent : 'var(--text-muted)' }}
+                      fill={active ? accent : 'none'}
+                      aria-hidden="true"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Нижний плеер поверх окна — с размытием по настройке «Матовое стекло» */}
+        <div className="appearance-preview-player wc-glass">
+          <span
+            className="appearance-preview-cover is-player"
+            style={{ background: COVER_GRADIENTS[state.trackIndex % COVER_GRADIENTS.length] }}
+            aria-hidden="true"
+          />
+          <span className="appearance-preview-tracktext">
+            <b>{splitTitle(track.title).song}</b>
+            <small>{splitTitle(track.title).artist}</small>
+          </span>
+          <button
+            type="button"
+            onClick={() => studioPreviewPlayer.toggle()}
+            aria-label={isPlaying ? 'Пауза' : 'Слушать демо'}
+            title={isPlaying ? 'Пауза' : 'Слушать демо'}
+            className="appearance-preview-play"
+            style={{
+              background: accent,
+              color: 'var(--wc-on-accent, #160b02)',
+              boxShadow: `0 0 16px ${hexToRgba(accent, 0.55)}`,
+            }}
+          >
+            {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
+          </button>
+          <div className="appearance-preview-wave" role="img" aria-label="Волноформа демо-трека">
+            {levels.map((level, i) => {
+              const played = i / STUDIO_BAR_COUNT <= progress;
+              return (
+                <span
+                  key={i}
+                  style={{
+                    width: barWidth,
+                    height: `${Math.max(barMinHeight, Math.round(level * 100 * barScale))}%`,
+                    borderRadius: barRadius,
+                    background: played ? accent : 'rgba(255,255,255,0.24)',
+                    opacity: value.waveformStyle === 'minimal' ? 0.85 : 1,
+                  }}
+                />
+              );
+            })}
+          </div>
+          <span className="appearance-preview-clock tabular-nums">
+            {formatClock(state.elapsedSec)} / {formatClock(track.durationSec)}
+          </span>
+        </div>
       </div>
 
-      {/* Волноформа: доля сыгранного подкрашена, высота — живой звук */}
-      <div className="custom-preview-wave" role="img" aria-label="Волноформа демо-трека">
-        {levels.map((level, i) => {
-          const played = i / STUDIO_BAR_COUNT <= progress;
-          const style: React.CSSProperties = {
-            height: `${Math.max(8, Math.round(level * 100))}%`,
-            background: played ? value.accentColor : 'rgba(255,255,255,0.22)',
-            opacity: value.waveformStyle === 'minimal' ? 0.85 : 1,
-            width: value.waveformStyle === 'minimal' ? 2 : value.waveformStyle === 'classic' ? 4 : 3,
-            borderRadius: value.waveformStyle === 'mirrored' ? 999 : 2,
-          };
-          return (
-            <span
-              key={i}
-              style={style}
-              className={value.waveformStyle === 'mirrored' ? 'custom-preview-bar is-mirrored' : 'custom-preview-bar'}
-            />
-          );
-        })}
-      </div>
-
-      {/* Транспорт */}
-      <div className="custom-preview-controls">
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.toggleShuffle()}
-          aria-pressed={state.shuffle}
-          aria-label="Перемешать демо"
-          title="Перемешать демо"
-          className="w-8 h-8 grid place-items-center rounded-full cursor-pointer transition"
-          style={{ color: state.shuffle ? value.accentColor : '#e8e8ee' }}
-        >
-          <Shuffle className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.prev()}
-          aria-label="Предыдущее демо"
-          title="Предыдущее демо"
-          className="w-8 h-8 grid place-items-center rounded-full cursor-pointer text-[#e8e8ee] hover:text-white transition"
-        >
-          <SkipBack className="w-4 h-4" fill="currentColor" />
-        </button>
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.toggle()}
-          aria-label={isPlaying ? 'Пауза' : 'Слушать демо'}
-          title={isPlaying ? 'Пауза' : 'Слушать демо'}
-          className="w-9 h-9 grid place-items-center rounded-full cursor-pointer transition hover:brightness-110 active:scale-95"
-          style={{
-            background: value.accentColor,
-            color: '#160b02',
-            boxShadow: `0 4px 16px ${hexToRgba(value.accentColor, 0.5)}`,
-          }}
-        >
-          {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
-        </button>
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.next()}
-          aria-label="Следующее демо"
-          title="Следующее демо"
-          className="w-8 h-8 grid place-items-center rounded-full cursor-pointer text-[#e8e8ee] hover:text-white transition"
-        >
-          <SkipForward className="w-4 h-4" fill="currentColor" />
-        </button>
-        <button
-          type="button"
-          onClick={() => studioPreviewPlayer.cycleRepeat()}
-          aria-pressed={state.repeat !== 'off'}
-          aria-label={state.repeat === 'one' ? 'Повтор текущего демо' : state.repeat === 'all' ? 'Повтор по кругу' : 'Повтор выключен'}
-          title={state.repeat === 'one' ? 'Повтор текущего демо' : state.repeat === 'all' ? 'Повтор по кругу' : 'Повтор выключен'}
-          className="w-8 h-8 grid place-items-center rounded-full cursor-pointer transition"
-          style={{ color: state.repeat !== 'off' ? value.accentColor : '#e8e8ee' }}
-        >
-          <RepeatIcon className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <p className="appearance-preview-note">
+        <b>Всё это те же элементы приложения:</b> панель, строки, плеер, волна
+      </p>
     </div>
   );
 };

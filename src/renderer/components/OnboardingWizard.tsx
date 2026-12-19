@@ -182,7 +182,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const canSaveInterests = totalSelected >= COLD_START_INTEREST_MIN && totalSelected <= COLD_START_INTEREST_MAX;
 
   return (
-    <div className="fixed inset-0 z-[220] bg-black/75 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Первый запуск Driftune">
+    <div className="fixed inset-0 z-[220] bg-black/75 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Первый запуск Driftune">
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
