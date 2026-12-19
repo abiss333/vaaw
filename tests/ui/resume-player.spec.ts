@@ -46,15 +46,15 @@ test('восстановление очереди: плеер на паузе н
   // Трек виден в нижнем плеере
   await expect(page.getByText('Night Drive Through Sadovoe (Midnight Flip)').first()).toBeVisible();
   // Кнопка в состоянии «Воспроизвести» (не играет) — автозапуска не было
-  await expect(page.getByRole('button', { name: 'Воспроизвести', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toHaveCount(0);
+  await expect(page.locator('button[aria-label="Воспроизвести"]')).toBeEnabled();
+  await expect(page.locator('button[aria-label="Пауза"]')).toHaveCount(0);
 });
 
 test('«Воспроизвести» продолжает с сохранённой позиции и запускает поток', async ({ page }) => {
   await openWithInit(page, setItemScript(PLAYER_STATE_KEY, playerStateJson()));
-  await page.getByRole('button', { name: 'Воспроизвести', exact: true }).click();
+  await page.locator('button[aria-label="Воспроизвести"]').click();
   // Демо-движок загрузил поток и играет
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('button[aria-label="Пауза"]')).toBeVisible({ timeout: 15_000 });
 });
 
 test('повреждённое сохранённое состояние игнорируется без падения', async ({ page }) => {
@@ -72,7 +72,8 @@ test('выключенная настройка «Запоминать очер�
     ].join('\n'),
   );
   await expect(page.getByText('Включить мою волну')).toBeVisible();
-  await expect(page.getByText('Night Drive Through Sadovoe (Midnight Flip)')).toHaveCount(0);
+  // Плеер пуст: кнопка воспроизведения отключена (трек не восстановлен)
+  await expect(page.locator('button[aria-label="Воспроизвести"]')).toBeDisabled();
 });
 
 test('полный цикл: воспроизведение → перезагрузка → состояние восстановлено на паузе', async ({ page }) => {
@@ -92,7 +93,7 @@ test('полный цикл: воспроизведение → перезагр
   await page.waitForSelector('[data-nav="wave"]', { timeout: 30_000 });
   // Запускаем волну и ждём, что плеер начнёт играть
   await page.getByRole('button', { name: 'Слушать волну' }).first().click();
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('button[aria-label="Пауза"]')).toBeVisible({ timeout: 15_000 });
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('[data-nav="wave"]', { timeout: 30_000 });
   const saved = await page.evaluate(() => {
@@ -105,6 +106,6 @@ test('полный цикл: воспроизведение → перезагр
   });
   expect(saved?.queue?.length ?? 0).toBeGreaterThan(0);
   // Автозапуска не было: плеер на паузе с кнопкой «Воспроизвести»
-  await expect(page.getByRole('button', { name: 'Воспроизвести', exact: true })).toBeEnabled({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toHaveCount(0);
+  await expect(page.locator('button[aria-label="Воспроизвести"]')).toBeEnabled({ timeout: 15_000 });
+  await expect(page.locator('button[aria-label="Пауза"]')).toHaveCount(0);
 });
