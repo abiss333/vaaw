@@ -1,6 +1,5 @@
 {
   "src/main/supportReport.ts": 9,
-  "src/renderer/components/ChromeBridgePanel.tsx": 15,
   "src/renderer/components/CommentsModal.tsx": 7,
   "src/renderer/components/DiagnosticsCard.tsx": 10,
   "src/renderer/components/ErrorBoundary.tsx": 8,
@@ -12,7 +11,6 @@
   "src/renderer/components/PlaylistPickerModal.tsx": 11,
   "src/renderer/components/ProfileImageEditor.tsx": 18,
   "src/renderer/components/ProfileTextEditor.tsx": 11,
-  "src/renderer/components/QueueStudio.tsx": 15,
   "src/renderer/components/RecentSearches.tsx": 4,
   "src/renderer/components/SearchSuggestions.tsx": 7,
   "src/renderer/components/StudioPreview.tsx": 10,
