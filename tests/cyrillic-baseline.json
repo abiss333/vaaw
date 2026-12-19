@@ -1,13 +1,11 @@
 {
   "src/main/supportReport.ts": 9,
-  "src/renderer/components/CommentsModal.tsx": 7,
   "src/renderer/components/FeedControls.tsx": 2,
   "src/renderer/components/HealthBanner.tsx": 4,
   "src/renderer/components/InfiniteScrollSentinel.tsx": 2,
   "src/renderer/components/LyricsOffsetControls.tsx": 8,
   "src/renderer/components/NetworkModal.tsx": 5,
   "src/renderer/components/PlaylistPickerModal.tsx": 11,
-  "src/renderer/components/ProfileImageEditor.tsx": 18,
   "src/renderer/components/ProfileTextEditor.tsx": 11,
   "src/renderer/components/RecentSearches.tsx": 4,
   "src/renderer/components/SearchSuggestions.tsx": 7,

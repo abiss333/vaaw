@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Upload, X } from 'lucide-react';
+import { t } from '../../i18n';
 
 export function ProfileImageEditor({ onClose, onUpload, accountName }: {
   accountName: string;
@@ -91,7 +92,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
     const request = ++sequence.current;
     setError('');
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) {
-      setError('Выберите JPG, PNG или WebP до 20 МБ');
+      setError(t('main.profileImagePickInvalid'));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -100,7 +101,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
       next.src = url;
       await next.decode();
       if (next.naturalWidth > 16000 || next.naturalHeight > 16000 || next.naturalWidth * next.naturalHeight > 64_000_000) {
-        throw new Error('Слишком большое разрешение изображения');
+        throw new Error(t('main.profileImageTooLargeResolution'));
       }
       if (request === sequence.current) {
         setImage(next);
@@ -108,7 +109,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
         setPan({ x: 0, y: 0 });
       }
     } catch (err) {
-      if (request === sequence.current) setError(err instanceof Error ? err.message : 'Не удалось открыть файл');
+      if (request === sequence.current) setError(err instanceof Error ? err.message : t('main.profileImageOpenFailed'));
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -155,11 +156,11 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
     try {
       let data = canvas.current.toDataURL('image/jpeg', 0.92);
       if (data.length > 2_790_000) data = canvas.current.toDataURL('image/jpeg', 0.78);
-      if (data.length > 2_790_000) throw new Error('Кадр превышает 2 МБ. Попробуйте менее детализированное изображение');
+      if (data.length > 2_790_000) throw new Error(t('main.profileImageTooLargeFrame'));
       await onUpload(kind, data);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось загрузить изображение');
+      setError(err instanceof Error ? err.message : t('main.profileImageUploadFailed'));
     } finally {
       setBusy(false);
     }
@@ -167,20 +168,20 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
 
   return (
     <div className="fixed inset-0 z-[240] bg-black/70 wc-glass flex items-center justify-center p-4 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-label="Изображение профиля" className="app-dialog w-full max-w-2xl max-h-[94vh] overflow-auto text-white">
+      <section role="dialog" aria-modal="true" aria-label={t('main.profileImageTitle')} className="app-dialog w-full max-w-2xl max-h-[94vh] overflow-auto text-white">
         <div className="wc-dialog-header">
           <div className="wc-dialog-title">
             <span className="wc-dialog-icon"><ImageIcon className="w-4 h-4" /></span>
             <div className="min-w-0">
-              <h2>Изображение профиля</h2>
-              <p>Кадр для аккаунта @{accountName}</p>
+              <h2>{t('main.profileImageTitle')}</h2>
+              <p>{t('main.profileImageSubtitle', { account: accountName })}</p>
             </div>
           </div>
-          <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label="Закрыть"><X className="w-4 h-4" /></button>
+          <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label={t('common.close')}><X className="w-4 h-4" /></button>
         </div>
 
         <div className="wc-dialog-body">
-          <div className="pic-tabs" role="tablist" aria-label="Тип изображения">
+          <div className="pic-tabs" role="tablist" aria-label={t('main.profileImageTypeAria')}>
             {(['avatar', 'banner'] as const).map((value) => (
               <button
                 key={value}
@@ -190,7 +191,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
                 className={`pic-tab ${kind === value ? 'is-active' : ''}`}
                 onClick={() => { setKind(value); setZoom(1); setPan({ x: 0, y: 0 }); setError(''); }}
               >
-                {value === 'avatar' ? 'Аватарка' : 'Баннер'}
+                {value === 'avatar' ? t('main.profileImageAvatar') : t('main.profileImageBanner')}
               </button>
             ))}
           </div>
@@ -208,8 +209,8 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
               onDrop={(e) => { e.preventDefault(); setDropActive(false); void loadFile(e.dataTransfer.files?.[0]); }}
             >
               <Upload className="w-6 h-6" />
-              <strong>Выберите или перетащите изображение</strong>
-              <span>JPG, PNG или WebP до 20 МБ</span>
+              <strong>{t('main.profileImageDropzoneTitle')}</strong>
+              <span>{t('main.profileImageDropzoneSub')}</span>
             </button>
           ) : (
             <>
@@ -221,13 +222,13 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
                 role="application"
-                aria-label="Область предпросмотра: перетаскивайте, чтобы сдвинуть изображение, колесом масштабируйте"
+                aria-label={t('main.profileImageFrameAria')}
               >
                 <canvas ref={canvas} />
               </div>
               <div className="pic-frame-footer">
-                <span className="pic-hint">Тяните изображение мышью · колесо — масштаб</span>
-                <button type="button" className="wc-btn-ghost pic-change" disabled={busy} onClick={() => picker.current?.click()}>Выбрать другое</button>
+                <span className="pic-hint">{t('main.profileImageDragHint')}</span>
+                <button type="button" className="wc-btn-ghost pic-change" disabled={busy} onClick={() => picker.current?.click()}>{t('main.profileImageChange')}</button>
               </div>
             </>
           )}
@@ -236,9 +237,9 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
         </div>
 
         <div className="wc-dialog-footer">
-          <button type="button" className="wc-btn-ghost" disabled={busy} onClick={onClose}>Отмена</button>
+          <button type="button" className="wc-btn-ghost" disabled={busy} onClick={onClose}>{t('main.loginShellCancel')}</button>
           <button type="button" className="wc-btn-primary" disabled={!image || busy} onClick={() => void save()}>
-            {busy ? 'Загрузка…' : 'Сохранить в SoundCloud'}
+            {busy ? t('player.loadingShort') : t('main.profileImageSave')}
           </button>
         </div>
       </section>
