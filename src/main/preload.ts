@@ -127,7 +127,7 @@ const bridge: DriftuneBridge = {
 
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
-  copySupportReport: () => ipcRenderer.invoke('support:copyReport'),
+  copySupportReport: (failureCategory?: string) => ipcRenderer.invoke('support:copyReport', failureCategory),
   openUpdatePage: () => ipcRenderer.invoke('update:openPage'),
   onUpdateAvailable: (cb) => {
     const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => cb(status);

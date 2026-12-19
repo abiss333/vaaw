@@ -629,9 +629,9 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       error: null,
       releaseNotes: null,
     }),
-    copySupportReport: async () => {
+    copySupportReport: async (failureCategory?: string) => {
       if (typeof window !== 'undefined' && window.driftune?.copySupportReport) {
-        return window.driftune.copySupportReport();
+        return window.driftune.copySupportReport(failureCategory);
       }
       return { ok: false, error: 'Доступно только в настольном приложении' };
     },

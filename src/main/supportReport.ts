@@ -33,7 +33,7 @@ function networkSummary(status: ConnectionStatus | null): { mode: string; summar
 }
 
 /** Собирает диагностический отчёт и кладёт его в буфер обмена. Ничего не отправляет в сеть. */
-export function copySupportReportToClipboard(options: SupportReportOptions): { ok: true; chars: number } | { ok: false; error: string } {
+export function copySupportReportToClipboard(options: SupportReportOptions, failureCategory?: string): { ok: true; chars: number } | { ok: false; error: string } {
   try {
     const logFileName = options.logFileName ?? 'startup.log';
     let logTail = '';
@@ -51,6 +51,8 @@ export function copySupportReportToClipboard(options: SupportReportOptions): { o
         arch: process.arch,
         networkMode: mode,
         networkSummary: sanitizeLogText(summary),
+        // Категория — закрытый перечень из shared/health.ts; отрезаем длину на всякий случай.
+        failureCategory: typeof failureCategory === 'string' && /^[a-z][a-z-]{0,31}$/.test(failureCategory) ? failureCategory : undefined,
       },
       logTail
     );

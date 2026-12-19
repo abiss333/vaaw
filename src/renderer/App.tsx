@@ -5,7 +5,7 @@ import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
 import { CommentsModal, openTrackComments } from './components/CommentsModal';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Clock,
   Disc3,
@@ -28,6 +28,14 @@ import {
   normalizeUiCustomization,
   type UiCustomizationSettings,
 } from '../shared/customization';
+import { HealthBanner } from './components/HealthBanner';
+import {
+  clearHealthSignals,
+  getHealthVerdict,
+  getHealthVersion,
+  recordHealthSignal,
+  subscribeHealth,
+} from './services/healthStore';
 import {
   WAVE_ACTIVITIES,
   WAVE_MOODS,
@@ -351,6 +359,10 @@ export const App: React.FC = () => {
   const sessionExpiryRef = useRef(new SessionExpiryController());
   const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
+  const connectionStatusRef = useRef<ConnectionStatus | null>(null);
+  useEffect(() => {
+    connectionStatusRef.current = connectionStatus;
+  }, [connectionStatus]);
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
@@ -694,6 +706,12 @@ export const App: React.FC = () => {
       tone === 'error'
         ? text.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
         : text;
+    if (tone === 'error') {
+      // Классификатор сам отличит сетевые/прокси/сессионные сбои от прочих ошибок;
+      // unknown-сигнатуры тревоги не вызывают.
+      const mode = connectionStatusRef.current?.activeMode;
+      recordHealthSignal({ message: cleaned, proxyInUse: Boolean(mode && mode !== 'direct') });
+    }
     setToast({ text: cleaned, tone });
   }, []);
 
@@ -702,6 +720,34 @@ export const App: React.FC = () => {
     const t = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Самодиагностика: вердикт по серии сбоев для баннера вверху основной области
+  const healthVersion = useSyncExternalStore(subscribeHealth, getHealthVersion);
+  const healthVerdict = useMemo(() => getHealthVerdict(), [healthVersion]);
+  // Баннер можно скрыть до следующего срабатывания (по категории)
+  const [healthBannerDismissed, setHealthBannerDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!healthVerdict) setHealthBannerDismissed(null);
+  }, [healthVerdict]);
+  const showHealthBanner = healthVerdict !== null && healthBannerDismissed !== healthVerdict.category;
+
+  // Любой подтверждённый вход закрывает «эпизод» неполадок
+  useEffect(() => {
+    if (authState.isAuthenticated || authState.isDemoMode) clearHealthSignals();
+  }, [authState.isAuthenticated, authState.isDemoMode]);
+
+  // Тихая отклонённая сессия (authRecovery): ошибка приходит без исключения — фиксируем один раз на уникальный текст
+  const lastAuthErrorRef = useRef<string | null>(null);
+  useEffect(() => {
+    const err = authState.error ?? null;
+    if (err && err !== lastAuthErrorRef.current) {
+      lastAuthErrorRef.current = err;
+      const mode = connectionStatusRef.current?.activeMode;
+      recordHealthSignal({ message: err, proxyInUse: Boolean(mode && mode !== 'direct') });
+    } else if (!err) {
+      lastAuthErrorRef.current = null;
+    }
+  }, [authState.error]);
 
   // Background update check: the main process reports here ~5s after launch (packaged builds only)
   useEffect(() => {
@@ -3019,9 +3065,16 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleReportProblem = async () => {
+  // Диагностика соединения с подтверждением успеха: снимает серию сбоев только при реальном успехе
+  const runDiagnostics = useCallback(async () => {
+    const result = await realBridge.runDiagnostics();
+    if (result && (result.webReachable || result.apiReachable)) clearHealthSignals();
+    return result;
+  }, [realBridge]);
+
+  const handleReportProblem = async (failureCategory?: string) => {
     try {
-      const res = await realBridge.copySupportReport();
+      const res = await realBridge.copySupportReport(failureCategory);
       if (res?.ok) {
         showToast('Отчёт скопирован в буфер — вставьте его в сообщение поддержке');
       } else {
@@ -3031,6 +3084,22 @@ export const App: React.FC = () => {
       showToast(err instanceof Error ? err.message : 'Не удалось скопировать отчёт', 'error');
     }
   };
+
+  // Главная кнопка баннера: по категории сбоя
+  const handleHealthBannerPrimary = useCallback(() => {
+    if (!healthVerdict) return;
+    switch (healthVerdict.primaryAction) {
+      case 'relogin':
+        setAuthModalOpen(true);
+        break;
+      case 'check-proxy':
+        setSettingsInitialSection('network');
+        navigateTo({ type: 'settings' });
+        break;
+      default:
+        void refreshLibrary(true);
+    }
+  }, [healthVerdict, navigateTo, refreshLibrary]);
 
   const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
     if (!settings) throw new Error('Настройки ещё не загружены');
@@ -3426,6 +3495,14 @@ export const App: React.FC = () => {
         <ErrorBoundary label={`Раздел: ${activeNav.type}`}>
         <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
+          {!immersiveFullBleed && showHealthBanner && healthVerdict && (
+            <HealthBanner
+              verdict={healthVerdict}
+              onPrimary={handleHealthBannerPrimary}
+              onReportProblem={() => void handleReportProblem(healthVerdict.category)}
+              onDismiss={() => setHealthBannerDismissed(healthVerdict.category)}
+            />
+          )}
           {activeNav.type === 'settings' && settings ? (
             <ImmersiveSettings
               settings={settings}
@@ -3433,7 +3510,7 @@ export const App: React.FC = () => {
               authState={authState}
               onSaveAndApply={handleSaveSettings}
               uiSaving={uiSaving}
-              onRunDiagnostics={() => realBridge.runDiagnostics()}
+              onRunDiagnostics={runDiagnostics}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
@@ -3441,7 +3518,7 @@ export const App: React.FC = () => {
               onUiCustomizationChange={handleUiCustomizationChange}
               initialSection={settingsInitialSection}
               onRerunOnboarding={() => setOnboardingOpen(true)}
-              onReportProblem={() => void handleReportProblem()}
+              onReportProblem={() => void handleReportProblem(healthVerdict?.category)}
               onNavigate={(target) => navigateTo({ type: target })}
               updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
               onInstallUpdate={() => void realBridge.installUpdateNow()}
@@ -4633,7 +4710,7 @@ export const App: React.FC = () => {
           connectionStatus={connectionStatus}
           onClose={() => setNetworkModalOpen(false)}
           onSaveAndApply={handleSaveSettings}
-          onRunDiagnostics={() => realBridge.runDiagnostics()}
+          onRunDiagnostics={runDiagnostics}
           onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
         />
       )}

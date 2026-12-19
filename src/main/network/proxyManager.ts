@@ -1,4 +1,5 @@
 import type { Agent } from 'node:http';
+import { promises as dnsPromises } from 'node:dns';
 import { app, session } from 'electron';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import { classifyNetworkProbeFailure, type NetworkProbeSubject } from '../../shared/networkProbe';
@@ -321,6 +322,19 @@ export class ProxyManager {
 
   async runDiagnostics(checkClientIdFn?: () => Promise<boolean>): Promise<NetworkDiagnostics> {
     const startedAt = Date.now();
+
+    // Локальная DNS-проверка адреса soundcloud.com с таймаутом 3 с.
+    // При активном прокси локальный DNS не обязателен — fail там трактуем как «нет данных» (см. deriveDiagnosisRows).
+    let dnsReachable: boolean | undefined;
+    try {
+      dnsReachable = await Promise.race([
+        dnsPromises.lookup('soundcloud.com').then((r) => Boolean(r?.address)),
+        new Promise<boolean>((resolve) => { setTimeout(() => resolve(false), 3000); }),
+      ]);
+    } catch {
+      dnsReachable = false;
+    }
+
     let proxyReachable = false;
 
     if (!this.activeProxyEndpoint) {
@@ -400,6 +414,7 @@ export class ProxyManager {
       webReachable,
       apiReachable,
       cdnReachable,
+      dnsReachable,
       latencyMs,
       clientIdValid,
       error,

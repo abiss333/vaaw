@@ -21,6 +21,8 @@ export interface NetworkDiagnostics {
   webReachable: boolean;
   apiReachable: boolean;
   cdnReachable: boolean;
+  /** Результат DNS-проверки адреса soundcloud.com (локальный резолвер). */
+  dnsReachable?: boolean;
   latencyMs?: number;
   clientIdValid?: boolean;
   error?: string;
@@ -481,7 +483,7 @@ export interface DriftuneBridge {
   checkForUpdates: () => Promise<UpdateStatus>;
   getUpdateStatus: () => Promise<UpdateStatus>;
   /** Скопировать санитизированный диагностический отчёт в буфер. */
-  copySupportReport: () => Promise<{ ok: boolean; chars?: number; error?: string }>;
+  copySupportReport: (failureCategory?: string) => Promise<{ ok: boolean; chars?: number; error?: string }>;
   openUpdatePage: () => Promise<void>;
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
   onUpdateDownloading: (cb: (version: string) => void) => () => void;

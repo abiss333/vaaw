@@ -25,6 +25,7 @@ import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from 
 import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { DiagnosticsCard } from './DiagnosticsCard';
 import { AppLogo } from './AppLogo';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
@@ -626,6 +627,12 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
               </div>
             </Card>
+            <DiagnosticsCard
+              connectionStatus={connectionStatus}
+              authState={authState}
+              onRunDiagnostics={onRunDiagnostics}
+              accent={accent}
+            />
             <Card title="О приложении" Icon={Info} accent={accent}>
               <Row title="Версия" sub="Driftune для Windows">
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>

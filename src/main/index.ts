@@ -486,8 +486,11 @@ function registerIpcHandlers(): void {
     void checkForUpdatesInteractive();
     return checkForUpdates({ manual: true });
   });
-  ipcMain.handle('support:copyReport', () =>
-    copySupportReportToClipboard({ getConnectionStatus: () => proxyManager?.getStatus() ?? null })
+  ipcMain.handle('support:copyReport', (_event, failureCategory?: unknown) =>
+    copySupportReportToClipboard(
+      { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
+      typeof failureCategory === 'string' ? failureCategory : undefined
+    )
   );
   ipcMain.handle('update:getStatus', () => getUpdateStatus());
   ipcMain.handle('update:openPage', () => openUpdatePage());
