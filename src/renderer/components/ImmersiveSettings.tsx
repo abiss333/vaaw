@@ -3,6 +3,7 @@ import { Toggle } from './Toggle';
 import {
   AudioWaveform,
   CheckCircle2,
+  Loader2,
   Clock,
   Compass,
   Heart,
@@ -51,6 +52,8 @@ export interface ImmersiveSettingsProps {
   onUiCustomizationChange: (next: UiCustomizationSettings) => void;
   /** Раздел, который открыть при монтировании/смене (шестерёнка в шапке → сеть и прокси). */
   initialSection?: ImmersiveSettingsSection;
+  /** Идёт запись оформления на диск (IPC) — плашку «сохранено» не показываем до завершения. */
+  uiSaving?: boolean;
   onNavigate: (target: ImmersiveNavTarget) => void;
   updateInstall?: UpdateInstallState | null;
   onInstallUpdate?: () => void;
@@ -142,6 +145,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   uiCustomization,
   onUiCustomizationChange,
   initialSection,
+  uiSaving = false,
   onNavigate,
   updateInstall,
   onInstallUpdate,
@@ -166,7 +170,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
 
-  useEffect(() => setDraft(settings), [settings]);
+  useEffect(() => {
+    setDraft((current) => {
+      if (JSON.stringify(current) === JSON.stringify(settings)) return settings;
+      // Оформление изменилось в студии — переносим только `ui`, черновик формы не трогаем;
+      // иначе любые незафиксированные правки в форме слов бы стерлись при сохранении студии.
+      if (JSON.stringify(current.ui) !== JSON.stringify(settings.ui)) {
+        return { ...current, ui: settings.ui };
+      }
+      return settings;
+    });
+  }, [settings]);
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
@@ -191,7 +205,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
 
   const accent = settings.ui?.accentColor || '#ff5500';
-  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  const formDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  // Плашка «сохранено» честна и для оформления из студии: пока IPC пишет — не подтверждаем.
+  const dirty = uiSaving || formDirty;
   const crossfade = Math.max(0, Math.min(12, Math.round(draft.crossfadeSec ?? 0)));
 
   const handleCheckUpdates = async () => {
@@ -393,8 +409,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   : { color: 'var(--wc-success)', borderColor: 'color-mix(in srgb, var(--wc-success) 35%, transparent)', background: 'color-mix(in srgb, var(--wc-success) 8%, transparent)' }
               }
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+              {uiSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              {uiSaving ? 'Сохраняю оформление…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
             </span>
           </div>
 
