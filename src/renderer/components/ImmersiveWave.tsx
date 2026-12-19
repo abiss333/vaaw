@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { formatDate } from '../../i18n/intl';
 import {
   ChevronDown,
   ChevronUp,
@@ -65,7 +66,7 @@ const relTime = (ts: number): string => {
   if (h < 24) return `${h} ч назад`;
   const d = Math.floor(h / 24);
   if (d < 30) return `${d} дн назад`;
-  return new Date(ts).toLocaleDateString('ru-RU');
+  return formatDate(ts);
 };
 
 /** «Свежесть» прослушивания: 1 — играли сегодня, затухает до 0.08 за 21 день. */

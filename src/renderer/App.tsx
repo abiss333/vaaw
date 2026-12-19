@@ -113,6 +113,8 @@ import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/Tr
 import { LogoAccentContext } from './services/logoAccent';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
+import { setLanguage } from '../i18n';
+import { formatDate } from '../i18n/intl';
 import { ArtworkImage } from './components/ArtworkImage';
 import {
   buildFallbackPalette,
@@ -3097,6 +3099,29 @@ export const App: React.FC = () => {
     showToast('Настройки сохранены и применены');
   };
 
+  // Язык интерфейса: выбор в настройках применяется сразу, настройка сохраняется.
+  const handleLanguageChange = async (language: string) => {
+    if (!settings) return;
+    const stored = language === 'auto' ? undefined : language;
+    const next: AppSettings = { ...settings, language: stored };
+    try {
+      const saved = await realBridge.saveSettings(next);
+      setSettings(saved);
+    } catch (error) {
+      console.warn('[driftune] Не удалось сохранить язык интерфейса', error);
+    }
+    try {
+      await setLanguage(stored ?? 'auto');
+    } catch (error) {
+      console.warn('[driftune] Не удалось применить язык интерфейса', error);
+    }
+    try {
+      await realBridge.setLanguage?.(stored ?? 'auto');
+    } catch {
+      /* главный процесс недоступен (демо-режим) — не мешаем */
+    }
+  };
+
   // «Что нового» из «О приложении» — повторное открытие заметок текущей версии.
   const openWhatsNewFromAbout = () => {
     realBridge
@@ -3618,6 +3643,8 @@ export const App: React.FC = () => {
               connectionStatus={connectionStatus}
               authState={authState}
               onSaveAndApply={handleSaveSettings}
+              language={settings?.language}
+              onLanguageChange={handleLanguageChange}
               uiSaving={uiSaving}
               onRunDiagnostics={runDiagnostics}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
@@ -4856,7 +4883,7 @@ export const App: React.FC = () => {
           if (!view?.date) return null;
           const parsed = new Date(view.date);
           if (Number.isNaN(parsed.getTime())) return null;
-          return parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+          return formatDate(parsed, { day: 'numeric', month: 'long', year: 'numeric' });
         })();
         const openReleasePage = () => {
           if (view?.releaseUrl) window.open(view.releaseUrl, '_blank', 'noopener,noreferrer');

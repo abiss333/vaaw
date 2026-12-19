@@ -313,6 +313,8 @@ export interface AppSettings {
   shortcutBindings?: ShortcutBindings;
   /** «Запоминать очередь и позицию» — по умолчанию включено (undefined = включено). */
   rememberPlayerState?: boolean;
+  /** Язык интерфейса: «auto» или код локали ('ru', 'en', 'uk', …). Отсутствует = auto (по системной локали). */
+  language?: string;
 }
 
 export interface StreamResolveOptions {
@@ -391,6 +393,8 @@ export interface WindowBounds {
 
 export interface DriftuneBridge {
   isElectron: boolean;
+  /** Сменить язык в главном процессе (трей, уведомления). Отсутствует в демо-режиме в браузере. */
+  setLanguage?: (language: string) => Promise<unknown> | unknown;
   windowControl: (action: 'minimize' | 'maximize' | 'close' | 'quit') => Promise<void>;
   setMiniPlayerMode: (enabled: boolean) => Promise<void>;
   setAlwaysOnTop: (alwaysOnTop: boolean) => Promise<void>;

@@ -1,3 +1,15 @@
+/**
+ * Форматирование чисел, дат и относительного времени — поверх активного языка (Intl).
+ * Русских/английских литералов здесь нет: подписи (Сегодня/Вчера/…) берём из i18n.
+ */
+import { t } from '../../i18n';
+import {
+  formatCompactNumber as intlFormatCompactNumber,
+  formatDate,
+  formatRelativeTime,
+  formatTime,
+} from '../../i18n/intl';
+
 export function formatDuration(ms: number): string {
   if (!Number.isFinite(ms) || ms <= 0) return '0:00';
   const totalSec = Math.floor(ms / 1000);
@@ -10,11 +22,10 @@ export function formatDuration(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+/** 11,2 тыс. / 18.4K — компактное число в формате локали. */
 export function formatCompactNumber(num?: number): string {
-  if (!num || num < 0) return '0';
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-  return String(num);
+  if (!num || num <= 0) return '0';
+  return intlFormatCompactNumber(num);
 }
 
 export function getHighResArtwork(url?: string | null, fallbackAvatar?: string | null): string {
@@ -27,7 +38,7 @@ export function getHighResArtwork(url?: string | null, fallbackAvatar?: string |
 export function normalizeTimestampMs(timestampOrIso: number | string): number {
   if (typeof timestampOrIso === 'number') {
     if (!Number.isFinite(timestampOrIso) || timestampOrIso <= 0) return Date.now();
-    // SoundCloud sometimes returns Unix seconds instead of milliseconds
+    // SoundCloud иногда возвращает Unix-секунды вместо миллисекунд
     return timestampOrIso < 1e12 ? timestampOrIso * 1000 : timestampOrIso;
   }
   const trimmed = String(timestampOrIso || '').trim();
@@ -39,22 +50,23 @@ export function normalizeTimestampMs(timestampOrIso: number | string): number {
   return Number.isFinite(parsed) ? parsed : Date.now();
 }
 
+/** Относительная дата для истории/уведомлений: «только что», «3 минуты назад», «Сегодня, 14:02» и т.д. */
 export function formatHistoryDate(timestampOrIso: number | string): string {
   const now = new Date();
   const date = new Date(normalizeTimestampMs(timestampOrIso));
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
 
-  if (diffMin < 1) return 'Только что';
-  if (diffMin < 60) return `${diffMin} мин назад`;
+  if (diffMin < 1) return formatRelativeTime(date);
+  if (diffMin < 60) return formatRelativeTime(date);
 
   const sameDay =
     now.getFullYear() === date.getFullYear() &&
     now.getMonth() === date.getMonth() &&
     now.getDate() === date.getDate();
 
-  const timeStr = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  if (sameDay) return `Сегодня, ${timeStr}`;
+  const timeStr = formatTime(date);
+  if (sameDay) return `${t('common.today')}, ${timeStr}`;
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
@@ -63,11 +75,12 @@ export function formatHistoryDate(timestampOrIso: number | string): string {
     yesterday.getMonth() === date.getMonth() &&
     yesterday.getDate() === date.getDate();
 
-  if (isYesterday) return `Вчера, ${timeStr}`;
+  if (isYesterday) return `${t('common.yesterday')}, ${timeStr}`;
 
-  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + `, ${timeStr}`;
+  return `${formatDate(date, { day: 'numeric', month: 'short' })}, ${timeStr}`;
 }
 
+/** Групповая подпись истории: Сегодня / Вчера / На этой неделе / Ранее. */
 export function getHistoryGroupLabel(timestampOrIso: number | string): string {
   const now = new Date();
   const date = new Date(normalizeTimestampMs(timestampOrIso));
@@ -76,8 +89,8 @@ export function getHistoryGroupLabel(timestampOrIso: number | string): string {
   const startOfYesterday = startOfToday - 86400000;
   const startOfWeek = startOfToday - 6 * 86400000;
 
-  if (date.getTime() >= startOfToday) return 'Сегодня';
-  if (date.getTime() >= startOfYesterday) return 'Вчера';
-  if (date.getTime() >= startOfWeek) return 'На этой неделе';
-  return 'Ранее';
+  if (date.getTime() >= startOfToday) return t('common.today');
+  if (date.getTime() >= startOfYesterday) return t('common.yesterday');
+  if (date.getTime() >= startOfWeek) return t('common.thisWeek');
+  return t('common.earlier');
 }

@@ -18,6 +18,7 @@ import {
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { useT } from '../i18n';
 
 export type NavSection =
   | { type: 'wave' }
@@ -76,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onCloseFloating,
     accentColor,
   }) => {
+    const t = useT();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -116,9 +118,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       icon: React.ComponentType<{ className?: string }>;
       badge?: number;
     }> = [
-      { id: 'feed', label: 'Лента подписок', icon: Compass },
-      { id: 'history', label: 'История', icon: Clock },
-      { id: 'settings', label: 'Настройки', icon: Settings },
+      { id: 'feed' as const, label: t('common.subscriptionFeed'), icon: Compass },
+      { id: 'history' as const, label: t('common.history'), icon: Clock },
+      { id: 'settings' as const, label: t('common.settings'), icon: Settings },
     ];
 
     const isWaveActive = activeNav.type === 'wave';
@@ -153,14 +155,14 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           ref={menuRef}
           className="relative px-4 pt-4 pb-2 flex items-center justify-between gap-2 border-b border-white/[0.05]"
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">Медиатека</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('common.mediaLibrary')}</span>
 
           <div className="sidebar-header-actions flex items-center gap-1">
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              title="Действия медиатеки"
-              aria-label="Действия медиатеки"
+              title={t('common.mediaLibraryActions')}
+              aria-label={t('common.mediaLibraryActions')}
               aria-expanded={menuOpen}
               className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
             >
@@ -171,8 +173,8 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <button
                 type="button"
                 onClick={onCloseFloating}
-                title="Скрыть панель"
-                aria-label="Скрыть панель"
+                title={t('common.hidePanel')}
+                aria-label={t('common.hidePanel')}
                 className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -192,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
               >
                 <Palette className="w-4 h-4" style={{ color: accentColor }} />
-                Кастомизация и кнопки
+                {t('common.customizationAndButtons')}
               </button>
 
               <button
@@ -202,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               >
                 <span className="flex items-center gap-2.5">
                   <Bell className="w-4 h-4 text-[color:var(--text-muted)]" />
-                  Уведомления
+                  {t('common.notifications')}
                 </span>
                 {unreadNotificationsCount > 0 && (
                   <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white tabular-nums" style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}>
@@ -220,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
               >
                 <PictureInPicture2 className="w-4 h-4 text-[color:var(--text-muted)]" />
-                Мини-плеер
+                {t('common.miniPlayer')}
               </button>
 
               {isElectron && onQuitApp && (
@@ -235,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2.5 transition cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
-                    Закрыть Driftune
+                    {t('common.closeApp')}
                   </button>
                 </>
               )}
@@ -246,9 +248,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
         <div className="p-3 space-y-1">
           {/* Моя волна */}
-          <button aria-label="Моя волна"
+          <button aria-label={t('common.myWave')}
             type="button"
-            data-nav="wave" title="Моя волна"
+            data-nav="wave" title={t('common.myWave')}
             onClick={() => handleNav({ type: 'wave' })}
             style={isWaveActive ? activeStyle : undefined}
             className={navButtonClass(isWaveActive) + ' justify-between'}
@@ -258,25 +260,25 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isWaveActive || isWavePlaying ? { color: accentColor } : undefined}
               />
-              <span className="truncate">Моя волна</span>
+              <span className="truncate">{t('common.myWave')}</span>
             </span>
             {isWavePlaying && (
               <span
                 style={{ backgroundColor: accentColor }}
                 className="w-2 h-2 rounded-full animate-pulse"
-                title="Волна играет"
+                title={t('common.wavePlaying')}
               />
             )}
           </button>
 
           {/* Мои лайки */}
-          <button aria-label="Мои лайки"
+          <button aria-label={t('common.myLikes')}
             type="button"
             onDragOver={allowTrackDrop}
             onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
-            data-nav="likes" title="Мои лайки"
+            data-nav="likes" title={t('common.myLikes')}
             onClick={() => handleNav({ type: 'likes' })}
             style={isLikesActive ? activeStyle : undefined}
             className={navButtonClass(isLikesActive) + ' justify-between'}
@@ -286,7 +288,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isLikesActive ? { color: accentColor } : undefined}
               />
-              <span className="truncate">Мои лайки</span>
+              <span className="truncate">{t('common.myLikes')}</span>
             </span>
             {likesCount > 0 && (
               <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400">
@@ -328,12 +330,12 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         {/* Плейлисты */}
         <div className="flex-1 min-h-0 flex flex-col px-3 pt-2 pb-3">
           <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
-            <span>Плейлисты</span>
+            <span>{t('common.playlists')}</span>
             <button
               type="button"
               onClick={onCreatePlaylist}
-              title="Создать плейлист"
-              aria-label="Создать плейлист"
+              title={t('common.createPlaylist')}
+              aria-label={t('common.createPlaylist')}
               className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
@@ -342,7 +344,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           <div
             className={`sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
             role="group"
-            aria-label="Плейлисты"
+            aria-label={t('common.playlists')}
             onKeyDown={(event) => {
               const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
               if (!keys.includes(event.key)) return;
@@ -366,7 +368,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           >
             {playlists.length === 0 ? (
               <p className="px-2.5 py-2 text-xs text-[color:var(--text-muted)] col-span-4">
-                Здесь появятся ваши плейлисты
+                {t('common.playlistsEmpty')}
               </p>
             ) : (
               playlists.map((pl) => {
@@ -406,7 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     <div className="sidebar-playlist-details hidden">
                       <div className="text-xs font-medium truncate">{pl.title}</div>
                       <div className="text-[11px] text-[color:var(--text-muted)] truncate">
-                        {pl.track_count} треков
+                        {t('common.tracksCount', { count: pl.track_count })}
                       </div>
                     </div>
                   </button>

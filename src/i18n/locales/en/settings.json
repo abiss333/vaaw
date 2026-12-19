@@ -1,0 +1,5 @@
+{
+  "language": "Language",
+  "languageDescription": "Interface language. Applies immediately, no restart required.",
+  "languageAuto": "Automatic (same as system)"
+}

@@ -46,6 +46,7 @@ import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow
 import { isAppOwnUrl, isPermissionAllowed, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
 import { safeOpenExternal } from './openExternal';
 import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
+import { initI18n, setLanguage as setI18nLanguage, t } from '../i18n';
 
 
 let mainWindow: BrowserWindow | null = null;
@@ -362,13 +363,10 @@ function createMainWindow(): void {
   loadMainWindowContent(mainWindow);
 }
 
-function createTray(): void {
-  tray = new Tray(createTrayIcon());
-  tray.setToolTip('Driftune — SoundCloud для Windows');
-
-  const menu = Menu.buildFromTemplate([
+function buildTrayMenuTemplate(): Electron.MenuItemConstructorOptions[] {
+  return [
     {
-      label: 'Открыть Driftune',
+      label: t('main.trayOpen'),
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -378,30 +376,36 @@ function createTray(): void {
     },
     { type: 'separator' },
     {
-      label: 'Пауза / Воспроизведение',
+      label: t('main.trayTogglePlay'),
       click: () => mainWindow?.webContents.send('player:command', 'toggle'),
     },
     {
-      label: 'Следующий трек',
+      label: t('main.trayNext'),
       click: () => mainWindow?.webContents.send('player:command', 'next'),
     },
     {
-      label: 'Предыдущий трек',
+      label: t('main.trayPrev'),
       click: () => mainWindow?.webContents.send('player:command', 'prev'),
     },
     {
-      label: 'Остановить',
+      label: t('main.trayStop'),
       click: () => mainWindow?.webContents.send('player:command', 'stop'),
     },
     { type: 'separator' },
     {
-      label: 'Выход',
+      label: t('main.trayQuit'),
       click: () => {
         isQuitting = true;
         app.quit();
       },
     },
-  ]);
+  ];
+}
+
+function createTray(): void {
+  tray = new Tray(createTrayIcon());
+  tray.setToolTip(t('main.trayTooltip'));
+  const menu = Menu.buildFromTemplate(buildTrayMenuTemplate());
 
   tray.setContextMenu(menu);
   tray.on('click', () => {
@@ -412,6 +416,13 @@ function createTray(): void {
       mainWindow.show();
     }
   });
+}
+
+/** Пересобрать меню трея после смены языка (без пересоздания Tray). */
+function refreshTrayLanguage(): void {
+  if (!tray) return;
+  tray.setToolTip(t('main.trayTooltip'));
+  tray.setContextMenu(Menu.buildFromTemplate(buildTrayMenuTemplate()));
 }
 
 function registerIpcHandlers(): void {
@@ -436,6 +447,12 @@ function registerIpcHandlers(): void {
     const profile = store.getUserProfile() || (await api.getMe());
     return profile.id;
   };
+
+  handle('i18n:setLanguage', (_e, language: unknown) => {
+    const next = typeof language === 'string' ? language : '';
+    void setI18nLanguage(next).then(() => refreshTrayLanguage()).catch(() => { /* tray недоступен до готовности */ });
+    return true;
+  });
 
   handle('window:control', (_e, action: 'minimize' | 'maximize' | 'close' | 'quit') => {
     if (action === 'quit') {
@@ -823,6 +840,8 @@ app.whenReady().then(async () => {
   setupSessionPermissionHandlers();
 
   store = new AppStore();
+  // Язык главного процесса (трей, уведомления, ошибки): настройки или системная локаль.
+  await initI18n({ storedLanguage: store.getSettings().language ?? null, systemLocale: app.getLocale() });
   proxyManager = new ProxyManager();
   mediaRelay = new MediaRelayServer(
     () => proxyManager.getAgent(),

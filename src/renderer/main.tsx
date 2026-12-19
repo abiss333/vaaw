@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import { LanguageProvider } from './i18n';
+import { initI18n } from '../i18n';
+import { getBridge } from './services/bridge';
 import './styles.css';
 
 interface ErrorBoundaryState {
@@ -115,9 +118,34 @@ const isUiGalleryRoute = (): boolean => {
 
 const galleryRequested = isUiGalleryRoute();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <AppErrorBoundary>
+async function readStoredLanguage(): Promise<string | undefined> {
+  try {
+    const bridge = getBridge();
+    const settings = (await bridge.getSettings?.()) as { language?: string } | undefined;
+    const value = settings?.language;
+    return typeof value === 'string' && value && value !== 'auto' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function bootstrap(): Promise<void> {
+  const storedLanguage = await readStoredLanguage();
+  const systemLocale = typeof navigator !== 'undefined' ? navigator.language : undefined;
+  try {
+    await initI18n({ storedLanguage, systemLocale });
+  } catch {
+    // Вёрстка не должна страдать от сбоя локализации: рендерим как есть (русский — исходный).
+    await initI18n({ systemLocale: 'ru-RU' });
+  }
+  renderRoot();
+}
+
+function renderRoot(): void {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <LanguageProvider>
+        <AppErrorBoundary>
       {galleryRequested && UiGalleryLazy ? (
         <React.Suspense
           fallback={
@@ -131,6 +159,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       ) : (
         <App />
       )}
-    </AppErrorBoundary>
-  </React.StrictMode>
-);
+        </AppErrorBoundary>
+      </LanguageProvider>
+    </React.StrictMode>
+  );
+}
+
+void bootstrap();

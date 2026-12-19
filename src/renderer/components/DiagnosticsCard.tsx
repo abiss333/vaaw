@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatDateTime } from '../../i18n/intl';
 import {
   Activity,
   CheckCircle2,
@@ -36,7 +37,7 @@ const STATE_LABEL: Record<DiagnosisState, string> = {
 const formatLastCheck = (checkedAt: number | undefined): string => {
   if (!checkedAt) return 'ещё не проверялась';
   try {
-    return new Date(checkedAt).toLocaleString('ru-RU', {
+    return formatDateTime(new Date(checkedAt), {
       day: 'numeric',
       month: 'long',
       hour: '2-digit',

@@ -48,12 +48,17 @@ import {
   type ShortcutRegistrationStatus,
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
+import { LanguageCard } from '../i18n/LanguageCard';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
 
 export interface ImmersiveSettingsProps {
   settings: AppSettings;
+  /** Текущий язык интерфейса (undefined/«auto» = автоматически). */
+  language?: string;
+  /** Сменить язык: сохраняет настройку и применяет сразу. */
+  onLanguageChange?: (language: string) => void | Promise<void>;
   connectionStatus: ConnectionStatus | null;
   authState: ScAuthState;
   onSaveAndApply: (next: AppSettings) => Promise<void>;
@@ -168,6 +173,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onRerunOnboarding,
   onReportProblem,
   onOpenWhatsNew,
+  language,
+  onLanguageChange,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -683,6 +690,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}
           {section === 'appearance' && (
+            <>
+            <LanguageCard
+              language={language}
+              onLanguageChange={onLanguageChange ?? (() => undefined)}
+            />
             <CustomizationModal
               inline
               open
@@ -690,6 +702,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               onChange={onUiCustomizationChange}
               onClose={() => { /* inline — окно не открывается */ }}
             />
+            </>
           )}
 
           {/* ===== Сеть и прокси ===== */}
