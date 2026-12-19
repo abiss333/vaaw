@@ -11,8 +11,9 @@ import {
 } from 'lucide-react';
 import {
   ACCENT_PRESETS,
-  createDefaultUiCustomization,
+  isQuickThemeBundleSelected,
   QUICK_THEME_BUNDLES,
+  resetUiCustomization,
   SURFACE_THEMES,
   type CardBorderLevel,
   type FontScale,
@@ -38,6 +39,13 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
   onChange,
   onClose,
 }) => {
+  // Двухшаговый сброс: первый клик просит подтверждение, второй — сбрасывает (4 с на раздумье).
+  const [resetArmed, setResetArmed] = React.useState(false);
+  useEffect(() => {
+    if (!resetArmed) return;
+    const timer = window.setTimeout(() => setResetArmed(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [resetArmed]);
   // Escape закрывает панель (только не в inline-режиме)
   useEffect(() => {
     if (!open || inline) return;
@@ -92,14 +100,23 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button aria-label="Сбросить оформление"
+            <button aria-label={resetArmed ? 'Подтвердить сброс оформления' : 'Сбросить оформление'}
               type="button"
-              onClick={() => onChange(createDefaultUiCustomization())}
-              title="Сбросить оформление"
-              className="h-8 px-2.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+              onClick={() => {
+                if (!resetArmed) { setResetArmed(true); return; }
+                setResetArmed(false);
+                onChange(resetUiCustomization(value));
+              }}
+              onBlur={() => setResetArmed(false)}
+              title={resetArmed ? 'Нажмите ещё раз — запомненный профиль прокси останется' : 'Сбросить оформление'}
+              className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition ${
+                resetArmed
+                  ? 'bg-[color-mix(in_srgb,var(--wc-danger)_18%,transparent)] text-[color:var(--wc-danger)] border border-[color-mix(in_srgb,var(--wc-danger)_45%,transparent)]'
+                  : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-zinc-300'
+              }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Сбросить
+              {resetArmed ? 'Точно сбросить?' : 'Сбросить'}
             </button>
             {!inline && (            <button
               type="button"
@@ -125,10 +142,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               {QUICK_THEME_BUNDLES.map((bundle) => {
-                const isSelected =
-                  bundle.patch.accentColor?.toLowerCase() === value.accentColor.toLowerCase() &&
-                  bundle.patch.themeMode === value.themeMode &&
-                  bundle.patch.waveformStyle === value.waveformStyle;
+                const isSelected = isQuickThemeBundleSelected(bundle, value);
                 return (
                   <button
                     key={bundle.id}

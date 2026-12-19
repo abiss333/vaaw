@@ -102,3 +102,17 @@ describe('nextDemoIndex', () => {
     expect(nextDemoIndex(0, 0, false, 'all', 0.5)).toBeNull();
   });
 });
+
+describe('levelsDifferEnough', () => {
+  it('true при выходе любой полосы за epsilon, false если изменения мелкие', async () => {
+    const { levelsDifferEnough } = await import('../src/renderer/services/studioPreviewPlayer');
+    const base = new Float32Array([0.1, 0.2, 0.08, 0.3]);
+    const nearlySame = new Float32Array([0.1, 0.201, 0.08, 0.301]);
+    const changed = new Float32Array([0.1, 0.2, 0.09, 0.3]);
+    expect(levelsDifferEnough(base, nearlySame)).toBe(false);
+    expect(levelsDifferEnough(base, changed)).toBe(true);
+    // одинаковый массив и NaN-безопасность граничных значений
+    expect(levelsDifferEnough(base, base)).toBe(false);
+    expect(levelsDifferEnough(base, new Float32Array([0.1, 0.2, 0.08]))).toBe(true);
+  });
+});

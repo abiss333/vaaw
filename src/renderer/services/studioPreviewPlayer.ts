@@ -91,6 +91,17 @@ export function nextDemoIndex(current: number, count: number, shuffle: boolean, 
 
 export const STUDIO_BAR_COUNT = 46;
 
+/** Достаточно ли изменились полосы с прошлого кадра, чтобы дёргать setLevels (иначе — холостой рендер 60 fps). */
+export function levelsDifferEnough(previous: ArrayLike<number>, next: ArrayLike<number>, epsilon = 0.002): boolean {
+  const prevLen = previous.length;
+  const nextLen = next.length;
+  if (prevLen !== nextLen) return true;
+  for (let i = 0; i < nextLen; i += 1) {
+    if (Math.abs(previous[i] - next[i]) >= epsilon) return true;
+  }
+  return false;
+}
+
 const MINOR_PENTATONIC = [0, 3, 5, 7, 10, 12, 15];
 const SCHEDULER_LOOKAHEAD_S = 0.12;
 const SCHEDULER_INTERVAL_MS = 40;

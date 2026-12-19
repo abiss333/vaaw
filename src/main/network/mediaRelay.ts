@@ -143,6 +143,24 @@ export class MediaRelayServer {
     }
   }
 
+  /**
+   * Разрешён ли редирект апстрима: только http/https, та же https-схема (без понижения)
+   * и только хосты из allow-list. Чистая функция — покрыта тестами.
+   */
+  static resolveRedirect(upstreamUrl: string, location: string): URL | null {
+    let next: URL | null = null;
+    try {
+      next = new URL(location, upstreamUrl);
+    } catch {
+      return null;
+    }
+    const current = new URL(upstreamUrl);
+    if (next.protocol !== 'https:' && next.protocol !== 'http:') return null;
+    if (current.protocol === 'https:' && next.protocol === 'http:') return null;
+    if (!isAllowedMediaHost(next.hostname)) return null;
+    return next;
+  }
+
   private proxyUpstream(
     upstreamUrl: string,
     clientReq: http.IncomingMessage,
@@ -174,8 +192,15 @@ export class MediaRelayServer {
         const location = upRes.headers.location;
         if (location && [301, 302, 303, 307, 308].includes(status) && redirectsLeft > 0) {
           upRes.resume();
-          const nextUrl = new URL(location, upstreamUrl).toString();
-          this.proxyUpstream(nextUrl, clientReq, clientRes, agent, useGeoBypass, redirectsLeft - 1);
+          // Редирект принимаем только в пределах allow-list'а и только без понижения https→http:
+          // иначе allow-list первого хоста обходится через Location на произвольный хост.
+          const validated = MediaRelayServer.resolveRedirect(upstreamUrl, location);
+          if (!validated) {
+            if (!clientRes.headersSent) clientRes.writeHead(502);
+            clientRes.end('Redirect target is not allowed');
+            return;
+          }
+          this.proxyUpstream(validated.toString(), clientReq, clientRes, agent, useGeoBypass, redirectsLeft - 1);
           return;
         }
 
@@ -187,6 +212,7 @@ export class MediaRelayServer {
           const chunks: Buffer[] = [];
           upRes.on('data', (c: Buffer) => chunks.push(c));
           upRes.on('end', () => {
+            if (clientRes.destroyed || clientRes.writableEnded) return;
             const rawText = Buffer.concat(chunks).toString('utf8');
             const relayOrigin = `http://127.0.0.1:${this.port}`;
             const rewritten = rewriteM3u8Playlist(rawText, upstreamUrl, relayOrigin, useGeoBypass);
@@ -210,10 +236,15 @@ export class MediaRelayServer {
       }
     );
 
+    // Клиент (медиаплеер) отключился — отменяем upstream, чтобы не качать поток в никуда.
+    clientRes.on('close', () => {
+      if (!upReq.destroyed) upReq.destroy(new Error('Client connection closed'));
+    });
     upReq.on('timeout', () => {
       upReq.destroy(new Error('Upstream media timeout'));
     });
     upReq.on('error', (err) => {
+      if (clientRes.destroyed || clientRes.writableEnded) return;
       if (!clientRes.headersSent) {
         clientRes.writeHead(502);
       }

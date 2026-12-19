@@ -12,11 +12,15 @@ function getBinaryNames(): string[] {
 export function findSingBoxBinary(): { found: boolean; path?: string; version?: string } {
   const names = getBinaryNames();
   const candidates: string[] = [];
+  // В упакованной сборке доверяем только встроенному бинарнику из resources —
+  // никакого PATH/cwd: иначе чужой sing-box из окружения выполнится при каждом подключении.
+  const isPackaged = app.isPackaged;
 
   for (const name of names) {
     if (process.resourcesPath) {
       candidates.push(path.join(process.resourcesPath, 'bin', name));
     }
+    if (isPackaged) continue;
     candidates.push(path.join(app.getAppPath(), 'resources', 'bin', name));
     candidates.push(path.join(process.cwd(), 'resources', 'bin', name));
   }
@@ -31,7 +35,8 @@ export function findSingBoxBinary(): { found: boolean; path?: string; version?: 
     }
   }
 
-  // Fallback to PATH
+  // Fallback to PATH — только в dev-режиме, в упаковке бинарник ищем исключительно в resources.
+  if (!isPackaged) {
   for (const name of names) {
     try {
       const cmd = process.platform === 'win32' ? 'where' : 'which';
@@ -47,6 +52,8 @@ export function findSingBoxBinary(): { found: boolean; path?: string; version?: 
     } catch {
       // Not in PATH
     }
+  }
+
   }
 
   return { found: false };

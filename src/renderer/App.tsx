@@ -1497,20 +1497,30 @@ export const App: React.FC = () => {
     [handleVolumeChange]
   );
 
+  // Оформление применяется мгновенно (тема читает uiCustomization), но запись —
+  // только после подтверждения IPC: при ошибке откатываем тему и показываем toast,
+  // а плашку «сохранено» настройки не покажут, пока saveSettings не завершился (uiSaving).
+  const [uiSaving, setUiSaving] = useState(false);
   const handleUiCustomizationChange = useCallback(
     (nextUi: UiCustomizationSettings) => {
       const normalized = normalizeUiCustomization(nextUi);
+      const prevUi = uiCustomization;
       if (normalized.floatingSidebar && !uiCustomization.floatingSidebar) {
         setFloatingSidebarOpen(false);
       }
       setUiCustomization(normalized);
-      if (settings) {
-        const updated = { ...settings, ui: normalized };
-        setSettings(updated);
-        void realBridge.saveSettings(updated);
-      }
+      if (!settings) return;
+      const optimistic = { ...settings, ui: normalized };
+      setUiSaving(true);
+      realBridge.saveSettings(optimistic)
+        .then((saved) => { setSettings(saved); setUiSaving(false); })
+        .catch((error: unknown) => {
+          setUiSaving(false);
+          setUiCustomization((current) => (current === normalized ? prevUi : current));
+          showToast(error instanceof Error ? error.message : 'Не удалось сохранить оформление', 'error');
+        });
     },
-    [settings, realBridge, uiCustomization.floatingSidebar]
+    [settings, realBridge, uiCustomization]
   );
 
   type SidebarPanelMode = 'expanded' | 'compact' | 'floating';
@@ -3420,6 +3430,7 @@ export const App: React.FC = () => {
               connectionStatus={connectionStatus}
               authState={authState}
               onSaveAndApply={handleSaveSettings}
+              uiSaving={uiSaving}
               onRunDiagnostics={() => realBridge.runDiagnostics()}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
