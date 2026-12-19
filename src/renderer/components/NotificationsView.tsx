@@ -18,6 +18,7 @@ import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
+import { t } from '../../i18n';
 
 interface NotificationsViewProps {
   items: ScNotificationItem[];
@@ -33,12 +34,12 @@ interface NotificationsViewProps {
   onOpenPlaylist: (playlistKey: string | number) => void;
 }
 
-const NOTIFICATION_FILTERS: Array<{ id: ScNotificationFilter; label: string }> = [
-  { id: 'all', label: 'Все' },
-  { id: 'likes', label: 'Лайки' },
-  { id: 'reposts', label: 'Репосты' },
-  { id: 'follows', label: 'Подписчики' },
-  { id: 'comments', label: 'Комментарии' },
+const NOTIFICATION_FILTERS: Array<{ id: ScNotificationFilter; labelKey: 'main.notificationsFilterAll' | 'main.notificationsFilterLikes' | 'main.notificationsFilterReposts' | 'main.notificationsFilterFollowers' | 'main.notificationsFilterComments' }> = [
+  { id: 'all', labelKey: 'main.notificationsFilterAll' },
+  { id: 'likes', labelKey: 'main.notificationsFilterLikes' },
+  { id: 'reposts', labelKey: 'main.notificationsFilterReposts' },
+  { id: 'follows', labelKey: 'main.notificationsFilterFollowers' },
+  { id: 'comments', labelKey: 'main.notificationsFilterComments' },
 ];
 
 export const NotificationsView: React.FC<NotificationsViewProps> = ({
@@ -58,44 +59,44 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
   const playableTracks = items.map((n) => n.track).filter((t): t is ScTrack => Boolean(t));
 
   const getBadge = (item: ScNotificationItem) => {
-    const t = item.type.toLowerCase();
-    if (t.includes('like')) {
+    const notificationType = item.type.toLowerCase();
+    if (notificationType.includes('like')) {
       return {
         icon: Heart,
         isAccent: true,
         color: 'wc-accent-pill',
-        label: item.text || (t.includes('playlist') ? 'оценил(а) плейлист' : 'оценил(а) трек'),
+        label: item.text || (notificationType.includes('playlist') ? t('main.notificationsLikedPlaylist') : t('main.notificationsLikedTrack')),
       };
     }
-    if (t.includes('repost')) {
+    if (notificationType.includes('repost')) {
       return {
         icon: Repeat2,
         isAccent: false,
         color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
-        label: item.text || (t.includes('playlist') ? 'сделал(а) репост плейлиста' : 'сделал(а) репост'),
+        label: item.text || (notificationType.includes('playlist') ? t('main.notificationsRepostedPlaylist') : t('main.notificationsRepostedTrack')),
       };
     }
-    if (t.includes('comment') || t.includes('mention')) {
+    if (notificationType.includes('comment') || notificationType.includes('mention')) {
       return {
         icon: MessageCircle,
         isAccent: false,
         color: 'text-sky-400 bg-sky-500/15 border-sky-500/30',
-        label: t.includes('mention') ? 'упомянул(а) вас в комментарии' : 'оставил(а) комментарий',
+        label: notificationType.includes('mention') ? t('main.notificationsMentioned') : t('main.notificationsCommented'),
       };
     }
-    if (t.includes('follow') || t.includes('affiliation')) {
+    if (notificationType.includes('follow') || notificationType.includes('affiliation')) {
       return {
         icon: UserPlus,
         isAccent: false,
         color: 'text-violet-400 bg-violet-500/15 border-violet-500/30',
-        label: item.text || 'подписался(лась) на вас',
+        label: item.text || t('main.notificationsFollowed'),
       };
     }
     return {
       icon: Music,
       isAccent: false,
       color: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
-      label: item.text || 'опубликовал(а) новый релиз',
+      label: item.text || t('main.notificationsReleased'),
     };
   };
 
@@ -105,9 +106,9 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-medium wc-accent-light mb-1">
             <Bell className="w-3.5 h-3.5" />
-            Активность SoundCloud
+            {t('main.notificationsKicker')}
           </div>
-          <h1 className="text-2xl font-bold text-white">Уведомления</h1>
+          <h1 className="text-2xl font-bold text-white">{t('main.notificationsTitle')}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -124,7 +125,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                     : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-zinc-400 hover:text-white border border-white/[0.06]'
                 }`}
               >
-                {f.label}
+                {t(f.labelKey)}
               </button>
             );
           })}
@@ -137,10 +138,10 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             <Bell className="w-6 h-6 text-[color:var(--text-muted)]" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">
-            {loading ? 'Загрузка уведомлений…' : 'Пока нет уведомлений'}
+            {loading ? t('main.notificationsLoading') : t('main.notificationsEmptyTitle')}
           </h3>
           <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
-            Здесь отображаются новые релизы подписок, лайки, репосты, комментарии и новые подписчики.
+            {t('main.notificationsEmptyHint')}
           </p>
         </div>
       ) : (
@@ -196,7 +197,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                     {isUnseen && (
                       <span
                         className="w-1.5 h-1.5 rounded-full wc-accent-bg shrink-0"
-                        title="Новое уведомление"
+                        title={t('main.notificationsNewBadgeTitle')}
                       />
                     )}
                     {item.user ? (
@@ -228,7 +229,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   )}
 
                   {item.track && (
-                    <button aria-label="Открыть трек в SoundCloud"
+                    <button aria-label={t('main.notificationsOpenTrackAria')}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -236,7 +237,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                         if (url) window.open(url, '_blank');
                         else if (item.track) onPlayTrack(item.track, playableTracks);
                       }}
-                      title="Открыть трек в SoundCloud"
+                      title={t('main.notificationsOpenTrackAria')}
                       className="notif-track-link text-xs font-medium truncate mt-0.5 block max-w-full text-left cursor-pointer"
                     >
                       {item.track.title}
@@ -254,7 +255,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
 
                 {trackArt && (
                   <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/10">
-                    <ArtworkImage src={trackArt} alt="" fallbackText={item.track?.title || 'Трек'} className="w-full h-full" />
+                    <ArtworkImage src={trackArt} alt="" fallbackText={item.track?.title || t('player.trackFallback')} className="w-full h-full" />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
                       {item.track ? (
                         <Play className="w-4 h-4 text-white fill-white ml-0.5" />

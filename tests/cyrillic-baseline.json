@@ -10,7 +10,6 @@
   "src/renderer/components/InfiniteScrollSentinel.tsx": 2,
   "src/renderer/components/LyricsOffsetControls.tsx": 8,
   "src/renderer/components/NetworkModal.tsx": 5,
-  "src/renderer/components/NotificationsView.tsx": 18,
   "src/renderer/components/PlaylistPickerModal.tsx": 11,
   "src/renderer/components/ProfileImageEditor.tsx": 18,
   "src/renderer/components/ProfileTextEditor.tsx": 11,
