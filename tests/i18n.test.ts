@@ -1,5 +1,6 @@
 /** Юнит-тесты слоя локализации: t(), fallback, plurals, псевдоязык, detect, подписка. */
 import { describe, expect, it, beforeEach } from 'vitest';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   initI18n,
   setLanguage,
@@ -77,7 +78,7 @@ describe('t / tKey', () => {
   });
 
   it('неизвестный ключ возвращает сам ключ', () => {
-    expect(t('common.doesNotExist')).toBe('common.doesNotExist');
+    expect(t('common.doesNotExist' as any)).toBe('common.doesNotExist');
   });
 
   it('множественное число: русские формы one/few/many', async () => {

@@ -45,7 +45,7 @@ export type Area = (typeof AREAS)[number];
 type Dict = Record<string, unknown>;
 type PluralMessage = Record<string, string>;
 
-const RU_STATIC: Record<Area, Dict> = {
+const RU_STATIC = {
   common: ruCommon,
   player: ruPlayer,
   library: ruLibrary,
@@ -212,6 +212,20 @@ export function getIntlLocale(): string {
 }
 
 /** Внутренняя выборка с fallback-цепочкой: selected → en → ru. */
+function lookupInDict(dict: Dict | undefined, name: string): unknown {
+  if (!dict) return undefined;
+  if (name in dict) return dict[name];
+  // Вложенные словари: name = «a.b.c»
+  const parts = name.split('.');
+  let node: unknown = dict;
+  for (const part of parts) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) return undefined;
+    node = (node as Dict)[part];
+    if (node === undefined) return undefined;
+  }
+  return node;
+}
+
 function lookupRaw(key: string): unknown {
   const area = key.split('.', 1)[0] as Area;
   const name = key.slice(area.length + 1);
@@ -220,19 +234,20 @@ function lookupRaw(key: string): unknown {
   for (const lang of order) {
     const bundles = bundlesFor(lang);
     const dict = bundles?.[area];
-    if (dict && name in dict) {
-      const value = dict[name];
-      if (value !== undefined) return value;
-    }
+    const value = lookupInDict(dict, name);
+    if (value !== undefined) return value;
   }
   return undefined;
 }
 
 export type MessageParams = Record<string, string | number | boolean | undefined>;
 
+const PLURAL_KEYWORDS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 function isPluralMessage(value: unknown): value is PluralMessage {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  return Object.values(value as Record<string, unknown>).every((v) => typeof v === 'string');
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length === 0) return false;
+  return entries.every(([k, v]) => PLURAL_KEYWORDS.has(k) && typeof v === 'string');
 }
 
 function selectPluralKeyword(count: number, locale: string): string {
@@ -284,7 +299,11 @@ export function t(key: string, params?: MessageParams): string {
 
 /** Типизация ключей: плоская карта листьев русских словарей (источник истины). */
 type LeafKeys<T> = {
-  [K in keyof T & string]: T[K] extends string | PluralMessage ? K : never;
+  [K in keyof T & string]: T[K] extends string | PluralMessage
+    ? K
+    : T[K] extends Dict
+      ? `${K}.${LeafKeys<T[K]>}`
+      : never;
 }[keyof T & string];
 
 export type TranslationKey = {
@@ -303,9 +322,26 @@ export function missingKeys(language: string): string[] {
   for (const area of AREAS) {
     const base = RU_STATIC[area];
     const other = bundles?.[area];
-    for (const key of Object.keys(base)) {
-      if (!other || !(key in other)) missing.push(`${area}.${key}`);
-    }
+    const walk = (node: unknown, prefix: string): void => {
+      if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+      if (isPluralMessage(node)) {
+        if (other === undefined || lookupInDict(other, prefix) === undefined) {
+          missing.push(`${area}.${prefix}`);
+        }
+        return;
+      }
+      for (const [key, value] of Object.entries(node as Dict)) {
+        const child = prefix ? `${prefix}.${key}` : key;
+        if (typeof value === 'string') {
+          if (other === undefined || typeof lookupInDict(other, child) !== 'string') {
+            missing.push(`${area}.${child}`);
+          }
+        } else {
+          walk(value, child);
+        }
+      }
+    };
+    walk(base, '');
   }
   return missing;
 }

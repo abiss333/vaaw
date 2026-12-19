@@ -27,6 +27,7 @@ export const PLURAL_REQUIREMENTS = {
 };
 
 const PARAM_RE = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
+const PLURAL_KEYWORDS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 
 export function listLanguages() {
   return fs.readdirSync(LOCALES_DIR, { withFileTypes: true })
@@ -70,9 +71,27 @@ function leafParams(value) {
   return params;
 }
 
+/** Рекурсивно собрать плоскую карту «путь → лист» (лист = строка или plural-объект). */
+function flattenLeaves(value, prefix = '', out = new Map()) {
+  if (typeof value === 'string' || isPluralObject(value)) {
+    out.set(prefix, value);
+    return out;
+  }
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      flattenLeaves(child, path, out);
+    }
+    return out;
+  }
+  out.set(prefix, value); // мусор — отдельная ошибка ниже
+  return out;
+}
+
 function isPluralObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value)
-    && Object.values(value).every((v) => typeof v === 'string');
+    && Object.keys(value).length > 0
+    && Object.entries(value).every(([k, v]) => PLURAL_KEYWORDS.has(k) && typeof v === 'string');
 }
 
 export function runChecks() {
@@ -103,15 +122,14 @@ export function runChecks() {
         errors.push(`[${language}] ${area}.json: ${bundles[`__parseError:${area}`]}`);
         continue;
       }
-      const srcKeys = Object.keys(src ?? {});
-      const dstKeys = Object.keys(dst);
-      for (const key of srcKeys) {
-        if (!(key in dst)) {
+      const srcFlat = flattenLeaves(src ?? {});
+      const dstFlat = flattenLeaves(dst);
+      for (const [key, srcValue] of srcFlat) {
+        if (!dstFlat.has(key)) {
           errors.push(`[${language}] отсутствует ключ ${area}.${key}`);
           continue;
         }
-        const srcValue = src[key];
-        const dstValue = dst[key];
+        const dstValue = dstFlat.get(key);
         if (isPluralObject(srcValue)) {
           if (!isPluralObject(dstValue)) {
             errors.push(`[${language}] ${area}.${key}: ожидается объект форм множественного числа`);
@@ -140,8 +158,8 @@ export function runChecks() {
           if (!srcParams.has(param)) errors.push(`[${language}] ${area}.${key}: лишний параметр {{${param}}}`);
         }
       }
-      for (const key of dstKeys) {
-        if (!(key in (src ?? {}))) {
+      for (const key of dstFlat.keys()) {
+        if (!srcFlat.has(key)) {
           errors.push(`[${language}] лишний ключ ${area}.${key} (нет в ${SOURCE_LANGUAGE})`);
         }
       }

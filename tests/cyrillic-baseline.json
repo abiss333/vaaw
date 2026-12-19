@@ -61,7 +61,6 @@
   "src/shared/auth.ts": 2,
   "src/shared/customization.ts": 19,
   "src/shared/feed.ts": 1,
-  "src/shared/health.ts": 63,
   "src/shared/lyrics.ts": 6,
   "src/shared/networkProbe.ts": 14,
   "src/shared/profileEdit.ts": 4,

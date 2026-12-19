@@ -9,7 +9,9 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+// @ts-expect-error — .mjs без деклараций
 import { findCyrillicStrings } from '../scripts/lib/cyrillicScan.mjs';
+// @ts-expect-error — .mjs без деклараций
 import { runChecks } from '../scripts/lib/i18nCheck.mjs';
 
 const BASELINE_PATH = path.resolve(process.cwd(), 'tests/cyrillic-baseline.json');
@@ -18,7 +20,7 @@ describe('зашитая кириллица в src', () => {
   it('не появляется новая (сверх зафиксированного baseline)', () => {
     const baseline: Record<string, number> = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
     const actual: Record<string, number> = {};
-    for (const hit of findCyrillicStrings()) {
+    for (const hit of /** @type {{ file: string }[]} */ (findCyrillicStrings())) {
       actual[hit.file] = (actual[hit.file] ?? 0) + 1;
     }
     const problems: string[] = [];
@@ -37,7 +39,8 @@ describe('зашитая кириллица в src', () => {
       'src/renderer/components/Sidebar.tsx',
       'src/renderer/utils/format.ts',
     ];
-    const hits = findCyrillicStrings().filter((hit) => migrated.includes(hit.file));
+    /** @type {{ file: string }[]} */
+    const hits = (findCyrillicStrings() as Array<{ file: string }>).filter((hit) => migrated.includes(hit.file));
     expect(hits).toEqual([]);
   });
 });
