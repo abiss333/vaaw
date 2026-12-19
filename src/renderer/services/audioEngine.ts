@@ -2,6 +2,7 @@ import Hls from 'hls.js';
 import type { ScTrack, StreamResolveResult } from '../../shared/types';
 import { computeFadeSec, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { getHighResArtwork } from '../utils/format';
+import { t } from '../../i18n';
 
 export interface AudioStateCallbacks {
   onTimeUpdate: (currentMs: number, durationMs: number, bufferedRatio: number) => void;
@@ -273,7 +274,7 @@ export class AudioEngine {
 
     el.addEventListener('error', () => {
       if (this.mode === 'html' && el === this.audio) {
-        this.callbacks.onError('Не удалось воспроизвести аудиопоток (проверьте прокси для CDN)');
+        this.callbacks.onError(t('main.audioErrorPlayback'));
       }
     });
   }
@@ -461,7 +462,7 @@ export class AudioEngine {
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (generation === this.loadGeneration && this.hlsShadow === hls && data.fatal) {
             this.cancelShadowPipeline();
-            this.callbacks.onError(`Ошибка HLS-потока (${data.details})`);
+            this.callbacks.onError(t('main.audioErrorHlsDetails', { details: data.details }));
             finish(false);
           }
         });
@@ -553,12 +554,12 @@ export class AudioEngine {
         }
         void this.audio.play().catch((err) => {
           if (generation !== this.loadGeneration || !this.wantsPlayback || (err instanceof DOMException && err.name === 'AbortError')) return;
-          this.callbacks.onError(`Ошибка запуска потока: ${String(err)}`);
+          this.callbacks.onError(t('main.audioErrorStart', { message: String(err) }));
         });
       });
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (generation === this.loadGeneration && this.hls === hls && this.wantsPlayback && data.fatal) {
-          this.callbacks.onError(`Ошибка HLS-потока (${data.details})`);
+          this.callbacks.onError(t('main.audioErrorHlsDetails', { details: data.details }));
         }
       });
     } else {

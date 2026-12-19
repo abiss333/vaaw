@@ -1,9 +1,3 @@
 {
-  "src/main/supportReport.ts": 9,
-  "src/renderer/components/NetworkModal.tsx": 5,
-  "src/renderer/components/RecentSearches.tsx": 4,
-  "src/renderer/components/SearchSuggestions.tsx": 7,
-  "src/renderer/main.tsx": 6,
-  "src/renderer/services/audioEngine.ts": 4,
-  "src/renderer/services/studioPreviewPlayer.ts": 5
+  "src/main/supportReport.ts": 9
 }
