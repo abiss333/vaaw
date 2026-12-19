@@ -175,5 +175,21 @@
   "notificationsFollowed": "started following you",
   "notificationsReleased": "released a new track",
   "notificationsNewBadgeTitle": "New notification",
-  "notificationsOpenTrackAria": "Open the track on SoundCloud"
+  "notificationsOpenTrackAria": "Open the track on SoundCloud",
+  "authTitle": "SoundCloud account",
+  "authSignOut": "Sign out",
+  "authBrowserPreviewWarning": "A browser preview is open now. Real SoundCloud authorization and the built-in proxy work when the desktop Windows app (Electron) is launched.",
+  "authWelcome": "Welcome to Driftune",
+  "authChooseLogin": "Choose a sign-in method. The account will connect automatically — no tokens to copy.",
+  "authEmailLabel": "Email",
+  "authBusy": "Waiting for sign-in to finish…",
+  "authOpenLoginWindow": "Open the sign-in window",
+  "authLoginWindowHint": "Password and confirmations — only on the official SoundCloud and service pages. The Driftune proxy is used. Google may restrict sign-ins from embedded browsers.",
+  "authTechSummary": "Technical fallback method",
+  "authCookieLogin": "Sign in with the oauth_token cookie",
+  "authCookieHint": "For diagnostics only. Use the buttons above for a regular sign-in.",
+  "authConnectToken": "Connect the token",
+  "authOpenProxy": "Configure the proxy",
+  "authStayInDemo": "Stay in Demo",
+  "authEnableDemo": "Enable Demo mode"
 }

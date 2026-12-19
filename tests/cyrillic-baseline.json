@@ -1,6 +1,5 @@
 {
   "src/main/supportReport.ts": 9,
-  "src/renderer/components/AuthModal.tsx": 16,
   "src/renderer/components/ChromeBridgePanel.tsx": 15,
   "src/renderer/components/CommentsModal.tsx": 7,
   "src/renderer/components/DiagnosticsCard.tsx": 10,

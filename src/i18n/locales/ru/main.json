@@ -175,5 +175,21 @@
   "notificationsFollowed": "подписался(лась) на вас",
   "notificationsReleased": "опубликовал(а) новый релиз",
   "notificationsNewBadgeTitle": "Новое уведомление",
-  "notificationsOpenTrackAria": "Открыть трек в SoundCloud"
+  "notificationsOpenTrackAria": "Открыть трек в SoundCloud",
+  "authTitle": "Аккаунт SoundCloud",
+  "authSignOut": "Выйти из аккаунта",
+  "authBrowserPreviewWarning": "Сейчас открыто браузерное превью. Реальная авторизация SoundCloud и встроенный прокси работают при запуске десктоп-приложения Windows (Electron).",
+  "authWelcome": "Добро пожаловать в Driftune",
+  "authChooseLogin": "Выбери способ входа. Аккаунт подключится автоматически — копировать токены не нужно.",
+  "authEmailLabel": "Почта",
+  "authBusy": "Ожидание завершения входа…",
+  "authOpenLoginWindow": "Открыть окно входа",
+  "authLoginWindowHint": "Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси Driftune. Google может ограничить вход из встроенных браузеров.",
+  "authTechSummary": "Технический резервный способ",
+  "authCookieLogin": "Вход через cookie",
+  "authCookieHint": "Только для диагностики. Для обычного входа используй кнопки выше.",
+  "authConnectToken": "Подключить токен",
+  "authOpenProxy": "Настроить прокси",
+  "authStayInDemo": "Остаться в Демо",
+  "authEnableDemo": "Включить Демо-режим"
 }
