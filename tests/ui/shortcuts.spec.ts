@@ -15,22 +15,22 @@ test.beforeEach(async ({ page }) => {
 
 test('блок «Горячие клавиши»: 4 действия со стандартными сочетаниями', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Горячие клавиши' })).toBeVisible();
-  await expect(page.getByText('Пауза / Воспроизведение')).toBeVisible();
-  await expect(page.getByText('Следующий трек')).toBeVisible();
-  await expect(page.getByText('Предыдущий трек')).toBeVisible();
-  await expect(page.getByText('Стоп')).toBeVisible();
+  await expect(page.getByText('Пауза / Воспроизведение', { exact: true })).toBeVisible();
+  await expect(page.getByText('Следующий трек', { exact: true })).toBeVisible();
+  await expect(page.getByText('Предыдущий трек', { exact: true })).toBeVisible();
+  await expect(page.getByText('Стоп', { exact: true })).toBeVisible();
   // Стандартные сочетания видны рядом с действиями
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + Space')).toBeVisible();
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + Right')).toBeVisible();
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + Left')).toBeVisible();
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + S')).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + Space', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + Right', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + Left', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + S', { exact: true })).toBeVisible();
 });
 
 test('запись нового сочетания: применяется и сохраняется в настройках', async ({ page }) => {
   await page.getByRole('button', { name: 'Изменить сочетание для «Следующий трек»' }).click();
   await expect(page.getByRole('group', { name: /Запись сочетания для действия «Следующий трек»/ })).toBeVisible();
   await page.keyboard.press('Control+Shift+ArrowRight');
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Shift + Right')).toBeVisible();
+  await expect(page.getByText('Ctrl + Shift + Right', { exact: true })).toBeVisible();
   // Записали в настройки (демо-мост сохраняет в localStorage)
   const stored = await page.evaluate(() => {
     try {
@@ -44,13 +44,13 @@ test('запись нового сочетания: применяется и с
 
 test('дубликат отклоняется с сообщением; Esc отменяет запись', async ({ page }) => {
   await page.getByRole('button', { name: 'Изменить сочетание для «Стоп»' }).click();
-  await page.keyboard.press('Control+Alt+Right'); // уже назначено «Следующий трек»
+  await page.keyboard.press('Control+Alt+ArrowRight'); // уже назначено «Следующий трек»
   await expect(page.getByRole('alert').filter({ hasText: 'уже назначено на «Следующий трек»' })).toBeVisible();
   await expect(page.getByRole('group', { name: /Запись сочетания для действия «Стоп»/ })).toBeVisible();
   // Esc выходит из режима записи, сочетание не меняется
   await page.keyboard.press('Escape');
   await expect(page.getByRole('group', { name: /Запись сочетания/ })).toHaveCount(0);
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + S')).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + S', { exact: true })).toBeVisible();
 });
 
 test('сброс к стандартному возвращает исходное сочетание', async ({ page }) => {
@@ -58,9 +58,9 @@ test('сброс к стандартному возвращает исходно
   await expect(resetButton).toBeDisabled(); // изначально стандарт — сбрасывать нечего
   await page.getByRole('button', { name: 'Изменить сочетание для «Следующий трек»' }).click();
   await page.keyboard.press('F9');
-  await expect(page.getByLabel('Текущее сочетание: F9')).toBeVisible();
+  await expect(page.getByText('F9', { exact: true })).toBeVisible();
   await expect(resetButton).toBeEnabled();
   await resetButton.click();
-  await expect(page.getByLabel('Текущее сочетание: Ctrl + Alt + Right')).toBeVisible();
+  await expect(page.getByText('Ctrl + Alt + Right', { exact: true })).toBeVisible();
   await expect(resetButton).toBeDisabled();
 });

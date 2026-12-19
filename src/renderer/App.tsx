@@ -4907,7 +4907,7 @@ export const App: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-6 py-5 max-h-72 overflow-y-auto">
+            <div className="px-6 py-5 max-h-72 overflow-y-auto" role="region" aria-label="Заметки о версии" tabIndex={0}>
               {view?.mode === 'entry' && view.entry ? (
                 <div className="space-y-4">
                   <p className="text-[13px] leading-snug font-semibold text-white">{view.entry.headline}</p>

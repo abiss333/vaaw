@@ -632,7 +632,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                           </div>
                         ) : (
                           <kbd
-                            aria-label={`Текущее сочетание: ${formatAcceleratorForDisplay(accel)}`}
                             className="h-9 px-3 inline-flex items-center rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-zinc-200 tabular-nums whitespace-nowrap"
                           >
                             {formatAcceleratorForDisplay(accel)}

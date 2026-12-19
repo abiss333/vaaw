@@ -30,7 +30,7 @@ test('окно «Что нового» показывается один раз 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   // После закрытия хранится текущая версия — повторного показа нет
-  const lastSeen = await page.evaluate(() => localStorage.getItem(LAST_SEEN_KEY));
+  const lastSeen = await page.evaluate(() => localStorage.getItem('driftune-last-seen-version'));
   expect(lastSeen).toBe(APP_VERSION);
 });
 
