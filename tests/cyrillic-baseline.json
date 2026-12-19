@@ -29,6 +29,5 @@
   "src/renderer/main.tsx": 6,
   "src/renderer/services/audioEngine.ts": 4,
   "src/renderer/services/bridge.ts": 21,
-  "src/renderer/services/demoData.ts": 27,
   "src/renderer/services/studioPreviewPlayer.ts": 5
 }
