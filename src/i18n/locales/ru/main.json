@@ -232,5 +232,15 @@
   "queueListenWave": "Слушать волну",
   "queueNoUpcoming": "Следующих треков пока нет.",
   "queueEarlier": "РАНЕЕ В ОЧЕРЕДИ",
-  "queueFooterHint": "Перетащите трек, чтобы изменить порядок"
+  "queueFooterHint": "Перетащите трек, чтобы изменить порядок",
+  "errorBoundaryReportTitle": "Driftune — отчёт об ошибке",
+  "errorBoundaryRegion": "Регион: {label}",
+  "errorBoundaryLine": "Ошибка: {name}: {message}",
+  "errorBoundaryStackLine": "Стек: {stack}",
+  "errorBoundaryNoStack": "нет стека",
+  "errorBoundaryTitle": "В этом разделе что-то сломалось",
+  "errorBoundaryReloadSection": "Перезагрузить раздел",
+  "errorBoundaryCopied": "Отчёт скопирован",
+  "errorBoundaryCopyReport": "Копировать отчёт",
+  "errorBoundaryReloadWindow": "Перезагрузить окно"
 }

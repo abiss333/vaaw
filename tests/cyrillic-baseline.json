@@ -1,8 +1,6 @@
 {
   "src/main/supportReport.ts": 9,
   "src/renderer/components/CommentsModal.tsx": 7,
-  "src/renderer/components/DiagnosticsCard.tsx": 10,
-  "src/renderer/components/ErrorBoundary.tsx": 8,
   "src/renderer/components/FeedControls.tsx": 2,
   "src/renderer/components/HealthBanner.tsx": 4,
   "src/renderer/components/InfiniteScrollSentinel.tsx": 2,

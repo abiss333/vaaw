@@ -78,5 +78,17 @@
   "apiUnavailable": "api-v2 не отвечает",
   "toastReportCopied": "Отчёт скопирован в буфер — вставьте его в сообщение поддержке",
   "toastReportUnavailable": "Диагностику можно скопировать только в настольном приложении",
-  "toastReportFailed": "Не удалось скопировать отчёт"
+  "toastReportFailed": "Не удалось скопировать отчёт",
+  "cardTitle": "Диагностика",
+  "allOk": "Похоже, всё в порядке",
+  "hasFail": "Есть проблемы",
+  "stateOk": "в порядке",
+  "stateFail": "проблема",
+  "stateUnknown": "нет данных",
+  "lastCheckTitle": "Последняя проверка:",
+  "notCheckedYet": "ещё не проверялась",
+  "recently": "недавно",
+  "checking": "Проверяю…",
+  "checkNow": "Проверить сейчас",
+  "statusChecksAria": "Статус проверок"
 }

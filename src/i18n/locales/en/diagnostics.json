@@ -78,5 +78,17 @@
   "apiUnavailable": "api-v2 is not answering",
   "toastReportCopied": "Report copied to the clipboard — paste it into your support message",
   "toastReportUnavailable": "Diagnostics can only be copied in the desktop app",
-  "toastReportFailed": "Couldn’t copy the report"
+  "toastReportFailed": "Couldn’t copy the report",
+  "cardTitle": "Diagnostics",
+  "allOk": "Looks like everything is fine",
+  "hasFail": "There are problems",
+  "stateOk": "ok",
+  "stateFail": "issue",
+  "stateUnknown": "no data",
+  "lastCheckTitle": "Last check:",
+  "notCheckedYet": "not checked yet",
+  "recently": "recently",
+  "checking": "Checking…",
+  "checkNow": "Check now",
+  "statusChecksAria": "Check statuses"
 }

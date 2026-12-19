@@ -232,5 +232,15 @@
   "queueListenWave": "Listen to the wave",
   "queueNoUpcoming": "Nothing else in the queue yet.",
   "queueEarlier": "EARLIER IN THE QUEUE",
-  "queueFooterHint": "Drag a track to reorder"
+  "queueFooterHint": "Drag a track to reorder",
+  "errorBoundaryReportTitle": "Driftune — error report",
+  "errorBoundaryRegion": "Region: {label}",
+  "errorBoundaryLine": "Error: {name}: {message}",
+  "errorBoundaryStackLine": "Stack: {stack}",
+  "errorBoundaryNoStack": "no stack",
+  "errorBoundaryTitle": "Something broke in this section",
+  "errorBoundaryReloadSection": "Reload the section",
+  "errorBoundaryCopied": "Report copied",
+  "errorBoundaryCopyReport": "Copy the report",
+  "errorBoundaryReloadWindow": "Reload the window"
 }
