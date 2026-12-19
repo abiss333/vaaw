@@ -92,5 +92,18 @@
   "lyricsModalDescriptionAvailable": "Доступно описание автора",
   "lyricsModalBackToLyrics": "Вернуться к тексту песни",
   "lyricsModalShowDescription": "Показать описание трека",
-  "loadingShort": "Загрузка…"
+  "loadingShort": "Загрузка…",
+  "lyricsOffsetSecondsUnit": "с",
+  "lyricsOffsetGroupAria": "Подстройка текста песни",
+  "lyricsOffsetEarlierAria": "Текст на 0,5 секунды раньше",
+  "lyricsOffsetLaterAria": "Текст на 0,5 секунды позже",
+  "lyricsOffsetResetAria": "Сбросить подстройку текста",
+  "lyricsOffsetEarlier": "−0.5 с",
+  "lyricsOffsetLater": "+0.5 с",
+  "lyricsOffsetClear": "Подстройка не задана",
+  "lyricsOffsetClickReset": "Нажмите, чтобы сбросить",
+  "volumeTitle": "Громкость: {pct}% (клик, перетаскивание или колесо мыши)",
+  "volumeMute": "Выключить звук",
+  "volumeUnmute": "Включить звук",
+  "seekWaveAria": "Перемотка по волне трека"
 }

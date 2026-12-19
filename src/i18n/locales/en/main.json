@@ -289,5 +289,13 @@
   "profileEditCountryHint": "A two-letter code, e.g. DE. An empty value clears the field.",
   "profileSaveFailed": "Could not save the profile",
   "profileEditTitle": "Edit profile",
-  "profileSaving": "Saving…"
+  "profileSaving": "Saving…",
+  "feedPlayAll": "Play all",
+  "healthHideSteps": "Hide steps",
+  "healthShowSteps": "What to do",
+  "healthReportProblem": "Report a problem",
+  "healthDismissAria": "Hide the warning until the next failure",
+  "healthDismissTitle": "Hide until the next failure",
+  "sentinelLoadMore": "Load more",
+  "sentinelLoading": "Loading tracks…"
 }

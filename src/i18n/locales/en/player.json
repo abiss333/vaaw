@@ -92,5 +92,18 @@
   "lyricsModalDescriptionAvailable": "Author description available",
   "lyricsModalBackToLyrics": "Back to lyrics",
   "lyricsModalShowDescription": "Show the track description",
-  "loadingShort": "Loading…"
+  "loadingShort": "Loading…",
+  "lyricsOffsetSecondsUnit": "s",
+  "lyricsOffsetGroupAria": "Lyrics timing adjustment",
+  "lyricsOffsetEarlierAria": "Lyrics 0.5 seconds earlier",
+  "lyricsOffsetLaterAria": "Lyrics 0.5 seconds later",
+  "lyricsOffsetResetAria": "Reset the lyrics adjustment",
+  "lyricsOffsetEarlier": "−0.5 s",
+  "lyricsOffsetLater": "+0.5 s",
+  "lyricsOffsetClear": "No adjustment set",
+  "lyricsOffsetClickReset": "Click to reset",
+  "volumeTitle": "Volume: {pct}% (click, drag or mouse wheel)",
+  "volumeMute": "Mute",
+  "volumeUnmute": "Unmute",
+  "seekWaveAria": "Seek along the track waveform"
 }

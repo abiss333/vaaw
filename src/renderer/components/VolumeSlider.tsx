@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { ArtworkPalette } from '../utils/color';
+import { t } from '../../i18n';
 
 interface VolumeSliderProps {
   volume: number;
@@ -62,15 +63,15 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
       onWheel={handleWheel}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      title={`Громкость: ${pct}% (клик, перетаскивание или колесо мыши)`}
+      title={t('player.volumeTitle', { pct })}
       className={`app-no-drag flex items-center gap-2 rounded-xl transition ${
         compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
       } ${hovering || dragging ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)]' : ''}`}
     >
-      <button aria-label={effectiveVol > 0 ? 'Выключить звук' : 'Включить звук'}
+      <button aria-label={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}
         type="button"
         onClick={onToggleMute}
-        title={effectiveVol > 0 ? 'Выключить звук' : 'Включить звук'}
+        title={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}
         className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer shrink-0"
       >
         {effectiveVol === 0 ? (
@@ -84,7 +85,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
       <div
         ref={trackRef}
         role="slider"
-        aria-label="Громкость"
+        aria-label={t('player.nowPlayingVolumeAria')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

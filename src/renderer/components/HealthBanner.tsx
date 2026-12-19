@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, LifeBuoy, X } from 'lucide-react';
 import type { HealthVerdict } from '../../shared/health';
+import { t } from '../../i18n';
 
 interface HealthBannerProps {
   verdict: HealthVerdict;
@@ -51,7 +52,7 @@ export const HealthBanner: React.FC<HealthBannerProps> = ({
               aria-expanded={expanded}
               className="h-8 px-3 rounded-xl text-[11px] font-medium text-amber-100/90 border border-amber-500/30 hover:bg-amber-500/10 transition cursor-pointer inline-flex items-center gap-1"
             >
-              {expanded ? 'Скрыть шаги' : 'Что сделать'}
+              {expanded ? t('main.healthHideSteps') : t('main.healthShowSteps')}
               {expanded ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
             <button
@@ -60,7 +61,7 @@ export const HealthBanner: React.FC<HealthBannerProps> = ({
               className="h-8 px-3 rounded-xl text-[11px] font-medium text-amber-100/90 border border-amber-500/30 hover:bg-amber-500/10 transition cursor-pointer inline-flex items-center gap-1.5"
             >
               <LifeBuoy className="w-3.5 h-3.5" aria-hidden="true" />
-              Сообщить о проблеме
+              {t('main.healthReportProblem')}
             </button>
           </div>
 
@@ -75,8 +76,8 @@ export const HealthBanner: React.FC<HealthBannerProps> = ({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Скрыть предупреждение до следующего сбоя"
-          title="Скрыть до следующего сбоя"
+          aria-label={t('main.healthDismissAria')}
+          title={t('main.healthDismissTitle')}
           className="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-amber-200/70 hover:text-amber-100 hover:bg-amber-500/10 transition cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />

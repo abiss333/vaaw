@@ -3,6 +3,7 @@ import { hexToRgba, mixWithWhite, type WaveformStyle } from '../../shared/custom
 import type { ScWaveformData } from '../../shared/types';
 import { formatDuration } from '../utils/format';
 import { downsampleWaveform } from '../utils/waveform';
+import { t } from '../../i18n';
 
 interface WaveformBarProps {
   waveform: ScWaveformData | null;
@@ -237,7 +238,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
         setHoverRatio(null);
       }}
       role="slider"
-      aria-label="Перемотка по волне трека"
+      aria-label={t('player.seekWaveAria')}
       aria-valuemin={0}
       aria-valuemax={durationMs}
       aria-valuenow={Math.round(currentMs)}

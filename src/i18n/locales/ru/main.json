@@ -289,5 +289,13 @@
   "profileEditCountryHint": "Двухбуквенный код, например DE. Пустое значение очистит поле.",
   "profileSaveFailed": "Не удалось сохранить профиль",
   "profileEditTitle": "Редактирование профиля",
-  "profileSaving": "Сохранение…"
+  "profileSaving": "Сохранение…",
+  "feedPlayAll": "Слушать всё",
+  "healthHideSteps": "Скрыть шаги",
+  "healthShowSteps": "Что сделать",
+  "healthReportProblem": "Сообщить о проблеме",
+  "healthDismissAria": "Скрыть предупреждение до следующего сбоя",
+  "healthDismissTitle": "Скрыть до следующего сбоя",
+  "sentinelLoadMore": "Загрузить ещё",
+  "sentinelLoading": "Подгрузка треков…"
 }
