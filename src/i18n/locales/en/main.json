@@ -252,7 +252,6 @@
   "commentsPlaceholder": "Write to SoundCloud…",
   "commentsPublishAria": "Publish to SoundCloud",
   "commentsRefresh": "Refresh",
-  "commentsErrorImage": "Could not open the file",
   "profileImagePickInvalid": "Choose a JPG, PNG or WebP up to 20 MB",
   "profileImageTooLargeResolution": "The image resolution is too large",
   "profileImageOpenFailed": "Could not open the file",
