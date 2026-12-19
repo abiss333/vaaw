@@ -298,11 +298,22 @@ export function t(key: string, params?: MessageParams): string {
 }
 
 /** Типизация ключей: плоская карта листьев русских словарей (источник истины). */
+/**
+ * Plural-объект — record, все ключи которого являются plural-ключевыми формами.
+ * Иначе объект с строковыми значениями (например, раздел changelog) — ветка, а не лист.
+ */
+type PluralKeyword = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+type IsPluralMessage<T> = T extends PluralMessage
+  ? (keyof T & string) extends PluralKeyword ? true : false
+  : false;
+
 type LeafKeys<T> = {
-  [K in keyof T & string]: T[K] extends string | PluralMessage
+  [K in keyof T & string]: T[K] extends string
     ? K
     : T[K] extends Dict
-      ? `${K}.${LeafKeys<T[K]>}`
+      ? IsPluralMessage<T[K]> extends true
+        ? K
+        : `${K}.${LeafKeys<T[K]>}`
       : never;
 }[keyof T & string];
 
