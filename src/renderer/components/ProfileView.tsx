@@ -16,6 +16,7 @@ import { formatCompactNumber, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { TrackList } from './TrackList';
 import { ArtworkImage } from './ArtworkImage';
+import { t } from '../../i18n';
 
 type ProfileTab = 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers';
 
@@ -132,14 +133,14 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         (rawReposts || [])
           .map((item) => item?.track)
           .filter((t): t is ScTrack => Boolean(t?.id))
-          .map((t) => ({ track: t, badgeText: 'Репост' })),
+          .map((track) => ({ track, badgeText: t('profile.badgeRepost') })),
       [rawReposts]
     );
 
     if (!profile && loading) {
       return (
         <div className="py-24 text-center text-xs text-zinc-400">
-          Загрузка профиля SoundCloud…
+          {t('profile.loadingProfile')}
         </div>
       );
     }
@@ -147,7 +148,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     if (!profile) {
       return (
         <div className="py-24 text-center text-xs text-zinc-400">
-          Профиль не найден или недоступен.
+          {t('profile.profileUnavailable')}
         </div>
       );
     }
@@ -159,11 +160,11 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     const isVerified = Boolean(user.verified || user.badges?.verified);
 
     const tabs: Array<{ id: ProfileTab; label: string; count?: number }> = [
-      { id: 'tracks', label: 'Треки', count: user.track_count ?? tracks.items.length },
-      { id: 'playlists', label: 'Плейлисты', count: playlists.length },
-      { id: 'likes', label: 'Лайки', count: user.likes_count ?? likes.items.length },
-      { id: 'reposts', label: 'Репосты', count: user.reposts_count ?? reposts.items.length },
-      { id: 'followers', label: 'Подписчики', count: user.followers_count ?? followers.items.length },
+      { id: 'tracks', label: t('library.tracksSection'), count: user.track_count ?? tracks.items.length },
+      { id: 'playlists', label: t('library.playlistsSection'), count: playlists.length },
+      { id: 'likes', label: t('profile.tabLikes'), count: user.likes_count ?? likes.items.length },
+      { id: 'reposts', label: t('profile.tabReposts'), count: user.reposts_count ?? reposts.items.length },
+      { id: 'followers', label: t('profile.tabFollowers'), count: user.followers_count ?? followers.items.length },
     ];
 
     return (
@@ -207,7 +208,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                   {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
                   {isOwnProfile && (
                     <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full wc-accent-pill border font-semibold">
-                      Ваш профиль
+                      {t('profile.yourProfile')}
                     </span>
                   )}
                 </div>
@@ -230,15 +231,15 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     className="hover:text-white hover:underline cursor-pointer"
                   >
                     <b className="text-white">{formatCompactNumber(user.followers_count)}</b>{' '}
-                    подписчиков
+                    {t('profile.followersWord')}
                   </button>
                   <span>
                     <b className="text-white">{formatCompactNumber(user.followings_count)}</b>{' '}
-                    подписок
+                    {t('profile.followingWord')}
                   </span>
                   {user.track_count !== undefined && (
                     <span>
-                      <b className="text-white">{formatCompactNumber(user.track_count)}</b> треков
+                      <b className="text-white">{formatCompactNumber(user.track_count)}</b> {t('profile.tracksWord')}
                     </span>
                   )}
                 </div>
@@ -255,7 +256,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                       className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5 wc-accent-light" />
-                      Написать
+                      {t('profile.writeMessage')}
                     </button>
                   )}
                   <button
@@ -271,12 +272,12 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     {isFollowing ? (
                       <>
                         <UserCheck className="w-4 h-4 text-emerald-400" />
-                        Вы подписаны
+                        {t('profile.subscribed')}
                       </>
                     ) : (
                       <>
                         <UserPlus className="w-4 h-4" />
-                        Подписаться
+                        {t('profile.subscribe')}
                       </>
                     )}
                   </button>
@@ -285,17 +286,17 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 <>
                   <button
                     type="button"
-                    title="Редактировать профиль"
-                    aria-label="Редактировать профиль"
+                    title={t('profile.editProfileTitle')}
+                    aria-label={t('profile.editProfileTitle')}
                     onClick={onEditProfile}
                     className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Pencil className="w-3.5 h-3.5" /> Изменить профиль
+                    <Pencil className="w-3.5 h-3.5" /> {t('profile.editProfileButton')}
                   </button>
                   <button
                     type="button"
-                    title="Изображения профиля"
-                    aria-label="Изображения профиля"
+                    title={t('profile.imagesTitle')}
+                    aria-label={t('profile.imagesTitle')}
                     onClick={onOpenAuthModal}
                     className="h-9 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                   >
@@ -363,8 +364,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               onAddToQueue={onAddToQueue}
               onOpenArtist={onOpenArtist}
               onOpenLyrics={onOpenLyrics}
-              emptyTitle="У пользователя пока нет треков"
-              emptySubtitle="Загруженные артистом треки появятся здесь."
+              emptyTitle={t('profile.emptyTracksTitle')}
+              emptySubtitle={t('profile.emptyTracksSubtitle')}
             />
             <InfiniteScrollSentinel
               hasMore={Boolean(tracks.nextHref)}
@@ -378,7 +379,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {playlists.length === 0 ? (
               <div className="col-span-full py-12 text-center text-xs text-[color:var(--text-muted)] rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
-                Плейлистов пока нет
+                {t('profile.emptyPlaylists')}
               </div>
             ) : (
               playlists.map((pl) => {
@@ -410,7 +411,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-white truncate">{pl.title}</div>
                       <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                        {pl.track_count} треков
+                        {pl.track_count} {t('profile.tracksWord')}
                         {pl.likes_count ? ` · ${formatCompactNumber(pl.likes_count)} ♥` : ''}
                       </div>
                     </div>
@@ -440,8 +441,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               onAddToQueue={onAddToQueue}
               onOpenArtist={onOpenArtist}
               onOpenLyrics={onOpenLyrics}
-              emptyTitle="Лайкнутых треков пока нет"
-              emptySubtitle="Лайкнутые этим пользователем треки отобразятся здесь."
+              emptyTitle={t('profile.emptyLikesTitle')}
+              emptySubtitle={t('profile.emptyLikesSubtitle')}
             />
             <InfiniteScrollSentinel
               hasMore={Boolean(likes.nextHref)}
@@ -470,8 +471,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               onAddToQueue={onAddToQueue}
               onOpenArtist={onOpenArtist}
               onOpenLyrics={onOpenLyrics}
-              emptyTitle="Репостов пока нет"
-              emptySubtitle="Репостнутые пользователем треки отобразятся здесь."
+              emptyTitle={t('profile.emptyRepostsTitle')}
+              emptySubtitle={t('profile.emptyRepostsSubtitle')}
             />
             <InfiniteScrollSentinel
               hasMore={Boolean(reposts.nextHref)}
@@ -485,24 +486,24 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
           <div className="space-y-4">
             {loadingFollowers && followers.items.length === 0 ? (
               <div className="py-12 text-center text-xs text-zinc-400">
-                Загрузка подписчиков (до 80 за раз)…
+                {t('profile.loadingFollowersNote')}
               </div>
             ) : followers.items.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
                 <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
                   <Users className="w-6 h-6 text-[color:var(--text-muted)]" />
                 </div>
-                <h3 className="text-sm font-semibold text-zinc-200">Подписчиков пока нет</h3>
+                <h3 className="text-sm font-semibold text-zinc-200">{t('profile.noFollowersTitle')}</h3>
                 <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
-                  Пользователи, подписавшиеся на этот аккаунт, отобразятся здесь.
+                  {t('profile.noFollowersSubtitle')}
                 </p>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
-                  <span>Показано подписчиков: {followers.items.length}</span>
+                  <span>{t('profile.shownFollowers', { count: followers.items.length })}</span>
                   {followers.nextHref && (
-                    <span>Дозагрузка порциями по 80 только по кнопке «Показать ещё»</span>
+                    <span>{t('profile.loadMoreNote')}</span>
                   )}
                 </div>
 
@@ -552,20 +553,20 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                               )}
                             </div>
                             <div className="text-[11px] text-zinc-400 truncate mt-0.5 tabular-nums">
-                              {formatCompactNumber(follower.followers_count)} подп.
+                              {formatCompactNumber(follower.followers_count)} {t('profile.followersShort')}
                               {fLocation ? ` · ${fLocation}` : ''}
                             </div>
                           </div>
                         </div>
 
                         {!isSelf && (
-                          <button aria-label={isFollowerFollowed ? 'Отписаться' : 'Подписаться'}
+                          <button aria-label={isFollowerFollowed ? t('profile.unsubscribe') : t('profile.subscribe')}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onToggleFollow(follower.id, !isFollowerFollowed);
                             }}
-                            title={isFollowerFollowed ? 'Отписаться' : 'Подписаться'}
+                            title={isFollowerFollowed ? t('profile.unsubscribe') : t('profile.subscribe')}
                             className={`h-7 px-2.5 rounded-lg text-[11px] font-medium shrink-0 flex items-center gap-1 transition cursor-pointer ${
                               isFollowerFollowed
                                 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-emerald-300 hover:bg-rose-500/20 hover:text-rose-200'
@@ -596,10 +597,10 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                       {loadingMoreFollowers ? (
                         <>
                           <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                          Загрузка…
+                          {t('profile.loadingShort')}
                         </>
                       ) : (
-                        'Показать ещё'
+                        t('profile.loadMore')
                       )}
                     </button>
                   </div>
