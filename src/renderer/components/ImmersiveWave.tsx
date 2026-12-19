@@ -25,6 +25,7 @@ import { TrackList } from './TrackList';
 import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { t } from '../../i18n';
 
 export interface ImmersiveWaveProps {
   accentColor: string;
@@ -59,13 +60,13 @@ export interface ImmersiveWaveProps {
 
 const relTime = (ts: number): string => {
   const s = Math.max(0, (Date.now() - ts) / 1000);
-  if (s < 60) return 'только что';
+  if (s < 60) return t('library.waveJustNow');
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} мин назад`;
+  if (m < 60) return t('library.waveMinutesAgo', { count: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} ч назад`;
+  if (h < 24) return t('library.waveHoursAgo', { count: h });
   const d = Math.floor(h / 24);
-  if (d < 30) return `${d} дн назад`;
+  if (d < 30) return t('library.waveDaysAgo', { count: d });
   return formatDate(ts);
 };
 
@@ -164,10 +165,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               className="text-[11px] font-bold tracking-[0.22em] uppercase"
               style={{ color: accentColor }}
             >
-              Поток треков из ваших лайков и истории
+              {t('library.waveKicker')}
             </p>
             <h1 className="mt-4 text-6xl xl:text-7xl font-black leading-[1.02] tracking-tight text-white">
-              Моя волна<span style={{ color: accentColor }}>.</span>
+              {t('library.waveTitle')}<span style={{ color: accentColor }}>.</span>
             </h1>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
@@ -177,7 +178,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 style={{ background: ctaGradient, boxShadow: `0 10px 32px -8px ${accentColor}66` }}
               >
                 {playingWave ? <Pause className="w-5 h-5 fill-[#1a0d00]" /> : <Play className="w-5 h-5 fill-[#1a0d00] ml-0.5" />}
-                {playingWave ? 'Пауза' : 'Слушать волну'}
+                {playingWave ? t('library.wavePause') : t('library.waveListen')}
               </button>
               <button
                 type="button"
@@ -185,7 +186,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 className="h-12 px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-                Настроить
+                {t('library.waveTune')}
               </button>
             </div>
           </div>
@@ -206,7 +207,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       <div
                         key={art.src}
                         className={`${position} overflow-hidden border border-white/10 shadow-2xl shadow-black/50`}
-                        title={`${art.title} · ПКМ — действия с треком`}
+                        title={t('library.trackContextMenu', { title: art.title })}
                         onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, art.track, flatTracks) : undefined}
                       >
                         <ArtworkImage
@@ -244,7 +245,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
         {/* ===== Продолжить слушать ===== */}
         {continueListening.length > 0 && (
           <section>
-            <h2 className="text-[15px] font-extrabold text-zinc-100 tracking-tight mb-3">Продолжить слушать</h2>
+            <h2 className="text-[15px] font-extrabold text-zinc-100 tracking-tight mb-3">{t('library.continueListening')}</h2>
             <div className="flex flex-wrap gap-3 min-w-0">
               {continueListening.map((entry) => {
                 const track = entry.track;
@@ -256,7 +257,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     type="button"
                     onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
                     onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
-                    title={`Слушали ${relTime(entry.played_at)} · ПКМ — действия с треком`}
+                    title={t('library.listenedContextMenu', { when: relTime(entry.played_at) })}
                     className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
                   >
                     {art ? (
@@ -271,7 +272,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                         {track.title}
                       </span>
                       <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
-                        {track.user?.username || 'Unknown Artist'}
+                        {track.user?.username || t('library.unknownArtist')}
                       </span>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                         <span
@@ -293,7 +294,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
         {/* ===== Треки вашей волны ===== */}
         <section>
           <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="text-[17px] font-extrabold tracking-tight text-zinc-100">Треки вашей волны</h2>
+            <h2 className="text-[17px] font-extrabold tracking-tight text-zinc-100">{t('library.waveTracks')}</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -302,12 +303,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 className="h-8 px-3.5 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-300 border border-white/[0.1] bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                Обновить
+                {t('library.refresh')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowTracks((v) => !v)}
-                aria-label={showTracks ? 'Скрыть список' : 'Показать список'}
+                aria-label={showTracks ? t('library.waveHideList') : t('library.waveShowList')}
                 className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-zinc-400 border border-white/[0.1] bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
               >
                 {showTracks ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -335,8 +336,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   onDislike={onDislikeWaveTrack}
                   onOpenArtist={onOpenArtist}
                   onOpenLyrics={onOpenLyrics}
-                  emptyTitle="Собираем вашу волну…"
-                  emptySubtitle="Нажмите «Обновить» или измените настройки волны"
+                  emptyTitle={t('library.waveLoadingTitle')}
+                  emptySubtitle={t('library.waveLoadingSubtitle')}
                 />
               ) : loading ? (
                 <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] p-6 space-y-3">
@@ -353,15 +354,15 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 </div>
               ) : (
                 <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] px-6 py-12 text-center">
-                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? 'Нет треков под выбранные фильтры' : 'Лайкните несколько треков — волна получит точку отсчёта'}</p>
-                  <p className="mt-1 text-xs text-[color:var(--text-muted)]">{waveHasCustomFilter(waveSettings) ? 'Попробуйте выбрать другое настроение или жанр' : 'Нажмите «Обновить» или измените настройки волны'}</p>
+                  <p className="text-sm font-semibold text-zinc-300">{waveHasCustomFilter(waveSettings) ? t('shared.waveFilteredTitle') : t('library.waveNoTracksTitle')}</p>
+                  <p className="mt-1 text-xs text-[color:var(--text-muted)]">{waveHasCustomFilter(waveSettings) ? t('shared.waveFilteredSubtitle') : t('library.waveNoTracksSubtitle')}</p>
                   <button
                     type="button"
                     onClick={onRefreshWave}
                     className="mt-4 h-9 px-5 rounded-xl text-xs font-bold text-[#1a0d00] cursor-pointer hover:brightness-110"
                     style={{ background: ctaGradient }}
                   >
-                    Обновить волну
+                    {t('library.refreshWave')}
                   </button>
                 </div>
               )}
@@ -375,7 +376,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     style={{ borderColor: `color-mix(in srgb, ${accentColor} 35%, transparent)` }}
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loadingMore ? 'animate-spin' : ''}`} />
-                    {loadingMore ? 'Загрузка следующих треков…' : 'Загрузить ещё'}
+                    {loadingMore ? t('library.waveLoadingMore') : t('library.waveLoadMore')}
                   </button>
                 </div>
               )}
@@ -395,11 +396,11 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-white">Настроить волну</h3>
+              <h3 className="text-base font-extrabold text-white">{t('library.waveTuneTitle')}</h3>
               <button
                 type="button"
                 onClick={() => setTuningOpen(false)}
-                aria-label="Закрыть"
+                aria-label={t('common.close')}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -407,7 +408,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Жанры и настроение</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionGenresMoods')}</p>
               <WaveInterestsPicker
                 genres={draft.genres ?? []}
                 moods={draft.moods ?? []}
@@ -417,7 +418,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Активность</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionActivity')}</p>
               <div className="flex flex-wrap gap-2">
                 {WAVE_ACTIVITIES.map((opt) => {
                   const active = draft.activity === opt.id;
@@ -445,7 +446,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">Характер</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionCharacter')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {WAVE_CHARACTERS.map((opt) => {
                   const active = draft.character === opt.id;
@@ -475,7 +476,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 onClick={() => setDraft(createDefaultWaveSettings())}
                 className="h-10 px-4 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
               >
-                Сбросить
+                {t('library.waveReset')}
               </button>
               <button
                 type="button"
@@ -487,7 +488,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 style={{ background: `linear-gradient(135deg, ${accentColor}, color-mix(in srgb, ${accentColor} 55%, #7c3aed))` }}
               >
                 <RefreshCw className="w-4 h-4" />
-                Применить и обновить волну
+                {t('library.waveApplyAndRefresh')}
               </button>
             </div>
           </div>
