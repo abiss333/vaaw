@@ -4,7 +4,7 @@
  * Ключи UiCustomizationSettings не меняются — сохранённый ранее конфиг должен подхватываться.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { goToScene, openDemoApp } from './helpers';
+import { FREEZE_CSS, goToScene, openDemoApp } from './helpers';
 
 const GATE = '1920x1080'; // функциональные проверки — в одном разрешении; геометрия — во всех
 
@@ -24,6 +24,13 @@ const readStoredUi = (page: Page) =>
     }
   });
 
+/** В полноэкранных настройках основного сайдбара нет — навигация рейлом слева. */
+const railTo = async (page: Page, name: 'Моя волна' | 'Настройки' | 'Мои лайки'): Promise<void> => {
+  await page.getByRole('button', { name, exact: true }).first().click();
+  await page.waitForTimeout(700);
+  await page.addStyleTag({ content: FREEZE_CSS });
+};
+
 const computed = (page: Page, selector: string, prop: string) =>
   page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
 
@@ -37,7 +44,8 @@ test('акцент: кружок меняет --wc-accent и реальные с
   await page.getByRole('button', { name: 'Кобальт' }).click();
   const accent = await page.evaluate(() => document.documentElement.style.getPropertyValue('--wc-accent'));
   expect(accent.toLowerCase()).toBe('#3b82f6');
-  await goToScene(page, 'likes');
+  await railTo(page, 'Мои лайки');
+  await page.waitForSelector('.wc-track-row', { timeout: 10_000 });
   const rowBg = await computed(page, '.wc-track-row', 'background-color');
   expect(rowBg).toBe('rgba(59, 130, 246, 0.16)');
   expect(await readStoredUi(page)).toMatchObject({ accentColor: '#3b82f6' });
@@ -49,6 +57,7 @@ test('тема фона: OLED Чёрный меняет реальный сай�
   await page.getByRole('button', { name: 'OLED Чёрный' }).click();
   const base = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg-base'));
   expect(base).toBe('#000000');
+  await railTo(page, 'Мои лайки');
   const sidebarBg = await computed(page, '.app-sidebar', 'background-color');
   expect(sidebarBg).toContain('5, 5, 8');
   expect(await readStoredUi(page)).toMatchObject({ themeMode: 'amoled' });
@@ -69,7 +78,8 @@ test('плотность строк: «Компактная» меняет ре�
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Компактная' }).click();
   expect(await readStoredUi(page)).toMatchObject({ density: 'compact' });
-  await goToScene(page, 'likes');
+  await railTo(page, 'Мои лайки');
+  await page.waitForSelector('.track-row-opt', { timeout: 10_000 });
   const paddingTop = await computed(page, '.track-row-opt', 'padding-top');
   expect(paddingTop).toBe('6px');
 });
@@ -79,7 +89,8 @@ test('обводка строк: «Яркая»/«Мягкая» меняет р
   await openAppearance(page);
   await page.getByRole('radio', { name: 'Яркая' }).click();
   expect(await readStoredUi(page)).toMatchObject({ cardBorderLevel: 'bright' });
-  await goToScene(page, 'likes');
+  await railTo(page, 'Мои лайки');
+  await page.waitForSelector('.wc-track-row', { timeout: 10_000 });
   expect(await computed(page, '.wc-track-row', 'border-top-color')).toBe('rgba(255, 255, 255, 0.14)');
 });
 
@@ -110,9 +121,18 @@ test('плавающая боковая панель: сайдбар откре�
   await expect(page.locator('.sidebar-floating-panel')).toHaveCount(0);
   await page.getByRole('switch', { name: 'Плавающая боковая панель' }).click();
   expect(await readStoredUi(page)).toMatchObject({ floatingSidebar: true });
+  // В полноэкранных настройках основного сайдбара нет — выходим рейлом
+  await railTo(page, 'Моя волна');
+  await expect(page.locator('.sidebar-floating-panel')).toHaveCount(0);
   await page.getByRole('button', { name: 'Открыть медиатеку' }).click();
   await expect(page.locator('.sidebar-floating-panel')).toBeVisible();
+  // Возвращаемся в настройки и выключаем тумблер
+  await railTo(page, 'Настройки');
+  await page.getByRole('button', { name: 'Внешний вид', exact: true }).first().click();
+  await page.waitForSelector('.appearance-card', { timeout: 10_000 });
   await page.getByRole('switch', { name: 'Плавающая боковая панель' }).click();
+  expect(await readStoredUi(page)).toMatchObject({ floatingSidebar: false });
+  await railTo(page, 'Моя волна');
   await expect(page.locator('.sidebar-floating-panel')).toHaveCount(0);
 });
 
@@ -203,7 +223,7 @@ test('клавиатура: стрелки двигают сегмент, вид
   // Боковая панель (не settings) закрывается по Esc
   await page.keyboard.press('Escape'); // в inline-режиме Esc ничего не делает
   await expect(page.locator('.appearance-card')).toBeVisible();
-  await page.locator('[data-nav="wave"]').click();
+  await railTo(page, 'Моя волна');
   await page.locator('button[title="Действия медиатеки"]').click();
   await page.getByRole('button', { name: 'Кастомизация и кнопки' }).click();
   const dialog = page.getByRole('dialog', { name: 'Студия кастомизации' });
