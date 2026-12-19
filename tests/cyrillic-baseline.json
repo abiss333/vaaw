@@ -3,7 +3,6 @@
   "src/renderer/components/AuthModal.tsx": 16,
   "src/renderer/components/ChromeBridgePanel.tsx": 15,
   "src/renderer/components/CommentsModal.tsx": 7,
-  "src/renderer/components/CustomizationModal.tsx": 36,
   "src/renderer/components/DiagnosticsCard.tsx": 10,
   "src/renderer/components/ErrorBoundary.tsx": 8,
   "src/renderer/components/FeedControls.tsx": 2,

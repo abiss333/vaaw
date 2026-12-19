@@ -14,6 +14,7 @@ import {
   type WaveformStyle,
 } from '../../shared/customization';
 import { StudioPreview } from './StudioPreview';
+import { t } from '../../i18n';
 
 interface CustomizationModalProps {
   inline?: boolean;
@@ -171,7 +172,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Готовые стили */}
       <section>
         <div className="appearance-cap">
-          <span>Готовые стили</span>
+          <span>{t('settings.presetStyles')}</span>
         </div>
         <div className="appearance-presets">
           {QUICK_THEME_BUNDLES.map((bundle) => {
@@ -200,7 +201,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Тема фона */}
       <section>
         <div className="appearance-cap">
-          <span>Тема фона</span>
+          <span>{t('settings.backgroundTheme')}</span>
         </div>
         <div className="appearance-themes">
           {SURFACE_THEMES.map((theme) => {
@@ -224,7 +225,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Акцентный цвет */}
       <section>
         <div className="appearance-cap">
-          <span>Акцентный цвет</span>
+          <span>{t('settings.accentColorTitle')}</span>
           <span className="flex items-center gap-2">
             <span className="appearance-cap-mono">{value.accentColor.toUpperCase()}</span>
             <input
@@ -232,8 +233,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
               value={value.accentColor}
               onChange={(e) => update({ accentColor: e.target.value })}
               className="appearance-color-input"
-              aria-label="Свой цвет акцента"
-              title="Свой цвет акцента"
+              aria-label={t('settings.customAccentColor')}
+              title={t('settings.customAccentColor')}
             />
           </span>
         </div>
@@ -261,42 +262,42 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Четыре строки «label + сегмент» */}
       <div className="flex flex-col gap-3">
         <SegGroup<WaveformStyle>
-          label="Стиль волны"
+          label={t('settings.waveStyle')}
           value={value.waveformStyle}
           onChange={(waveformStyle) => update({ waveformStyle })}
           options={[
-            { value: 'mirrored', label: 'Зеркальная' },
-            { value: 'classic', label: 'Плотная' },
-            { value: 'minimal', label: 'Линия' },
+            { value: 'mirrored', label: t('settings.waveMirrored') },
+            { value: 'classic', label: t('settings.waveClassic') },
+            { value: 'minimal', label: t('settings.waveMinimal') },
           ]}
         />
         <SegGroup<FontScale>
-          label="Масштаб"
+          label={t('settings.uiScale')}
           value={value.fontScale}
           onChange={(fontScale) => update({ fontScale })}
           options={[
-            { value: 'compact', label: 'Мелкий' },
-            { value: 'normal', label: 'Обычный' },
-            { value: 'large', label: 'Крупный' },
+            { value: 'compact', label: t('settings.scaleCompact') },
+            { value: 'normal', label: t('settings.scaleNormal') },
+            { value: 'large', label: t('settings.scaleLarge') },
           ]}
         />
         <SegGroup<UiDensity>
-          label="Плотность строк"
+          label={t('settings.rowDensity')}
           value={value.density}
           onChange={(density) => update({ density })}
           options={[
-            { value: 'comfortable', label: 'Комфортная' },
-            { value: 'compact', label: 'Компактная' },
+            { value: 'comfortable', label: t('settings.densityComfortable') },
+            { value: 'compact', label: t('settings.densityCompact') },
           ]}
         />
         <SegGroup<CardBorderLevel>
-          label="Обводка строк"
+          label={t('settings.rowOutline')}
           value={value.cardBorderLevel}
           onChange={(cardBorderLevel) => update({ cardBorderLevel })}
           options={[
-            { value: 'subtle', label: 'Мягкая' },
-            { value: 'crisp', label: 'Чёткая' },
-            { value: 'bright', label: 'Яркая' },
+            { value: 'subtle', label: t('settings.borderSubtle') },
+            { value: 'crisp', label: t('settings.borderCrisp') },
+            { value: 'bright', label: t('settings.borderBright') },
           ]}
         />
       </div>
@@ -304,15 +305,15 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Тумблеры в два столбца */}
       <div className="appearance-switch-grid">
         <SwitchCell
-          title="Свечение от обложки"
-          sub="Подсветка сцены под трек"
+          title={t('settings.glowTitle')}
+          sub={t('settings.glowSub')}
           on={value.adaptiveGlow}
           accent={value.accentColor}
           onChange={(adaptiveGlow) => update({ adaptiveGlow })}
         />
         <SwitchCell
-          title="Матовое стекло"
-          sub="Размытие панелей и подложек"
+          title={t('settings.frostedTitle')}
+          sub={t('settings.frostedSub')}
           on={value.glassBlur}
           accent={value.accentColor}
           onChange={(glassBlur) => update({ glassBlur })}
@@ -322,8 +323,8 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       {/* Плавающая боковая панель — во всю ширину */}
       <SwitchCell
         full
-        title="Плавающая боковая панель"
-        sub="Панель отделена от края окна и открывается кнопкой «Driftune» в шапке"
+        title={t('settings.floatingRailTitle')}
+        sub={t('settings.floatingRailSub')}
         on={value.floatingSidebar}
         accent={value.accentColor}
         onChange={(floatingSidebar) => update({ floatingSidebar })}
@@ -333,7 +334,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
 
   const foot = (
     <div className="appearance-foot">
-      <span className="appearance-foot-note">Все параметры меняют реальный интерфейс</span>
+      <span className="appearance-foot-note">{t('settings.customizationFootnote')}</span>
       <button
         type="button"
         className="appearance-reset"
@@ -344,11 +345,11 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
           onChange(resetUiCustomization(value));
         }}
         onBlur={() => setResetArmed(false)}
-        aria-label={resetArmed ? 'Подтвердить сброс оформления' : 'Сбросить оформление'}
-        title={resetArmed ? 'Нажмите ещё раз — запомненный профиль прокси останется' : 'Сбросить оформление'}
+        aria-label={resetArmed ? t('settings.resetConfirmAria') : t('settings.resetAria')}
+        title={resetArmed ? t('settings.resetArmedTitle') : t('settings.resetAria')}
       >
         <RotateCcw className="w-3.5 h-3.5" />
-        {resetArmed ? 'Точно сбросить?' : 'Сбросить'}
+        {resetArmed ? t('settings.resetConfirmButton') : t('settings.resetButton')}
       </button>
     </div>
   );
@@ -359,14 +360,14 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       <div className="fixed inset-0 z-[200]">
         <button
           type="button"
-          aria-label="Закрыть студию кастомизации"
+          aria-label={t('settings.closeStudioAria')}
           onClick={onClose}
           className="custom-side-backdrop absolute inset-0 bg-black/60 wc-glass cursor-pointer"
         />
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Студия кастомизации"
+          aria-label={t('settings.studioTitle')}
           className="custom-side-panel is-side absolute inset-y-0 right-0 w-[min(440px,100vw)] h-full flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border-l border-white/15 shadow-2xl overflow-hidden"
         >
           <div className="px-4 py-3.5 shrink-0 border-b border-white/[0.08] flex items-center justify-between">
@@ -378,15 +379,15 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 <Palette className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm font-bold text-white">Студия кастомизации</h2>
-                <p className="text-[11px] text-zinc-400 leading-snug">Темы, акцент, волна, плотность и панель</p>
+                <h2 className="text-sm font-bold text-white">{t('settings.studioTitle')}</h2>
+                <p className="text-[11px] text-zinc-400 leading-snug">{t('settings.studioSub')}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Закрыть"
-              title="Закрыть"
+              aria-label={t('common.close')}
+              title={t('common.close')}
               className="w-8 h-8 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] flex items-center justify-center text-zinc-300 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
