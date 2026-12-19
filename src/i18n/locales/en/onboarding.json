@@ -1,1 +1,21 @@
-{}
+{
+  "forWindows": "Driftune for Windows",
+  "tagline": "Your SoundCloud — two-way sync and a proxy for RU",
+  "body": "Likes, reposts, playlists and subscriptions sync with SoundCloud in both directions. The proxy works inside the player only.",
+  "step1Title": "1. Set up the network / subscription URL",
+  "step1BodyLead": "Supports subscription links ",
+  "step1BodyTail": " and direct links from your provider.",
+  "step2Title": "2. Sign in to SoundCloud",
+  "step2BodyLead": "Sign-in window or cookie login with ",
+  "step2BodyTail": ".",
+  "previewQuestion": "Want to look around first?",
+  "demoStart": "Start demo mode",
+  "demoActive": "Demo mode",
+  "demoConnect": "Connect your SoundCloud",
+  "sessionExpiredTitle": "Sign in again",
+  "sessionExpiredBody": "SoundCloud rejected the saved session (HTTP 401). The current track won’t stop, your likes and playlists are safe — just confirm the sign-in again.",
+  "sessionExpiredLater": "Later",
+  "sessionExpiredSignIn": "Sign in to SoundCloud",
+  "demoActivePre": "Active — ",
+  "demoActivePost": "."
+}

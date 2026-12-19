@@ -56,5 +56,10 @@
   "localProxyPortUnavailable": "Локальный прокси-порт недоступен",
   "defaultProfileName": "По умолчанию",
   "providerLinkProfile": "Ссылка провайдера",
-  "localSocksProfile": "Локальный SOCKS5 (Nekoray / v2rayN)"
+  "localSocksProfile": "Локальный SOCKS5 (Nekoray / v2rayN)",
+  "toastProxySetupNeeded": "Настройте прокси в разделе «Настройки»",
+  "toastProxyConnected": "Прокси включён: {name}",
+  "toastProxyDisabled": "Прокси отключён (прямой трафик)",
+  "toastProfileConnectFailed": "Не удалось подключить профиль. Возвращено прежнее подключение.",
+  "toastProxySwitchFailed": "Не удалось переключить подключение"
 }

@@ -27,5 +27,14 @@
     "yandex-waveDescription": "Amethyst + midnight",
     "oled-minimalDescription": "Black + cyan, compact",
     "studio-graphiteDescription": "Graphite + emerald"
-  }
+  },
+  "toastSettingsSaved": "Settings saved and applied",
+  "settingsNotLoaded": "Settings haven’t loaded yet",
+  "toastSettingSaveFailed": "Couldn’t save the setting",
+  "toastLoadMoreFailed": "Couldn’t load more data",
+  "toastAppearanceSaveFailed": "Couldn’t save the appearance",
+  "updateReadyTitle": "Driftune {version} is ready to install",
+  "updateReadyBody": "It will install when you close the app. Or update now — it takes a few seconds.",
+  "updateNow": "Restart and update",
+  "updateLater": "Later"
 }

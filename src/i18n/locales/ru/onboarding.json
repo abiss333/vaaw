@@ -1,1 +1,21 @@
-{}
+{
+  "forWindows": "Driftune для Windows",
+  "tagline": "Ваш SoundCloud — с двусторонней синхронизацией и прокси для РФ",
+  "body": "Лайки, репосты, плейлисты и подписки синхронизируются с сайтом SoundCloud в обе стороны. Прокси работает только внутри плеера.",
+  "step1Title": "1. Настроить сеть / URL подписки",
+  "step1BodyLead": "Поддержка ссылок подписки ",
+  "step1BodyTail": " и прямых ссылок от вашего провайдера.",
+  "step2Title": "2. Войти в SoundCloud",
+  "step2BodyLead": "Окно авторизации или вход через cookie ",
+  "step2BodyTail": ".",
+  "previewQuestion": "Хотите сначала посмотреть интерфейс?",
+  "demoStart": "Запустить Демо-режим",
+  "demoActive": "Демо-режим",
+  "demoConnect": "Подключить свой SoundCloud",
+  "sessionExpiredTitle": "Нужно войти снова",
+  "sessionExpiredBody": "SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.",
+  "sessionExpiredLater": "Позже",
+  "sessionExpiredSignIn": "Войти в SoundCloud",
+  "demoActivePre": "Активен ",
+  "demoActivePost": "."
+}

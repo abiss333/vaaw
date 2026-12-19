@@ -56,5 +56,10 @@
   "localProxyPortUnavailable": "Local proxy port is unavailable",
   "defaultProfileName": "Default",
   "providerLinkProfile": "Provider link",
-  "localSocksProfile": "Local SOCKS5 (Nekoray / v2rayN)"
+  "localSocksProfile": "Local SOCKS5 (Nekoray / v2rayN)",
+  "toastProxySetupNeeded": "Set up the proxy in “Settings”",
+  "toastProxyConnected": "Proxy enabled: {name}",
+  "toastProxyDisabled": "Proxy disabled (direct traffic)",
+  "toastProfileConnectFailed": "Couldn’t connect the profile. The previous connection was restored.",
+  "toastProxySwitchFailed": "Couldn’t switch the connection"
 }

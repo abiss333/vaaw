@@ -27,5 +27,14 @@
     "yandex-waveDescription": "Аметист + полночь",
     "oled-minimalDescription": "Чёрный + циан, компактно",
     "studio-graphiteDescription": "Графит + изумруд"
-  }
+  },
+  "toastSettingsSaved": "Настройки сохранены и применены",
+  "settingsNotLoaded": "Настройки ещё не загружены",
+  "toastSettingSaveFailed": "Не удалось сохранить настройку",
+  "toastLoadMoreFailed": "Не удалось догрузить данные",
+  "toastAppearanceSaveFailed": "Не удалось сохранить оформление",
+  "updateReadyTitle": "Обновление Driftune {version} готово",
+  "updateReadyBody": "Установится, когда вы закроете приложение. Можно обновиться сразу — это займёт несколько секунд.",
+  "updateNow": "Перезапустить и обновить",
+  "updateLater": "Позже"
 }

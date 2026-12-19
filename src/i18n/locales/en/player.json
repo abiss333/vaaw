@@ -1,5 +1,15 @@
 {
   "sleepTimerOff": "Sleep timer off",
   "sleepTimerAfterTrack": "Stop after the current track",
-  "sleepTimerAfterMinutes": "Stop in {minutes} min"
+  "sleepTimerAfterMinutes": "Stop in {minutes} min",
+  "resumeFrom": "Resuming from {when}",
+  "sleepTimerStopped": "Sleep timer: playback stopped",
+  "sleepTimerOffToast": "Sleep timer is off",
+  "sleepTimerAfterTrackToast": "Sleep timer: stop at the end of the track",
+  "sleepTimerAfterMinutesToast": "Sleep timer: stop in {minutes} min",
+  "playerErrorBoundary": "Player",
+  "playerUnavailableFallback": "The player is unavailable right now — reload the window",
+  "fullscreenPlayerErrorBoundary": "Full-screen player",
+  "streamLoadFailed": "Couldn’t load the track stream",
+  "signInToResumePlayback": "Sign in to your SoundCloud account to keep playing"
 }

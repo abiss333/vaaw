@@ -75,5 +75,8 @@
   "sessionRejected": "сессия отклонена — войдите заново",
   "apiOk": "api-v2 отвечает, client_id рабочий",
   "apiClientIdInvalid": "client_id не прошёл проверку",
-  "apiUnavailable": "api-v2 не отвечает"
+  "apiUnavailable": "api-v2 не отвечает",
+  "toastReportCopied": "Отчёт скопирован в буфер — вставьте его в сообщение поддержке",
+  "toastReportUnavailable": "Диагностику можно скопировать только в настольном приложении",
+  "toastReportFailed": "Не удалось скопировать отчёт"
 }

@@ -1,5 +1,15 @@
 {
   "sleepTimerOff": "Таймер сна выключен",
   "sleepTimerAfterTrack": "Остановить после окончания трека",
-  "sleepTimerAfterMinutes": "Остановить через {minutes} мин"
+  "sleepTimerAfterMinutes": "Остановить через {minutes} мин",
+  "resumeFrom": "Продолжаем с {when}",
+  "sleepTimerStopped": "Таймер сна: воспроизведение остановлено",
+  "sleepTimerOffToast": "Таймер сна выключен",
+  "sleepTimerAfterTrackToast": "Таймер сна: остановим после окончания трека",
+  "sleepTimerAfterMinutesToast": "Таймер сна: остановим через {minutes} мин",
+  "playerErrorBoundary": "Плеер",
+  "playerUnavailableFallback": "Плеер временно недоступен — перезагрузите окно",
+  "fullscreenPlayerErrorBoundary": "Полноэкранный плеер",
+  "streamLoadFailed": "Не удалось загрузить поток трека",
+  "signInToResumePlayback": "Войдите в аккаунт SoundCloud, чтобы продолжить воспроизведение"
 }

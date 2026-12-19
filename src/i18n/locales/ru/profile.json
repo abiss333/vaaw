@@ -3,5 +3,7 @@
     "invalidData": "Некорректные данные профиля",
     "usernameEmpty": "Имя пользователя не может быть пустым",
     "countryCode": "Укажите двухбуквенный код страны, например DE"
-  }
+  },
+  "toastProfileChangesConfirmed": "Изменения профиля подтверждены SoundCloud",
+  "toastProfileImageConfirmed": "Изображение подтверждено в публичном профиле SoundCloud"
 }

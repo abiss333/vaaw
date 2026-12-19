@@ -75,5 +75,8 @@
   "sessionRejected": "session rejected — sign in again",
   "apiOk": "api-v2 answers, client_id works",
   "apiClientIdInvalid": "client_id failed validation",
-  "apiUnavailable": "api-v2 is not answering"
+  "apiUnavailable": "api-v2 is not answering",
+  "toastReportCopied": "Report copied to the clipboard — paste it into your support message",
+  "toastReportUnavailable": "Diagnostics can only be copied in the desktop app",
+  "toastReportFailed": "Couldn’t copy the report"
 }
