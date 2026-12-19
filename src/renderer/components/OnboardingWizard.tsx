@@ -15,6 +15,7 @@ import { WaveInterestsPicker } from './WaveInterestsPicker';
 import { AppLogo } from './AppLogo';
 import type { ImportProxyUrlResult, ScAuthState } from '../../shared/types';
 import type { LoginProvider } from '../../shared/auth';
+import { t } from '../../i18n';
 
 interface OnboardingWizardProps {
   open: boolean;
@@ -116,7 +117,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     setProxyMessage(null);
     try {
       const res = await onImportProxy(target);
-      if (!res.profiles?.length) throw new Error('Подписка не содержит узлов');
+      if (!res.profiles?.length) throw new Error(t('onboarding.wizardSubscriptionEmpty'));
       if (res.profiles.some((p) => INSECURE_PATTERN.test(p.uri || ''))) {
         // allowInsecure: никакого молчаливого применения — ждём явного согласия.
         setPendingInsecure({ res, target });
@@ -126,9 +127,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       await onApplyProxyProfiles(res, target);
       setProxyConnected(true);
       setProxyInput('');
-      setProxyMessage({ text: `Подключено: ${res.importedCount} узл(а/ов)` });
+      setProxyMessage({ text: t('onboarding.wizardConnectedCount', { count: res.importedCount }) });
     } catch (err) {
-      setProxyMessage({ text: err instanceof Error ? err.message : 'Не удалось подключить', isError: true });
+      setProxyMessage({ text: err instanceof Error ? err.message : t('onboarding.wizardConnectFailed'), isError: true });
     } finally {
       setProxyBusy(false);
     }
@@ -143,9 +144,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       setPendingInsecure(null);
       setProxyConnected(true);
       setProxyInput('');
-      setProxyMessage({ text: `Подключено с отключённой проверкой сертификата: ${res.importedCount} узл(а/ов)` });
+      setProxyMessage({ text: t('onboarding.wizardConnectedInsecureCount', { count: res.importedCount }) });
     } catch (err) {
-      setProxyMessage({ text: err instanceof Error ? err.message : 'Не удалось подключить', isError: true });
+      setProxyMessage({ text: err instanceof Error ? err.message : t('onboarding.wizardConnectFailed'), isError: true });
     } finally {
       setProxyBusy(false);
     }
@@ -157,7 +158,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     try {
       await onOpenLoginWindow();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Не удалось открыть окно входа');
+      setAuthError(err instanceof Error ? err.message : t('onboarding.wizardLoginWindowFailed'));
     } finally {
       setAuthBusy(false);
     }
@@ -173,7 +174,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       await onLoginWithToken(trimmed);
       setToken('');
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Не удалось войти по токену');
+      setAuthError(err instanceof Error ? err.message : t('onboarding.wizardTokenLoginFailed'));
     } finally {
       setAuthBusy(false);
     }
@@ -182,22 +183,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const canSaveInterests = totalSelected >= COLD_START_INTEREST_MIN && totalSelected <= COLD_START_INTEREST_MAX;
 
   return (
-    <div className="fixed inset-0 z-[220] bg-black/75 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Первый запуск Driftune">
+    <div className="fixed inset-0 z-[220] bg-black/75 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('onboarding.wizardAria')}>
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
             <AppLogo size={36} className="w-9 h-9 rounded-2xl shadow" title="Driftune" />
             <div>
-              <h1 className="text-sm font-bold text-white">Добро пожаловать в Driftune</h1>
-              <p className="text-[11px] text-zinc-400">Три шага — и «Моя волна» заработает</p>
+              <h1 className="text-sm font-bold text-white">{t('onboarding.wizardWelcomeTitle')}</h1>
+              <p className="text-[11px] text-zinc-400">{t('onboarding.wizardWelcomeSub')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => void finish(null)}
-            aria-label="Пропустить всё"
-            title="Пропустить всё"
+            aria-label={t('onboarding.skipAll')}
+            title={t('onboarding.skipAll')}
             className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -215,23 +216,23 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               />
             </React.Fragment>
           ))}
-          <span className="ml-auto text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] tabular-nums">Шаг {step} из 3</span>
+          <span className="ml-auto text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] tabular-nums">{t('onboarding.stepOf', { step })}</span>
         </div>
 
         {/* Step 1: вход */}
         {step === 1 && (
           <div className="px-6 py-5 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Войдите в SoundCloud</h2>
+              <h2 className="text-base font-semibold text-white">{t('onboarding.wizardStep1Title')}</h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Лайки, история и «Моя волна» привязаны к вашему аккаунту. Вход происходит в отдельном окне — пароль в приложение не попадает.
+                {t('onboarding.wizardStep1Body')}
               </p>
             </div>
             {isSignedIn ? (
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/25">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 <div className="text-xs text-emerald-200">
-                  Вы вошли как <span className="font-semibold">{authState.user?.username || 'демо-режим'}</span>
+                  {t('onboarding.wizardSignedInAs')} <span className="font-semibold">{authState.user?.username || t('diagnostics.sessionDemo')}</span>
                 </div>
               </div>
             ) : (
@@ -243,10 +244,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   className="w-full h-11 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 disabled:opacity-50 text-sm font-semibold text-white flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   {authBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ChevronRight className="w-4 h-4" />}
-                  {isElectron ? 'Войти через SoundCloud' : 'Войти через SoundCloud (в приложении)'}
+                  {isElectron ? t('onboarding.wizardSignIn') : t('onboarding.wizardSignInInApp')}
                 </button>
                 <form onSubmit={loginWithTokenSubmit} className="space-y-2">
-                  <label className="block text-[11px] text-[color:var(--text-muted)]">или вставьте токен</label>
+                  <label className="block text-[11px] text-[color:var(--text-muted)]">{t('onboarding.wizardTokenLabel')}</label>
                   <div className="flex gap-2">
                     <input
                       type="password"
@@ -261,7 +262,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                       disabled={authBusy || !token.trim()}
                       className="h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 disabled:opacity-40 cursor-pointer"
                     >
-                      Подключить
+                      {t('onboarding.wizardConnect')}
                     </button>
                   </div>
                 </form>
@@ -269,13 +270,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </>
             )}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[10px] text-[color:var(--text-muted)]">Без входа поиск и волна не работают с вашим аккаунтом</span>
+              <span className="text-[10px] text-[color:var(--text-muted)]">{t('onboarding.wizardNoAccountNote')}</span>
               <button
                 type="button"
                 onClick={() => setStep(2)}
                 className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer"
               >
-                {isSignedIn ? 'Продолжить' : 'Пропустить вход'}
+                {isSignedIn ? t('onboarding.wizardContinue') : t('onboarding.wizardSkipSignIn')}
               </button>
             </div>
           </div>
@@ -285,9 +286,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {step === 2 && (
           <div className="px-6 py-5 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Нужен доступ к SoundCloud?</h2>
+              <h2 className="text-base font-semibold text-white">{t('onboarding.wizardStep2Title')}</h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Если SoundCloud недоступен у вас напрямую, вставьте ссылку от вашего провайдера — подписку или ссылку узла. Можно пропустить и сделать это позже в настройках.
+                {t('onboarding.wizardStep2Body')}
               </p>
             </div>
             {pendingInsecure ? (
@@ -295,16 +296,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
                   <p className="text-[11px] leading-relaxed text-amber-100/90">
-                    Эта ссылка отключает проверку сертификата (<code className="text-amber-100">allowInsecure</code>): трафик можно будет перехватить. Используйте только если провайдер явно советует и вы ему доверяете.
+                    {t('onboarding.wizardInsecurePre')}<code className="text-amber-100">allowInsecure</code>{t('onboarding.wizardInsecurePost')}
                   </p>
                 </div>
                 <label className="flex items-center gap-2 text-[11px] text-amber-100/80 cursor-pointer select-none">
                   <input type="checkbox" checked={insecureAccepted} onChange={(e) => setInsecureAccepted(e.target.checked)} />
-                  Я понимаю риск и доверяю провайдеру
+                  {t('onboarding.wizardInsecureAccept')}
                 </label>
                 <div className="flex items-center justify-end gap-2">
-                  <button type="button" onClick={() => setPendingInsecure(null)} className="h-8 px-3 rounded-xl bg-black/40 border border-white/10 text-[11px] text-zinc-200 cursor-pointer">Не использовать</button>
-                  <button type="button" disabled={!insecureAccepted || proxyBusy} onClick={() => void confirmInsecure()} className="h-8 px-3 rounded-xl bg-amber-500/85 hover:bg-amber-500 disabled:opacity-40 text-[11px] font-semibold text-black cursor-pointer">Всё равно использовать</button>
+                  <button type="button" onClick={() => setPendingInsecure(null)} className="h-8 px-3 rounded-xl bg-black/40 border border-white/10 text-[11px] text-zinc-200 cursor-pointer">{t('network.doNotUse')}</button>
+                  <button type="button" disabled={!insecureAccepted || proxyBusy} onClick={() => void confirmInsecure()} className="h-8 px-3 rounded-xl bg-amber-500/85 hover:bg-amber-500 disabled:opacity-40 text-[11px] font-semibold text-black cursor-pointer">{t('network.useAnyway')}</button>
                 </div>
               </div>
             ) : (
@@ -313,7 +314,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   rows={3}
                   value={proxyInput}
                   onChange={(e) => setProxyInput(e.target.value)}
-                  placeholder="https://sub.example.com/xxxx  или  ссылка узла"
+                  placeholder={t('network.importPlaceholder')}
                   className="w-full p-3 rounded-2xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] outline-none focus:border-emerald-500/50 resize-none"
                 />
                 <button
@@ -323,7 +324,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   className="h-10 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {proxyBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ChevronRight className="w-4 h-4" />}
-                  Подключить
+                  {t('onboarding.wizardConnect')}
                 </button>
               </>
             )}
@@ -331,13 +332,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <p className={`text-[11px] ${proxyMessage.isError ? 'text-rose-300' : 'text-emerald-300'}`}>{proxyMessage.text}</p>
             )}
             <div className="flex items-center justify-between pt-1">
-              <button type="button" onClick={() => setStep(1)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Назад</button>
+              <button type="button" onClick={() => setStep(1)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">{t('onboarding.wizardBack')}</button>
               <div className="flex items-center gap-2">
                 {!proxyConnected && (
-                  <button type="button" onClick={goNextFromProxy} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Пропустить</button>
+                  <button type="button" onClick={goNextFromProxy} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">{t('onboarding.wizardSkip')}</button>
                 )}
                 <button type="button" onClick={goNextFromProxy} className="h-9 px-4 rounded-xl bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] border border-white/10 text-xs font-semibold text-zinc-100 cursor-pointer">
-                  Продолжить
+                  {t('onboarding.wizardContinue')}
                 </button>
               </div>
             </div>
@@ -348,15 +349,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         {step === 3 && (
           <div className="px-6 py-5 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Что слушаете?</h2>
+              <h2 className="text-base font-semibold text-white">{t('onboarding.wizardStep3Title')}</h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Выберите от {COLD_START_INTEREST_MIN} до {COLD_START_INTEREST_MAX} интересов (до 5 жанров и 3 настроений) — так «Моя волна» соберётся до первых лайков. Интересы хранятся только на этом компьютере и не отправляются в SoundCloud.
+                {t('onboarding.wizardStep3Body', { min: COLD_START_INTEREST_MIN, max: COLD_START_INTEREST_MAX })}
               </p>
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Жанры и настроения</span>
-                <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">Выбрано: {totalSelected}/{COLD_START_INTEREST_MAX}</span>
+                <span className="text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('onboarding.wizardGenresMoods')}</span>
+                <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">{t('onboarding.wizardSelectedCount', { total: totalSelected, max: COLD_START_INTEREST_MAX })}</span>
               </div>
               <WaveInterestsPicker
                 genres={selected}
@@ -371,9 +372,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               />
             </div>
             <div className="flex items-center justify-between pt-1">
-              <button type="button" onClick={() => setStep(2)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">Назад</button>
+              <button type="button" onClick={() => setStep(2)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 cursor-pointer">{t('onboarding.wizardBack')}</button>
               <div className="flex items-center gap-2">
-                <button type="button" disabled={savingInterests} onClick={() => void finish(null)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 disabled:opacity-40 cursor-pointer">Пропустить</button>
+                <button type="button" disabled={savingInterests} onClick={() => void finish(null)} className="h-9 px-3 text-xs text-[color:var(--text-muted)] hover:text-zinc-200 disabled:opacity-40 cursor-pointer">{t('onboarding.wizardSkip')}</button>
                 <button
                   type="button"
                   disabled={!canSaveInterests || savingInterests}
@@ -381,7 +382,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   className="h-9 px-4 rounded-xl bg-[var(--wc-accent,#ff5500)] hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
                 >
                   {savingInterests ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                  Готово
+                  {t('onboarding.wizardDone')}
                 </button>
               </div>
             </div>
