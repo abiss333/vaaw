@@ -1,6 +1,6 @@
 {
   "sleepTimerOff": "Sleep timer off",
-  "sleepTimerAfterTrack": "Sleep timer: after the current track",
+  "sleepTimerAfterTrack": "Stop after the current track",
   "sleepTimerAfterMinutes": "Stop in {minutes} min",
   "resumeFrom": "Resuming from {when}",
   "sleepTimerStopped": "Sleep timer: playback stopped",
@@ -29,5 +29,6 @@
   "sleepInMinutes": "In {minutes} min",
   "sleepEnabled": "on",
   "sleepAfterTrack": "After the current track",
-  "sleepTurnOff": "Turn off the timer"
+  "sleepTurnOff": "Turn off the timer",
+  "sleepTimerTrackTitle": "Sleep timer: after the current track"
 }

@@ -1,6 +1,6 @@
 {
   "sleepTimerOff": "Таймер сна выключен",
-  "sleepTimerAfterTrack": "Таймер сна: после окончания трека",
+  "sleepTimerAfterTrack": "Остановить после окончания трека",
   "sleepTimerAfterMinutes": "Остановить через {minutes} мин",
   "resumeFrom": "Продолжаем с {when}",
   "sleepTimerStopped": "Таймер сна: воспроизведение остановлено",
@@ -29,5 +29,6 @@
   "sleepInMinutes": "Через {minutes} мин",
   "sleepEnabled": "включён",
   "sleepAfterTrack": "После окончания трека",
-  "sleepTurnOff": "Выключить таймер"
+  "sleepTurnOff": "Выключить таймер",
+  "sleepTimerTrackTitle": "Таймер сна: после окончания трека"
 }

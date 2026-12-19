@@ -402,7 +402,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   type="button"
                   ref={sleepButtonRef}
                   onClick={toggleSleepMenu}
-                  title={sleepSetting === null ? t('player.sleepTimerPlain') : sleepSetting === 'track' ? t('player.sleepTimerAfterTrack') : t('player.sleepTimerMinutes', { minutes: sleepSetting })}
+                  title={sleepSetting === null ? t('player.sleepTimerPlain') : sleepSetting === 'track' ? t('player.sleepTimerTrackTitle') : t('player.sleepTimerMinutes', { minutes: sleepSetting })}
                   aria-label={t('player.sleepTimerPlain')}
                   aria-expanded={sleepMenuOpen}
                   style={
