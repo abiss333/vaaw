@@ -91,5 +91,6 @@
   "lyricsModalShowingDescription": "Показано описание трека SoundCloud",
   "lyricsModalDescriptionAvailable": "Доступно описание автора",
   "lyricsModalBackToLyrics": "Вернуться к тексту песни",
-  "lyricsModalShowDescription": "Показать описание трека"
+  "lyricsModalShowDescription": "Показать описание трека",
+  "loadingShort": "Загрузка…"
 }

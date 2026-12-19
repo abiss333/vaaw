@@ -91,5 +91,6 @@
   "lyricsModalShowingDescription": "Showing the SoundCloud track description",
   "lyricsModalDescriptionAvailable": "Author description available",
   "lyricsModalBackToLyrics": "Back to lyrics",
-  "lyricsModalShowDescription": "Show the track description"
+  "lyricsModalShowDescription": "Show the track description",
+  "loadingShort": "Loading…"
 }
