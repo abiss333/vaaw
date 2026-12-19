@@ -132,5 +132,15 @@
   "comments": "Комментарии",
   "copyLinkShort": "Копировать ссылку",
   "copyLinkFailed": "Не удалось скопировать ссылку",
-  "openOnSoundCloud": "Открыть в SoundCloud"
+  "openOnSoundCloud": "Открыть в SoundCloud",
+  "waveNotFound": "Ничего не найдено по «{query}»",
+  "waveMaxGenres": "Можно выбрать не больше {max} жанров",
+  "waveMoodsSection": "Настроение (до {max})",
+  "waveMaxMoods": "Можно выбрать не больше {max} настроений",
+  "waveNothingSelected": "Ничего не выбрано — волна соберётся из ваших лайков и истории",
+  "waveRemoveChipAria": "Убрать {label}",
+  "waveFindPlaceholder": "Найти жанр…",
+  "waveFindAria": "Найти жанр или настроение",
+  "waveClearSearchAria": "Очистить поиск",
+  "waveOfMax": "{total} из {max}"
 }

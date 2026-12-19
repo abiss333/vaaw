@@ -2,22 +2,24 @@ import { useEffect, useState } from 'react';
 import { PenLine, X } from 'lucide-react';
 import { changedProfileFields, normalizeProfileEdit, type ProfileEditFields, type ProfileEditKey } from '../../shared/profileEdit';
 import type { ScUser } from '../../shared/types';
+import { t } from '../../i18n';
 
-const fields: Array<{ key: ProfileEditKey; label: string; hint?: string }> = [
-  { key: 'username', label: 'Имя пользователя' },
-  { key: 'first_name', label: 'Имя' },
-  { key: 'last_name', label: 'Фамилия' },
-  { key: 'description', label: 'О себе' },
-  { key: 'city', label: 'Город' },
-  { key: 'country_code', label: 'Страна', hint: 'Двухбуквенный код, например DE. Пустое значение очистит поле.' },
+const buildFields = (): Array<{ key: ProfileEditKey; label: string; hint?: string }> => [
+  { key: 'username', label: t('main.profileEditUsername') },
+  { key: 'first_name', label: t('main.profileEditFirstName') },
+  { key: 'last_name', label: t('main.profileEditLastName') },
+  { key: 'description', label: t('main.profileEditDescription') },
+  { key: 'city', label: t('main.profileEditCity') },
+  { key: 'country_code', label: t('main.profileEditCountryLabel'), hint: t('main.profileEditCountryHint') },
 ];
 
+/** Ленивое построение для актуального языка — labels рендерим на лету. */
 export function ProfileTextEditor({ user, onClose, onSave }: {
   user: ScUser;
   onClose: () => void;
   onSave: (userId: number, fields: ProfileEditFields) => Promise<void>;
 }) {
-  const [values, setValues] = useState<ProfileEditFields>(() => Object.fromEntries(fields.map(({ key }) => [key, user[key] ?? ''])));
+  const [values, setValues] = useState<ProfileEditFields>(() => Object.fromEntries(buildFields().map(({ key }) => [key, user[key] ?? ''])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -36,7 +38,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
       setBusy(true);
       await onSave(user.id, changes);
       onClose();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось сохранить профиль'); }
+    } catch (err) { setError(err instanceof Error ? err.message : t('main.profileSaveFailed')); }
     finally { setBusy(false); }
   };
   const inputClass = 'wc-field';
@@ -46,15 +48,15 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
         <div className="wc-dialog-title">
           <span className="wc-dialog-icon"><PenLine className="w-4 h-4" /></span>
           <div className="min-w-0">
-            <h2 id="profile-text-title">Редактирование профиля</h2>
+            <h2 id="profile-text-title">{t('main.profileEditTitle')}</h2>
             <p>@{user.permalink || user.username} · ID {user.id}</p>
           </div>
         </div>
-        <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label="Закрыть"><X className="w-4 h-4" /></button>
+        <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label={t('common.close')}><X className="w-4 h-4" /></button>
       </div>
       <form onSubmit={e => { e.preventDefault(); void save(); }}>
         <div className="wc-dialog-body">
-          <div className="grid gap-3">{fields.map(({ key, label, hint }) => <label key={key} className="grid gap-1.5 text-xs text-zinc-300">
+          <div className="grid gap-3">{buildFields().map(({ key, label, hint }) => <label key={key} className="grid gap-1.5 text-xs text-zinc-300">
             <span className="font-medium text-zinc-400">{label}</span>
             {key === 'description' ? <textarea className={inputClass} rows={4} maxLength={10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} /> : <input className={inputClass} maxLength={key === 'country_code' ? 2 : 10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} />}
             {hint && <span className="text-[11px] text-[color:var(--text-muted)]">{hint}</span>}
@@ -62,8 +64,8 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
           {error && <p role="alert" className="pic-error">{error}</p>}
         </div>
         <div className="wc-dialog-footer">
-          <button type="button" disabled={busy} onClick={onClose} className="wc-btn-ghost">Отмена</button>
-          <button type="submit" disabled={busy} className="wc-btn-primary">{busy ? 'Сохранение…' : 'Сохранить в SoundCloud'}</button>
+          <button type="button" disabled={busy} onClick={onClose} className="wc-btn-ghost">{t('main.loginShellCancel')}</button>
+          <button type="submit" disabled={busy} className="wc-btn-primary">{busy ? t('main.profileSaving') : t('main.profileImageSave')}</button>
         </div>
       </form>
     </section>

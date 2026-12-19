@@ -4,6 +4,7 @@ import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { t } from '../../i18n';
 
 interface PlaylistPickerModalProps {
   open: boolean;
@@ -71,16 +72,16 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/70 wc-glass flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="app-dialog w-full max-w-md flex flex-col max-h-[85vh]" role="dialog" aria-modal="true" aria-label={track ? 'Добавить в плейлист' : 'Новый плейлист'}>
+      <div className="app-dialog w-full max-w-md flex flex-col max-h-[85vh]" role="dialog" aria-modal="true" aria-label={track ? t('main.playlistPickerAddTitle') : t('main.playlistPickerNewTitle')}>
         <div className="wc-dialog-header">
           <div className="wc-dialog-title">
             <span className="wc-dialog-icon"><FolderPlus className="w-4 h-4" /></span>
             <div className="min-w-0">
-              <h2>{track ? 'Добавить в плейлист' : 'Новый плейлист'}</h2>
+              <h2>{track ? t('main.playlistPickerAddTitle') : t('main.playlistPickerNewTitle')}</h2>
               {track && <p>{track.title}</p>}
             </div>
           </div>
-          <button type="button" onClick={onClose} className="wc-dialog-close" aria-label="Закрыть">
+          <button type="button" onClick={onClose} className="wc-dialog-close" aria-label={t('common.close')}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -89,11 +90,11 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
           {track && (
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Ваши плейлисты на SoundCloud
+                {t('main.playlistPickerYours')}
               </div>
               {ownPlaylists.length === 0 ? (
                 <p className="text-xs text-[color:var(--text-muted)] py-2">
-                  У вас пока нет собственных плейлистов — создайте первый ниже.
+                  {t('main.playlistPickerEmpty')}
                 </p>
               ) : (
                 <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -124,7 +125,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                           <div className="min-w-0">
                             <div className="text-xs font-medium truncate">{pl.title}</div>
                             <div className="text-[11px] text-zinc-400">
-                              {pl.track_count} треков
+                              {pl.track_count} {t('profile.tracksWord')}
                             </div>
                           </div>
                         </div>
@@ -152,13 +153,13 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
             className="p-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3"
           >
             <div className="text-xs font-semibold text-white">
-              {track ? 'Создать новый плейлист и добавить трек' : 'Название нового плейлиста'}
+              {track ? t('main.playlistPickerCreateAndAdd') : t('main.playlistPickerNewName')}
             </div>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Например: Ночная подборка"
+              placeholder={t('main.playlistPickerCreatePlaceholder')}
               className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
             />
             <div className="flex items-center justify-between gap-2">
@@ -170,7 +171,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                     isPublic ? 'bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-white' : 'text-zinc-400'
                   }`}
                 >
-                  <Globe className="w-3 h-3" /> Публичный
+                  <Globe className="w-3 h-3" /> {t('main.playlistPickerPublic')}
                 </button>
                 <button
                   type="button"
@@ -179,7 +180,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                     !isPublic ? 'bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-white' : 'text-zinc-400'
                   }`}
                 >
-                  <Lock className="w-3 h-3" /> Приватный
+                  <Lock className="w-3 h-3" /> {t('main.playlistPickerPrivate')}
                 </button>
               </div>
 
@@ -188,7 +189,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                 disabled={creating || !newTitle.trim()}
                 className="wc-btn-primary h-8 px-4 text-xs rounded-xl"
               >
-                {creating ? 'Создание…' : 'Создать'}
+                {creating ? t('main.playlistPickerCreating') : t('main.playlistPickerCreate')}
               </button>
             </div>
           </form>

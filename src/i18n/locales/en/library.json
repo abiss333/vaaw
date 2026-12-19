@@ -132,5 +132,15 @@
   "comments": "Comments",
   "copyLinkShort": "Copy link",
   "copyLinkFailed": "Could not copy the link",
-  "openOnSoundCloud": "Open on SoundCloud"
+  "openOnSoundCloud": "Open on SoundCloud",
+  "waveNotFound": "Nothing found for “{query}”",
+  "waveMaxGenres": "You can select at most {max} genres",
+  "waveMoodsSection": "Mood (up to {max})",
+  "waveMaxMoods": "You can select at most {max} moods",
+  "waveNothingSelected": "Nothing selected — the wave will be built from your likes and history",
+  "waveRemoveChipAria": "Remove {label}",
+  "waveFindPlaceholder": "Find a genre…",
+  "waveFindAria": "Find a genre or mood",
+  "waveClearSearchAria": "Clear the search",
+  "waveOfMax": "{total} of {max}"
 }
