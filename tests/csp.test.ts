@@ -11,7 +11,7 @@ describe('DRIFTUNE_CSP — политика основного окна', () => 
     expect(directive('default-src')).toBe("default-src 'self'");
     expect(directive('object-src')).toBe("object-src 'none'");
     expect(directive('base-uri')).toBe("base-uri 'none'");
-    expect(directive('frame-ancestors')).toBe("frame-ancestors 'none'");
+    expect(DRIFTUNE_CSP).not.toContain('frame-ancestors');
     expect(directive('form-action')).toBe("form-action 'none'");
     expect(directive('manifest-src')).toBe("manifest-src 'self'");
   });

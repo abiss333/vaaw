@@ -6,7 +6,8 @@
  *  - обложки/аватары — с SoundCloud CDN (*.sndcdn.com) и *.soundcloud.com + data:/blob: (демо, превью);
  *  - звук — локальный ретранслятор 127.0.0.1, blob: (hls.js MSE), CDN SoundCloud;
  *  - HLS работает в blob-воркере;
- *  - без unsafe-eval, без внешних скриптов, object/base-uri/frame-ancestors/form-action закрыты.
+ *  - без unsafe-eval, без внешних скриптов, object/base-uri/form-action закрыты.
+ *    (frame-ancestors в meta не поддерживается браузером и логируется как ошибка — окно десктопного приложения и так не фреймится)
  */
 export const DRIFTUNE_CSP = [
   "default-src 'self'",
@@ -19,7 +20,6 @@ export const DRIFTUNE_CSP = [
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",
-  "frame-ancestors 'none'",
   "form-action 'none'",
   "manifest-src 'self'",
 ].join('; ');
