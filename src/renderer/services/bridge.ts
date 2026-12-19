@@ -185,6 +185,12 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     onNavCommand: () => () => undefined,
 
     getSettings: async () => settings,
+    getShortcutRegistrationStatus: async () => ({
+      toggle: 'ok',
+      next: 'ok',
+      previous: 'ok',
+      stop: 'ok',
+    }),
     saveSettings: async (next) => {
       const { equalizer: _legacyEqSave, ...nextClean } = next as AppSettings & { equalizer?: unknown };
       settings = { ...nextClean, profiles: normalizeProxyProfileNames(next.profiles) };
@@ -615,6 +621,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       checkedAt: new Date().toISOString(),
       error: null,
       releaseNotes: null,
+      releaseDate: null,
     }),
     getUpdateStatus: async (): Promise<UpdateStatus> => ({
       currentVersion: appVersion,
@@ -628,10 +635,11 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       checkedAt: null,
       error: null,
       releaseNotes: null,
+      releaseDate: null,
     }),
-    copySupportReport: async () => {
+    copySupportReport: async (failureCategory?: string) => {
       if (typeof window !== 'undefined' && window.driftune?.copySupportReport) {
-        return window.driftune.copySupportReport();
+        return window.driftune.copySupportReport(failureCategory);
       }
       return { ok: false, error: 'Доступно только в настольном приложении' };
     },

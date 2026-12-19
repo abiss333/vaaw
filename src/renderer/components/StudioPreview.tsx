@@ -6,6 +6,7 @@ import {
   STUDIO_BAR_COUNT,
   STUDIO_DEMO_TRACKS,
   formatClock,
+  levelsDifferEnough,
   studioPreviewPlayer,
 } from '../services/studioPreviewPlayer';
 
@@ -55,19 +56,27 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
 
   // Анимация полос от живого анализатора; вне воспроизведения — плавный спад к покою
   const levelsRef = useRef<Float32Array>(new Float32Array(STUDIO_BAR_COUNT).fill(0.08));
+  const lastCommitRef = useRef<number[]>(Array.from(levelsRef.current));
   const [levels, setLevels] = useState<number[]>(() => Array.from(levelsRef.current));
   useEffect(() => {
     const smooth = levelsRef.current;
     const sample = new Float32Array(STUDIO_BAR_COUNT);
     let raf = 0;
     const tick = () => {
+      // Планируем следующий кадр сразу: при скрытом окне просто ничего не делаем.
+      raf = requestAnimationFrame(tick);
+      if (typeof document !== 'undefined' && document.hidden) return;
       studioPreviewPlayer.sampleBars(sample);
       for (let i = 0; i < smooth.length; i += 1) {
         const target = Math.max(0.08, sample[i] * 0.95);
         smooth[i] += (target - smooth[i]) * 0.32;
       }
-      setLevels(Array.from(smooth));
-      raf = requestAnimationFrame(tick);
+      // Не перерисовываем 60 fps ради нулевого диффа: коммитим только реальные изменения.
+      if (levelsDifferEnough(lastCommitRef.current, smooth)) {
+        const next = Array.from(smooth);
+        lastCommitRef.current = next;
+        setLevels(next);
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

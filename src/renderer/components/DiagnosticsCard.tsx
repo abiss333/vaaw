@@ -1,0 +1,149 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Activity,
+  CheckCircle2,
+  HelpCircle,
+  Loader2,
+  XCircle,
+} from 'lucide-react';
+import type {
+  ConnectionStatus,
+  NetworkDiagnostics,
+  ScAuthState,
+} from '../../shared/types';
+import { deriveDiagnosisRows, type DiagnosisState } from '../../shared/health';
+
+interface DiagnosticsCardProps {
+  connectionStatus: ConnectionStatus | null;
+  authState: ScAuthState;
+  /** Прогоняет реальную диагностику (сеть/прокси/client_id) и возвращает результат. */
+  onRunDiagnostics: () => Promise<NetworkDiagnostics>;
+  accent: string;
+}
+
+const STATE_ICON: Record<DiagnosisState, { Icon: React.ComponentType<{ className?: string }>; className: string }> = {
+  ok: { Icon: CheckCircle2, className: 'text-emerald-400' },
+  fail: { Icon: XCircle, className: 'text-rose-400' },
+  unknown: { Icon: HelpCircle, className: 'text-zinc-500' },
+};
+
+const STATE_LABEL: Record<DiagnosisState, string> = {
+  ok: 'в порядке',
+  fail: 'проблема',
+  unknown: 'нет данных',
+};
+
+const formatLastCheck = (checkedAt: number | undefined): string => {
+  if (!checkedAt) return 'ещё не проверялась';
+  try {
+    return new Date(checkedAt).toLocaleString('ru-RU', {
+      day: 'numeric',
+      month: 'long',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return 'недавно';
+  }
+};
+
+/**
+ * Раздел «Диагностика» в «О приложении»: пять проверок
+ * (интернет, DNS, прокси, сессия SoundCloud, доступ к API),
+ * дата последней проверки и кнопка «Проверить сейчас».
+ * Карточка оформлена как соседние Card из ImmersiveSettings.
+ */
+export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
+  connectionStatus,
+  authState,
+  onRunDiagnostics,
+  accent,
+}) => {
+  const [running, setRunning] = useState(false);
+  const [lastRun, setLastRun] = useState<NetworkDiagnostics | null>(null);
+
+  const effectiveDiagnostics = lastRun ?? connectionStatus?.diagnostics ?? null;
+
+  const rows = useMemo(
+    () =>
+      deriveDiagnosisRows({
+        diagnostics: effectiveDiagnostics,
+        activeMode: connectionStatus?.activeMode ?? null,
+        authState,
+      }),
+    [effectiveDiagnostics, connectionStatus?.activeMode, authState]
+  );
+
+  const lastCheckedAt = effectiveDiagnostics?.checkedAt;
+  const anyFail = rows.some((row) => row.state === 'fail');
+
+  const handleCheck = async () => {
+    setRunning(true);
+    try {
+      const result = await onRunDiagnostics();
+      setLastRun(result);
+    } catch {
+      // Сеть могла упасть прямо во время проверки — прежние результаты оставляем.
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] overflow-hidden">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+            style={{ background: `color-mix(in srgb, ${accent} 16%, transparent)`, color: accent }}
+          >
+            <Activity className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <h2 className="text-[15px] font-bold text-zinc-100 truncate">Диагностика</h2>
+        </div>
+        <span className={`text-[11px] font-semibold ${anyFail ? 'text-rose-300' : 'text-zinc-400'}`}>
+          {anyFail ? 'Есть проблемы' : 'Похоже, всё в порядке'}
+        </span>
+      </div>
+
+      <div className="px-5 pt-4 pb-2">
+        <ul className="space-y-2" aria-label="Статус проверок">
+          {rows.map((row) => {
+            const { Icon, className } = STATE_ICON[row.state];
+            return (
+              <li
+                key={row.id}
+                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${className}`} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-semibold text-zinc-100 leading-snug">{row.label}</p>
+                  {row.detail ? (
+                    <p className="text-[10px] text-[#a2a2b0] leading-snug">{row.detail}</p>
+                  ) : null}
+                </div>
+                <span className="text-[10px] uppercase tracking-wide text-[#a2a2b0] shrink-0">
+                  {STATE_LABEL[row.state]}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+        <p className="text-[11px] text-[#a2a2b0]" aria-live="polite">
+          Последняя проверка: <span className="text-zinc-300">{formatLastCheck(lastCheckedAt)}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => void handleCheck()}
+          disabled={running}
+          className="h-8 px-4 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+        >
+          {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Activity className="w-3.5 h-3.5" aria-hidden="true" />}
+          {running ? 'Проверяю…' : 'Проверить сейчас'}
+        </button>
+      </div>
+    </section>
+  );
+};

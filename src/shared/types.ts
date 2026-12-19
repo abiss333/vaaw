@@ -1,4 +1,5 @@
 import type { ChromeBridgeStatus } from './chromeBridge';
+import type { ShortcutBindings, ShortcutRegistrationStatus } from './shortcuts';
 import type { LoginProvider } from './auth';
 import type { UiCustomizationSettings } from './customization';
 import type { WaveGenerationParams, WaveGenerationResult } from './wave';
@@ -21,6 +22,8 @@ export interface NetworkDiagnostics {
   webReachable: boolean;
   apiReachable: boolean;
   cdnReachable: boolean;
+  /** Результат DNS-проверки адреса soundcloud.com (локальный резолвер). */
+  dnsReachable?: boolean;
   latencyMs?: number;
   clientIdValid?: boolean;
   error?: string;
@@ -304,6 +307,10 @@ export interface AppSettings {
   coldStartInterests?: string[];
   /** Мастер «Первого запуска» завершён (показан один раз; можно открыть заново из настроек). */
   onboardingCompleted?: boolean;
+  /** Пользовательские сочетания глобальных медиа-клавиш (только отклонения от стандарта). */
+  shortcutBindings?: ShortcutBindings;
+  /** «Запоминать очередь и позицию» — по умолчанию включено (undefined = включено). */
+  rememberPlayerState?: boolean;
 }
 
 export interface StreamResolveOptions {
@@ -395,6 +402,8 @@ export interface DriftuneBridge {
   getSettings: () => Promise<AppSettings>;
   saveSettings: (settings: AppSettings) => Promise<AppSettings>;
   saveVolume: (volume: number) => Promise<void>;
+  /** Состояние регистрации настраиваемых горячих клавиш в main-процессе ('ok' — зарегистрировано, 'conflict' — занято). */
+  getShortcutRegistrationStatus: () => Promise<ShortcutRegistrationStatus>;
   getConnectionStatus: () => Promise<ConnectionStatus>;
   applyNetworkProfile: (profileId?: string) => Promise<ConnectionStatus>;
   runDiagnostics: () => Promise<NetworkDiagnostics>;
@@ -481,7 +490,7 @@ export interface DriftuneBridge {
   checkForUpdates: () => Promise<UpdateStatus>;
   getUpdateStatus: () => Promise<UpdateStatus>;
   /** Скопировать санитизированный диагностический отчёт в буфер. */
-  copySupportReport: () => Promise<{ ok: boolean; chars?: number; error?: string }>;
+  copySupportReport: (failureCategory?: string) => Promise<{ ok: boolean; chars?: number; error?: string }>;
   openUpdatePage: () => Promise<void>;
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
   onUpdateDownloading: (cb: (version: string) => void) => () => void;

@@ -5,7 +5,7 @@ import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
 import { CommentsModal, openTrackComments } from './components/CommentsModal';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Clock,
   Disc3,
@@ -28,6 +28,14 @@ import {
   normalizeUiCustomization,
   type UiCustomizationSettings,
 } from '../shared/customization';
+import { HealthBanner } from './components/HealthBanner';
+import {
+  clearHealthSignals,
+  getHealthVerdict,
+  getHealthVersion,
+  recordHealthSignal,
+  subscribeHealth,
+} from './services/healthStore';
 import {
   WAVE_ACTIVITIES,
   WAVE_MOODS,
@@ -47,7 +55,16 @@ import {
 } from '../shared/longTrackMemory';
 import type { SleepTimerSetting } from '../shared/sleepTimer';
 import { version as appVersion } from '../../package.json';
-import { getChangelogEntry, type ChangelogEntry } from './services/changelog';
+import { parseReleaseNotes, type NotesBlock } from '../shared/releaseNotes';
+import { WHATS_NEW_STORAGE_KEY, resolveWhatsNewView, type WhatsNewView } from './services/whatsNew';
+import {
+  buildPlayerState,
+  clearPlayerState,
+  persistedToScTrack,
+  readPlayerState,
+  shouldResumePlayerState,
+  writePlayerState,
+} from '../shared/playerState';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -351,6 +368,10 @@ export const App: React.FC = () => {
   const sessionExpiryRef = useRef(new SessionExpiryController());
   const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
+  const connectionStatusRef = useRef<ConnectionStatus | null>(null);
+  useEffect(() => {
+    connectionStatusRef.current = connectionStatus;
+  }, [connectionStatus]);
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
@@ -452,9 +473,7 @@ export const App: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
-  const [whatsNewNotes, setWhatsNewNotes] = useState<string | null>(null);
-  const [whatsNewReleaseUrl, setWhatsNewReleaseUrl] = useState<string | null>(null);
-  const [whatsNewEntry, setWhatsNewEntry] = useState<ChangelogEntry | null>(null);
+  const [whatsNewView, setWhatsNewView] = useState<WhatsNewView | null>(null);
   const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>(null);
   const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
   const [sleepNow, setSleepNow] = useState(() => Date.now());
@@ -553,6 +572,12 @@ export const App: React.FC = () => {
 
   const playbackBackStackRef = useRef<PlaybackSnapshot[]>([]);
   const playbackForwardStackRef = useRef<PlaybackSnapshot[]>([]);
+  /** Отложенное возобновление: трек восстановлен из сохранённого состояния, но ещё не загружен. */
+  const pendingResumeMsRef = useRef<{ trackId: number; positionMs: number } | null>(null);
+  /** Подряд авто-пропущенные недоступные треки (ограничитель цепочки при восстановлении). */
+  const consecutiveAutoSkipsRef = useRef(0);
+  /** Зеркало settings из состояния — нужно колбэкам/событиям, живущим дольше рендера. */
+  const settingsRef = useRef<AppSettings | null>(null);
   const shufflePlayedIndicesRef = useRef<Set<number>>(new Set());
   const nextPriorityRef = useRef<number | null>(null);
 
@@ -588,6 +613,7 @@ export const App: React.FC = () => {
   const activeNavRef = useRef(activeNav);
   const dataBridgeRef = useRef(dataBridge);
 
+  settingsRef.current = settings;
   queueRef.current = queue;
   currentIndexRef.current = currentIndex;
   currentTrackRef.current = currentTrack;
@@ -694,6 +720,12 @@ export const App: React.FC = () => {
       tone === 'error'
         ? text.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
         : text;
+    if (tone === 'error') {
+      // Классификатор сам отличит сетевые/прокси/сессионные сбои от прочих ошибок;
+      // unknown-сигнатуры тревоги не вызывают.
+      const mode = connectionStatusRef.current?.activeMode;
+      recordHealthSignal({ message: cleaned, proxyInUse: Boolean(mode && mode !== 'direct') });
+    }
     setToast({ text: cleaned, tone });
   }, []);
 
@@ -702,6 +734,34 @@ export const App: React.FC = () => {
     const t = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Самодиагностика: вердикт по серии сбоев для баннера вверху основной области
+  const healthVersion = useSyncExternalStore(subscribeHealth, getHealthVersion);
+  const healthVerdict = useMemo(() => getHealthVerdict(), [healthVersion]);
+  // Баннер можно скрыть до следующего срабатывания (по категории)
+  const [healthBannerDismissed, setHealthBannerDismissed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!healthVerdict) setHealthBannerDismissed(null);
+  }, [healthVerdict]);
+  const showHealthBanner = healthVerdict !== null && healthBannerDismissed !== healthVerdict.category;
+
+  // Любой подтверждённый вход закрывает «эпизод» неполадок
+  useEffect(() => {
+    if (authState.isAuthenticated || authState.isDemoMode) clearHealthSignals();
+  }, [authState.isAuthenticated, authState.isDemoMode]);
+
+  // Тихая отклонённая сессия (authRecovery): ошибка приходит без исключения — фиксируем один раз на уникальный текст
+  const lastAuthErrorRef = useRef<string | null>(null);
+  useEffect(() => {
+    const err = authState.error ?? null;
+    if (err && err !== lastAuthErrorRef.current) {
+      lastAuthErrorRef.current = err;
+      const mode = connectionStatusRef.current?.activeMode;
+      recordHealthSignal({ message: err, proxyInUse: Boolean(mode && mode !== 'direct') });
+    } else if (!err) {
+      lastAuthErrorRef.current = null;
+    }
+  }, [authState.error]);
 
   // Background update check: the main process reports here ~5s after launch (packaged builds only)
   useEffect(() => {
@@ -765,6 +825,34 @@ export const App: React.FC = () => {
         volumeRef.current = persistedVol;
         setVolume(persistedVol);
         audioRef.current?.setVolume(persistedVol);
+        // Восстанавливаем очередь/позицию: плеер откроется на паузе, без автозапуска.
+        if (shouldResumePlayerState(s)) {
+          const restored = readPlayerState(localStorage);
+          if (restored && restored.queue.length > 0) {
+            const restoredTracks = restored.queue.map(persistedToScTrack);
+            const restoredIdx = Math.min(Math.max(restored.index, 0), restoredTracks.length - 1);
+            const restoredTrack = restoredTracks[restoredIdx] ?? null;
+            setQueue(restoredTracks);
+            setCurrentIndex(restoredIdx);
+            setCurrentMs(restored.positionMs);
+            setDurationMs(restoredTrack?.duration ?? 0);
+            setBufferedRatio(0);
+            setWaveform(null);
+            setBypassBadge(null);
+            setRepeat(restored.repeat);
+            setShuffle(restored.shuffle);
+            queueRef.current = restoredTracks;
+            currentIndexRef.current = restoredIdx;
+            currentTrackRef.current = restoredTrack;
+            currentMsRef.current = restored.positionMs;
+            durationMsRef.current = restoredTrack?.duration ?? 0;
+            repeatRef.current = restored.repeat;
+            shuffleRef.current = restored.shuffle;
+            pendingResumeMsRef.current = restoredTrack
+              ? { trackId: restoredTrack.id, positionMs: restored.positionMs }
+              : null;
+          }
+        }
         try {
           localStorage.setItem(VOLUME_BACKUP_KEY, String(persistedVol));
         } catch {
@@ -830,6 +918,24 @@ export const App: React.FC = () => {
     };
   }, [realBridge, showToast, handleNavStep]);
 
+  // --- Сохранение состояния плеера: не чаще раза в 4 с и при закрытии ---
+  useEffect(() => {
+    const save = () => {
+      if (!shouldResumePlayerState(settingsRef.current)) return;
+      const q = queueRef.current;
+      const idx = currentIndexRef.current;
+      if (idx < 0 || idx >= q.length) return;
+      const snapshot = buildPlayerState(q, idx, currentMsRef.current, repeatRef.current, shuffleRef.current);
+      if (snapshot) writePlayerState(localStorage, snapshot);
+    };
+    const interval = window.setInterval(save, 4000);
+    window.addEventListener('beforeunload', save);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('beforeunload', save);
+    };
+  }, []);
+
   // Mouse Back / Forward side buttons (XButton1 = 3, XButton2 = 4) & Alt+Arrows
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
@@ -867,6 +973,8 @@ export const App: React.FC = () => {
   }, [handleNavStep]);
 
   const canLoadAccountData = authState.isAuthenticated || authState.isDemoMode;
+  const canLoadAccountDataRef = useRef(canLoadAccountData);
+  canLoadAccountDataRef.current = canLoadAccountData;
   const sessionExpired = isSessionExpired(authState);
   const canRenderAccountView = isSessionContentAllowed(canLoadAccountData, sessionExpired);
 
@@ -1497,20 +1605,30 @@ export const App: React.FC = () => {
     [handleVolumeChange]
   );
 
+  // Оформление применяется мгновенно (тема читает uiCustomization), но запись —
+  // только после подтверждения IPC: при ошибке откатываем тему и показываем toast,
+  // а плашку «сохранено» настройки не покажут, пока saveSettings не завершился (uiSaving).
+  const [uiSaving, setUiSaving] = useState(false);
   const handleUiCustomizationChange = useCallback(
     (nextUi: UiCustomizationSettings) => {
       const normalized = normalizeUiCustomization(nextUi);
+      const prevUi = uiCustomization;
       if (normalized.floatingSidebar && !uiCustomization.floatingSidebar) {
         setFloatingSidebarOpen(false);
       }
       setUiCustomization(normalized);
-      if (settings) {
-        const updated = { ...settings, ui: normalized };
-        setSettings(updated);
-        void realBridge.saveSettings(updated);
-      }
+      if (!settings) return;
+      const optimistic = { ...settings, ui: normalized };
+      setUiSaving(true);
+      realBridge.saveSettings(optimistic)
+        .then((saved) => { setSettings(saved); setUiSaving(false); })
+        .catch((error: unknown) => {
+          setUiSaving(false);
+          setUiCustomization((current) => (current === normalized ? prevUi : current));
+          showToast(error instanceof Error ? error.message : 'Не удалось сохранить оформление', 'error');
+        });
     },
-    [settings, realBridge, uiCustomization.floatingSidebar]
+    [settings, realBridge, uiCustomization]
   );
 
   type SidebarPanelMode = 'expanded' | 'compact' | 'floating';
@@ -1644,10 +1762,12 @@ export const App: React.FC = () => {
     async (
       targetQueue: ScTrack[],
       index: number,
-      options: { historyMode?: 'push' | 'skip'; crossfade?: boolean } = { historyMode: 'push' }
+      options: { historyMode?: 'push' | 'skip'; crossfade?: boolean; startPositionMs?: number; skipOnError?: boolean } = { historyMode: 'push' }
     ) => {
       const requestId = ++playRequestRef.current;
       nextPriorityRef.current = null;
+      pendingResumeMsRef.current = null;
+      if (options.skipOnError !== true) consecutiveAutoSkipsRef.current = 0;
       const track = targetQueue[index];
       if (!track || !audioRef.current) return;
 
@@ -1737,6 +1857,7 @@ export const App: React.FC = () => {
 
       try {
         const stream = await dataBridgeRef.current.resolveTrackStream(track);
+        consecutiveAutoSkipsRef.current = 0;
         if (requestId !== playRequestRef.current) return;
         let badgeNote: string | null = null;
         if (stream.bypassSource && stream.bypassSource !== 'direct') {
@@ -1774,11 +1895,21 @@ export const App: React.FC = () => {
           await engine?.loadAndPlay(track, stream);
           if (!fading && requestId === playRequestRef.current) {
             try {
-              const resumeMs = restoreLongTrackPosition(
-                readLongTrackMemory(localStorage),
-                track.id,
-                track.duration || 0
-              );
+              const explicitPosition =
+                typeof options.startPositionMs === 'number' && Number.isFinite(options.startPositionMs)
+                  ? Math.max(0, Math.floor(options.startPositionMs))
+                  : null;
+              const duration = track.duration || 0;
+              const resumeMs =
+                explicitPosition !== null
+                  ? duration > 0 && explicitPosition >= duration
+                    ? 0
+                    : explicitPosition
+                  : restoreLongTrackPosition(
+                      readLongTrackMemory(localStorage),
+                      track.id,
+                      duration
+                    );
               if (resumeMs !== null) {
                 audioRef.current?.seek(resumeMs);
                 setCurrentMs(resumeMs);
@@ -1798,6 +1929,14 @@ export const App: React.FC = () => {
         pendingFadeUiCommitRef.current = null;
         showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
         setIsPlaying(false);
+        if (options.skipOnError === true) {
+          // Недоступный трек — пропускаем и переходим к следующему (максимум 5 подряд).
+          const attempts = consecutiveAutoSkipsRef.current + 1;
+          consecutiveAutoSkipsRef.current = attempts;
+          if (attempts <= 5) {
+            window.setTimeout(() => handleNextRef.current({ skipOnError: true }), 800);
+          }
+        }
       } finally {
         crossfadeInFlightRef.current = false;
         if (requestId === playRequestRef.current) setIsLoadingStream(false);
@@ -1806,8 +1945,10 @@ export const App: React.FC = () => {
     [showToast]
   );
 
-  const handleNext = useCallback((opts?: { crossfade?: boolean }) => {
+  const handleNext = useCallback((opts?: { crossfade?: boolean; skipOnError?: boolean }) => {
     const crossfade = opts?.crossfade === true;
+    const skipOnError = opts?.skipOnError === true;
+    const withSkip = skipOnError ? ({ skipOnError: true } as const) : {};
     const q = queueRef.current;
     const idx = currentIndexRef.current;
     const rep = repeatRef.current;
@@ -1824,19 +1965,20 @@ export const App: React.FC = () => {
       void playIndex(fwdValid ? fwd.queue : [fwd.track], fwdValid ? fwd.index : 0, {
         historyMode: 'skip',
         crossfade,
+        ...withSkip,
       });
       return;
     }
 
     const priority = nextPriorityRef.current;
     if (priority !== null && priority !== idx && q[priority]) {
-      void playIndex(q, priority, { historyMode: 'push', crossfade });
+      void playIndex(q, priority, { historyMode: 'push', crossfade, ...withSkip });
       return;
     }
 
     if (shuf && q.length > 1) {
       const nextIdx = chooseShuffleNext(q.length, idx, shufflePlayedIndicesRef.current, rep === 'all');
-      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
+      if (nextIdx !== null) void playIndex(q, nextIdx, { historyMode: 'push', crossfade, ...withSkip });
       else if (crossfade) {
         // Ничего не осталось — пусть трек доиграет до конца естественно (onEnded разберётся).
         crossfadeInFlightRef.current = false;
@@ -1846,9 +1988,9 @@ export const App: React.FC = () => {
 
     const nextIdx = idx + 1;
     if (nextIdx < q.length) {
-      void playIndex(q, nextIdx, { historyMode: 'push', crossfade });
+      void playIndex(q, nextIdx, { historyMode: 'push', crossfade, ...withSkip });
     } else if (rep === 'all') {
-      void playIndex(q, 0, { historyMode: 'push', crossfade });
+      void playIndex(q, 0, { historyMode: 'push', crossfade, ...withSkip });
     } else if (crossfade) {
       // Конец очереди — не глушим трек за crossfadeSec секунд до конца.
       crossfadeInFlightRef.current = false;
@@ -1859,6 +2001,8 @@ export const App: React.FC = () => {
       setIsLoadingStream(false);
     }
   }, [playIndex]);
+  const handleNextRef = useRef(handleNext);
+  handleNextRef.current = handleNext;
 
   const handlePrev = useCallback(() => {
     const q = queueRef.current;
@@ -1942,10 +2086,26 @@ export const App: React.FC = () => {
     if (!currentTrackRef.current || !audioRef.current) return;
     if (isPlayingRef.current) {
       audioRef.current.pause();
-    } else {
-      void audioRef.current.resume();
+      return;
     }
-  }, []);
+    const pending = pendingResumeMsRef.current;
+    if (pending && currentTrackRef.current.id === pending.trackId) {
+      if (!canLoadAccountDataRef.current) {
+        // Сессия неактивна — не грузим трек, плеер ждёт входа.
+        showToast('Войдите в аккаунт SoundCloud, чтобы продолжить воспроизведение', 'error');
+        return;
+      }
+      pendingResumeMsRef.current = null;
+      void playIndex(queueRef.current, currentIndexRef.current, {
+        historyMode: 'skip',
+        startPositionMs: pending.positionMs,
+        skipOnError: true,
+      });
+      return;
+    }
+    pendingResumeMsRef.current = null;
+    void audioRef.current.resume();
+  }, [playIndex, showToast]);
 
   const handleStopPlayback = useCallback(() => {
     if (!audioRef.current) return;
@@ -2425,37 +2585,28 @@ export const App: React.FC = () => {
     ]
   );
 
-  // «Что нового» один раз после обновления версии
+  // «Что нового» один раз после обновления версии.
+  // Первый запуск после установки (версии нет в хранилище) — окно не показываем, только запоминаем.
   useEffect(() => {
     try {
-      const KEY = 'driftune-last-seen-version';
-      const last = localStorage.getItem(KEY);
-      if (last === null) {
-        localStorage.setItem(KEY, appVersion);
+      const last = localStorage.getItem(WHATS_NEW_STORAGE_KEY);
+      if (!appVersion) return;
+      if (last === null || last.trim() === '') {
+        localStorage.setItem(WHATS_NEW_STORAGE_KEY, appVersion);
         return;
       }
-      if (last !== appVersion) {
-        localStorage.setItem(KEY, appVersion);
-        setWhatsNewOpen(true);
-        const bundled = getChangelogEntry(appVersion);
-        setWhatsNewEntry(bundled);
-        if (bundled) {
-          // Встроенная статья — ни сети, ни зависимости от ответа GitHub
-          setWhatsNewNotes(null);
-          setWhatsNewReleaseUrl(`https://github.com/abiss333/vaaw/releases/tag/v${appVersion}`);
-          return;
-        }
-        realBridge
-          .getUpdateStatus()
-          .then((status) => {
-            setWhatsNewNotes(status.releaseNotes ?? null);
-            setWhatsNewReleaseUrl(status.releaseUrl ?? null);
-          })
-          .catch(() => {
-            setWhatsNewNotes(null);
-            setWhatsNewReleaseUrl(null);
-          });
-      }
+      if (last === appVersion) return;
+      localStorage.setItem(WHATS_NEW_STORAGE_KEY, appVersion);
+      realBridge
+        .getUpdateStatus()
+        .then((status) => {
+          setWhatsNewView(resolveWhatsNewView(appVersion, status));
+          setWhatsNewOpen(true);
+        })
+        .catch(() => {
+          setWhatsNewView(resolveWhatsNewView(appVersion, null));
+          setWhatsNewOpen(true);
+        });
     } catch {
       // localStorage недоступен — модалка просто не покажется
     }
@@ -2932,13 +3083,27 @@ export const App: React.FC = () => {
   };
 
   const handleSaveSettings = async (next: AppSettings) => {
+    const prevSettings = settings;
     const saved = await realBridge.saveSettings(next);
+    if (shouldResumePlayerState(prevSettings) && !shouldResumePlayerState(saved)) {
+      // Выключили «Запоминать очередь и позицию» — сохранённое состояние удаляем.
+      clearPlayerState(localStorage);
+    }
     setSettings(saved);
     crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
     audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
     showToast('Настройки сохранены и применены');
+  };
+
+  // «Что нового» из «О приложении» — повторное открытие заметок текущей версии.
+  const openWhatsNewFromAbout = () => {
+    realBridge
+      .getUpdateStatus()
+      .then((status) => setWhatsNewView(resolveWhatsNewView(appVersion, status)))
+      .catch(() => setWhatsNewView(resolveWhatsNewView(appVersion, null)))
+      .finally(() => setWhatsNewOpen(true));
   };
 
   // --- Таймер сна ---
@@ -3009,9 +3174,16 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleReportProblem = async () => {
+  // Диагностика соединения с подтверждением успеха: снимает серию сбоев только при реальном успехе
+  const runDiagnostics = useCallback(async () => {
+    const result = await realBridge.runDiagnostics();
+    if (result && (result.webReachable || result.apiReachable)) clearHealthSignals();
+    return result;
+  }, [realBridge]);
+
+  const handleReportProblem = async (failureCategory?: string) => {
     try {
-      const res = await realBridge.copySupportReport();
+      const res = await realBridge.copySupportReport(failureCategory);
       if (res?.ok) {
         showToast('Отчёт скопирован в буфер — вставьте его в сообщение поддержке');
       } else {
@@ -3021,6 +3193,22 @@ export const App: React.FC = () => {
       showToast(err instanceof Error ? err.message : 'Не удалось скопировать отчёт', 'error');
     }
   };
+
+  // Главная кнопка баннера: по категории сбоя
+  const handleHealthBannerPrimary = useCallback(() => {
+    if (!healthVerdict) return;
+    switch (healthVerdict.primaryAction) {
+      case 'relogin':
+        setAuthModalOpen(true);
+        break;
+      case 'check-proxy':
+        setSettingsInitialSection('network');
+        navigateTo({ type: 'settings' });
+        break;
+      default:
+        void refreshLibrary(true);
+    }
+  }, [healthVerdict, navigateTo, refreshLibrary]);
 
   const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
     if (!settings) throw new Error('Настройки ещё не загружены');
@@ -3334,7 +3522,7 @@ export const App: React.FC = () => {
         isElectron={realBridge.isElectron}
         isMaximized={isMaximized}
         searchQuery={searchQuery}
-        onLogout={() => { void realBridge.logout().then((next) => { setAuthState(next); setAuthModalOpen(true); }).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось выйти', 'error')); }}
+        onLogout={() => { clearPlayerState(localStorage); void realBridge.logout().then((next) => { setAuthState(next); setAuthModalOpen(true); }).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось выйти', 'error')); }}
         onSearchSuggest={dataBridge.getSearchSuggestions}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => { setNowPlayingOpen(false); void handleSearchSubmit(); }}
@@ -3416,13 +3604,22 @@ export const App: React.FC = () => {
         <ErrorBoundary label={`Раздел: ${activeNav.type}`}>
         <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
+          {!immersiveFullBleed && showHealthBanner && healthVerdict && (
+            <HealthBanner
+              verdict={healthVerdict}
+              onPrimary={handleHealthBannerPrimary}
+              onReportProblem={() => void handleReportProblem(healthVerdict.category)}
+              onDismiss={() => setHealthBannerDismissed(healthVerdict.category)}
+            />
+          )}
           {activeNav.type === 'settings' && settings ? (
             <ImmersiveSettings
               settings={settings}
               connectionStatus={connectionStatus}
               authState={authState}
               onSaveAndApply={handleSaveSettings}
-              onRunDiagnostics={() => realBridge.runDiagnostics()}
+              uiSaving={uiSaving}
+              onRunDiagnostics={runDiagnostics}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
@@ -3430,10 +3627,11 @@ export const App: React.FC = () => {
               onUiCustomizationChange={handleUiCustomizationChange}
               initialSection={settingsInitialSection}
               onRerunOnboarding={() => setOnboardingOpen(true)}
-              onReportProblem={() => void handleReportProblem()}
+              onReportProblem={() => void handleReportProblem(healthVerdict?.category)}
               onNavigate={(target) => navigateTo({ type: target })}
               updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
               onInstallUpdate={() => void realBridge.installUpdateNow()}
+              onOpenWhatsNew={openWhatsNewFromAbout}
               lyricsPanelEnabled={lyricsPanelEnabled}
               onToggleLyricsPanel={(v) => {
                 setLyricsPanelEnabled(v);
@@ -4622,7 +4820,7 @@ export const App: React.FC = () => {
           connectionStatus={connectionStatus}
           onClose={() => setNetworkModalOpen(false)}
           onSaveAndApply={handleSaveSettings}
-          onRunDiagnostics={() => realBridge.runDiagnostics()}
+          onRunDiagnostics={runDiagnostics}
           onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
         />
       )}
@@ -4652,28 +4850,68 @@ export const App: React.FC = () => {
       />}
 
       {/* «Что нового» один раз после обновления */}
-      {whatsNewOpen && (
-        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
-          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden">
+      {whatsNewOpen && (() => {
+        const view = whatsNewView;
+        const releaseDateLabel = (() => {
+          if (!view?.date) return null;
+          const parsed = new Date(view.date);
+          if (Number.isNaN(parsed.getTime())) return null;
+          return parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        })();
+        const openReleasePage = () => {
+          if (view?.releaseUrl) window.open(view.releaseUrl, '_blank', 'noopener,noreferrer');
+        };
+        const renderInline = (segments: Array<{ text: string; bold: boolean }>, keyPrefix: string) =>
+          segments.map((segment, index) =>
+            segment.bold ? (
+              <strong key={`${keyPrefix}-${index}`} className="font-semibold text-white">{segment.text}</strong>
+            ) : (
+              <React.Fragment key={`${keyPrefix}-${index}`}>{segment.text}</React.Fragment>
+            )
+          );
+        const renderNotesBlock = (block: NotesBlock, index: number) => {
+          if (block.type === 'list') {
+            return (
+              <ul key={`notes-list-${index}`} className="space-y-1.5">
+                {block.items.map((item, itemIndex) => (
+                  <li key={`notes-list-${index}-${itemIndex}`} className="flex gap-2 text-xs leading-relaxed text-zinc-200">
+                    <span className="mt-[5px] w-1 h-1 rounded-full bg-[var(--wc-accent)] shrink-0" aria-hidden="true" />
+                    <span>{renderInline(item, `notes-list-${index}-${itemIndex}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            );
+          }
+          return (
+            <p key={`notes-p-${index}`} className="text-xs leading-relaxed text-zinc-200">
+              {renderInline(block.segments, `notes-p-${index}`)}
+            </p>
+          );
+        };
+        return (
+        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового" onClick={() => setWhatsNewOpen(false)}>
+          <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-amber-300" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">Что нового в Driftune {appVersion}</h2>
-                  <p className="text-[11px] text-zinc-400">Обновление установлено</p>
+                  <h2 className="text-sm font-bold text-white">Что нового в Driftune {view?.version ?? appVersion}</h2>
+                  <p className="text-[11px] text-zinc-400">
+                    {releaseDateLabel ? `Дата выпуска: ${releaseDateLabel}` : 'Обновление установлено'}
+                  </p>
                 </div>
               </div>
               <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-6 py-5 max-h-72 overflow-y-auto">
-              {whatsNewEntry ? (
+            <div className="px-6 py-5 max-h-72 overflow-y-auto" role="region" aria-label="Заметки о версии" tabIndex={0}>
+              {view?.mode === 'entry' && view.entry ? (
                 <div className="space-y-4">
-                  <p className="text-[13px] leading-snug font-semibold text-white">{whatsNewEntry.headline}</p>
-                  {whatsNewEntry.sections.map((section) => (
+                  <p className="text-[13px] leading-snug font-semibold text-white">{view.entry.headline}</p>
+                  {view.entry.sections.map((section) => (
                     <section key={section.title}>
                       <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)] mb-1.5">{section.title}</h3>
                       <ul className="space-y-1.5">
@@ -4687,21 +4925,30 @@ export const App: React.FC = () => {
                     </section>
                   ))}
                 </div>
-              ) : whatsNewNotes ? (
-                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">{whatsNewNotes}</pre>
+              ) : view?.mode === 'notes' && view.notes ? (
+                <div className="space-y-3">
+                  {parseReleaseNotes(view.notes).map(renderNotesBlock)}
+                  <p className="text-[10px] leading-snug text-[color:var(--text-muted)] pt-1">Заметки из GitHub — оформление упрощено: абзацы, списки и жирный текст.</p>
+                </div>
               ) : (
-                <p className="text-xs leading-relaxed text-zinc-300">Полный список изменений на странице релиза.</p>
+                <div className="space-y-2">
+                  <p className="text-xs leading-relaxed text-zinc-200">Версия {view?.version ?? appVersion} установлена.</p>
+                  <p className="text-xs leading-relaxed text-[color:var(--text-muted)]">Подробное описание релиза — на странице описания на GitHub.</p>
+                </div>
               )}
             </div>
             <div className="flex items-center justify-end gap-2 px-6 pb-5">
-              {whatsNewReleaseUrl && (
-                <button type="button" onClick={() => void realBridge.openUpdatePage()} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">Открыть страницу релиза</button>
+              {view && (
+                <button type="button" onClick={openReleasePage} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">
+                  {view.mode === 'minimal' ? 'Открыть описание на GitHub' : 'Открыть страницу релиза'}
+                </button>
               )}
               <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: readableTextOn(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">Понятно</button>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* First-launch onboarding (3 шага) */}
       <OnboardingWizard
@@ -4739,6 +4986,7 @@ export const App: React.FC = () => {
           showToast(`Токен подключён: ${next.user?.username || 'SoundCloud'}`);
         }}
         onLogout={async () => {
+          clearPlayerState(localStorage);
           const next = await realBridge.logout();
           setAuthState(next);
           setFeedItems([]);

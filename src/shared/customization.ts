@@ -171,6 +171,14 @@ export function normalizeHexColor(value: string | undefined, fallback = '#ff5500
   return fallback;
 }
 
+/** Профиль прокси, который запомнил пользователь: строго строка ≤128 символов без пробелов/управляющих. */
+export function normalizeProfileId(value: unknown, fallback: string | undefined): string | undefined {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 128 || /[\s\u0000-\u001f]/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
 export function createDefaultUiCustomization(): UiCustomizationSettings {
   return {
     accentColor: '#ff5500',
@@ -194,14 +202,14 @@ export function normalizeUiCustomization(
     accentColor: normalizeHexColor(input?.accentColor, defaults.accentColor),
     // legacy-поле `logoAccent` из сохранённых настроек намеренно игнорируется:
     // цвет логотипа теперь всегда равен акцентному цвету (отдельной настройки нет).
-    adaptiveGlow: input?.adaptiveGlow ?? defaults.adaptiveGlow,
+    adaptiveGlow: typeof input?.adaptiveGlow === 'boolean' ? input.adaptiveGlow : defaults.adaptiveGlow,
     density: input?.density === 'compact' ? 'compact' : 'comfortable',
     cardBorderLevel:
       input?.cardBorderLevel === 'subtle' || input?.cardBorderLevel === 'bright'
         ? input.cardBorderLevel
         : 'crisp',
-    floatingSidebar: Boolean(input?.floatingSidebar),
-    lastProxyProfileId: input?.lastProxyProfileId || defaults.lastProxyProfileId,
+    floatingSidebar: typeof input?.floatingSidebar === 'boolean' ? input.floatingSidebar : defaults.floatingSidebar,
+    lastProxyProfileId: normalizeProfileId(input?.lastProxyProfileId, defaults.lastProxyProfileId),
     themeMode:
       input?.themeMode === 'midnight' ||
       input?.themeMode === 'amoled' ||
@@ -212,12 +220,39 @@ export function normalizeUiCustomization(
       input?.waveformStyle === 'classic' || input?.waveformStyle === 'minimal'
         ? input.waveformStyle
         : 'mirrored',
-    glassBlur: input?.glassBlur ?? defaults.glassBlur,
+    glassBlur: typeof input?.glassBlur === 'boolean' ? input.glassBlur : defaults.glassBlur,
     fontScale:
       input?.fontScale === 'compact' || input?.fontScale === 'large'
         ? input.fontScale
         : 'normal',
   };
+}
+
+/**
+ * «Сбросить оформление»: всё — в дефолт, кроме запомненного профиля прокси
+ * (его выбор не должен теряться от сброса темы). Чистая функция.
+ */
+export function resetUiCustomization(current: Pick<UiCustomizationSettings, 'lastProxyProfileId'>): UiCustomizationSettings {
+  const remembered = normalizeProfileId(current.lastProxyProfileId, createDefaultUiCustomization().lastProxyProfileId ?? 'singbox-vless');
+  return { ...createDefaultUiCustomization(), lastProxyProfileId: remembered };
+}
+
+/**
+ * Выделение «готового стиля»: сверяем ВСЕ поля patch (акценты — без учёта регистра),
+ * а не только три витринных значения — иначе пресет подсвечивается при несовпавшем blur/density/borders.
+ */
+export function isQuickThemeBundleSelected(bundle: QuickThemeBundle, value: UiCustomizationSettings): boolean {
+  const patch = bundle.patch as Record<string, unknown>;
+  for (const key of Object.keys(patch)) {
+    const expected = patch[key];
+    const actual = (value as unknown as Record<string, unknown>)[key];
+    if (key.toLowerCase() === 'accentcolor') {
+      if (String(actual ?? '').toLowerCase() !== String(expected ?? '').toLowerCase()) return false;
+    } else if (actual !== expected) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function hexToRgba(hex: string, alpha: number): string {

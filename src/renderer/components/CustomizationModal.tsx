@@ -2,8 +2,8 @@ import React, { useEffect, useId, useRef } from 'react';
 import { Palette, RotateCcw, X } from 'lucide-react';
 import {
   ACCENT_PRESETS,
-  createDefaultUiCustomization,
   QUICK_THEME_BUNDLES,
+  resetUiCustomization,
   SURFACE_THEMES,
   type CardBorderLevel,
   type FontScale,
@@ -143,6 +143,13 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
   onChange,
   onClose,
 }) => {
+  // Двухшаговый сброс: первый клик просит подтверждение, второй — сбрасывает (4 с на раздумье).
+  const [resetArmed, setResetArmed] = React.useState(false);
+  useEffect(() => {
+    if (!resetArmed) return;
+    const timer = window.setTimeout(() => setResetArmed(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [resetArmed]);
   // Escape закрывает боковую панель (только не в inline-режиме)
   useEffect(() => {
     if (!open || inline) return;
@@ -330,11 +337,18 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
       <button
         type="button"
         className="appearance-reset"
-        onClick={() => onChange(createDefaultUiCustomization())}
-        title="Сбросить оформление"
+        style={resetArmed ? { borderColor: 'color-mix(in srgb, #f43f5e 45%, transparent)', color: '#fda4af' } : undefined}
+        onClick={() => {
+          if (!resetArmed) { setResetArmed(true); return; }
+          setResetArmed(false);
+          onChange(resetUiCustomization(value));
+        }}
+        onBlur={() => setResetArmed(false)}
+        aria-label={resetArmed ? 'Подтвердить сброс оформления' : 'Сбросить оформление'}
+        title={resetArmed ? 'Нажмите ещё раз — запомненный профиль прокси останется' : 'Сбросить оформление'}
       >
         <RotateCcw className="w-3.5 h-3.5" />
-        Сбросить
+        {resetArmed ? 'Точно сбросить?' : 'Сбросить'}
       </button>
     </div>
   );

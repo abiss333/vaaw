@@ -43,6 +43,7 @@ const bridge: DriftuneBridge = {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (settings: AppSettings) => ipcRenderer.invoke('settings:save', settings),
   saveVolume: (volume: number) => ipcRenderer.invoke('settings:saveVolume', volume),
+  getShortcutRegistrationStatus: () => ipcRenderer.invoke('shortcuts:status'),
   getConnectionStatus: () => ipcRenderer.invoke('network:status'),
   applyNetworkProfile: (profileId?: string) => ipcRenderer.invoke('network:apply', profileId),
   runDiagnostics: () => ipcRenderer.invoke('network:diagnostics'),
@@ -127,7 +128,7 @@ const bridge: DriftuneBridge = {
 
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
-  copySupportReport: () => ipcRenderer.invoke('support:copyReport'),
+  copySupportReport: (failureCategory?: string) => ipcRenderer.invoke('support:copyReport', failureCategory),
   openUpdatePage: () => ipcRenderer.invoke('update:openPage'),
   onUpdateAvailable: (cb) => {
     const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => cb(status);

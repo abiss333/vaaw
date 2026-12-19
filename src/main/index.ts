@@ -29,6 +29,8 @@ import type {
   WindowBounds,
 } from '../shared/types';
 import type { WaveGenerationParams } from '../shared/wave';
+import { registerShortcuts } from './shortcutRegistration';
+import type { MediaShortcutAction, ShortcutRegistrationStatus } from '../shared/shortcuts';
 import { SOUNDCLOUD_SEC_CH_UA, SOUNDCLOUD_USER_AGENT } from './network/httpClient';
 import { MediaRelayServer } from './network/mediaRelay';
 import { ProxyManager } from './network/proxyManager';
@@ -149,30 +151,20 @@ function createTrayIcon(): Electron.NativeImage {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
+/** Состояние регистрации настраиваемых сочетаний — отдаём в настройки через IPC. */
+let shortcutRegistration: ShortcutRegistrationStatus = { toggle: 'ok', next: 'ok', previous: 'ok', stop: 'ok' };
+
 function registerGlobalMediaShortcuts(enabled: boolean): void {
-  globalShortcut.unregisterAll();
-  if (!enabled) return;
-
-  const commands: Array<[string, 'toggle' | 'next' | 'prev' | 'stop']> = [
-    ['MediaPlayPause', 'toggle'],
-    ['MediaNextTrack', 'next'],
-    ['MediaPreviousTrack', 'prev'],
-    ['MediaStop', 'stop'],
-    ['CommandOrControl+Alt+Space', 'toggle'],
-    ['CommandOrControl+Alt+Right', 'next'],
-    ['CommandOrControl+Alt+Left', 'prev'],
-    ['CommandOrControl+Alt+S', 'stop'],
-  ];
-
-  for (const [accel, cmd] of commands) {
-    try {
-      globalShortcut.register(accel, () => {
-        mainWindow?.webContents.send('player:command', cmd);
-      });
-    } catch {
-      // Ignore if shortcut is already claimed by OS/another app
-    }
-  }
+  const actionToCmd: Record<MediaShortcutAction, 'toggle' | 'next' | 'prev' | 'stop'> = {
+    toggle: 'toggle',
+    next: 'next',
+    previous: 'prev',
+    stop: 'stop',
+  };
+  const result = registerShortcuts(globalShortcut, enabled, store.getSettings().shortcutBindings, (action) => {
+    mainWindow?.webContents.send('player:command', actionToCmd[action]);
+  });
+  shortcutRegistration = result.registration;
 }
 
 function setupCdnCorsHeaders(): void {
@@ -458,6 +450,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('window:isMaximized', () => Boolean(mainWindow?.isMaximized()));
 
   ipcMain.handle('settings:get', () => store.getSettings());
+  ipcMain.handle('shortcuts:status', () => shortcutRegistration);
 
   ipcMain.handle('settings:saveVolume', (_e, volume: number) => {
     store.setVolume(volume);
@@ -472,7 +465,9 @@ function registerIpcHandlers(): void {
 
     const saved = store.saveSettings({ ...nextSettings, audioQuality: 'auto', minimizeToTray: true, globalShortcuts: true });
     setCloudflareDnsEnabled(Boolean(saved.useCloudflareDns));
-    if (prev.globalShortcuts !== saved.globalShortcuts) {
+    const shortcutBindingsChanged =
+      JSON.stringify(prev.shortcutBindings ?? null) !== JSON.stringify(saved.shortcutBindings ?? null);
+    if (prev.globalShortcuts !== saved.globalShortcuts || shortcutBindingsChanged) {
       registerGlobalMediaShortcuts(saved.globalShortcuts);
     }
     if (networkChanged) {
@@ -486,8 +481,11 @@ function registerIpcHandlers(): void {
     void checkForUpdatesInteractive();
     return checkForUpdates({ manual: true });
   });
-  ipcMain.handle('support:copyReport', () =>
-    copySupportReportToClipboard({ getConnectionStatus: () => proxyManager?.getStatus() ?? null })
+  ipcMain.handle('support:copyReport', (_event, failureCategory?: unknown) =>
+    copySupportReportToClipboard(
+      { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
+      typeof failureCategory === 'string' ? failureCategory : undefined
+    )
   );
   ipcMain.handle('update:getStatus', () => getUpdateStatus());
   ipcMain.handle('update:openPage', () => openUpdatePage());

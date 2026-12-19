@@ -25,6 +25,49 @@ export interface HttpRequestOptions {
   maxRedirects?: number;
 }
 
+/** Заголовки, которые нельзя передавать на другой origin при редиректе (токен аккаунта/куки). */
+export const SECRET_HEADER_NAMES = new Set(['authorization', 'cookie', 'proxy-authorization']);
+
+function stripSecretHeaders(headers: Record<string, string> | undefined): Record<string, string> {
+  const next: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers ?? {})) {
+    if (SECRET_HEADER_NAMES.has(key.toLowerCase())) continue;
+    next[key] = value;
+  }
+  return next;
+}
+
+export interface RedirectDecision {
+  nextUrl: string;
+  headers: Record<string, string>;
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'HEAD';
+}
+
+/**
+ * Решение по редиректу: понижение https→http запрещено; при смене origin секретные
+ * заголовки выбрасываются. Чистая функция — покрыта юнит-тестами.
+ */
+export function prepareRedirect(
+  urlStr: string,
+  status: number,
+  location: string,
+  options: HttpRequestOptions
+): RedirectDecision {
+  const fromUrl = new URL(urlStr);
+  const next = new URL(location, urlStr); // бросит на мусорном Location — отклонится как редирект
+  if (fromUrl.protocol === 'https:' && next.protocol === 'http:') {
+    throw new Error(
+      `Redirect blocked: https→http downgrade (${fromUrl.host} → ${next.host})`
+    );
+  }
+  const headers =
+    next.origin !== fromUrl.origin
+      ? stripSecretHeaders(options.headers)
+      : { ...(options.headers ?? {}) };
+  const method = status === 303 ? 'GET' : options.method ?? 'GET';
+  return { nextUrl: next.toString(), headers, method };
+}
+
 export function httpRequest(urlStr: string, options: HttpRequestOptions = {}): Promise<HttpResponse> {
   const {
     method = 'GET',
@@ -69,16 +112,20 @@ export function httpRequest(urlStr: string, options: HttpRequestOptions = {}): P
         const location = res.headers.location;
         if (location && [301, 302, 303, 307, 308].includes(status) && maxRedirects > 0) {
           res.resume();
-          const nextUrl = new URL(location, urlStr).toString();
-          const nextMethod = status === 303 ? 'GET' : method;
-          httpRequest(nextUrl, {
-            ...options,
-            method: nextMethod,
-            body: nextMethod === 'GET' ? undefined : body,
-            maxRedirects: maxRedirects - 1,
-          })
-            .then(resolve)
-            .catch(reject);
+          try {
+            const decision = prepareRedirect(urlStr, status, location, { ...options, headers: options.headers ?? {}, method });
+            httpRequest(decision.nextUrl, {
+              ...options,
+              headers: decision.headers,
+              method: decision.method,
+              body: decision.method === 'GET' ? undefined : body,
+              maxRedirects: maxRedirects - 1,
+            })
+              .then(resolve)
+              .catch(reject);
+          } catch (err) {
+            reject(err instanceof Error ? err : new Error('Redirect blocked'));
+          }
           return;
         }
 

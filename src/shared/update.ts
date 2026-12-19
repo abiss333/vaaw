@@ -33,6 +33,8 @@ export interface UpdateStatus {
   error: string | null;
   /** Тело релиза с GitHub (обрезано); показывается в «Что нового» после обновления. */
   releaseNotes: string | null;
+  /** Дата публикации релиза (ISO), если известна — показывается в «Что нового». */
+  releaseDate: string | null;
 }
 
 /** Normalize a Git tag like "v0.12.0" / "0.12.0" to a bare semver triple, or null if invalid. */
@@ -138,6 +140,7 @@ export function buildUpdateStatus(
       checkedAt: new Date().toISOString(),
       error,
       releaseNotes: null,
+      releaseDate: null,
     };
   }
   const asset = pickInstallerAsset(release.assets);
@@ -153,6 +156,7 @@ export function buildUpdateStatus(
     checkedAt: new Date().toISOString(),
     error: null,
     releaseNotes: release.notes,
+    releaseDate: release.publishedAt,
   };
 }
 
@@ -186,5 +190,6 @@ export function initialUpdateStatus(currentVersion: string): UpdateStatus {
     checkedAt: null,
     error: null,
     releaseNotes: null,
+    releaseDate: null,
   };
 }

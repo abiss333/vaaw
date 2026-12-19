@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Toggle } from './Toggle';
 import {
   AudioWaveform,
   CheckCircle2,
+  Loader2,
   Clock,
   Compass,
   Heart,
@@ -12,6 +13,7 @@ import {
   User,
   Volume2,
   Info,
+  Keyboard,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -24,6 +26,7 @@ import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from 
 import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { DiagnosticsCard } from './DiagnosticsCard';
 import { AppLogo } from './AppLogo';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
@@ -32,6 +35,19 @@ import type { UiCustomizationSettings } from '../../shared/customization';
 import { normalizeUiCustomization } from '../../shared/customization';
 import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { Download, Upload } from 'lucide-react';
+import {
+  acceleratorFromKeyboardEvent,
+  formatAcceleratorForDisplay,
+  resolveShortcutBindings,
+  validateNewShortcut,
+  SHORTCUT_ACTIONS,
+  SHORTCUT_ACTION_LABELS,
+  SHORTCUT_ACTION_DESCRIPTIONS,
+  DEFAULT_SHORTCUT_BINDINGS,
+  type MediaShortcutAction,
+  type ShortcutRegistrationStatus,
+} from '../../shared/shortcuts';
+import { hasWhatsNewContent } from '../services/whatsNew';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
@@ -50,6 +66,8 @@ export interface ImmersiveSettingsProps {
   onUiCustomizationChange: (next: UiCustomizationSettings) => void;
   /** Раздел, который открыть при монтировании/смене (шестерёнка в шапке → сеть и прокси). */
   initialSection?: ImmersiveSettingsSection;
+  /** Идёт запись оформления на диск (IPC) — плашку «сохранено» не показываем до завершения. */
+  uiSaving?: boolean;
   onNavigate: (target: ImmersiveNavTarget) => void;
   updateInstall?: UpdateInstallState | null;
   onInstallUpdate?: () => void;
@@ -60,6 +78,8 @@ export interface ImmersiveSettingsProps {
   onRerunOnboarding?: () => void;
   /** «Сообщить о проблеме» — копирует санитизированный лог в буфер. */
   onReportProblem?: () => void;
+  /** «Что нового» в «О приложении» — повторное открытие заметок текущей версии. */
+  onOpenWhatsNew?: () => void;
 }
 
 const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
@@ -93,8 +113,6 @@ const writeLocal = (key: string, value: string): void => {
   }
 };
 
-// NOTE: «Качество звука» и «Выравнивание громкости» ниже — декоративные переключатели
-// (по макету), реального влияния на поток нет; состояние хранится только локально.
 export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
   title,
   Icon,
@@ -141,6 +159,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   uiCustomization,
   onUiCustomizationChange,
   initialSection,
+  uiSaving = false,
   onNavigate,
   updateInstall,
   onInstallUpdate,
@@ -148,11 +167,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onToggleLyricsPanel,
   onRerunOnboarding,
   onReportProblem,
+  onOpenWhatsNew,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
-  const [quality, setQuality] = useState<string>(() => readLocal('driftune-quality', 'auto'));
-  const [loudness, setLoudness] = useState<boolean>(() => readLocal('driftune-loudness', '1') !== '0');
   const [lyricsPanelLocal, setLyricsPanelLocal] = useState<boolean>(() => readLocal('driftune-show-lyrics-panel', '1') !== '0');
   const lyricsPanel = lyricsPanelEnabled ?? lyricsPanelLocal;
   const setLyricsPanel = (v: boolean) => {
@@ -164,12 +182,42 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [recordingAction, setRecordingAction] = useState<MediaShortcutAction | null>(null);
+  const [shortcutError, setShortcutError] = useState<{ action: MediaShortcutAction; message: string } | null>(null);
+  const [shortcutRegistration, setShortcutRegistration] = useState<ShortcutRegistrationStatus | null>(null);
+  const recordBoxRef = useRef<HTMLDivElement | null>(null);
+  const effectiveBindings = useMemo(() => resolveShortcutBindings(draft.shortcutBindings), [draft.shortcutBindings]);
 
-  useEffect(() => setDraft(settings), [settings]);
+  useEffect(() => {
+    setDraft((current) => {
+      if (JSON.stringify(current) === JSON.stringify(settings)) return settings;
+      // Оформление изменилось в студии — переносим только `ui`, черновик формы не трогаем;
+      // иначе любые незафиксированные правки в форме слов бы стерлись при сохранении студии.
+      if (JSON.stringify(current.ui) !== JSON.stringify(settings.ui)) {
+        return { ...current, ui: settings.ui };
+      }
+      return settings;
+    });
+  }, [settings]);
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
   }, [initialSection]);
+
+  useEffect(() => {
+    let mounted = true;
+    getBridge()
+      .getShortcutRegistrationStatus()
+      .then((status) => mounted && setShortcutRegistration(status))
+      .catch(() => mounted && setShortcutRegistration(null));
+    return () => {
+      mounted = false;
+    };
+  }, [settings]);
+
+  useEffect(() => {
+    if (recordingAction) recordBoxRef.current?.focus();
+  }, [recordingAction]);
 
   useEffect(() => {
     let mounted = true;
@@ -189,8 +237,46 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     void onSaveAndApply(next);
   };
 
+  // --- Горячие клавиши ---
+  const handleRecordKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, action: MediaShortcutAction) => {
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setRecordingAction(null);
+      setShortcutError(null);
+      return;
+    }
+    if (event.key === 'Tab') {
+      // Не запираем фокус внутри записи — Tab просто выходит из режима.
+      setRecordingAction(null);
+      setShortcutError(null);
+      return;
+    }
+    event.preventDefault();
+    const accel = acceleratorFromKeyboardEvent(event);
+    if (!accel) return; // ждём клавишу, не являющуюся модификатором
+    const result = validateNewShortcut(accel, effectiveBindings, action);
+    if (!result.ok) {
+      setShortcutError({ action, message: result.message });
+      return;
+    }
+    setShortcutError(null);
+    setRecordingAction(null);
+    apply({ ...draft, shortcutBindings: { ...(draft.shortcutBindings ?? {}), [action]: result.accelerator } });
+  };
+
+  const resetShortcut = (action: MediaShortcutAction) => {
+    const nextCustom = { ...(draft.shortcutBindings ?? {}) };
+    delete nextCustom[action];
+    setShortcutError(null);
+    setRecordingAction((current) => (current === action ? null : current));
+    apply({ ...draft, shortcutBindings: Object.keys(nextCustom).length > 0 ? nextCustom : undefined });
+  };
+
   const accent = settings.ui?.accentColor || '#ff5500';
-  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  const formDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  // Плашка «сохранено» честна и для оформления из студии: пока IPC пишет — не подтверждаем.
+  const dirty = uiSaving || formDirty;
   const crossfade = Math.max(0, Math.min(12, Math.round(draft.crossfadeSec ?? 0)));
 
   const handleCheckUpdates = async () => {
@@ -392,8 +478,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   : { color: 'var(--wc-success)', borderColor: 'color-mix(in srgb, var(--wc-success) 35%, transparent)', background: 'color-mix(in srgb, var(--wc-success) 8%, transparent)' }
               }
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+              {uiSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              {uiSaving ? 'Сохраняю оформление…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
             </span>
           </div>
 
@@ -457,30 +543,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Воспроизведение ===== */}
           {section === 'playback' && (
             <Card title="Воспроизведение" Icon={Volume2} accent={accent}>
-              <Row title="Качество звука" sub="«Авто» подбирает качество под скорость сети">
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                  {[
-                    { id: 'auto', label: 'Авто' },
-                    { id: 'high', label: 'Высокое' },
-                    { id: 'saver', label: 'Экономия трафика' },
-                  ].map((opt) => {
-                    const active = quality === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => { setQuality(opt.id); writeLocal('driftune-quality', opt.id); }}
-                        aria-pressed={active}
-                        className="h-8 px-3.5 rounded-lg text-[12px] font-semibold transition cursor-pointer"
-                        style={active
-                          ? { background: accent, color: '#1a0d00' }
-                          : { color: '#a1a1aa' }}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
+              {/* Честность вместо заглушки: выбор качества не влияет на поток — клиент не управляет битрейтом */}
+              <Row title="Качество звука" sub="Битрейт определяет SoundCloud: бесплатные треки до 128 кбит/с, клиент на поток не влияет">
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Автоматически</span>
               </Row>
               <Row
                 title="Плавный переход между треками"
@@ -501,13 +566,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   {crossfade === 0 ? 'Выкл' : `${crossfade} с`}
                 </span>
               </Row>
-              <Row title="Выравнивание громкости" sub="Тихие и громкие треки звучат ровнее">
-                <Toggle
-                  on={loudness}
-                  onChange={(v) => { setLoudness(v); writeLocal('driftune-loudness', v ? '1' : '0'); }}
-                  label="Выравнивание громкости"
-                  accent={accent}
-                />
+              <Row title="Выравнивание громкости" sub="Клиент не нормализует громкость — поток звучит так, как подготовлен на стороне SoundCloud">
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Недоступно</span>
               </Row>
               <Row title="Тексты песен в большом плеере" sub="Показывать справа от обложки, когда текст найден">
                 <Toggle
@@ -525,6 +585,99 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   accent={accent}
                 />
               </Row>
+              <Row
+                title="Запоминать очередь и позицию"
+                sub="После перезапуска нижний плеер откроется с треком на паузе на том же месте; музыка сама не начнётся"
+              >
+                <Toggle
+                  on={draft.rememberPlayerState !== false}
+                  onChange={(v) => apply({ ...draft, rememberPlayerState: v })}
+                  label="Запоминать очередь и позицию"
+                  accent={accent}
+                />
+              </Row>
+            </Card>
+          )}
+
+          {/* ===== Горячие клавиши (глобальные) ===== */}
+          {section === 'playback' && (
+            <Card title="Горячие клавиши" Icon={Keyboard} accent={accent}>
+              {SHORTCUT_ACTIONS.map((action) => {
+                const label = SHORTCUT_ACTION_LABELS[action];
+                const bindings = effectiveBindings;
+                const accel = bindings[action];
+                const isCustom = Boolean(draft.shortcutBindings?.[action]);
+                const isRecording = recordingAction === action;
+                const conflict = shortcutRegistration?.[action] === 'conflict';
+                const error = shortcutError?.action === action ? shortcutError.message : null;
+                return (
+                  <div key={action} className="px-5 py-4">
+                    <div className="flex items-center justify-between gap-6">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{label}</p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{SHORTCUT_ACTION_DESCRIPTIONS[action]}</p>
+                      </div>
+                      <div className="shrink-0 flex items-center gap-2 flex-wrap justify-end">
+                        {isRecording ? (
+                          <div
+                            ref={recordBoxRef}
+                            tabIndex={0}
+                            role="group"
+                            aria-label={`Запись сочетания для действия «${label}». Нажмите новое сочетание; Esc — отмена`}
+                            onKeyDown={(event) => handleRecordKeyDown(event, action)}
+                            className="h-9 px-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-[color:var(--wc-accent)] text-[12px] font-semibold text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] whitespace-nowrap"
+                          >
+                            Нажмите сочетание…
+                            <kbd className="text-[10px] font-semibold text-zinc-400 border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
+                          </div>
+                        ) : (
+                          <kbd
+                            className="h-9 px-3 inline-flex items-center rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-zinc-200 tabular-nums whitespace-nowrap"
+                          >
+                            {formatAcceleratorForDisplay(accel)}
+                          </kbd>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShortcutError(null);
+                            setRecordingAction((current) => (current === action ? null : action));
+                          }}
+                          aria-pressed={isRecording}
+                          aria-label={isRecording ? `Отменить запись сочетания для «${label}»` : `Изменить сочетание для «${label}»`}
+                          className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
+                        >
+                          {isRecording ? 'Отменить' : 'Изменить'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => resetShortcut(action)}
+                          disabled={!isCustom}
+                          aria-label={`Сбросить к стандартному — сочетание для «${label}» (${formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action])})`}
+                          className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                        >
+                          Сбросить к стандартному
+                        </button>
+                      </div>
+                    </div>
+                    {conflict && (
+                      <p role="alert" className="mt-2 text-[11px] leading-snug text-amber-300/95">
+                        Занято другой программой — сочетание не действует, пока оно занято. Выберите другое.
+                      </p>
+                    )}
+                    {error && (
+                      <p role="alert" className="mt-2 text-[11px] leading-snug text-red-300/95">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="px-5 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
+                Медиаклавиши (Play/Pause, Next, Previous, Stop) всегда активны и отдельно не настраиваются.
+                Сочетание должно содержать модификатор (Ctrl, Alt или Shift) — кроме отдельных F-клавиш.
+                Запись завершится после действительного сочетания; Esc отменяет запись.
+              </div>
             </Card>
           )}
 
@@ -640,6 +793,12 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
               </div>
             </Card>
+            <DiagnosticsCard
+              connectionStatus={connectionStatus}
+              authState={authState}
+              onRunDiagnostics={onRunDiagnostics}
+              accent={accent}
+            />
             <Card title="О приложении" Icon={Info} accent={accent}>
               <Row title="Версия" sub="Driftune для Windows">
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
@@ -672,6 +831,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               </Row>
               {settingsTransferNote && (
                 <div className="px-5 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
+              )}
+              {onOpenWhatsNew && hasWhatsNewContent(appVersion, updateStatus) && (
+                <Row title="Что нового" sub={`Заметки текущей версии ${appVersion}`}>
+                  <button
+                    type="button"
+                    onClick={onOpenWhatsNew}
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    Открыть
+                  </button>
+                </Row>
               )}
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
                 <AppLogo size={22} className="w-5 h-5" title="Driftune" />

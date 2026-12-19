@@ -35,6 +35,8 @@ export interface SupportReportMeta {
   networkMode?: string;
   networkSummary?: string;
   generatedAt?: string;
+  /** Ключ категории сбоя из классификатора (network, proxy, session, throttle, upstream). */
+  failureCategory?: string;
 }
 
 /** Собирает отчёт для «Сообщить о проблеме». Весь текст проходит санитизацию. */
@@ -47,6 +49,7 @@ export function buildSupportReport(meta: SupportReportMeta, rawLogTail: string, 
     `Сформировано: ${meta.generatedAt ?? new Date().toISOString()}`,
     `Режим сети: ${meta.networkMode ?? 'неизвестно'}`,
     `Диагностика: ${meta.networkSummary ?? 'не выполнялась'}`,
+    ...(meta.failureCategory ? [`Категория сбоя: ${meta.failureCategory}`] : []),
     '--- startup.log (хвост, очищен от секретов) ---',
   ].join('\n');
   return sanitizeLogText(`${header}\n${tail}\n`);
