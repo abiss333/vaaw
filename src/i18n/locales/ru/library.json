@@ -124,5 +124,13 @@
   "trackActionsAria": "Действия: {title}",
   "trackActionsTitle": "Действия с треком",
   "tracksNotFoundEmptyTitle": "Треки не найдены",
-  "tracksNotFoundEmptySubtitle": "Попробуйте изменить фильтр"
+  "tracksNotFoundEmptySubtitle": "Попробуйте изменить фильтр",
+  "playNext": "Воспроизвести следующим",
+  "addToQueueEnd": "Добавить в конец очереди",
+  "removeFromPlaylist": "Удалить из плейлиста",
+  "openArtist": "Открыть артиста",
+  "comments": "Комментарии",
+  "copyLinkShort": "Копировать ссылку",
+  "copyLinkFailed": "Не удалось скопировать ссылку",
+  "openOnSoundCloud": "Открыть в SoundCloud"
 }

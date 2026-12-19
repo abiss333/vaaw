@@ -124,5 +124,13 @@
   "trackActionsAria": "Actions: {title}",
   "trackActionsTitle": "Track actions",
   "tracksNotFoundEmptyTitle": "No tracks found",
-  "tracksNotFoundEmptySubtitle": "Try changing the filter"
+  "tracksNotFoundEmptySubtitle": "Try changing the filter",
+  "playNext": "Play next",
+  "addToQueueEnd": "Add to the end of the queue",
+  "removeFromPlaylist": "Remove from playlist",
+  "openArtist": "Open the artist",
+  "comments": "Comments",
+  "copyLinkShort": "Copy link",
+  "copyLinkFailed": "Could not copy the link",
+  "openOnSoundCloud": "Open on SoundCloud"
 }
