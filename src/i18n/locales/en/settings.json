@@ -171,5 +171,12 @@
   "resetButton": "Reset",
   "closeStudioAria": "Close the customization studio",
   "studioTitle": "Customization studio",
-  "studioSub": "Themes, accent, wave, density and panel"
+  "studioSub": "Themes, accent, wave, density and panel",
+  "previewAria": "Appearance preview — a mini app screen",
+  "previewCap": "Preview · updates immediately",
+  "previewSidebarAria": "Demo sections",
+  "previewListenDemo": "Listen to the demo",
+  "previewWaveAria": "Demo waveform",
+  "previewFooterBold": "These are the same elements as in the app:",
+  "previewFooterRest": " the panel, rows, player, wave"
 }

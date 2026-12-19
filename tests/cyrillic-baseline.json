@@ -7,7 +7,6 @@
   "src/renderer/components/NetworkModal.tsx": 5,
   "src/renderer/components/RecentSearches.tsx": 4,
   "src/renderer/components/SearchSuggestions.tsx": 7,
-  "src/renderer/components/StudioPreview.tsx": 10,
   "src/renderer/components/VolumeSlider.tsx": 4,
   "src/renderer/components/WaveformBar.tsx": 1,
   "src/renderer/main.tsx": 6,
