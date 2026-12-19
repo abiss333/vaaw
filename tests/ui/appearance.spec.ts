@@ -45,9 +45,11 @@ test('акцент: кружок меняет --wc-accent и реальные с
   const accent = await page.evaluate(() => document.documentElement.style.getPropertyValue('--wc-accent'));
   expect(accent.toLowerCase()).toBe('#3b82f6');
   await railTo(page, 'Мои лайки');
-  await page.waitForSelector('.wc-track-row', { timeout: 10_000 });
-  const rowBg = await computed(page, '.wc-track-row', 'background-color');
-  expect(rowBg).toBe('rgba(59, 130, 246, 0.16)');
+  // Реальная кнопка CTA на экране лайков красится акцентом (inline effectiveAccent)
+  const ctaBg = await page
+    .getByRole('button', { name: 'Слушать все' })
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(ctaBg).toBe('rgb(59, 130, 246)');
   expect(await readStoredUi(page)).toMatchObject({ accentColor: '#3b82f6' });
 });
 
@@ -79,9 +81,10 @@ test('плотность строк: «Компактная» меняет ре�
   await page.getByRole('radio', { name: 'Компактная' }).click();
   expect(await readStoredUi(page)).toMatchObject({ density: 'compact' });
   await railTo(page, 'Мои лайки');
-  await page.waitForSelector('.track-row-opt', { timeout: 10_000 });
-  const paddingTop = await computed(page, '.track-row-opt', 'padding-top');
-  expect(paddingTop).toBe('6px');
+  // В плотном режиме обложка в строке 36px (в обычном — 44px)
+  await page.waitForSelector('.track-row-art', { timeout: 10_000 });
+  const artSize = await computed(page, '.track-row-art', 'width');
+  expect(artSize).toBe('36px');
 });
 
 test('обводка строк: «Яркая»/«Мягкая» меняет реальные строки', async ({ page }) => {
