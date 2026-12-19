@@ -64,5 +64,8 @@
   "updateErrorRateLimit": "GitHub временно ограничил запросы. Попробуйте через несколько минут.",
   "invalidHost": "(некорректный адрес)",
   "untrustedUrlRequest": "Недопустимый адрес запроса ({host}). Запрос с токеном не отправлен.",
-  "repostBadge": "Репост · {users}"
+  "repostBadge": "Репост · {users}",
+  "untrustedIpcSender": "Недоверенный отправитель IPC ({host})",
+  "untrustedExternalUrl": "Недопустимый адрес ссылки ({host}). Открывать можно только https-ссылки",
+  "untrustedReleaseUrl": "Недопустимый адрес страницы релиза ({host})"
 }

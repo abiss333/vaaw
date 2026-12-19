@@ -1,4 +1,5 @@
 import { BrowserWindow, session } from 'electron';
+import { t } from '../../i18n';
 import { SOUNDCLOUD_USER_AGENT, prepareRedirect, SECRET_HEADER_NAMES } from '../network/httpClient';
 import { isTrustedSoundCloudUrl, safeSoundCloudUrlHost, untrustedUrlError } from '../../shared/soundcloudUrl';
 
@@ -74,7 +75,7 @@ export class DataDomeCancelledError extends Error {
   readonly captchaCancelled = true;
 
   constructor() {
-    super('Проверка безопасности SoundCloud (DataDome) отменена пользователем');
+    super(t('main.webBridgeCaptchaCancelled'));
     this.name = 'DataDomeCancelledError';
   }
 }
@@ -83,10 +84,7 @@ export class DataDomeIpBlockedError extends Error {
   readonly ipBlocked = true;
 
   constructor(ipHint?: string) {
-    const ipSuffix = ipHint ? ` (${ipHint})` : '';
-    super(
-      `SoundCloud / DataDome временно ограничил доступ с текущего IP${ipSuffix}. Смените сервер прокси или отключите его в меню «РФ» справа от поиска.`
-    );
+    super(t('main.webBridgeIpBlocked', { host: ipHint ? ` (${ipHint})` : '' }));
     this.name = 'DataDomeIpBlockedError';
   }
 }
@@ -150,7 +148,7 @@ export async function sessionFetchWithRedirects(
 }
 
 function blockedRedirectError(sourceUrl: string): Error {
-  return new Error(`Недопустимый адрес запроса (кросс-доменный редирект из ${safeSoundCloudUrlHost(sourceUrl)}). Токен не отправлен.`);
+  return new Error(t('main.webBridgeUntrustedRedirect', { host: safeSoundCloudUrlHost(sourceUrl) }));
 }
 
 export class SoundCloudWebBridge {
@@ -258,12 +256,12 @@ export class SoundCloudWebBridge {
 
   private execJs<T>(win: BrowserWindow, code: string, timeoutMs = 15000): Promise<T> {
     if (win.isDestroyed()) {
-      return Promise.reject(new Error('Встроенное окно SoundCloud закрыто'));
+      return Promise.reject(new Error(t('main.webBridgeWindowClosed')));
     }
     return withTimeout(
       win.webContents.executeJavaScript(code, true) as Promise<T>,
       timeoutMs,
-      'Таймаут выполнения скрипта в сессии SoundCloud'
+      t('main.webBridgeScriptTimeout')
     );
   }
 
@@ -278,7 +276,7 @@ export class SoundCloudWebBridge {
       width: 500,
       height: 620,
       show: false,
-      title: 'Проверка безопасности SoundCloud — Driftune',
+      title: t('main.webBridgeWindowTitle'),
       backgroundColor: '#ffffff',
       autoHideMenuBar: true,
       icon: iconPath || undefined,
@@ -366,10 +364,10 @@ export class SoundCloudWebBridge {
             `(() => {
               const text = (document.body?.innerText || '').toLowerCase();
               const isHardMsg =
-                text.includes('доступ временно ограничен') ||
+                text.includes('\u0434\u043e\u0441\u0442\u0443\u043f \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d') ||
                 text.includes('access temporarily restricted') ||
                 text.includes('you have been blocked') ||
-                (text.includes('в той же сети') && text.includes('робот'));
+                (text.includes('\u0432 \u0442\u043e\u0439 \u0436\u0435 \u0441\u0435\u0442\u0438') && text.includes('\u0440\u043e\u0431\u043e\u0442'));
               if (!isHardMsg) return { blocked: false };
               const hasInteractive = Boolean(
                 document.querySelector('canvas, .geetest_slider, #captcha-submit, [class*="slider"]')
@@ -408,7 +406,7 @@ export class SoundCloudWebBridge {
         if (!settled) {
           settled = true;
           cleanup();
-          reject(new Error('Таймаут загрузки страницы SoundCloud'));
+          reject(new Error(t('main.webBridgeLoadTimeout')));
         }
       }, 16000);
 
@@ -430,7 +428,7 @@ export class SoundCloudWebBridge {
         if (!settled && isMainFrame && code !== -3) {
           settled = true;
           cleanup();
-          reject(new Error(`Не удалось загрузить SoundCloud (${desc})`));
+          reject(new Error(t('main.webBridgeLoadFailed', { detail: desc })));
         }
       };
 
@@ -452,7 +450,7 @@ export class SoundCloudWebBridge {
     // Check if the initial page load was blocked by a DataDome HTML challenge / IP block
     const blocked = await this.execJs<boolean>(
       win,
-      `Boolean(document.body && (document.body.innerHTML.includes('captcha-delivery.com') || (document.body.innerText || '').includes('Доступ временно ограничен') || (document.body.innerText || '').includes('Access temporarily restricted')))`,
+      `Boolean(document.body && (document.body.innerHTML.includes('captcha-delivery.com') || (document.body.innerText || '').includes('\u0414\u043e\u0441\u0442\u0443\u043f \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d') || (document.body.innerText || '').includes('Access temporarily restricted')))`,
       8000
     ).catch(() => false);
 
@@ -543,7 +541,7 @@ export class SoundCloudWebBridge {
         this.cancelActiveCaptcha = () => finish(new DataDomeCancelledError());
 
         const timeout = setTimeout(() => {
-          finish(new Error('Истекло время ожидания проверки SoundCloud'));
+          finish(new Error(t('main.webBridgeVerifyTimeout')));
         }, 120000);
 
         const poll = setInterval(() => {
@@ -559,7 +557,7 @@ export class SoundCloudWebBridge {
             }
             const clear = await this.execJs<boolean>(
               win,
-              `Boolean(!document.body || (!document.body.innerHTML.includes('captcha-delivery.com') && !(document.body.innerText || '').includes('Доступ временно ограничен')))`,
+              `Boolean(!document.body || (!document.body.innerHTML.includes('captcha-delivery.com') && !(document.body.innerText || '').includes('\u0414\u043e\u0441\u0442\u0443\u043f \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d')))`,
               4000
             ).catch(() => false);
             if (clear) finish();
@@ -637,7 +635,7 @@ export class SoundCloudWebBridge {
     init: WebBridgeFetchInit
   ): Promise<{ status: number; body: string; needsCaptcha: boolean; blockedRedirect?: boolean }> {
     if (!this.win || this.win.isDestroyed()) {
-      throw new Error('Встроенное окно SoundCloud недоступно');
+      throw new Error(t('main.webBridgeWindowUnavailable'));
     }
 
     const cleanHeaders: Record<string, string> = {};
@@ -775,7 +773,7 @@ export class SoundCloudWebBridge {
 
   private async showAndWaitForCaptcha(): Promise<void> {
     if (!this.win || this.win.isDestroyed()) {
-      throw new Error('Окно проверки SoundCloud недоступно');
+      throw new Error(t('main.webBridgeVerifyWindowUnavailable'));
     }
     const win = this.win;
     this.awaitingUserCaptcha = true;
@@ -808,7 +806,7 @@ export class SoundCloudWebBridge {
         this.cancelActiveCaptcha = () => finish(new DataDomeCancelledError());
 
         const timeout = setTimeout(() => {
-          finish(new Error('Истекло время ожидания проверки SoundCloud'));
+          finish(new Error(t('main.webBridgeVerifyTimeout')));
         }, 120000);
 
         void this.execJs<void>(

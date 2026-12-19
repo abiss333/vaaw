@@ -1,4 +1,5 @@
 import { changedProfileFields, normalizeProfileEdit, type ProfileEditFields } from '../../shared/profileEdit';
+import { t } from '../../i18n';
 import { decodeProfileImage, prepareVisualUpload, profileImageKey, type ProfileImageKind } from './profileImages';
 import type { Agent } from 'node:http';
 import type {
@@ -355,7 +356,7 @@ export class SoundCloudApi {
         await this.bypassHooks.ensureSession(token);
         if (this.getToken() !== token) return this.request<T>(pathOrUrl, { ...options, retryOn401: false });
       }
-      throw new Error('SoundCloud API HTTP 401: Сессия авторизации истекла или отклонена. Войдите в SoundCloud заново в настройках.');
+      throw new Error(t('main.apiSessionExpired'));
     };
 
     const sesFetch = this.getSessionFetch?.();
@@ -504,7 +505,7 @@ export class SoundCloudApi {
         if (error instanceof Error && /HTTP 401\b/.test(error.message)) throw error;
       }
     }
-    if (!page) throw lastFailure || new Error('Не удалось синхронизировать список SoundCloud');
+    if (!page) throw lastFailure || new Error(t('main.apiSyncFailed'));
 
     const seen = new Set<number>();
     for (const id of page.collection || []) {
@@ -525,37 +526,37 @@ export class SoundCloudApi {
 
   async updateProfile(expectedUserId: number, fields: ProfileEditFields): Promise<ScUser> {
     const normalized = normalizeProfileEdit(fields);
-    if (!Number.isSafeInteger(expectedUserId) || expectedUserId <= 0) throw new Error('Некорректный аккаунт');
+    if (!Number.isSafeInteger(expectedUserId) || expectedUserId <= 0) throw new Error(t('main.apiBadAccount'));
     await this.bypassHooks?.ensureSession?.();
     const token = this.getToken();
-    if (!token) throw new Error('Сначала войдите в SoundCloud');
+    if (!token) throw new Error(t('main.apiSignInFirst'));
     const before = await this.getMe(token);
-    if (this.getToken() !== token || before.id !== expectedUserId) throw new Error('Аккаунт изменился. Откройте редактор заново');
+    if (this.getToken() !== token || before.id !== expectedUserId) throw new Error(t('main.apiAccountChangedReopen'));
     const changes = changedProfileFields(before, normalized);
     if (!Object.keys(changes).length) return before;
     const response = await this.request<{ error?: unknown; errors?: unknown } | undefined>('/me', {
       method: 'PUT', body: changes, tokenOverride: token, preferSessionFetch: true,
     });
     if (response?.error || (response?.errors && (!Array.isArray(response.errors) || response.errors.length))) {
-      throw new Error('SoundCloud вернул ошибку сохранения профиля');
+      throw new Error(t('main.apiSaveProfileFailed'));
     }
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt) await new Promise(resolve => setTimeout(resolve, 1000));
-      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Проверьте профиль на сайте SoundCloud');
+      if (this.getToken() !== token) throw new Error(t('main.apiAccountChangedCheckProfile'));
       const user = await this.request<ScUser>(`/me?_wc_profile=${Date.now()}-${attempt}`, { tokenOverride: token });
-      if (this.getToken() !== token || user.id !== before.id) throw new Error('Аккаунт изменился. Сохранение не подтверждено');
+      if (this.getToken() !== token || user.id !== before.id) throw new Error(t('main.apiAccountChangedSaveNotConfirmed'));
       if (!Object.keys(changedProfileFields(user, changes)).length) {
         this.onUserRefreshed?.(user);
         return user;
       }
     }
-    throw new Error('SoundCloud не подтвердил изменения профиля. Проверьте профиль на сайте SoundCloud');
+    throw new Error(t('main.apiSaveNotConfirmed'));
   }
 
   async uploadProfileImage(kind: ProfileImageKind, dataUrl: string): Promise<ScUser> {
     await this.bypassHooks?.ensureSession?.();
     const token = this.getToken();
-    if (!token) throw new Error('Сначала войдите в SoundCloud');
+    if (!token) throw new Error(t('main.apiSignInFirst'));
     const bytes = decodeProfileImage(kind, dataUrl);
     // Pin every request to the same account; do not mutate after session rotation.
     const before = await this.getMe(token);
@@ -563,7 +564,7 @@ export class SoundCloudApi {
       ? user.avatar_url
       : (Array.isArray(user.visuals) ? user.visuals : user.visuals?.visuals)?.[0]?.visual_url);
     const oldKey = keyOf(before);
-    if (this.getToken() !== token) throw new Error('Аккаунт изменился. Откройте редактор заново');
+    if (this.getToken() !== token) throw new Error(t('main.apiAccountChangedReopen'));
     let response: { avatar_url?: string; image_url?: string; errors?: unknown; error?: unknown } | undefined;
     if (kind === 'avatar') {
       // Same PUT + image_data as SoundCloud's actual image uploader. Use the
@@ -579,12 +580,12 @@ export class SoundCloudApi {
         method: 'POST', body: upload.body, headers: { 'Content-Type': upload.contentType },
         agent: this.getAgent(), timeoutMs: 60000, maxRedirects: 0,
       });
-      if (result.status < 200 || result.status >= 300) throw new Error(`Загрузка баннера: HTTP ${result.status}`);
-      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Баннер не сохранён');
+      if (result.status < 200 || result.status >= 300) throw new Error(t('main.apiBannerUploadHttp', { status: result.status }));
+      if (this.getToken() !== token) throw new Error(t('main.apiAccountChangedBanner'));
       response = await this.request('/visuals', { method: 'POST', body: { image_url: upload.imageUrl }, tokenOverride: token });
     }
     if (response?.error || (response?.errors && (!Array.isArray(response.errors) || response.errors.length))) {
-      throw new Error('SoundCloud вернул ошибку сохранения изображения. Изменение не подтверждено.');
+      throw new Error(t('main.apiSaveImageFailed'));
     }
     // Expected CDN key is only available for the avatar response. For the banner,
     // response.image_url is the temporary S3 object, which never matches the
@@ -594,20 +595,20 @@ export class SoundCloudApi {
     // the public user endpoint, with cache-busting, before returning success.
     for (let attempt = 0; attempt < 12; attempt++) {
       if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
-      if (this.getToken() !== token) throw new Error('Аккаунт изменился. Проверьте изображение на сайте SoundCloud');
+      if (this.getToken() !== token) throw new Error(t('main.apiAccountChangedCheckImage'));
       const nonce = `${Date.now()}-${attempt}`;
       const [own, publicUser] = await Promise.all([
         this.request<ScUser>(`/me?_wc_image=${nonce}`, { tokenOverride: token }),
         this.request<ScUser>(`/users/${before.id}?_wc_image=${nonce}`, { tokenOverride: token, omitAuth: true }),
       ]);
-      if (own.id !== before.id || publicUser.id !== before.id) throw new Error('SoundCloud вернул другой аккаунт. Сохранение не подтверждено');
+      if (own.id !== before.id || publicUser.id !== before.id) throw new Error(t('main.apiDifferentAccountReturned'));
       const ownKey = keyOf(own), publicKey = keyOf(publicUser);
       if (ownKey && ownKey !== oldKey && publicKey === ownKey && (!expectedKey || expectedKey === ownKey)) {
         this.onUserRefreshed?.(own);
         return own;
       }
     }
-    throw new Error(`SoundCloud не подтвердил изменение ${kind === 'avatar' ? 'аватарки' : 'баннера'} в публичном профиле @${before.permalink || before.username} (ID ${before.id}). Ответ загрузки получен, но изображение осталось прежним или ещё обрабатывается. Проверьте этот аккаунт на сайте. Код: IMAGE_NOT_CONFIRMED`);
+    throw new Error(t('main.apiImageNotConfirmed', { kind: kind === 'avatar' ? t('main.avatarGenitive') : t('main.bannerGenitive'), permalink: before.permalink || before.username, id: before.id }));
   }
 
   async getMe(tokenOverride?: string): Promise<ScUser> {
@@ -930,7 +931,7 @@ export class SoundCloudApi {
     initialTrackId?: number
   ): Promise<ScPlaylist> {
     const cleanTitle = title.trim();
-    if (!cleanTitle) throw new Error('Введите название плейлиста');
+    if (!cleanTitle) throw new Error(t('main.apiPlaylistTitleRequired'));
 
     const created = await this.request<ScPlaylist>('/playlists', {
       method: 'POST',
@@ -1107,10 +1108,10 @@ export class SoundCloudApi {
             subtitle:
               item.user?.username ||
               (isAlbumItem
-                ? 'Альбом'
+                ? t('main.album')
                 : item.kind === 'system-playlist'
-                  ? 'Микс SoundCloud'
-                  : 'Плейлист'),
+                  ? t('main.soundCloudMix')
+                  : t('main.playlist')),
             isAlbum: isAlbumItem,
           };
           if (isAlbumItem) {
@@ -1142,7 +1143,7 @@ export class SoundCloudApi {
           description: alb.description,
           artwork_url: alb.artwork_url || fallbackArt || alb.user?.avatar_url || null,
           track_count: alb.track_count,
-          subtitle: alb.user?.username || 'Альбом',
+          subtitle: alb.user?.username || t('main.album'),
           isAlbum: true,
         });
       }
@@ -1488,7 +1489,7 @@ export class SoundCloudApi {
     ]);
 
     if (user.status !== 'fulfilled') {
-      throw user.reason instanceof Error ? user.reason : new Error('Не удалось загрузить профиль');
+      throw user.reason instanceof Error ? user.reason : new Error(t('main.apiProfileLoadFailed'));
     }
 
     return {
@@ -1709,7 +1710,7 @@ export class SoundCloudApi {
   ): Promise<ScConversation> {
     const trimmed = contents.trim();
     if (!trimmed) {
-      throw new Error('Введите текст сообщения');
+      throw new Error(t('main.apiMessageEmpty'));
     }
     try {
       const res = await this.request<ScConversation>(
@@ -1724,13 +1725,13 @@ export class SoundCloudApi {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (/confirmed their address/i.test(msg)) {
-        throw new Error('Подтвердите e-mail в аккаунте SoundCloud, чтобы отправлять сообщения.');
+        throw new Error(t('main.apiEmailNotConfirmed'));
       }
       if (/sender must be followed/i.test(msg)) {
-        throw new Error('Этот пользователь принимает сообщения только от тех, на кого подписан.');
+        throw new Error(t('main.apiMessagesFromFollowersOnly'));
       }
       if (/rate limit/i.test(msg)) {
-        throw new Error('Превышен лимит сообщений SoundCloud. Попробуйте чуть позже.');
+        throw new Error(t('main.apiMessagesRateLimited'));
       }
       throw err;
     }
@@ -1910,7 +1911,7 @@ export class SoundCloudApi {
             snipped: false,
             bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
             bypassNote: options?.forceProxyRelay
-              ? 'CDN-ретранслятор Driftune (обход сетевой ошибки)'
+              ? t('main.bypassRelayNote')
               : undefined,
           };
         }
@@ -1947,7 +1948,7 @@ export class SoundCloudApi {
                 preset: anonTrans.preset,
                 snipped: false,
                 bypassSource: ep.src,
-                bypassNote: 'Обход регионального ограничения (без привязки к региону аккаунта)',
+                bypassNote: t('main.bypassRegionalNote'),
               };
             }
           }
@@ -1988,7 +1989,7 @@ export class SoundCloudApi {
                 preset: proxiedTrans.preset,
                 snipped: false,
                 bypassSource: 'geo-proxy-relay',
-                bypassNote: 'Обход ограничения РФ/РБ через резервный прокси-туннель',
+                bypassNote: t('main.bypassReserveTunnelNote'),
               };
             }
           }
@@ -2026,7 +2027,7 @@ export class SoundCloudApi {
               snipped: false,
               bypassSource: 'soundcloud-mirror',
               resolvedTrackTitle: `${mirror.user?.username || ''} — ${mirror.title}`,
-              bypassNote: 'Доступная полная версия SoundCloud (обход ограничения РФ/РБ)',
+              bypassNote: t('main.bypassFullVersionNote'),
             };
           }
         }
@@ -2049,13 +2050,13 @@ export class SoundCloudApi {
           preset: snippedTrans.preset,
           snipped: true,
           bypassNote:
-            'Доступен только 30-сек. отрывок (Go+ / регион). Добавьте зарубежный прокси в Настройках для полной версии.',
+            t('main.snippedOnlyNote'),
         };
       }
     }
 
     throw new Error(
-      'Трек недоступен в вашем регионе (BLOCK / SNIP в РФ/РБ). Включите зарубежный прокси в Настройках сети или выберите другую версию трека.'
+      t('main.regionBlockedError')
     );
   }
 
@@ -2083,10 +2084,10 @@ export class SoundCloudApi {
   }
 
   async getTrackComments(trackId: number, cursor?: string | null): Promise<PaginatedResult<ScComment>> {
-    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error('Некорректный трек');
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error(t('main.apiBadTrack'));
     if (cursor) {
       const url = new URL(cursor);
-      if (url.origin !== API_BASE || url.pathname !== `/tracks/${trackId}/comments`) throw new Error('Некорректная страница комментариев');
+      if (url.origin !== API_BASE || url.pathname !== `/tracks/${trackId}/comments`) throw new Error(t('main.apiCommentsPageInvalid'));
     }
     const result = await this.request<{ collection: ScComment[]; next_href?: string }>(
       cursor || `/tracks/${trackId}/comments?limit=30&threaded=1&filter_replies=0&linked_partitioning=1`,
@@ -2096,9 +2097,9 @@ export class SoundCloudApi {
   }
 
   async postTrackComment(trackId: number, body: string): Promise<ScComment> {
-    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error('Некорректный трек');
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error(t('main.apiBadTrack'));
     const text = body.trim();
-    if (!text || text.length > 1000) throw new Error('Комментарий должен содержать от 1 до 1000 символов');
+    if (!text || text.length > 1000) throw new Error(t('main.apiCommentLength'));
     return this.request<ScComment>(`/tracks/${trackId}/comments`, {
       method: 'POST', body: { body: text },
     });

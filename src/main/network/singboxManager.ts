@@ -4,6 +4,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { app } from 'electron';
 import { generateSingBoxConfig, parseSingBoxUri } from '../../shared/proxyParser';
+import { t } from '../../i18n';
 
 function getBinaryNames(): string[] {
   return process.platform === 'win32' ? ['sing-box.exe'] : ['sing-box'];
@@ -129,9 +130,7 @@ export class SingBoxManager {
 
     const bin = findSingBoxBinary();
     if (!bin.found || !bin.path) {
-      throw new Error(
-        'Встроенный модуль подключения не найден. Поместите его в resources/bin/ или запустите scripts/download-sing-box.ps1.'
-      );
+      throw new Error(t('network.error.builtinModuleMissing'));
     }
 
     const config = generateSingBoxConfig(rawUri, localPort);
@@ -153,7 +152,7 @@ export class SingBoxManager {
       const detail = error as { stderr?: string | Buffer; message?: string };
       const message = String(detail.stderr || detail.message || error).trim();
       this.pushLog(`Config check failed: ${message}`);
-      throw new Error(`Некорректная конфигурация подключения: ${message}`);
+      throw new Error(t('network.error.invalidConfig', { message }));
     }
 
     this.pushLog(`Starting sing-box on 127.0.0.1:${localPort}`);
@@ -194,9 +193,9 @@ export class SingBoxManager {
 
     const ready = await waitForTcpPort('127.0.0.1', localPort, 6000);
     if (!ready || !this.proc || earlyExitError) {
-      const errMsg = earlyExitError || this.logs.slice(-3).join(' | ') || 'Таймаут запуска встроенного модуля подключения';
+      const errMsg = earlyExitError || this.logs.slice(-3).join(' | ') || t('network.error.startTimeout');
       await this.stop();
-      throw new Error(`Ошибка встроенного модуля подключения: ${errMsg}`);
+      throw new Error(t('network.error.moduleFailed', { message: errMsg }));
     }
 
     return {

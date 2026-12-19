@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { t } from '../../i18n';
 import { BrowserWindow, WebContentsView, ipcMain, session, type WebContents } from 'electron';
 import type { ScAuthState } from '../../shared/types';
 import { isAllowedLoginUrl, isLoginProvider, isSoundCloudAuthFrame, providerSelectionScript, type LoginProvider } from '../../shared/auth';
@@ -15,7 +16,7 @@ export class SoundCloudLoginWindow {
   private checking = false;
   private polling = false;
   private selected = false;
-  private text = 'Выбери способ входа. Копировать токены не нужно.';
+  private text = t('main.loginPickMethod');
   private host = '';
   private children = new Set<BrowserWindow>();
   private attempted = new Map<string, number>();
@@ -32,7 +33,7 @@ export class SoundCloudLoginWindow {
     ses.setUserAgent(SOUNDCLOUD_USER_AGENT);
     this.win = new BrowserWindow({
       width: 1000, height: 840, minWidth: 780, minHeight: 650, show: false,
-      parent: options.parent ?? undefined, title: 'Вход в SoundCloud — Driftune',
+      parent: options.parent ?? undefined, title: t('main.loginWindowTitle'),
       icon: options.iconPath || undefined, backgroundColor: '#101014', autoHideMenuBar: true,
       webPreferences: { preload: path.join(__dirname, '..', 'loginPreload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false },
     });
@@ -47,9 +48,9 @@ export class SoundCloudLoginWindow {
     this.win.webContents.on('will-navigate', event => event.preventDefault());
     this.protectContents(this.view.webContents);
     this.view.webContents.on('did-fail-load', (_event, code, _message, _url, isMainFrame) => {
-      if (isMainFrame && code !== -3) this.status('Не удалось загрузить страницу входа. Проверьте прокси в Driftune и нажмите «Обновить».');
+      if (isMainFrame && code !== -3) this.status(t('main.loginLoadFailed'));
     });
-    this.view.webContents.on('render-process-gone', () => this.status('Страница входа закрылась. Нажмите «Обновить» или откройте вход заново.'));
+    this.view.webContents.on('render-process-gone', () => this.status(t('main.loginRenderGone')));
     this.win.webContents.on('did-finish-load', () => this.status(this.text));
     this.win.once('ready-to-show', () => { if (this.active) this.win.show(); });
 
@@ -71,14 +72,14 @@ export class SoundCloudLoginWindow {
             if (Date.now() - (this.attempted.get(token) || 0) < 30000) continue;
             this.attempted.set(token, Date.now());
             try {
-              this.status('Проверяем аккаунт в SoundCloud…');
+              this.status(t('main.loginCheckingAccount'));
               const state = await options.acceptToken(token, () => this.active);
               if (state.isAuthenticated && state.user) { finish(state); return; }
             } catch (error) {
               if (!this.active) return;
               this.status(error instanceof Error && /HTTP 401\b/.test(error.message)
-                ? 'Предыдущая сессия отклонена. Завершите новый вход на официальной странице.'
-                : 'Сессия получена, но проверить аккаунт пока не удалось. Проверьте подключение; проверка повторится автоматически.');
+                ? t('main.loginRejectedSession')
+                : t('main.loginVerifyFailed'));
             }
           }
         } finally { this.checking = false; }
@@ -103,7 +104,7 @@ export class SoundCloudLoginWindow {
         this.provider = provider; this.selected = true;
         this.children.forEach(child => { if (!child.isDestroyed()) child.close(); });
         this.view.setVisible(true); this.layout();
-        this.status('Открываем официальный вход SoundCloud. Если кнопка не выбралась автоматически, нажмите её на странице.');
+        this.status(t('main.loginOpeningOfficial'));
         // Remove only a known rejected access cookie. Preserve refresh/SSO and
         // provider cookies; never call SoundCloud's logout endpoint here.
         if (options.rejectedToken) {
@@ -123,7 +124,7 @@ export class SoundCloudLoginWindow {
         ses.cookies.removeListener('changed', changed);
         this.children.forEach(child => { if (!child.isDestroyed()) child.destroy(); });
         if (!this.view.webContents.isDestroyed()) this.view.webContents.close();
-        if (cancelled) reject(new Error('Вход отменён. Аккаунт не был подключён.'));
+        if (cancelled) reject(new Error(t('main.loginCancelledNotConnected')));
       });
       void this.win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(createLoginShell())}`).then(() => {
         if (options.provider) void choose(options.provider);
@@ -144,19 +145,19 @@ export class SoundCloudLoginWindow {
   }
   private protectContents(contents: WebContents): void {
     const navigate = (event: Electron.Event, url: string) => {
-      if (!isAllowedLoginUrl(url)) { event.preventDefault(); this.status('Переход за пределы сервисов входа заблокирован. Выберите другой способ входа или обновите страницу.'); }
+      if (!isAllowedLoginUrl(url)) { event.preventDefault(); this.status(t('main.loginOffsiteBlocked')); }
     };
     contents.on('will-navigate', navigate);
     contents.on('will-redirect', navigate);
     contents.on('did-navigate', (_event, url) => {
       try { this.host = new URL(url).hostname; } catch { this.host = ''; }
-      this.status('Завершите вход на официальной странице. Аккаунт подключится автоматически после проверки SoundCloud.');
+      this.status(t('main.loginFinishOfficial'));
     });
     contents.setWindowOpenHandler(({ url }) => {
       if (!this.active || (url !== 'about:blank' && !isAllowedLoginUrl(url))) return { action: 'deny' };
       return { action: 'allow', overrideBrowserWindowOptions: {
         width: 600, height: 760, parent: this.win, modal: false,
-        autoHideMenuBar: true, title: 'Подтверждение входа в SoundCloud',
+        autoHideMenuBar: true, title: t('main.loginConfirmationTitle'),
         webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false },
       } };
     });
@@ -179,8 +180,8 @@ export class SoundCloudLoginWindow {
       const browserPages = [this.view.webContents, ...[...this.children].filter(child => !child.isDestroyed()).map(child => child.webContents)];
       for (const page of browserPages) {
         if (page.isDestroyed() || !page.getURL().startsWith('https://accounts.google.com/')) continue;
-        const blocked = await page.executeJavaScript(`/disallowed_useragent|couldn.t sign you in|browser or app may not be secure|браузер.*небезопас/i.test(document.body?.innerText || '')`).catch(() => false);
-        if (blocked) this.status('Google заблокировал вход из встроенного браузера. Это ограничение Google. Можно войти через почту SoundCloud, если для аккаунта настроен пароль.');
+        const blocked = await page.executeJavaScript(`/disallowed_useragent|couldn.t sign you in|browser or app may not be secure|\u0431\u0440\u0430\u0443\u0437\u0435\u0440.*\u043d\u0435\u0431\u0435\u0437\u043e\u043f\u0430\u0441/i.test(document.body?.innerText || '')`).catch(() => false);
+        if (blocked) this.status(t('main.loginGoogleBlocked'));
       }
     } finally { this.polling = false; }
   }

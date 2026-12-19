@@ -11,6 +11,8 @@ const ALLOWLIST = new Set([path.join('src', 'shared', 'translit.ts')]);
 const EXCLUDED_DIRS = [path.join('src', 'i18n')];
 
 const CYRILLIC_RE = /[\u0400-\u04FF\u0500-\u052F\u2DE0-\u2DFF\uA640-\uA69F]/;
+// Чисто логовые строки (журналы) локализовать не требуется — это не UI.
+const LOG_LINE_RE = /console\.(log|info|warn|error|debug)\s*\(/;
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -44,6 +46,7 @@ export function findCyrillicStrings() {
     const rawLines = raw.split('\n');
     for (let index = 0; index < lines.length; index += 1) {
       if (!CYRILLIC_RE.test(lines[index])) continue;
+      if (LOG_LINE_RE.test(rawLines[index] ?? '')) continue;
       hits.push({ file: rel, line: index + 1, text: (rawLines[index] ?? '').trim() });
     }
   }

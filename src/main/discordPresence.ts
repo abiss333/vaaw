@@ -2,6 +2,7 @@ import net from 'node:net';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
+import { t } from '../i18n';
 
 export interface PresenceUpdate { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string }
 /** Local Discord IPC only. No user token, Discord login, or remote server. */
@@ -10,13 +11,13 @@ export class DiscordPresence {
   private ready = false;
   private clientId = '';
   private activity: PresenceUpdate | null = null;
-  private status = 'Выключено';
+  private status = t('main.discordDisabled');
   private pending = false;
   private lastAttempt = 0;
   getStatus() { return this.status; }
   update(clientId: string, activity: PresenceUpdate | null) {
     const id = clientId.trim();
-    if (!/^\d{17,22}$/.test(id)) { this.stop(); this.status = id ? 'Некорректный Application ID' : 'Выключено'; return; }
+    if (!/^\d{17,22}$/.test(id)) { this.stop(); this.status = id ? t('main.discordBadAppId') : t('main.discordDisabled'); return; }
     if (this.clientId !== id) { this.stop(); this.clientId = id; }
     this.activity = activity;
     if (this.ready) this.sendActivity();
@@ -49,8 +50,8 @@ export class DiscordPresence {
       this.socket = socket;
       let buffered = Buffer.alloc(0);
       const handshakeTimeout = setTimeout(() => socket.destroy(), 5000);
-      socket.on('error', () => { this.status = 'Discord недоступен'; });
-      socket.on('close', () => { clearTimeout(handshakeTimeout); if (this.socket === socket) { this.socket = null; this.ready = false; this.status = 'Discord отключён'; } });
+      socket.on('error', () => { this.status = t('main.discordUnavailable'); });
+      socket.on('close', () => { clearTimeout(handshakeTimeout); if (this.socket === socket) { this.socket = null; this.ready = false; this.status = t('main.discordDisconnected'); } });
       socket.on('data', (chunk) => {
         buffered = Buffer.concat([buffered, chunk]);
         if (buffered.length > 1024 * 1024) { socket.destroy(); return; }
@@ -63,19 +64,19 @@ export class DiscordPresence {
             const payload = JSON.parse(body.toString());
             if (op === 3) this.send(4, payload);
             if (op === 2) socket.destroy();
-            if (payload.evt === 'READY') { clearTimeout(handshakeTimeout); this.ready = true; this.status = 'Подключено'; this.sendActivity(); }
-            if (payload.evt === 'ERROR') this.status = `Ошибка Discord: ${String(payload.data?.message || 'RPC').slice(0, 160)}`;
+            if (payload.evt === 'READY') { clearTimeout(handshakeTimeout); this.ready = true; this.status = t('main.discordConnected'); this.sendActivity(); }
+            if (payload.evt === 'ERROR') this.status = t('main.discordError', { message: String(payload.data?.message || 'RPC').slice(0, 160) });
           } catch { socket.destroy(); }
         }
       });
       this.send(0, { v: 1, client_id: id });
       this.pending = false; return;
     }
-    this.pending = false; this.status = 'Запустите Discord на этом компьютере';
+    this.pending = false; this.status = t('main.discordStartApp');
   }
   stop() {
     if (this.ready) { this.activity = null; this.sendActivity(); }
-    this.socket?.destroy(); this.socket = null; this.ready = false; this.clientId = ''; this.status = 'Выключено';
+    this.socket?.destroy(); this.socket = null; this.ready = false; this.clientId = ''; this.status = t('main.discordDisabled');
   }
 }
 
@@ -106,11 +107,11 @@ export function buildPresenceActivity(current: PresenceUpdate | null, nowMs: num
   return {
     type: 2,
     details: title,
-    state: `${current.playing ? '' : 'Пауза · '}${current.artist}`.slice(0, 128),
+    state: `${current.playing ? '' : t('main.discordPausePrefix')}${current.artist}`.slice(0, 128),
     ...(current.playing && current.duration > position ? { timestamps: {
       start: Math.floor(nowMs / 1000 - position), end: Math.floor(nowMs / 1000 + current.duration - position),
     } } : {}),
-    ...(current.url?.startsWith('https://soundcloud.com/') ? { buttons: [{ label: 'Слушать в SoundCloud', url: current.url }] } : {}),
+    ...(current.url?.startsWith('https://soundcloud.com/') ? { buttons: [{ label: t('main.discordListenButton'), url: current.url }] } : {}),
     ...(artwork ? { assets: { large_image: artwork, large_text: title } } : {}),
     instance: false,
   };

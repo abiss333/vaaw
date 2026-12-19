@@ -20,7 +20,18 @@
     "supportedProtocols": "Supported protocols: socks5://, http:// and https://",
     "badHostPort": "Invalid proxy host or port",
     "badProxyUrl": "Invalid proxy URL (example: socks5://127.0.0.1:1080)",
-    "parseFailed": "Failed to parse the URI"
+    "parseFailed": "Failed to parse the URI",
+    "pasteProviderLinkSettings": "Paste the link from your provider in the network settings",
+    "noProxyAddress": "No proxy server address was given",
+    "builtinModuleMissing": "The built-in connection module wasn’t found. Put it in resources/bin/ or run scripts/download-sing-box.ps1.",
+    "invalidConfig": "Invalid connection configuration: {message}",
+    "startTimeout": "Timed out starting the built-in connection module",
+    "moduleFailed": "Built-in connection module error: {message}",
+    "subscriptionHttp": "The subscription server returned HTTP {status}",
+    "subscriptionNoNodes": "No working subscription nodes were found in that link",
+    "pasteSubscriptionLink": "Paste a subscription link or a node link from your provider",
+    "unrecognizedLinks": "Couldn’t recognize the links: paste a subscription link or node links from your provider",
+    "socksRejected": "The SOCKS proxy rejected the connection to SoundCloud. The local port may be open, but the server or tunnel isn’t working. Reconnect the profile or update the subscription link / pick a working node. This isn’t a token error."
   },
   "directConnection": "Direct connection",
   "proxyName": "Proxy {index}",
@@ -41,5 +52,9 @@
     "certError": "Failed to verify the certificate for the connection. Don’t enable “allowInsecure” without trusting your provider — switch nodes instead.",
     "proxyRejected": "The proxy rejected the connection to SoundCloud: the local port is open, but the server or tunnel isn’t working. Reconnect the profile or switch nodes. This isn’t a token error.",
     "directRejected": "The connection to SoundCloud was rejected: check your internet connection. This isn’t a token error."
-  }
+  },
+  "localProxyPortUnavailable": "Local proxy port is unavailable",
+  "defaultProfileName": "Default",
+  "providerLinkProfile": "Provider link",
+  "localSocksProfile": "Local SOCKS5 (Nekoray / v2rayN)"
 }

@@ -1,4 +1,5 @@
 import type { Agent } from 'node:http';
+import { t } from '../../i18n';
 import { httpRequest } from '../network/httpClient';
 import type { AppStore } from '../store';
 
@@ -72,7 +73,7 @@ export class ClientIdService {
   private async fetchAndValidateClientId(): Promise<string> {
     const homeRes = await this.read('https://soundcloud.com/', 12000);
     if (homeRes.status < 200 || homeRes.status >= 400) {
-      throw new Error(`Не удалось загрузить soundcloud.com (HTTP ${homeRes.status})`);
+      throw new Error(t('main.clientIdHttpError', { status: homeRes.status }));
     }
 
     const versionMatch = homeRes.body.match(/__sc_version\s*=\s*["'](\d+)["']/i);
@@ -87,7 +88,7 @@ export class ClientIdService {
       .map((url) => url.toString());
 
     if (scriptMatches.length === 0) {
-      throw new Error('Не найдены JS-бандлы SoundCloud для получения client_id');
+      throw new Error(t('main.clientIdBundlesMissing'));
     }
 
     // SoundCloud typically places client_id inside the last few asset bundles
@@ -122,6 +123,6 @@ export class ClientIdService {
       }
     }
 
-    throw new Error('SoundCloud не выдал рабочий client_id: сайт или API недоступны через выбранное соединение. Повторите проверку сети.');
+    throw new Error(t('main.clientIdNotIssued'));
   }
 }

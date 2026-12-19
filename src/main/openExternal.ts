@@ -3,13 +3,14 @@
  * Для «страницы релиза» — дополнительно github.com/abiss333/vaaw.
  */
 import { shell } from 'electron';
+import { t } from '../i18n';
 import { isGitHubReleaseUrl, isSafeExternalUrl } from '../shared/externalUrl';
 
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch {
-    return '(некорректный адрес)';
+    return t('shared.invalidHost');
   }
 }
 
@@ -18,7 +19,7 @@ export async function safeOpenExternal(url: string): Promise<void> {
   if (!isSafeExternalUrl(url)) {
     const host = hostOf(url);
     console.warn(`[driftune] Внешняя ссылка заблокирована: ${host}`);
-    throw new Error(`Недопустимый адрес ссылки (${host}). Открывать можно только https-ссылки`);
+    throw new Error(t('shared.untrustedExternalUrl', { host }));
   }
   await shell.openExternal(url);
 }
@@ -28,7 +29,7 @@ export async function safeOpenReleasePage(url: string): Promise<void> {
   if (!isGitHubReleaseUrl(url)) {
     const host = hostOf(url);
     console.warn(`[driftune] Ссылка на релиз заблокирована: ${host}`);
-    throw new Error(`Недопустимый адрес страницы релиза (${host})`);
+    throw new Error(t('shared.untrustedReleaseUrl', { host }));
   }
   await shell.openExternal(url);
 }

@@ -5,6 +5,7 @@
  * index.ts собирает конкретные значения.
  */
 import { isAppOwnUrl, type AppUrlOptions } from '../shared/externalUrl';
+import { t } from '../i18n';
 
 export interface SenderLike {
   sender: unknown;
@@ -33,9 +34,9 @@ export function assertTrustedSender(event: SenderLike, deps: TrustedSenderDeps):
       try {
         return new URL(event.senderFrame?.url ?? '').hostname.toLowerCase();
       } catch {
-        return '(некорректный адрес)';
+        return t('shared.invalidHost');
       }
     })();
-    throw new Error(`Недоверенный отправитель IPC (${frameHost})`);
+    throw new Error(t('shared.untrustedIpcSender', { host: frameHost }));
   }
 }
