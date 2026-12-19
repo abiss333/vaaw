@@ -283,6 +283,8 @@ export interface ScAuthState {
   repostedTrackIds: number[];
   followingUserIds: number[];
   error?: string;
+  /** false, если Windows не даёт защитить файл настроек (DPAPI недоступна) — токен не хранится на диске. */
+  storageEncryptionAvailable?: boolean;
 }
 
 export interface AppSettings {

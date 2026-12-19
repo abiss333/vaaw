@@ -43,6 +43,9 @@ import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
 import { copySupportReportToClipboard } from './supportReport';
 import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
+import { isAppOwnUrl, isPermissionAllowed, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
+import { safeOpenExternal } from './openExternal';
+import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
 
 
 let mainWindow: BrowserWindow | null = null;
@@ -226,6 +229,42 @@ function setupSoundCloudSessionStealth(): void {
   });
 }
 
+/** Адреса самого приложения для навигации и проверки отправителя IPC. */
+function getAppUrlOptions(): AppUrlOptions {
+  return {
+    packaged: app.isPackaged,
+    devServerUrl: process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173',
+    distDir: path.join(__dirname, '../../dist'),
+  };
+}
+
+function hostForLog(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase() || '(некорректный адрес)';
+  } catch {
+    return '(некорректный адрес)';
+  }
+}
+
+/** will-navigate/will-redirect: разрешены только адреса самого приложения. */
+function onAppNavigation(event: Electron.Event, url: string): void {
+  if (!isAppOwnUrl(url, getAppUrlOptions())) {
+    console.warn(`[driftune] Навигация заблокирована: ${hostForLog(url)}`);
+    event.preventDefault();
+  }
+}
+
+/** Разрешения сессии главного окна: приложение просит только буфер (копия отчёта и вставка прокси). */
+function setupSessionPermissionHandlers(): void {
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((_webContents, permission, callback) => {
+    const granted = isPermissionAllowed(permission);
+    if (!granted) console.warn(`[driftune] Разрешение заблокировано: ${permission}`);
+    callback(granted);
+  });
+  ses.setPermissionCheckHandler((_webContents, permission) => isPermissionAllowed(permission));
+}
+
 function loadMainWindowContent(win: BrowserWindow): void {
   const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
   if (!app.isPackaged) {
@@ -261,7 +300,8 @@ function createMainWindow(): void {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
+      webviewTag: false,
       spellcheck: false,
       enableWebSQL: false,
     },
@@ -306,9 +346,15 @@ function createMainWindow(): void {
     }
   });
 
+  // Внешняя навигация из приложения запрещена: остаёмся внутри своего адреса.
+  mainWindow.webContents.on('will-navigate', onAppNavigation);
+  mainWindow.webContents.on('will-redirect', onAppNavigation);
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://') || url.startsWith('http://')) {
-      void shell.openExternal(url);
+    if (isSafeExternalUrl(url)) {
+      void safeOpenExternal(url).catch((error) => {
+        console.warn('[driftune] Не удалось открыть ссылку:', error instanceof Error ? error.message : 'error');
+      });
     }
     return { action: 'deny' };
   });
@@ -369,8 +415,19 @@ function createTray(): void {
 }
 
 function registerIpcHandlers(): void {
+  const trustedDeps: TrustedSenderDeps = {
+    getMainWindowWebContents: () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null),
+    appUrlOptions: getAppUrlOptions,
+  };
+  /** Единая регистрация IPC-обработчиков с проверкой отправителя (только главное окно). */
+  const handle = (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => {
+    ipcMain.handle(channel, (event, ...args: any[]) => {
+      assertTrustedSender(event, trustedDeps);
+      return handler(event, ...args);
+    });
+  };
   const handleNetwork = (channel: string, handler: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => {
-    ipcMain.handle(channel, async (event, ...args: any[]) => {
+    handle(channel, async (event, ...args: any[]) => {
       await startupNetworkReady;
       return handler(event, ...args);
     });
@@ -380,7 +437,7 @@ function registerIpcHandlers(): void {
     return profile.id;
   };
 
-  ipcMain.handle('window:control', (_e, action: 'minimize' | 'maximize' | 'close' | 'quit') => {
+  handle('window:control', (_e, action: 'minimize' | 'maximize' | 'close' | 'quit') => {
     if (action === 'quit') {
       isQuitting = true;
       app.quit();
@@ -395,7 +452,7 @@ function registerIpcHandlers(): void {
     if (action === 'close') mainWindow.close();
   });
 
-  ipcMain.handle('window:setMiniMode', (_e, enabled: boolean) => {
+  handle('window:setMiniMode', (_e, enabled: boolean) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const nextMini = Boolean(enabled);
     if (nextMini === isMiniMode) return;
@@ -428,12 +485,12 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('window:getBounds', () => {
+  handle('window:getBounds', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return null;
     return mainWindow.getBounds();
   });
 
-  ipcMain.handle('window:setMiniBounds', (_e, bounds: WindowBounds) => {
+  handle('window:setMiniBounds', (_e, bounds: WindowBounds) => {
     if (!mainWindow || mainWindow.isDestroyed() || !isMiniMode) return;
     const width = Math.max(340, Math.min(920, Math.round(bounds.width)));
     const height = Math.max(164, Math.min(760, Math.round(bounds.height)));
@@ -442,21 +499,21 @@ function registerIpcHandlers(): void {
     mainWindow.setBounds({ x, y, width, height }, false);
   });
 
-  ipcMain.handle('window:setAlwaysOnTop', (_e, alwaysOnTop: boolean) => {
+  handle('window:setAlwaysOnTop', (_e, alwaysOnTop: boolean) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.setAlwaysOnTop(Boolean(alwaysOnTop), 'floating');
   });
 
-  ipcMain.handle('window:isMaximized', () => Boolean(mainWindow?.isMaximized()));
+  handle('window:isMaximized', () => Boolean(mainWindow?.isMaximized()));
 
-  ipcMain.handle('settings:get', () => store.getSettings());
-  ipcMain.handle('shortcuts:status', () => shortcutRegistration);
+  handle('settings:get', () => store.getSettings());
+  handle('shortcuts:status', () => shortcutRegistration);
 
-  ipcMain.handle('settings:saveVolume', (_e, volume: number) => {
+  handle('settings:saveVolume', (_e, volume: number) => {
     store.setVolume(volume);
   });
 
-  ipcMain.handle('settings:save', async (_e, nextSettings: AppSettings) => {
+  handle('settings:save', async (_e, nextSettings: AppSettings) => {
     const prev = store.getSettings();
     const networkChanged =
       prev.activeProfileId !== nextSettings.activeProfileId ||
@@ -477,24 +534,24 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
-  ipcMain.handle('update:check', () => {
+  handle('update:check', () => {
     void checkForUpdatesInteractive();
     return checkForUpdates({ manual: true });
   });
-  ipcMain.handle('support:copyReport', (_event, failureCategory?: unknown) =>
+  handle('support:copyReport', (_event, failureCategory?: unknown) =>
     copySupportReportToClipboard(
       { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
       typeof failureCategory === 'string' ? failureCategory : undefined
     )
   );
-  ipcMain.handle('update:getStatus', () => getUpdateStatus());
-  ipcMain.handle('update:openPage', () => openUpdatePage());
-  ipcMain.handle('update:install', () => installDownloadedUpdateNow());
-  ipcMain.handle('update:installLater', () => postponeDownloadedUpdate());
+  handle('update:getStatus', () => getUpdateStatus());
+  handle('update:openPage', () => openUpdatePage());
+  handle('update:install', () => installDownloadedUpdateNow());
+  handle('update:installLater', () => postponeDownloadedUpdate());
 
-  ipcMain.handle('network:status', () => proxyManager.getStatus());
+  handle('network:status', () => proxyManager.getStatus());
 
-  ipcMain.handle('network:apply', async (_e, profileId?: string) => {
+  handle('network:apply', async (_e, profileId?: string) => {
     const settings = store.getSettings();
     if (profileId) {
       settings.activeProfileId = profileId;
@@ -505,11 +562,11 @@ function registerIpcHandlers(): void {
     return status;
   });
 
-  ipcMain.handle('network:diagnostics', () =>
+  handle('network:diagnostics', () =>
     proxyManager.runDiagnostics(() => clientIdService.validateCurrent())
   );
 
-  ipcMain.handle('network:importUrl', async (_e, urlOrText: string) => {
+  handle('network:importUrl', async (_e, urlOrText: string) => {
     const active = store
       .getSettings()
       .profiles.find((p) => p.id === store.getSettings().activeProfileId);
@@ -518,22 +575,22 @@ function registerIpcHandlers(): void {
     );
   });
 
-  ipcMain.handle('chrome:status', () => chromeBridge.getStatus());
-  ipcMain.handle('chrome:install', async () => {
+  handle('chrome:status', () => chromeBridge.getStatus());
+  handle('chrome:install', async () => {
     const result = await chromeBridge.install();
     await shell.openPath(result.extensionPath);
     return result;
   });
-  ipcMain.handle('chrome:pair', () => chromeBridge.beginPairing());
-  ipcMain.handle('chrome:disconnect', () => chromeBridge.disconnect());
-  ipcMain.handle('chrome:confirmAccount', () => chromeBridge.confirmAccount());
-  ipcMain.handle('chrome:openFolder', async () => {
+  handle('chrome:pair', () => chromeBridge.beginPairing());
+  handle('chrome:disconnect', () => chromeBridge.disconnect());
+  handle('chrome:confirmAccount', () => chromeBridge.confirmAccount());
+  handle('chrome:openFolder', async () => {
     const result = chromeBridge.getStatus();
     if (!result.installed) throw new Error('Сначала установите Chrome-помощник');
     await shell.openPath(result.extensionPath);
   });
 
-  ipcMain.handle('auth:state', async (_e, refreshFromRemote?: boolean) => {
+  handle('auth:state', async (_e, refreshFromRemote?: boolean) => {
     if (!refreshFromRemote) return auth.getCachedAuthState();
     await startupNetworkReady;
     return auth.getAuthState(true);
@@ -715,7 +772,7 @@ function registerIpcHandlers(): void {
   );
 
   handleNetwork('sc:waveform', (_e, waveformUrl: string) => api.getWaveform(waveformUrl));
-  ipcMain.handle('discord:update', (_event, activity: PresenceUpdate | null) => {
+  handle('discord:update', (_event, activity: PresenceUpdate | null) => {
     discordPresence.update(store.getSettings().discordActivityEnabled === false ? '' : '1578140399854297218', activity);
     return discordPresence.getStatus();
   });
@@ -763,6 +820,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   session.defaultSession.setUserAgent(SOUNDCLOUD_USER_AGENT);
   setupSoundCloudSessionStealth();
+  setupSessionPermissionHandlers();
 
   store = new AppStore();
   proxyManager = new ProxyManager();

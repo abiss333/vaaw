@@ -27,6 +27,8 @@ export const CONFIG_BACKUP_FILE_NAME = 'driftune-config.json.bak';
  * виде: safeStorage (DPAPI на Windows) + префикс enc:v1:. В памяти — всегда расшифрованные
  * значения, шифрование происходит только на границе записи файла. Без safeStorage
  * (например, тесты/Linux без keyring) — обратная совместимость: plaintext как раньше.
+ * Исключение: OAuth-токен SoundCloud при недоступном шифровании на диск НЕ пишется —
+ * он остаётся только в cookie сессии Electron; при старте oauthTokenPlain вычищается миграцией.
  */
 const SECRET_FIELD_PREFIX = 'enc:v1:';
 
@@ -147,6 +149,7 @@ export class AppStore {
     this.uiBackupPath = path.join(this.dir, UI_BACKUP_FILE_NAME);
     migrateLegacyConfigFile(this.dir, this.filePath);
     this.data = this.load();
+    this.migrateOAuthTokenAtRest();
   }
 
   /** Прочитать и провалидировать конфиг: основной файл, при битости — .bak предыдущего сохранения. */
@@ -232,6 +235,14 @@ export class AppStore {
   private save(): void {
     fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
     const atRest = JSON.parse(JSON.stringify(this.data)) as PersistedStoreData;
+    // OAuth-токен никогда не уходит на диск открытым текстом: при доступном шифровании —
+    // апгрейд в шифртекст, иначе — удаляем поле (токен живёт в cookie сессии Electron).
+    if (typeof atRest.oauthTokenPlain === 'string' && atRest.oauthTokenPlain) {
+      if (this.isStorageEncryptionAvailable()) {
+        atRest.oauthTokenEncrypted = this.encryptToken(atRest.oauthTokenPlain) ?? atRest.oauthTokenEncrypted;
+      }
+      delete atRest.oauthTokenPlain;
+    }
     if (atRest.settings?.profiles) {
       atRest.settings = {
         ...atRest.settings,
@@ -254,6 +265,82 @@ export class AppStore {
     } catch (err) {
       try { fs.rmSync(tmpPath, { force: true }); } catch { /* ignore */ }
       throw err;
+    }
+  }
+
+  private isStorageEncryptionAvailable(): boolean {
+    try {
+      return safeStorage.isEncryptionAvailable();
+    } catch {
+      return false;
+    }
+  }
+
+  /** Публичная проверка: защита хранилища доступна. Для UI-заметки о недоступности. */
+  isStorageProtectionAvailable(): boolean {
+    return this.isStorageEncryptionAvailable();
+  }
+
+  private encryptToken(token: string): string | null {
+    try {
+      if (this.isStorageEncryptionAvailable()) {
+        return safeStorage.encryptString(token).toString('base64');
+      }
+    } catch {
+      // шифрование недоступно — вызывающий решит, что делать с открытым значением
+    }
+    return null;
+  }
+
+  /**
+   * Миграция при запуске: открытый токен из старого конфига — перешифровать (если можно)
+   * или выбросить (если нельзя); в .bak открытого токена тоже не должно остаться.
+   */
+  private migrateOAuthTokenAtRest(): void {
+    let migrated = false;
+    const plain = this.data.oauthTokenPlain;
+    if (typeof plain === 'string' && plain) {
+      const encrypted = this.encryptToken(plain);
+      if (encrypted) {
+        this.data.oauthTokenEncrypted = encrypted;
+      } else {
+        // Шифрование недоступно: токен не сохраняем — он остаётся в cookie сессии Electron.
+        console.warn('[driftune] Защищённое хранилище недоступно: токен входа не сохраняется на диск');
+      }
+      delete this.data.oauthTokenPlain;
+      migrated = true;
+    }
+    if (migrated) {
+      this.save();
+    }
+    // .bak может держать старый открытый токен даже если основной конфиг чист — вычищаем всегда.
+    this.scrubConfigBackup();
+  }
+
+  private scrubConfigBackup(): void {
+    const backupPath = path.join(this.dir, CONFIG_BACKUP_FILE_NAME);
+    try {
+      if (!fs.existsSync(backupPath)) return;
+      const raw = fs.readFileSync(backupPath, 'utf8');
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        // Битый .bak — JSON не разобрать; токен открытого текста оттуда не извлечь структурно. Оставляем как есть.
+        return;
+      }
+      if (!parsed || typeof parsed !== 'object') return;
+      const plain = parsed.oauthTokenPlain;
+      if (typeof plain === 'string' && plain) {
+        const encrypted = this.encryptToken(plain);
+        if (encrypted && typeof parsed.oauthTokenEncrypted !== 'string') {
+          parsed.oauthTokenEncrypted = encrypted;
+        }
+        delete parsed.oauthTokenPlain;
+        fs.writeFileSync(backupPath, JSON.stringify(parsed, null, 2), 'utf8');
+      }
+    } catch {
+      // best effort — миграция не должна мешать запуску
     }
   }
 
@@ -375,14 +462,19 @@ export class AppStore {
   }
 
   getOAuthToken(): string | null {
-    if (this.data.oauthTokenEncrypted && safeStorage.isEncryptionAvailable()) {
-      try {
-        const buf = Buffer.from(this.data.oauthTokenEncrypted, 'base64');
-        return safeStorage.decryptString(buf);
-      } catch {
-        // Fallback below
+    if (this.data.oauthTokenEncrypted) {
+      if (this.isStorageEncryptionAvailable()) {
+        try {
+          const buf = Buffer.from(this.data.oauthTokenEncrypted, 'base64');
+          return safeStorage.decryptString(buf);
+        } catch {
+          // Повреждённый шифртекст — как отсутствующий токен
+          return null;
+        }
       }
+      return null;
     }
+    // Токен в памяти (шифрование недоступно): на диск не попадает никогда.
     return this.data.oauthTokenPlain || null;
   }
 
@@ -394,10 +486,12 @@ export class AppStore {
       return;
     }
 
-    if (safeStorage.isEncryptionAvailable()) {
-      this.data.oauthTokenEncrypted = safeStorage.encryptString(token).toString('base64');
+    const encrypted = this.encryptToken(token);
+    if (encrypted) {
+      this.data.oauthTokenEncrypted = encrypted;
       delete this.data.oauthTokenPlain;
     } else {
+      // Шифрование недоступно: токен только в памяти (cookie сессии) — не в файле и не в .bak.
       this.data.oauthTokenPlain = token;
       delete this.data.oauthTokenEncrypted;
     }

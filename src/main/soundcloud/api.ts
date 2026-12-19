@@ -49,6 +49,7 @@ import {
   type WaveGenerationResult,
 } from '../../shared/wave';
 import { httpRequest, SOUNDCLOUD_USER_AGENT } from '../network/httpClient';
+import { isTrustedSoundCloudUrl, safeSoundCloudUrlHost, untrustedUrlError } from '../../shared/soundcloudUrl';
 import type { ClientIdService } from './clientId';
 
 const API_BASE = 'https://api-v2.soundcloud.com';
@@ -322,6 +323,13 @@ export class SoundCloudApi {
     const token = publicRead && options.tokenOverride === undefined && candidate === this.rejectedPublicToken ? null : candidate;
     const clientId = await this.clientIdService.getClientId(Boolean(options.forceRefreshClientId));
     const url = this.buildRequestUrl(pathOrUrl, clientId);
+    // Секрет не должен уходить на чужой хост: адрес недоверенный → запрос с токеном не отправляем.
+    // Публичные запросы без токена (omitAuth) работают как раньше.
+    const urlTrusted = isTrustedSoundCloudUrl(url.toString());
+    if (!urlTrusted && token) {
+      console.warn(`[driftune] Блокировка запроса: недоверенный адрес (${safeSoundCloudUrlHost(url.toString())}), токен не отправлен`);
+      throw untrustedUrlError(url.toString());
+    }
     const scheme = options.authScheme || 'OAuth';
     const headers: Record<string, string> = {
       Origin: 'https://soundcloud.com',
@@ -396,7 +404,8 @@ export class SoundCloudApi {
     }
 
     const requestHeaders = { ...headers };
-    if (this.bypassHooks?.getSessionCookieHeader) {
+    if (urlTrusted && this.bypassHooks?.getSessionCookieHeader) {
+      // Куку Datadome прикрепляем только доверенному адресу — иначе значение утечёт на чужой хост.
       const cookieHdr = await this.bypassHooks.getSessionCookieHeader().catch(() => '');
       if (cookieHdr) {
         requestHeaders.Cookie = cookieHdr;
