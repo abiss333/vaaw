@@ -57,8 +57,12 @@ describe('findSingBoxBinary — упаковка против dev', () => {
 
     const found = findSingBoxBinary();
     expect(found.found).toBe(true);
-    expect(found.path).toBe(bin);
-    expect(found.version).toBe('1.2.3');
+    // На Windows пути могут отличаться формой (8.3/полная) — сравниваем через realpath
+    expect(fs.realpathSync.native(found.path as string)).toBe(fs.realpathSync.native(bin));
+    if (!isWindows) {
+      // На Windows «бинарник» — текстовый файл, exec не пройдёт; на POSIX shebang-скрипт выполняется
+      expect(found.version).toBe('1.2.3');
+    }
   });
 
   it('упаковка: sing-box из PATH НЕ подхватывается (только встроенный)', () => {
@@ -91,6 +95,9 @@ describe('findSingBoxBinary — упаковка против dev', () => {
 
     const found = findSingBoxBinary();
     expect(found.found).toBe(true);
-    expect(found.path).toBe(path.join(pathDir, BIN_NAME));
+    // where/which могут вернуть путь в иной форме — сравниваем нормализованно
+    expect(fs.realpathSync.native(found.path as string)).toBe(
+      fs.realpathSync.native(path.join(pathDir, BIN_NAME)),
+    );
   });
 });
