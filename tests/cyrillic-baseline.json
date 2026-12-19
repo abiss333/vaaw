@@ -8,7 +8,6 @@
   "src/renderer/components/FeedControls.tsx": 2,
   "src/renderer/components/HealthBanner.tsx": 4,
   "src/renderer/components/InfiniteScrollSentinel.tsx": 2,
-  "src/renderer/components/LyricsModal.tsx": 19,
   "src/renderer/components/LyricsOffsetControls.tsx": 8,
   "src/renderer/components/NetworkModal.tsx": 5,
   "src/renderer/components/NotificationsView.tsx": 18,
