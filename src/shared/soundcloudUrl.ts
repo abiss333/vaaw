@@ -15,6 +15,8 @@
  */
 
 // Пробельные и управляющие символы в любом месте адреса — отказ.
+import { t } from '../i18n';
+
 const UNSAFE_CHAR_PATTERN = /[\s\u0000-\u001f\u007f]/;
 
 export function isTrustedSoundCloudUrl(url: string): boolean {
@@ -43,12 +45,12 @@ export function safeSoundCloudUrlHost(url: string): string {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch {
-    return '(некорректный адрес)';
+    return t('shared.invalidHost');
   }
 }
 
 /** Понятная ошибка без URL целиком и без секретов. */
 export function untrustedUrlError(url: string): Error {
   const host = safeSoundCloudUrlHost(url);
-  return new Error(`Недопустимый адрес запроса (${host}). Запрос с токеном не отправлен.`);
+  return new Error(t('shared.untrustedUrlRequest', { host }));
 }

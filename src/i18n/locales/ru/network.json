@@ -1,1 +1,45 @@
-{}
+{
+  "error": {
+    "pasteProviderLink": "Вставьте ссылку от вашего провайдера",
+    "vlessNoUserInfo": "Некорректный VLESS URI: отсутствует UUID@server:port",
+    "vlessBadServer": "Некорректный адрес сервера или порт в VLESS URI",
+    "vlessRealityNoPbk": "Для VLESS + Reality не указан параметр pbk (Public Key)",
+    "shadowsocksBadCredentials": "Некорректные данные метода/пароля Shadowsocks",
+    "shadowsocksBadFormat": "Некорректный формат Shadowsocks ss://",
+    "shadowsocksBadCredentialsInner": "Некорректный формат метода/пароля в ss://",
+    "shadowsocksBadServer": "Некорректный адрес или метод шифрования Shadowsocks",
+    "trojanNoUserInfo": "Некорректный Trojan URI: отсутствует password@server:port",
+    "trojanBadServer": "Некорректный адрес сервера или порт в Trojan URI",
+    "vmessBadJson": "Некорректный JSON внутри ссылки vmess://",
+    "vmessBadFields": "Некорректные поля сервера/порта/UUID в vmess://",
+    "hysteria2BadLink": "Некорректная Hysteria2 ссылка: ожидается hysteria2://password@server:port?sni=...",
+    "hysteria2OnlySalamander": "Hysteria2: поддерживается только obfs=salamander",
+    "hysteria2SalamanderNoObfsPassword": "Hysteria2: для obfs=salamander нужен параметр obfs-password",
+    "unsupportedLink": "Ссылка не поддерживается: вставьте ссылку от вашего провайдера",
+    "enterProxyAddress": "Укажите адрес прокси, например socks5://127.0.0.1:1080",
+    "supportedProtocols": "Поддерживаются протоколы socks5://, http:// и https://",
+    "badHostPort": "Некорректный хост или порт прокси",
+    "badProxyUrl": "Некорректный URL прокси (пример: socks5://127.0.0.1:1080)",
+    "parseFailed": "Ошибка разбора URI"
+  },
+  "directConnection": "Прямое подключение",
+  "proxyName": "Прокси {index}",
+  "directProfileName": "Напрямую (без прокси)",
+  "proxyFallbackName": "Прокси",
+  "probe": {
+    "proxyUnreachable": "Прокси недоступен: проверьте адрес и порт, убедитесь, что прокси запущен.",
+    "directUnreachable": "Нет соединения с SoundCloud: проверьте интернет-соединение.",
+    "http401": "SoundCloud отклонил запрос (HTTP 401): сохранённый токен недействителен — нужно войти в SoundCloud заново.",
+    "http403": "SoundCloud вернул 403: запрос отклонён (блокировка по региону или проверка браузера). Попробуйте другой узел прокси.",
+    "http404": "SoundCloud вернул 404: адрес запроса не найден. Проверьте, что прокси не переписывает запросы.",
+    "http5xx": "SoundCloud сейчас недоступен (HTTP {status}). Попробуйте позже или смените узел прокси.",
+    "httpOther": "SoundCloud вернул HTTP {status}. Попробуйте сменить узел прокси.",
+    "proxyTimeout": "Прокси не ответил вовремя: проверьте, запущен ли он и не перегружен ли узел.",
+    "directTimeout": "SoundCloud не ответил вовремя. Проверьте интернет-соединение или попробуйте прокси из настроек сети.",
+    "proxyDns": "Прокси недоступен: не удалось найти адрес (проверьте DNS и что адрес указан верно).",
+    "directDns": "Не удалось найти адрес SoundCloud: проверьте интернет-соединение и DNS.",
+    "certError": "Ошибка проверки сертификата при подключении. Не включайте «allowInsecure» без доверия к провайдеру — лучше смените узел.",
+    "proxyRejected": "Прокси отклонил соединение с SoundCloud: локальный порт открыт, но сервер или туннель не работает. Переподключите профиль или смените узел. Это не ошибка токена.",
+    "directRejected": "Соединение с SoundCloud отклонено: проверьте интернет-соединение. Это не ошибка токена."
+  }
+}

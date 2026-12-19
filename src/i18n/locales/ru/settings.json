@@ -1,5 +1,31 @@
 {
   "language": "Язык",
   "languageDescription": "Язык интерфейса. Применяется сразу, без перезапуска.",
-  "languageAuto": "Автоматически (как в системе)"
+  "languageAuto": "Автоматически (как в системе)",
+  "accent": {
+    "sc-orange": "SoundCloud",
+    "violet": "Аметист",
+    "cyan": "Кибер-циан",
+    "emerald": "Изумруд",
+    "rose": "Малина",
+    "blue": "Кобальт",
+    "amber": "Янтарь",
+    "magenta": "Неон"
+  },
+  "surface": {
+    "obsidian": "Обсидиан",
+    "midnight": "Полночь",
+    "amoled": "OLED Чёрный",
+    "graphite": "Графит"
+  },
+  "bundle": {
+    "classic": "Классика Driftune",
+    "yandex-wave": "Неон Волна",
+    "oled-minimal": "OLED Минимал",
+    "studio-graphite": "Студийный",
+    "classicDescription": "Оранжевый + обсидиан",
+    "yandex-waveDescription": "Аметист + полночь",
+    "oled-minimalDescription": "Чёрный + циан, компактно",
+    "studio-graphiteDescription": "Графит + изумруд"
+  }
 }

@@ -57,19 +57,5 @@
   "src/renderer/services/bridge.ts": 21,
   "src/renderer/services/changelog.ts": 126,
   "src/renderer/services/demoData.ts": 27,
-  "src/renderer/services/studioPreviewPlayer.ts": 5,
-  "src/shared/auth.ts": 2,
-  "src/shared/customization.ts": 19,
-  "src/shared/feed.ts": 1,
-  "src/shared/lyrics.ts": 6,
-  "src/shared/networkProbe.ts": 14,
-  "src/shared/profileEdit.ts": 4,
-  "src/shared/proxyParser.ts": 23,
-  "src/shared/proxyProfiles.ts": 10,
-  "src/shared/sanitizeLog.ts": 7,
-  "src/shared/shortcuts.ts": 13,
-  "src/shared/sleepTimer.ts": 3,
-  "src/shared/soundcloudUrl.ts": 2,
-  "src/shared/update.ts": 5,
-  "src/shared/wave.ts": 40
+  "src/renderer/services/studioPreviewPlayer.ts": 5
 }

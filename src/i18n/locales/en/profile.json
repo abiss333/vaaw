@@ -1,1 +1,7 @@
-{}
+{
+  "error": {
+    "invalidData": "Invalid profile data",
+    "usernameEmpty": "The username can’t be empty",
+    "countryCode": "Enter a two-letter country code, e.g. DE"
+  }
+}

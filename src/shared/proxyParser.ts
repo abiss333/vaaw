@@ -1,4 +1,5 @@
 import type { ParsedProxySummary, ProxyProfile } from './types';
+import { t } from '../i18n';
 
 function decodeBase64Flexible(input: string): string {
   const cleaned = input.trim().replace(/\s+/g, '');
@@ -145,7 +146,7 @@ export function normalizeUtlsFingerprint(value: string | null | undefined): stri
 export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
   const uri = normalizeProxyUriInput(rawUri);
   if (!uri) {
-    throw new Error('Вставьте ссылку от вашего провайдера');
+    throw new Error(t('network.error.pasteProviderLink'));
   }
 
   const hashIdx = uri.indexOf('#');
@@ -158,12 +159,12 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     const authority = qIdx !== -1 ? body.slice(0, qIdx) : body;
     const queryStr = qIdx !== -1 ? body.slice(qIdx + 1) : '';
     const atIdx = authority.indexOf('@');
-    if (atIdx === -1) throw new Error('Некорректный VLESS URI: отсутствует UUID@server:port');
+    if (atIdx === -1) throw new Error(t('network.error.vlessNoUserInfo'));
 
     const uuid = safeDecodeURIComponent(authority.slice(0, atIdx));
     const hostPort = splitHostPort(authority.slice(atIdx + 1));
     if (!uuid || !hostPort) {
-      throw new Error('Некорректный адрес сервера или порт в VLESS URI');
+      throw new Error(t('network.error.vlessBadServer'));
     }
 
     const params = new URLSearchParams(queryStr);
@@ -196,7 +197,7 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     };
 
     if (parsed.security === 'reality' && !parsed.pbk) {
-      throw new Error('Для VLESS + Reality не указан параметр pbk (Public Key)');
+      throw new Error(t('network.error.vlessRealityNoPbk'));
     }
     return parsed;
   }
@@ -216,23 +217,23 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
       hostPort = splitHostPort(mainPart.slice(atIdx + 1));
       const decoded = userInfoRaw.includes(':') ? userInfoRaw : decodeBase64Flexible(userInfoRaw);
       const colonIdx = decoded.indexOf(':');
-      if (colonIdx === -1) throw new Error('Некорректные данные метода/пароля Shadowsocks');
+      if (colonIdx === -1) throw new Error(t('network.error.shadowsocksBadCredentials'));
       method = decoded.slice(0, colonIdx);
       password = decoded.slice(colonIdx + 1);
     } else {
       const decoded = decodeBase64Flexible(mainPart);
       const decAt = decoded.lastIndexOf('@');
-      if (decAt === -1) throw new Error('Некорректный формат Shadowsocks ss://');
+      if (decAt === -1) throw new Error(t('network.error.shadowsocksBadFormat'));
       const creds = decoded.slice(0, decAt);
       hostPort = splitHostPort(decoded.slice(decAt + 1));
       const colonIdx = creds.indexOf(':');
-      if (colonIdx === -1) throw new Error('Некорректный формат метода/пароля в ss://');
+      if (colonIdx === -1) throw new Error(t('network.error.shadowsocksBadCredentialsInner'));
       method = creds.slice(0, colonIdx);
       password = creds.slice(colonIdx + 1);
     }
 
     if (!hostPort || !method) {
-      throw new Error('Некорректный адрес или метод шифрования Shadowsocks');
+      throw new Error(t('network.error.shadowsocksBadServer'));
     }
 
     return {
@@ -251,12 +252,12 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     const authority = qIdx !== -1 ? body.slice(0, qIdx) : body;
     const queryStr = qIdx !== -1 ? body.slice(qIdx + 1) : '';
     const atIdx = authority.indexOf('@');
-    if (atIdx === -1) throw new Error('Некорректный Trojan URI: отсутствует password@server:port');
+    if (atIdx === -1) throw new Error(t('network.error.trojanNoUserInfo'));
 
     const password = safeDecodeURIComponent(authority.slice(0, atIdx));
     const hostPort = splitHostPort(authority.slice(atIdx + 1));
     if (!password || !hostPort) {
-      throw new Error('Некорректный адрес сервера или порт в Trojan URI');
+      throw new Error(t('network.error.trojanBadServer'));
     }
 
     const params = new URLSearchParams(queryStr);
@@ -287,13 +288,13 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     try {
       obj = JSON.parse(jsonText) as Record<string, unknown>;
     } catch {
-      throw new Error('Некорректный JSON внутри ссылки vmess://');
+      throw new Error(t('network.error.vmessBadJson'));
     }
     const server = String(obj.add || '').trim();
     const port = Number(obj.port);
     const uuid = String(obj.id || '').trim();
     if (!server || !Number.isInteger(port) || port < 1 || port > 65535 || !uuid) {
-      throw new Error('Некорректные поля сервера/порта/UUID в vmess://');
+      throw new Error(t('network.error.vmessBadFields'));
     }
     return {
       protocol: 'vmess',
@@ -331,17 +332,17 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     }
     const hostPort = splitHostPort(hostPart);
     if (!password || !hostPort) {
-      throw new Error('Некорректная Hysteria2 ссылка: ожидается hysteria2://password@server:port?sni=...');
+      throw new Error(t('network.error.hysteria2BadLink'));
     }
 
     const obfs = (params.get('obfs') || '').trim().toLowerCase();
     const obfsPassword =
       params.get('obfs-password') || params.get('obfs_password') || params.get('obfsPassword') || undefined;
     if (obfs && obfs !== 'salamander') {
-      throw new Error('Hysteria2: поддерживается только obfs=salamander');
+      throw new Error(t('network.error.hysteria2OnlySalamander'));
     }
     if (obfs === 'salamander' && !obfsPassword) {
-      throw new Error('Hysteria2: для obfs=salamander нужен параметр obfs-password');
+      throw new Error(t('network.error.hysteria2SalamanderNoObfsPassword'));
     }
 
     const alpnRaw = params.get('alpn');
@@ -363,7 +364,7 @@ export function parseSingBoxUri(rawUri: string): ParsedSingBoxUri {
     };
   }
 
-  throw new Error('Ссылка не поддерживается: вставьте ссылку от вашего провайдера');
+  throw new Error(t('network.error.unsupportedLink'));
 }
 
 function safeDecodeURIComponent(str: string): string {
@@ -378,21 +379,21 @@ export function inspectProxyProfileInput(
   profile: Pick<ProxyProfile, 'mode' | 'proxyUrl' | 'uri'>
 ): ParsedProxySummary {
   if (profile.mode === 'direct') {
-    return { valid: true, label: 'Прямое подключение' };
+    return { valid: true, label: t('network.directConnection') };
   }
 
   if (profile.mode === 'proxy') {
     const raw = profile.proxyUrl.trim();
-    if (!raw) return { valid: false, error: 'Укажите адрес прокси, например socks5://127.0.0.1:1080' };
+    if (!raw) return { valid: false, error: t('network.error.enterProxyAddress') };
     try {
       const url = new URL(raw);
       const proto = url.protocol.replace(':', '').toLowerCase();
       if (!['socks5', 'socks5h', 'socks', 'http', 'https'].includes(proto)) {
-        return { valid: false, error: 'Поддерживаются протоколы socks5://, http:// и https://' };
+        return { valid: false, error: t('network.error.supportedProtocols') };
       }
       const port = Number(url.port || (proto === 'https' ? 443 : proto === 'http' ? 80 : 1080));
       if (!url.hostname || !Number.isInteger(port) || port < 1 || port > 65535) {
-        return { valid: false, error: 'Некорректный хост или порт прокси' };
+        return { valid: false, error: t('network.error.badHostPort') };
       }
       return {
         valid: true,
@@ -402,7 +403,7 @@ export function inspectProxyProfileInput(
         label: `${proto.toUpperCase()} (${url.hostname}:${port})`,
       };
     } catch {
-      return { valid: false, error: 'Некорректный URL прокси (пример: socks5://127.0.0.1:1080)' };
+      return { valid: false, error: t('network.error.badProxyUrl') };
     }
   }
 
@@ -472,7 +473,7 @@ export function inspectProxyProfileInput(
   } catch (err) {
     return {
       valid: false,
-      error: err instanceof Error ? err.message : 'Ошибка разбора URI',
+      error: err instanceof Error ? err.message : t('network.error.parseFailed'),
     };
   }
 }
@@ -539,7 +540,7 @@ export function parseMultipleProxyLinks(
       if (check.valid) {
         profiles.push({
           id: `imp-${baseTs}-${idx}`,
-          name: check.label || `Прокси ${idx + 1}`,
+          name: check.label || t('network.proxyName', { index: idx + 1 }),
           mode: 'proxy',
           proxyUrl: line,
           uri: '',

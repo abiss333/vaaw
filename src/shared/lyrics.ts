@@ -1,10 +1,10 @@
 import type { TrackLyricsLine } from './types';
 
 const LYRICS_HEADER_RE =
-  /^(?:lyrics|текст\s*песни|текст|слова|\[(?:verse|chorus|intro|outro|bridge|pre-chorus|hook|припев|куплет|интро|аутро|бридж|пре-припев)[^\]]*\])\s*:?/i;
+  /^(?:lyrics|\u0442\u0435\u043a\u0441\u0442\s*\u043f\u0435\u0441\u043d\u0438|\u0442\u0435\u043a\u0441\u0442|\u0441\u043b\u043e\u0432\u0430|\[(?:verse|chorus|intro|outro|bridge|pre-chorus|hook|\u043f\u0440\u0438\u043f\u0435\u0432|\u043a\u0443\u043f\u043b\u0435\u0442|\u0438\u043d\u0442\u0440\u043e|\u0430\u0443\u0442\u0440\u043e|\u0431\u0440\u0438\u0434\u0436|\u043f\u0440\u0435-\u043f\u0440\u0438\u043f\u0435\u0432)[^\]]*\])\s*:?/i;
 
 const PROMO_LINE_RE =
-  /^(?:https?:\/\/|instagram|telegram|tg:|vk\.com|vk:|tiktok|youtube|spotify|apple\s*music|yandex|listen|stream|download|free\s*dl|prod\.?\s*by|beat\s*by|mixed\s*by|mastered\s*by|cover\s*by|follow|subscribe|связь|сотрудничество|биты|сведение|подпишись|слушать|площадки)\b/i;
+  /^(?:https?:\/\/|instagram|telegram|tg:|vk\.com|vk:|tiktok|youtube|spotify|apple\s*music|yandex|listen|stream|download|free\s*dl|prod\.?\s*by|beat\s*by|mixed\s*by|mastered\s*by|cover\s*by|follow|subscribe|\u0441\u0432\u044f\u0437\u044c|\u0441\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u043e|\u0431\u0438\u0442\u044b|\u0441\u0432\u0435\u0434\u0435\u043d\u0438\u0435|\u043f\u043e\u0434\u043f\u0438\u0448\u0438\u0441\u044c|\u0441\u043b\u0443\u0448\u0430\u0442\u044c|\u043f\u043b\u043e\u0449\u0430\u0434\u043a\u0438)\b/i;
 
 const LRC_TIME_RE = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
 const LRC_OFFSET_RE = /^\[offset:\s*([+-]?\d+)\s*\]$/im;
@@ -114,15 +114,15 @@ export function analyzeTrackDescription(rawDescription?: string | null): {
 
   // Check if description starts or contains an explicit "Lyrics:" / "Текст:" section
   const explicitStartIdx = lines.findIndex((l) =>
-    /^(?:lyrics|текст\s*песни|текст|слова)\s*:?\s*$/i.test(l.trim()) ||
-    /^\[(?:verse|chorus|intro|куплет|припев|интро)/i.test(l.trim())
+    /^(?:lyrics|\u0442\u0435\u043a\u0441\u0442\s*\u043f\u0435\u0441\u043d\u0438|\u0442\u0435\u043a\u0441\u0442|\u0441\u043b\u043e\u0432\u0430)\s*:?\s*$/i.test(l.trim()) ||
+    /^\[(?:verse|chorus|intro|\u043a\u0443\u043f\u043b\u0435\u0442|\u043f\u0440\u0438\u043f\u0435\u0432|\u0438\u043d\u0442\u0440\u043e)/i.test(l.trim())
   );
 
   if (explicitStartIdx >= 0) {
     const slice = lines.slice(explicitStartIdx);
     // Drop leading plain header word like "Lyrics:" while keeping section tags like [Куплет 1]
     const first = slice[0].trim();
-    const contentLines = /^(?:lyrics|текст\s*песни|текст|слова)\s*:?$/i.test(first)
+    const contentLines = /^(?:lyrics|\u0442\u0435\u043a\u0441\u0442\s*\u043f\u0435\u0441\u043d\u0438|\u0442\u0435\u043a\u0441\u0442|\u0441\u043b\u043e\u0432\u0430)\s*:?$/i.test(first)
       ? slice.slice(1)
       : slice;
     const filtered = contentLines.filter((l) => {
@@ -285,7 +285,7 @@ export function scoreLrclibHit(hit: LrclibHitLike, target: LrclibTarget): Lrclib
     }
   }
 
-  if (hit.syncedLyrics) score += 10; // только тай-брейк: лишний плюс за наличие синка
+  if (hit.syncedLyrics) score += 10; // \u0442\u043e\u043b\u044c\u043a\u043e \u0442\u0430\u0439-\u0431\u0440\u0435\u0439\u043a: \u043b\u0438\u0448\u043d\u0438\u0439 \u043f\u043b\u044e\u0441 \u0437\u0430 \u043d\u0430\u043b\u0438\u0447\u0438\u0435 \u0441\u0438\u043d\u043a\u0430
   return { score, titleMatch, artistMatch, durationClose };
 }
 
@@ -309,7 +309,7 @@ export function pickBestLrclibHit<T extends LrclibHitLike>(
 }
 
 const SECTION_MARKER_RE =
-  /^(?:\[(?:verse|chorus|pre-chorus|post-chorus|intro|outro|bridge|hook|куплет|припев|интро|аутро|бридж|пре-припев|хук)[^\]]*\]|(?:verse|chorus|intro|outro|bridge|куплет|припев)\s*\d*)$/i;
+  /^(?:\[(?:verse|chorus|pre-chorus|post-chorus|intro|outro|bridge|hook|\u043a\u0443\u043f\u043b\u0435\u0442|\u043f\u0440\u0438\u043f\u0435\u0432|\u0438\u043d\u0442\u0440\u043e|\u0430\u0443\u0442\u0440\u043e|\u0431\u0440\u0438\u0434\u0436|\u043f\u0440\u0435-\u043f\u0440\u0438\u043f\u0435\u0432|\u0445\u0443\u043a)[^\]]*\]|(?:verse|chorus|intro|outro|bridge|\u043a\u0443\u043f\u043b\u0435\u0442|\u043f\u0440\u0438\u043f\u0435\u0432)\s*\d*)$/i;
 
 /**
  * Когда LRC-таймкодов нет (например, текст только в описании трека), строим

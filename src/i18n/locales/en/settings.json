@@ -1,5 +1,31 @@
 {
   "language": "Language",
   "languageDescription": "Interface language. Applies immediately, no restart required.",
-  "languageAuto": "Automatic (same as system)"
+  "languageAuto": "Automatic (same as system)",
+  "accent": {
+    "sc-orange": "SoundCloud",
+    "violet": "Amethyst",
+    "cyan": "Cyber Cyan",
+    "emerald": "Emerald",
+    "rose": "Raspberry",
+    "blue": "Cobalt",
+    "amber": "Amber",
+    "magenta": "Neon"
+  },
+  "surface": {
+    "obsidian": "Obsidian",
+    "midnight": "Midnight",
+    "amoled": "OLED Black",
+    "graphite": "Graphite"
+  },
+  "bundle": {
+    "classic": "Driftune Classic",
+    "yandex-wave": "Neon Wave",
+    "oled-minimal": "OLED Minimal",
+    "studio-graphite": "Studio",
+    "classicDescription": "Orange + obsidian",
+    "yandex-waveDescription": "Amethyst + midnight",
+    "oled-minimalDescription": "Black + cyan, compact",
+    "studio-graphiteDescription": "Graphite + emerald"
+  }
 }

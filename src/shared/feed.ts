@@ -4,6 +4,7 @@
  * нескольких читаемых авторов — в UI это выглядело как повторяющийся трек.
  */
 import type { ScStreamItem, ScTrack } from './types';
+import { t } from '../i18n';
 
 export interface FeedRow {
   track: ScTrack;
@@ -30,7 +31,7 @@ export function dedupeFeedReposts(items: readonly ScStreamItem[]): FeedRow[] {
     track,
     badgeText:
       reposters.length > 0
-        ? `Репост · ${reposters.slice(0, 2).join(', ')}${reposters.length > 2 ? ` +${reposters.length - 2}` : ''}`
+        ? t('shared.repostBadge', { users: `${reposters.slice(0, 2).join(', ')}${reposters.length > 2 ? ` +${reposters.length - 2}` : ''}` })
         : undefined,
   }));
 }

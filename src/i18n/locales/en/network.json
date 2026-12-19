@@ -1,1 +1,45 @@
-{}
+{
+  "error": {
+    "pasteProviderLink": "Paste the link from your provider",
+    "vlessNoUserInfo": "Invalid VLESS URI: missing UUID@server:port",
+    "vlessBadServer": "Invalid server address or port in the VLESS URI",
+    "vlessRealityNoPbk": "VLESS + Reality requires the pbk (Public Key) parameter",
+    "shadowsocksBadCredentials": "Invalid Shadowsocks method/password data",
+    "shadowsocksBadFormat": "Invalid Shadowsocks ss:// format",
+    "shadowsocksBadCredentialsInner": "Invalid method/password format in ss://",
+    "shadowsocksBadServer": "Invalid address or encryption method for Shadowsocks",
+    "trojanNoUserInfo": "Invalid Trojan URI: missing password@server:port",
+    "trojanBadServer": "Invalid server address or port in the Trojan URI",
+    "vmessBadJson": "Invalid JSON inside the vmess:// link",
+    "vmessBadFields": "Invalid server/port/UUID fields in vmess://",
+    "hysteria2BadLink": "Invalid Hysteria2 link: expected hysteria2://password@server:port?sni=...",
+    "hysteria2OnlySalamander": "Hysteria2: only obfs=salamander is supported",
+    "hysteria2SalamanderNoObfsPassword": "Hysteria2: obfs=salamander requires the obfs-password parameter",
+    "unsupportedLink": "This link isn’t supported: paste the link from your provider",
+    "enterProxyAddress": "Enter a proxy address, e.g. socks5://127.0.0.1:1080",
+    "supportedProtocols": "Supported protocols: socks5://, http:// and https://",
+    "badHostPort": "Invalid proxy host or port",
+    "badProxyUrl": "Invalid proxy URL (example: socks5://127.0.0.1:1080)",
+    "parseFailed": "Failed to parse the URI"
+  },
+  "directConnection": "Direct connection",
+  "proxyName": "Proxy {index}",
+  "directProfileName": "Direct connection",
+  "proxyFallbackName": "Proxy",
+  "probe": {
+    "proxyUnreachable": "Proxy is unreachable: check the address and port, and make sure the proxy is running.",
+    "directUnreachable": "No connection to SoundCloud: check your internet connection.",
+    "http401": "SoundCloud rejected the request (HTTP 401): the saved token is invalid — sign in to SoundCloud again.",
+    "http403": "SoundCloud returned 403: the request was blocked (region lock or browser check). Try another proxy node.",
+    "http404": "SoundCloud returned 404: the request address wasn’t found. Check that the proxy isn’t rewriting requests.",
+    "http5xx": "SoundCloud is currently unavailable (HTTP {status}). Try later or switch proxy nodes.",
+    "httpOther": "SoundCloud returned HTTP {status}. Try switching proxy nodes.",
+    "proxyTimeout": "The proxy didn’t answer in time: check that it’s running and the node isn’t overloaded.",
+    "directTimeout": "SoundCloud didn’t answer in time. Check your internet connection or try a proxy from Network settings.",
+    "proxyDns": "Proxy is unreachable: the address couldn’t be resolved (check DNS and that the address is correct).",
+    "directDns": "Couldn’t resolve SoundCloud’s address: check your internet connection and DNS.",
+    "certError": "Failed to verify the certificate for the connection. Don’t enable “allowInsecure” without trusting your provider — switch nodes instead.",
+    "proxyRejected": "The proxy rejected the connection to SoundCloud: the local port is open, but the server or tunnel isn’t working. Reconnect the profile or switch nodes. This isn’t a token error.",
+    "directRejected": "The connection to SoundCloud was rejected: check your internet connection. This isn’t a token error."
+  }
+}

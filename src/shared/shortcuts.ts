@@ -8,22 +8,24 @@
  * модификаторы + клавиша через «+», например «CommandOrControl+Alt+Space».
  * Медиаклавиши (MediaPlayPause и т.д.) здесь не настраиваются — они всегда активны.
  */
+import { t } from '../i18n';
+
 export type MediaShortcutAction = 'toggle' | 'next' | 'previous' | 'stop';
 
 export const SHORTCUT_ACTIONS: readonly MediaShortcutAction[] = ['toggle', 'next', 'previous', 'stop'];
 
 export const SHORTCUT_ACTION_LABELS: Record<MediaShortcutAction, string> = {
-  toggle: 'Пауза / Воспроизведение',
-  next: 'Следующий трек',
-  previous: 'Предыдущий трек',
-  stop: 'Стоп',
+  get toggle() { return t('shared.shortcutToggle'); },
+  get next() { return t('shared.shortcutNext'); },
+  get previous() { return t('shared.shortcutPrevious'); },
+  get stop() { return t('shared.shortcutStop'); },
 };
 
 export const SHORTCUT_ACTION_DESCRIPTIONS: Record<MediaShortcutAction, string> = {
-  toggle: 'Запуск и пауза текущего трека',
-  next: 'Переход к следующему треку в очереди',
-  previous: 'Возврат к предыдущему треку',
-  stop: 'Остановка воспроизведения и сброс позиции',
+  get toggle() { return t('shared.shortcutToggleDescription'); },
+  get next() { return t('shared.shortcutNextDescription'); },
+  get previous() { return t('shared.shortcutPreviousDescription'); },
+  get stop() { return t('shared.shortcutStopDescription'); },
 };
 
 /** Стандартные сочетания = историческое поведение приложения. */
@@ -263,9 +265,9 @@ export type ShortcutValidationError =
   | { ok: false; reason: 'empty' | 'invalid' | 'no-modifier' | 'duplicate'; message: string };
 
 const SHORTCUT_ERROR_MESSAGES = {
-  empty: 'Нажмите сочетание клавиш',
-  invalid: 'Недопустимое сочетание клавиш',
-  'no-modifier': 'Нужна хотя бы одна модификаторная клавиша (Ctrl, Alt или Shift) — кроме F-клавиш и медиаклавиш',
+  get empty() { return t('shared.shortcutErrorEmpty'); },
+  get invalid() { return t('shared.shortcutErrorInvalid'); },
+  get 'no-modifier'() { return t('shared.shortcutErrorNoModifier'); },
 } as const;
 
 /**
@@ -283,7 +285,7 @@ export function validateNewShortcut(
   }
   // Медиаклавиши регистрируются отдельно и всегда активны — двойная регистрация дала бы ложный «конфликт».
   if (base.parsed.key.startsWith('Media')) {
-    return { ok: false, reason: 'invalid', message: 'Медиаклавиши всегда активны и отдельно не настраиваются' };
+    return { ok: false, reason: 'invalid', message: t('shared.shortcutMediaFixed') };
   }
   for (const other of SHORTCUT_ACTIONS) {
     if (other === forAction) continue;
@@ -291,7 +293,7 @@ export function validateNewShortcut(
       return {
         ok: false,
         reason: 'duplicate',
-        message: `Это сочетание уже назначено на «${SHORTCUT_ACTION_LABELS[other]}»`,
+        message: t('shared.shortcutDuplicate', { action: SHORTCUT_ACTION_LABELS[other] }),
       };
     }
   }

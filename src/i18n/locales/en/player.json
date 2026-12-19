@@ -1,1 +1,5 @@
-{}
+{
+  "sleepTimerOff": "Sleep timer off",
+  "sleepTimerAfterTrack": "Stop after the current track",
+  "sleepTimerAfterMinutes": "Stop in {minutes} min"
+}
