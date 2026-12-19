@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Toggle } from './Toggle';
 import {
   AudioWaveform,
@@ -13,6 +13,7 @@ import {
   User,
   Volume2,
   Info,
+  Keyboard,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -34,6 +35,19 @@ import type { UiCustomizationSettings } from '../../shared/customization';
 import { normalizeUiCustomization } from '../../shared/customization';
 import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { Download, Upload } from 'lucide-react';
+import {
+  acceleratorFromKeyboardEvent,
+  formatAcceleratorForDisplay,
+  resolveShortcutBindings,
+  validateNewShortcut,
+  SHORTCUT_ACTIONS,
+  SHORTCUT_ACTION_LABELS,
+  SHORTCUT_ACTION_DESCRIPTIONS,
+  DEFAULT_SHORTCUT_BINDINGS,
+  type MediaShortcutAction,
+  type ShortcutRegistrationStatus,
+} from '../../shared/shortcuts';
+import { hasWhatsNewContent } from '../services/whatsNew';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
@@ -64,6 +78,8 @@ export interface ImmersiveSettingsProps {
   onRerunOnboarding?: () => void;
   /** «Сообщить о проблеме» — копирует санитизированный лог в буфер. */
   onReportProblem?: () => void;
+  /** «Что нового» в «О приложении» — повторное открытие заметок текущей версии. */
+  onOpenWhatsNew?: () => void;
 }
 
 const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
@@ -151,6 +167,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onToggleLyricsPanel,
   onRerunOnboarding,
   onReportProblem,
+  onOpenWhatsNew,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -165,6 +182,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [recordingAction, setRecordingAction] = useState<MediaShortcutAction | null>(null);
+  const [shortcutError, setShortcutError] = useState<{ action: MediaShortcutAction; message: string } | null>(null);
+  const [shortcutRegistration, setShortcutRegistration] = useState<ShortcutRegistrationStatus | null>(null);
+  const recordBoxRef = useRef<HTMLDivElement | null>(null);
+  const effectiveBindings = useMemo(() => resolveShortcutBindings(draft.shortcutBindings), [draft.shortcutBindings]);
 
   useEffect(() => {
     setDraft((current) => {
@@ -185,6 +207,21 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   useEffect(() => {
     let mounted = true;
     getBridge()
+      .getShortcutRegistrationStatus()
+      .then((status) => mounted && setShortcutRegistration(status))
+      .catch(() => mounted && setShortcutRegistration(null));
+    return () => {
+      mounted = false;
+    };
+  }, [settings]);
+
+  useEffect(() => {
+    if (recordingAction) recordBoxRef.current?.focus();
+  }, [recordingAction]);
+
+  useEffect(() => {
+    let mounted = true;
+    getBridge()
       .getUpdateStatus()
       .then((status) => mounted && setUpdateStatus(status))
       .catch(() => undefined);
@@ -198,6 +235,42 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   const apply = (next: AppSettings) => {
     setDraft(next);
     void onSaveAndApply(next);
+  };
+
+  // --- Горячие клавиши ---
+  const handleRecordKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, action: MediaShortcutAction) => {
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setRecordingAction(null);
+      setShortcutError(null);
+      return;
+    }
+    if (event.key === 'Tab') {
+      // Не запираем фокус внутри записи — Tab просто выходит из режима.
+      setRecordingAction(null);
+      setShortcutError(null);
+      return;
+    }
+    event.preventDefault();
+    const accel = acceleratorFromKeyboardEvent(event);
+    if (!accel) return; // ждём клавишу, не являющуюся модификатором
+    const result = validateNewShortcut(accel, effectiveBindings, action);
+    if (!result.ok) {
+      setShortcutError({ action, message: result.message });
+      return;
+    }
+    setShortcutError(null);
+    setRecordingAction(null);
+    apply({ ...draft, shortcutBindings: { ...(draft.shortcutBindings ?? {}), [action]: result.accelerator } });
+  };
+
+  const resetShortcut = (action: MediaShortcutAction) => {
+    const nextCustom = { ...(draft.shortcutBindings ?? {}) };
+    delete nextCustom[action];
+    setShortcutError(null);
+    setRecordingAction((current) => (current === action ? null : current));
+    apply({ ...draft, shortcutBindings: Object.keys(nextCustom).length > 0 ? nextCustom : undefined });
   };
 
   const accent = settings.ui?.accentColor || '#ff5500';
@@ -512,6 +585,100 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   accent={accent}
                 />
               </Row>
+              <Row
+                title="Запоминать очередь и позицию"
+                sub="После перезапуска нижний плеер откроется с треком на паузе на том же месте; музыка сама не начнётся"
+              >
+                <Toggle
+                  on={draft.rememberPlayerState !== false}
+                  onChange={(v) => apply({ ...draft, rememberPlayerState: v })}
+                  label="Запоминать очередь и позицию"
+                  accent={accent}
+                />
+              </Row>
+            </Card>
+          )}
+
+          {/* ===== Горячие клавиши (глобальные) ===== */}
+          {section === 'playback' && (
+            <Card title="Горячие клавиши" Icon={Keyboard} accent={accent}>
+              {SHORTCUT_ACTIONS.map((action) => {
+                const label = SHORTCUT_ACTION_LABELS[action];
+                const bindings = effectiveBindings;
+                const accel = bindings[action];
+                const isCustom = Boolean(draft.shortcutBindings?.[action]);
+                const isRecording = recordingAction === action;
+                const conflict = shortcutRegistration?.[action] === 'conflict';
+                const error = shortcutError?.action === action ? shortcutError.message : null;
+                return (
+                  <div key={action} className="px-5 py-4">
+                    <div className="flex items-center justify-between gap-6">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{label}</p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{SHORTCUT_ACTION_DESCRIPTIONS[action]}</p>
+                      </div>
+                      <div className="shrink-0 flex items-center gap-2 flex-wrap justify-end">
+                        {isRecording ? (
+                          <div
+                            ref={recordBoxRef}
+                            tabIndex={0}
+                            role="group"
+                            aria-label={`Запись сочетания для действия «${label}». Нажмите новое сочетание; Esc — отмена`}
+                            onKeyDown={(event) => handleRecordKeyDown(event, action)}
+                            className="h-9 px-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-[color:var(--wc-accent)] text-[12px] font-semibold text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] whitespace-nowrap"
+                          >
+                            Нажмите сочетание…
+                            <kbd className="text-[10px] font-semibold text-zinc-400 border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
+                          </div>
+                        ) : (
+                          <kbd
+                            aria-label={`Текущее сочетание: ${formatAcceleratorForDisplay(accel)}`}
+                            className="h-9 px-3 inline-flex items-center rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-zinc-200 tabular-nums whitespace-nowrap"
+                          >
+                            {formatAcceleratorForDisplay(accel)}
+                          </kbd>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShortcutError(null);
+                            setRecordingAction((current) => (current === action ? null : action));
+                          }}
+                          aria-pressed={isRecording}
+                          aria-label={isRecording ? `Отменить запись сочетания для «${label}»` : `Изменить сочетание для «${label}»`}
+                          className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
+                        >
+                          {isRecording ? 'Отменить' : 'Изменить'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => resetShortcut(action)}
+                          disabled={!isCustom}
+                          aria-label={`Сбросить сочетание для «${label}» к стандартному (${formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action])})`}
+                          className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                        >
+                          Сбросить к стандартному
+                        </button>
+                      </div>
+                    </div>
+                    {conflict && (
+                      <p role="alert" className="mt-2 text-[11px] leading-snug text-amber-300/95">
+                        Занято другой программой — сочетание не действует, пока оно занято. Выберите другое.
+                      </p>
+                    )}
+                    {error && (
+                      <p role="alert" className="mt-2 text-[11px] leading-snug text-red-300/95">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="px-5 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
+                Медиаклавиши (Play/Pause, Next, Previous, Stop) всегда активны и отдельно не настраиваются.
+                Сочетание должно содержать модификатор (Ctrl, Alt или Shift) — кроме отдельных F-клавиш.
+                Запись завершится после действительного сочетания; Esc отменяет запись.
+              </div>
             </Card>
           )}
 
@@ -665,6 +832,17 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               </Row>
               {settingsTransferNote && (
                 <div className="px-5 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
+              )}
+              {onOpenWhatsNew && hasWhatsNewContent(appVersion, updateStatus) && (
+                <Row title="Что нового" sub={`Заметки текущей версии ${appVersion}`}>
+                  <button
+                    type="button"
+                    onClick={onOpenWhatsNew}
+                    className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    Открыть
+                  </button>
+                </Row>
               )}
               <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
                 <AppLogo size={22} className="w-5 h-5" title="Driftune" />

@@ -6,6 +6,7 @@ import {
   normalizeUiCustomization,
 } from '../shared/customization';
 import { normalizeCrossfadeSec } from '../shared/crossfade';
+import { normalizeShortcutBindings } from '../shared/shortcuts';
 import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
 
@@ -176,13 +177,23 @@ export class AppStore {
           typeof rawVol === 'number' && Number.isFinite(rawVol)
             ? Math.max(0, Math.min(1, rawVol))
             : defaults.volume;
-        const { equalizer: _legacyEqLoad, ...parsedSettingsClean } = (parsed.settings || {}) as typeof parsed.settings & { equalizer?: unknown };
+        const {
+          equalizer: _legacyEqLoad,
+          shortcutBindings: _rawShortcutBindings,
+          rememberPlayerState: _rawRememberPlayerState,
+          ...parsedSettingsClean
+        } = (parsed.settings || {}) as typeof parsed.settings & { equalizer?: unknown; shortcutBindings?: unknown; rememberPlayerState?: unknown };
         // Если ui-темы нет в основном конфиге (например, конфиг пересоздан при обновлении),
         // восстанавливаем её из sidecar-бэкапа, сохранённого при прошлом сохранении настроек.
         const configUi = parsed.settings?.ui;
         const recoveredUi = configUi ?? (this.readUiBackup() as Parameters<typeof normalizeUiCustomization>[0]);
         const ui = normalizeUiCustomization(recoveredUi);
         this.writeUiBackup(ui);
+        const shortcutBindings = normalizeShortcutBindings(parsed.settings?.shortcutBindings);
+        const rememberPlayerState =
+          typeof parsed.settings?.rememberPlayerState === 'boolean'
+            ? parsed.settings.rememberPlayerState
+            : undefined;
         return {
           ...parsed,
           settings: {
@@ -197,6 +208,8 @@ export class AppStore {
             profiles: mapProfilesAtRest(normalizeProxyProfileNames(parsed.settings?.profiles?.length ? parsed.settings.profiles : defaults.profiles), decryptAtRest) ?? normalizeProxyProfileNames(defaults.profiles),
             ui,
             crossfadeSec: normalizeCrossfadeSec(parsed.settings?.crossfadeSec),
+            ...(shortcutBindings ? { shortcutBindings } : {}),
+            ...(rememberPlayerState !== undefined ? { rememberPlayerState } : {}),
           },
         };
       }
@@ -278,8 +291,13 @@ export class AppStore {
     const { equalizer: _legacyEqualizer, ...settingsWithoutLegacyEq } = settings as AppSettings & { equalizer?: unknown };
     const previousUi = this.data.settings?.ui;
     const nextUi = normalizeUiCustomization(settings.ui ?? previousUi);
+    const shortcutBindings = normalizeShortcutBindings(settings.shortcutBindings);
+    const rememberPlayerState =
+      typeof settings.rememberPlayerState === 'boolean' ? settings.rememberPlayerState : undefined;
+    const { shortcutBindings: _dropBrokenBindings, rememberPlayerState: _dropBrokenPlayerFlag, ...settingsWithoutShortcutBits } =
+      settingsWithoutLegacyEq as AppSettings & { shortcutBindings?: unknown; rememberPlayerState?: unknown };
     this.data.settings = {
-      ...settingsWithoutLegacyEq,
+      ...settingsWithoutShortcutBits,
       profiles: normalizeProxyProfileNames(settings.profiles),
       audioQuality: 'auto',
       minimizeToTray: true,
@@ -287,6 +305,8 @@ export class AppStore {
       volume: safeVol,
       ui: nextUi,
       crossfadeSec: normalizeCrossfadeSec(settings.crossfadeSec),
+      ...(shortcutBindings ? { shortcutBindings } : {}),
+      ...(rememberPlayerState !== undefined ? { rememberPlayerState } : {}),
     };
     this.writeUiBackup(nextUi);
     this.save();

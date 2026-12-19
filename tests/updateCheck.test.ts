@@ -109,4 +109,8 @@ describe('buildUpdateStatus', () => {
     expect(status.error).toBe('boom');
     expect(status.latestVersion).toBeNull();
   });
+  it('maps the release publish date into the status', () => {
+    expect(buildUpdateStatus('0.12.0', release, null).releaseDate).toBe('2026-12-16T20:00:00Z');
+    expect(buildUpdateStatus('0.12.0', null, 'boom').releaseDate).toBeNull();
+  });
 });
