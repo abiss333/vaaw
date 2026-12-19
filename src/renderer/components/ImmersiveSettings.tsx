@@ -653,7 +653,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                           type="button"
                           onClick={() => resetShortcut(action)}
                           disabled={!isCustom}
-                          aria-label={`Сбросить сочетание для «${label}» к стандартному (${formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action])})`}
+                          aria-label={`Сбросить к стандартному — сочетание для «${label}» (${formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action])})`}
                           className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
                         >
                           Сбросить к стандартному

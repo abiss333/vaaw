@@ -54,7 +54,7 @@ test('дубликат отклоняется с сообщением; Esc от�
 });
 
 test('сброс к стандартному возвращает исходное сочетание', async ({ page }) => {
-  const resetButton = page.getByRole('button', { name: /Сбросить сочетание для «Следующий трек»/ });
+  const resetButton = page.getByRole('button', { name: /Сбросить к стандартному — сочетание для «Следующий трек»/ });
   await expect(resetButton).toBeDisabled(); // изначально стандарт — сбрасывать нечего
   await page.getByRole('button', { name: 'Изменить сочетание для «Следующий трек»' }).click();
   await page.keyboard.press('F9');
