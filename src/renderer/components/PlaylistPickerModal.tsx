@@ -70,7 +70,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-md flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[200] bg-black/70 wc-glass flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="app-dialog w-full max-w-md flex flex-col max-h-[85vh]" role="dialog" aria-modal="true" aria-label={track ? 'Добавить в плейлист' : 'Новый плейлист'}>
         <div className="wc-dialog-header">
           <div className="wc-dialog-title">

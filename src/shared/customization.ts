@@ -71,10 +71,10 @@ export const SURFACE_THEMES: SurfaceThemeMeta[] = [
   {
     id: 'graphite',
     name: 'Графит',
-    bgBase: '#111216',
-    bgSidebar: 'rgba(22, 23, 29, 0.88)',
-    bgElevated: '#1a1b22',
-    swatch: '#1c1d25',
+    bgBase: '#14151b',
+    bgSidebar: 'rgba(24, 25, 32, 0.88)',
+    bgElevated: '#1c1d24',
+    swatch: '#191a21',
   },
 ];
 
@@ -82,6 +82,8 @@ export interface QuickThemeBundle {
   id: string;
   name: string;
   description: string;
+  /** Три точки-превью для карточки пресета: акцент, фон, светлый тон. */
+  dots: [string, string, string];
   patch: Partial<UiCustomizationSettings>;
 }
 
@@ -89,47 +91,69 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'classic',
     name: 'Классика Driftune',
-    description: 'Фирменный оранжевый + обсидиан',
+    description: 'Оранжевый + обсидиан',
+    dots: ['#ff5500', '#09090d', '#f2f2f6'],
     patch: {
       accentColor: '#ff5500',
       themeMode: 'obsidian',
       waveformStyle: 'mirrored',
+      fontScale: 'normal',
+      density: 'comfortable',
+      cardBorderLevel: 'crisp',
+      adaptiveGlow: true,
       glassBlur: true,
+      floatingSidebar: false,
     },
   },
   {
     id: 'yandex-wave',
     name: 'Неон Волна',
-    description: 'Аметист + полночь + мягкие углы',
+    description: 'Аметист + полночь',
+    dots: ['#8b5cf6', '#060913', '#ec4899'],
     patch: {
       accentColor: '#8b5cf6',
       themeMode: 'midnight',
-      waveformStyle: 'mirrored',
+      waveformStyle: 'classic',
+      fontScale: 'normal',
+      density: 'comfortable',
+      cardBorderLevel: 'bright',
+      adaptiveGlow: true,
       glassBlur: true,
+      floatingSidebar: true,
     },
   },
   {
     id: 'oled-minimal',
     name: 'OLED Минимал',
-    description: 'Чистый чёрный + циан + компактно',
+    description: 'Чёрный + циан, компактно',
+    dots: ['#06b6d4', '#000000', '#10b981'],
     patch: {
       accentColor: '#06b6d4',
       themeMode: 'amoled',
       waveformStyle: 'minimal',
+      fontScale: 'compact',
       density: 'compact',
+      cardBorderLevel: 'subtle',
+      adaptiveGlow: false,
       glassBlur: false,
+      floatingSidebar: false,
     },
   },
   {
     id: 'studio-graphite',
     name: 'Студийный',
-    description: 'Графит + изумруд + чёткие строки',
+    description: 'Графит + изумруд',
+    dots: ['#10b981', '#14151b', '#f2f2f6'],
     patch: {
       accentColor: '#10b981',
       themeMode: 'graphite',
-      waveformStyle: 'classic',
-      cardBorderLevel: 'bright',
+      waveformStyle: 'mirrored',
+      fontScale: 'normal',
+      density: 'comfortable',
+      cardBorderLevel: 'crisp',
+      adaptiveGlow: true,
       glassBlur: true,
+      floatingSidebar: false,
     },
   },
 ];

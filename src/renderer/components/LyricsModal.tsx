@@ -109,7 +109,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
