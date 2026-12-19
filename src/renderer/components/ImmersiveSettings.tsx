@@ -97,8 +97,6 @@ const writeLocal = (key: string, value: string): void => {
   }
 };
 
-// NOTE: «Качество звука» и «Выравнивание громкости» ниже — декоративные переключатели
-// (по макету), реального влияния на поток нет; состояние хранится только локально.
 export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
   title,
   Icon,
@@ -156,8 +154,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
-  const [quality, setQuality] = useState<string>(() => readLocal('driftune-quality', 'auto'));
-  const [loudness, setLoudness] = useState<boolean>(() => readLocal('driftune-loudness', '1') !== '0');
   const [lyricsPanelLocal, setLyricsPanelLocal] = useState<boolean>(() => readLocal('driftune-show-lyrics-panel', '1') !== '0');
   const lyricsPanel = lyricsPanelEnabled ?? lyricsPanelLocal;
   const setLyricsPanel = (v: boolean) => {
@@ -474,30 +470,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Воспроизведение ===== */}
           {section === 'playback' && (
             <Card title="Воспроизведение" Icon={Volume2} accent={accent}>
-              <Row title="Качество звука" sub="«Авто» подбирает качество под скорость сети">
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                  {[
-                    { id: 'auto', label: 'Авто' },
-                    { id: 'high', label: 'Высокое' },
-                    { id: 'saver', label: 'Экономия трафика' },
-                  ].map((opt) => {
-                    const active = quality === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => { setQuality(opt.id); writeLocal('driftune-quality', opt.id); }}
-                        aria-pressed={active}
-                        className="h-8 px-3.5 rounded-lg text-[12px] font-semibold transition cursor-pointer"
-                        style={active
-                          ? { background: accent, color: '#1a0d00' }
-                          : { color: '#a1a1aa' }}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
+              {/* Честность вместо заглушки: выбор качества не влияет на поток — клиент не управляет битрейтом */}
+              <Row title="Качество звука" sub="Битрейт определяет SoundCloud: бесплатные треки до 128 кбит/с, клиент на поток не влияет">
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Автоматически</span>
               </Row>
               <Row
                 title="Плавный переход между треками"
@@ -518,13 +493,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   {crossfade === 0 ? 'Выкл' : `${crossfade} с`}
                 </span>
               </Row>
-              <Row title="Выравнивание громкости" sub="Тихие и громкие треки звучат ровнее">
-                <Toggle
-                  on={loudness}
-                  onChange={(v) => { setLoudness(v); writeLocal('driftune-loudness', v ? '1' : '0'); }}
-                  label="Выравнивание громкости"
-                  accent={accent}
-                />
+              <Row title="Выравнивание громкости" sub="Клиент не нормализует громкость — поток звучит так, как подготовлен на стороне SoundCloud">
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Недоступно</span>
               </Row>
               <Row title="Тексты песен в большом плеере" sub="Показывать справа от обложки, когда текст найден">
                 <Toggle
