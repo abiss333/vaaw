@@ -18,7 +18,6 @@
   "src/renderer/components/SearchSuggestions.tsx": 7,
   "src/renderer/components/StudioPreview.tsx": 10,
   "src/renderer/components/TrackActionMenu.tsx": 14,
-  "src/renderer/components/TrackList.tsx": 17,
   "src/renderer/components/VolumeSlider.tsx": 4,
   "src/renderer/components/WaveInterestsPicker.tsx": 10,
   "src/renderer/components/WaveformBar.tsx": 1,

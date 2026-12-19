@@ -113,5 +113,16 @@
   "addToPlaylist": "Добавить в плейлист",
   "startWave": "Включить мою волну",
   "startWaveSub": "Поток из лайков и истории",
-  "playTrack": "Воспроизвести"
+  "playTrack": "Воспроизвести",
+  "trackPauseAria": "Пауза: {title}",
+  "trackListenAria": "Слушать: {title}",
+  "trackListenCountTooltip": "Прослушивания",
+  "trackDeleteFromPlaylistAria": "Удалить из этого плейлиста",
+  "trackRemoveFromPlaylistTitle": "Удалить из этого плейлиста",
+  "trackUnlikeLong": "Убрать из лайков",
+  "trackLikeLong": "Добавить в лайки",
+  "trackActionsAria": "Действия: {title}",
+  "trackActionsTitle": "Действия с треком",
+  "tracksNotFoundEmptyTitle": "Треки не найдены",
+  "tracksNotFoundEmptySubtitle": "Попробуйте изменить фильтр"
 }

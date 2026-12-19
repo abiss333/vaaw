@@ -16,6 +16,7 @@ import {
 import type { ScTrack } from '../../shared/types';
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { t } from '../../i18n';
 
 export interface TrackRowMeta {
   track: ScTrack;
@@ -137,7 +138,7 @@ const TrackRow = memo<TrackRowProps>(
           )}
           <button
             type="button"
-            aria-label={isTrackPlaying ? `Пауза: ${track.title}` : `Слушать: ${track.title}`}
+            aria-label={isTrackPlaying ? t('library.trackPauseAria', { title: track.title }) : t('library.trackListenAria', { title: track.title })}
             onClick={(e) => {
               e.stopPropagation();
               handleRowClick();
@@ -192,7 +193,7 @@ const TrackRow = memo<TrackRowProps>(
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <span title="Прослушивания" className="flex items-center gap-1 w-16 justify-end">
+            <span title={t('library.trackListenCountTooltip')} className="flex items-center gap-1 w-16 justify-end">
               <Play className="w-3 h-3 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
             </span>
@@ -202,10 +203,10 @@ const TrackRow = memo<TrackRowProps>(
         {/* Actions: Repost, Like, Playlist, Queue */}
         <div className="track-row-actions flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           {onAddToPlaylist && (
-            <button aria-label="Добавить в плейлист"
+            <button aria-label={t('library.addToPlaylist')}
               type="button"
               onClick={() => onAddToPlaylist(track)}
-              title="Добавить в плейлист"
+              title={t('library.addToPlaylist')}
               className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <FolderPlus className="w-3.5 h-3.5" />
@@ -213,20 +214,20 @@ const TrackRow = memo<TrackRowProps>(
           )}
 
           {onRemoveFromPlaylist && (
-            <button aria-label="Удалить из этого плейлиста"
+            <button aria-label={t('library.trackDeleteFromPlaylistAria')}
               type="button"
               onClick={() => onRemoveFromPlaylist(track)}
-              title="Удалить из этого плейлиста"
+              title={t('library.trackRemoveFromPlaylistTitle')}
               className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}
 
-          <button aria-label="Добавить в очередь"
+          <button aria-label={t('player.nowPlayingAddToQueueAria')}
             type="button"
             onClick={() => onAddToQueue(track)}
-            title="Добавить в очередь"
+            title={t('player.nowPlayingAddToQueueAria')}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
           >
             <ListPlus className="w-3.5 h-3.5" />
@@ -234,11 +235,11 @@ const TrackRow = memo<TrackRowProps>(
 
           {onToggleRepost && (
             <button aria-label={track.reposts_count && track.reposts_count > 0
-                ? `${isReposted ? 'Убрать репост' : 'Сделать репост'}: ${formatCompactNumber(track.reposts_count)}`
-                : isReposted ? 'Убрать репост' : 'Сделать репост'}
+                ? `${isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}: ${formatCompactNumber(track.reposts_count)}`
+                : isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
               type="button"
               onClick={() => onToggleRepost(track)}
-              title={isReposted ? 'Убрать репост' : 'Сделать репост'}
+              title={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
               className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
@@ -253,11 +254,11 @@ const TrackRow = memo<TrackRowProps>(
           )}
 
           <button aria-label={track.likes_count && track.likes_count > 0
-            ? `${isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}: ${formatCompactNumber(track.likes_count)}`
-            : isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
+            ? `${isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}: ${formatCompactNumber(track.likes_count)}`
+            : isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
             type="button"
             onClick={() => onToggleLike(track)}
-            data-track-like title={isLiked ? 'Убрать из лайков' : 'Добавить в лайки'}
+            data-track-like title={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
             style={
               isLiked
                 ? {
@@ -279,7 +280,7 @@ const TrackRow = memo<TrackRowProps>(
             )}
           </button>
 
-          <button type="button" aria-label={`Действия: ${track.title}`} title="Действия с треком" onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
+          <button type="button" aria-label={t('library.trackActionsAria', { title: track.title })} title={t('library.trackActionsTitle')} onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
 
           <span className="track-row-duration w-11 text-right text-xs text-zinc-400 tabular-nums">
             {formatDuration(track.duration)}
@@ -309,8 +310,8 @@ export const TrackList: React.FC<TrackListProps> = memo(
     onOpenArtist,
     onOpenLyrics,
     onDislike,
-    emptyTitle = 'Треки не найдены',
-    emptySubtitle = 'Попробуйте изменить фильтр',
+    emptyTitle = t('library.tracksNotFoundEmptyTitle'),
+    emptySubtitle = t('library.tracksNotFoundEmptySubtitle'),
     emptyActionLabel,
     onEmptyAction,
   }) => {

@@ -113,5 +113,16 @@
   "addToPlaylist": "Add to playlist",
   "startWave": "Turn on My Wave",
   "startWaveSub": "A stream from your likes and history",
-  "playTrack": "Play"
+  "playTrack": "Play",
+  "trackPauseAria": "Pause: {title}",
+  "trackListenAria": "Listen: {title}",
+  "trackListenCountTooltip": "Plays",
+  "trackDeleteFromPlaylistAria": "Remove from this playlist",
+  "trackRemoveFromPlaylistTitle": "Remove from this playlist",
+  "trackUnlikeLong": "Remove from likes",
+  "trackLikeLong": "Add to likes",
+  "trackActionsAria": "Actions: {title}",
+  "trackActionsTitle": "Track actions",
+  "tracksNotFoundEmptyTitle": "No tracks found",
+  "tracksNotFoundEmptySubtitle": "Try changing the filter"
 }
