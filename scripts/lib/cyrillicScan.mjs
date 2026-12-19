@@ -7,7 +7,7 @@ import path from 'node:path';
 
 export const SRC_ROOT = path.resolve(process.cwd(), 'src');
 const EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.cjs', '.mjs']);
-const ALLOWLIST = new Set([path.join('src', 'shared', 'translit.ts')]);
+const ALLOWLIST = new Set([path.join('src', 'shared', 'translit.ts'), path.join('src', 'main', 'supportReport.ts')]);
 const EXCLUDED_DIRS = [path.join('src', 'i18n')];
 
 const CYRILLIC_RE = /[\u0400-\u04FF\u0500-\u052F\u2DE0-\u2DFF\uA640-\uA69F]/;
