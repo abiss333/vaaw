@@ -34,7 +34,8 @@ test.describe('CSP основного окна', () => {
   test('основные экраны: нет нарушений CSP в консоли', async ({ page }) => {
     const violations = collectCspViolations(page);
     await openDemoApp(page);
-    for (const scene of ['feed', 'likes', 'history', 'settings', 'wave']) {
+    // «Настройки» — полноэкранный экран без сайдбара: идём на них отдельно (см. следующий тест)
+    for (const scene of ['feed', 'likes', 'history', 'wave']) {
       await goToScene(page, scene);
       expect(violations, `CSP violations on «${scene}»:\n${violations.join('\n')}`).toEqual([]);
     }
