@@ -18,6 +18,9 @@ import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared
  */
 export const UI_BACKUP_FILE_NAME = 'driftune-ui-customization.json';
 
+/** Побочный бэкап основного конфига: туда уходит предыдущее состояние перед каждым сохранением. */
+export const CONFIG_BACKUP_FILE_NAME = 'driftune-config.json.bak';
+
 /**
  * Секреты в конфиге (uri подписки, proxyUrl с учёткой) хранятся только в зашифрованном
  * виде: safeStorage (DPAPI на Windows) + префикс enc:v1:. В памяти — всегда расшифрованные
@@ -145,10 +148,27 @@ export class AppStore {
     this.data = this.load();
   }
 
+  /** Прочитать и провалидировать конфиг: основной файл, при битости — .bak предыдущего сохранения. */
+  private readConfigJson(): { raw: string; source: 'main' | 'bak' } | undefined {
+    const backupPath = path.join(this.dir, CONFIG_BACKUP_FILE_NAME);
+    for (const candidate of [this.filePath, backupPath] as const) {
+      try {
+        if (!fs.existsSync(candidate)) continue;
+        const raw = fs.readFileSync(candidate, 'utf8');
+        JSON.parse(raw); // валидация
+        return { raw, source: candidate === this.filePath ? 'main' : 'bak' };
+      } catch {
+        // битый кандидат — пробуем следующий
+      }
+    }
+    return undefined;
+  }
+
   private load(): PersistedStoreData {
     try {
-      if (fs.existsSync(this.filePath)) {
-        const raw = fs.readFileSync(this.filePath, 'utf8');
+      const config = this.readConfigJson();
+      if (config) {
+        const raw = config.raw;
         const parsed = JSON.parse(raw) as Partial<PersistedStoreData>;
         const defaults = createDefaultSettings();
         const rawVol = parsed.settings?.volume;
@@ -205,7 +225,23 @@ export class AppStore {
         profiles: mapProfilesAtRest(atRest.settings.profiles, encryptAtRest) ?? atRest.settings.profiles,
       };
     }
-    fs.writeFileSync(this.filePath, JSON.stringify(atRest, null, 2), 'utf8');
+    const text = JSON.stringify(atRest, null, 2);
+    // .bak = предыдущее состояние конфига (до успеха записи). Best effort — не мешаем сохранению.
+    const backupPath = path.join(this.dir, CONFIG_BACKUP_FILE_NAME);
+    try {
+      if (fs.existsSync(this.filePath)) fs.copyFileSync(this.filePath, backupPath);
+    } catch {
+      // best effort
+    }
+    // Атомарная запись: временный файл + rename, чтобы при сбое не остался обрезанный конфиг.
+    const tmpPath = `${this.filePath}.tmp-${process.pid}`;
+    try {
+      fs.writeFileSync(tmpPath, text, 'utf8');
+      fs.renameSync(tmpPath, this.filePath);
+    } catch (err) {
+      try { fs.rmSync(tmpPath, { force: true }); } catch { /* ignore */ }
+      throw err;
+    }
   }
 
   private readUiBackup(): unknown {
