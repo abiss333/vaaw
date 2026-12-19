@@ -167,3 +167,61 @@ export function runChecks() {
   }
   return { errors, warnings };
 }
+
+/** Используемые в коде ключи: статические литералы и динамические шаблоны t(`a.${x}.b`). */
+export function findUsedKeys({ srcRoot = path.resolve(process.cwd(), 'src') } = {}) {
+  const staticKeys = new Set();
+  const dynamicPatterns = [];
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { walk(full); continue; }
+      if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
+    }
+  };
+  walk(srcRoot);
+  const staticRe = /\bt(?:Key)?\(\s*'([a-z][A-Za-z0-9_.-]+)'/g;
+  const dynamicRe = /\bt(?:Key)?\(\s*`([^`]+)`\s*[,)]/g;
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const match of text.matchAll(staticRe)) staticKeys.add(match[1]);
+    for (const match of text.matchAll(dynamicRe)) dynamicPatterns.push({ pattern: match[1], file });
+  }
+  return { staticKeys: [...staticKeys].sort(), dynamicPatterns };
+}
+
+/** Проверка: существует ли каждый используемый ключ (или совпадение по шаблону) в исходном словаре ru. */
+export function checkUsedKeys() {
+  const source = loadBundles(SOURCE_LANGUAGE);
+  const paths = new Set();
+  for (const area of AREAS) {
+    for (const pathKey of flattenLeaves(source[area] ?? {}).keys()) {
+      paths.add(`${area}.${pathKey}`);
+    }
+  }
+  const errors = [];
+  const { staticKeys, dynamicPatterns } = findUsedKeys();
+  for (const key of staticKeys) {
+    if (!paths.has(key)) errors.push(`нет ключа ${key} (используется в коде)`);
+  }
+  for (const { pattern, file } of dynamicPatterns) {
+    // a.${x}.b → regex ^a\.[^.]+\.b$
+    const regexSource = pattern
+      .split('${')
+      .map((segment, index) => {
+        const escaped = segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return index === 0 ? escaped : escaped.replace(/^[^}]*}/, '.+');
+      })
+      .join('');
+    let regex;
+    try {
+      regex = new RegExp(`^${regexSource}$`);
+    } catch {
+      continue;
+    }
+    const matched = [...paths].some((p) => regex.test(p));
+    if (!matched) errors.push(`нет ключей по шаблону \`${pattern}\` (${path.relative(process.cwd(), file)})`);
+  }
+  return errors;
+}

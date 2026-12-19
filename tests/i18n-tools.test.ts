@@ -51,3 +51,11 @@ describe('паритет переводов', () => {
     expect(errors).toEqual([]);
   });
 });
+
+describe('используемые в коде ключи', () => {
+  it('каждый t(\'...\') имеет ключ в русском словаре', async () => {
+    // @ts-expect-error — .mjs без деклараций
+    const { checkUsedKeys } = await import('../scripts/lib/i18nCheck.mjs');
+    expect((checkUsedKeys as () => string[])()).toEqual([]);
+  });
+});

@@ -1,1 +1,48 @@
-{}
+{
+  "waveMood": {
+    "any": "Любое",
+    "energetic": "Бодрое",
+    "happy": "Весёлое",
+    "calm": "Спокойное",
+    "sad": "Грустное",
+    "dark": "Тёмное",
+    "romantic": "Романтика",
+    "energeticDescription": "Высокий темп и энергия",
+    "happyDescription": "Светлый вайб и грув",
+    "calmDescription": "Мягкий темп для баланса",
+    "sadDescription": "Меланхолия и атмосфера",
+    "darkDescription": "Вейв, ночной драйв и плотный бас",
+    "romanticDescription": "Мелодичный R&B и соул"
+  },
+  "waveGroup": {
+    "electronics": "Электроника",
+    "hiphop": "Хип-хоп и рэп",
+    "rock": "Рок и альтернатива",
+    "pop": "Поп и инди",
+    "dance": "Танцевальная",
+    "calm": "Спокойная",
+    "other": "Другое"
+  },
+  "waveActivity": {
+    "any": "Любое",
+    "drive": "В дороге",
+    "workout": "Тренировка",
+    "focus": "Фокус",
+    "party": "Вечеринка",
+    "sleep": "Отдых"
+  },
+  "waveCharacter": {
+    "balanced": "Баланс",
+    "favorite": "Любимое",
+    "discovery": "Новинки",
+    "unfamiliar": "Незнакомое",
+    "balancedDescription": "Похожее на лайки и новые открытия",
+    "favoriteDescription": "Ближе к любимым артистам и жанрам",
+    "discoveryDescription": "Свежие релизы под ваш вкус",
+    "unfamiliarDescription": "Только новые треки, которых ещё не было"
+  },
+  "waveFilteredTitle": "Нет треков под выбранные фильтры",
+  "waveFilteredSubtitle": "Попробуйте выбрать другое настроение или жанр",
+  "waveEmptyTitle": "Лайкните несколько треков, и волна подстроится под вас",
+  "waveEmptySubtitle": "Лайки синхронизируются с вашим аккаунтом SoundCloud"
+}

@@ -1,1 +1,48 @@
-{}
+{
+  "waveMood": {
+    "any": "Any",
+    "energetic": "Energetic",
+    "happy": "Happy",
+    "calm": "Calm",
+    "sad": "Melancholy",
+    "dark": "Dark",
+    "romantic": "Romantic",
+    "energeticDescription": "High tempo and energy",
+    "happyDescription": "Bright vibes and groove",
+    "calmDescription": "A softer tempo to keep things balanced",
+    "sadDescription": "Melancholy and atmosphere",
+    "darkDescription": "Wave, night drives and heavy bass",
+    "romanticDescription": "Melodic R&B and soul"
+  },
+  "waveGroup": {
+    "electronics": "Electronic",
+    "hiphop": "Hip-hop & rap",
+    "rock": "Rock & alternative",
+    "pop": "Pop & indie",
+    "dance": "Dance",
+    "calm": "Chill",
+    "other": "Other"
+  },
+  "waveActivity": {
+    "any": "Any",
+    "drive": "Driving",
+    "workout": "Workout",
+    "focus": "Focus",
+    "party": "Party",
+    "sleep": "Rest"
+  },
+  "waveCharacter": {
+    "balanced": "Balance",
+    "favorite": "Favorites",
+    "discovery": "Fresh finds",
+    "unfamiliar": "Unfamiliar",
+    "balancedDescription": "Like your likes — plus fresh discoveries",
+    "favoriteDescription": "Closer to your favorite artists and genres",
+    "discoveryDescription": "Fresh releases matched to your taste",
+    "unfamiliarDescription": "Only tracks you haven’t heard yet"
+  },
+  "waveFilteredTitle": "No tracks match these filters",
+  "waveFilteredSubtitle": "Try a different mood or genre",
+  "waveEmptyTitle": "Like a few tracks and Wave will tune itself to you",
+  "waveEmptySubtitle": "Likes sync with your SoundCloud account"
+}
