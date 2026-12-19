@@ -104,5 +104,14 @@
   "playlistMeta": "{user} · {count} tracks",
   "clickHistoryHint": "Click — history; right-click — track actions",
   "toastAddTrackToPlaylistFailed": "Couldn’t add the track",
-  "commentsButton": "Comments"
+  "commentsButton": "Comments",
+  "likeTrack": "Like",
+  "unlikeTrack": "Unlike",
+  "repostTrack": "Repost",
+  "unrepostTrack": "Undo repost",
+  "waveDislike": "Don’t suggest in my wave",
+  "addToPlaylist": "Add to playlist",
+  "startWave": "Turn on My Wave",
+  "startWaveSub": "A stream from your likes and history",
+  "playTrack": "Play"
 }

@@ -1,6 +1,6 @@
 {
   "sleepTimerOff": "Sleep timer off",
-  "sleepTimerAfterTrack": "Stop after the current track",
+  "sleepTimerAfterTrack": "Sleep timer: after the current track",
   "sleepTimerAfterMinutes": "Stop in {minutes} min",
   "resumeFrom": "Resuming from {when}",
   "sleepTimerStopped": "Sleep timer: playback stopped",
@@ -11,5 +11,23 @@
   "playerUnavailableFallback": "The player is unavailable right now — reload the window",
   "fullscreenPlayerErrorBoundary": "Full-screen player",
   "streamLoadFailed": "Couldn’t load the track stream",
-  "signInToResumePlayback": "Sign in to your SoundCloud account to keep playing"
+  "signInToResumePlayback": "Sign in to your SoundCloud account to keep playing",
+  "expandPlayerTitle": "Expand the playback screen",
+  "trackFallback": "Track",
+  "repeatOff": "off",
+  "repeatAll": "playlist",
+  "repeatOne": "one track",
+  "repeatTitle": "Repeat: {mode}",
+  "lyricsTooltipTitle": "Lyrics / description",
+  "lyricsTooltipAria": "Lyrics or description",
+  "miniPlayerTooltip": "Mini player mode",
+  "queueTooltip": "Playback queue",
+  "sleepTimerPlain": "Sleep timer",
+  "sleepTimerMinutes": "Sleep timer: {minutes} min",
+  "sleepTimerCloseAria": "Close the sleep timer",
+  "sleepTrackSuffix": "track",
+  "sleepInMinutes": "In {minutes} min",
+  "sleepEnabled": "on",
+  "sleepAfterTrack": "After the current track",
+  "sleepTurnOff": "Turn off the timer"
 }

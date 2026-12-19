@@ -26,6 +26,7 @@ import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } fro
 import { VolumeSlider } from './VolumeSlider';
 import { Tooltip } from './Tooltip';
 import { WaveformBar } from './WaveformBar';
+import { t } from '../../i18n';
 import { ArtworkImage } from './ArtworkImage';
 
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -151,14 +152,14 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           <div className="player-track w-[250px] lg:w-[330px] shrink-0 flex items-center gap-2.5 min-w-0">
             {track ? (
               <>
-                <button aria-label="Развернуть экран воспроизведения"
+                <button aria-label={t('player.expandPlayerTitle')}
                   type="button"
                   onClick={onOpenNowPlaying}
                   className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15 group cursor-pointer shadow-lg"
-                  title="Развернуть экран воспроизведения"
+                  title={t('player.expandPlayerTitle')}
                 >
                   {art ? (
-                    <ArtworkImage src={art} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
+                    <ArtworkImage src={art} alt="" fallbackText={track?.title || t('player.trackFallback')} className="w-full h-full" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Music className="w-5 h-5 text-[color:var(--text-muted)]" />
@@ -201,7 +202,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  <button aria-label={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
+                  <button aria-label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                     type="button"
                     onClick={onToggleLike}
                     style={isLiked ? { color: accentColor } : undefined}
@@ -210,7 +211,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                         ? 'hover:bg-[color-mix(in_srgb,var(--wc-accent)_18%,transparent)]'
                         : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
-                    title={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
+                    title={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                   >
                     <Heart
                       className="w-4 h-4"
@@ -218,7 +219,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     />
                   </button>
 
-                  <button aria-label={isReposted ? 'Убрать репост' : 'Сделать репост'}
+                  <button aria-label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
                     type="button"
                     onClick={onToggleRepost}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
@@ -226,18 +227,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                         ? 'text-emerald-400 hover:bg-emerald-500/15'
                         : 'text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
                     }`}
-                    title={isReposted ? 'Убрать репост' : 'Сделать репост'}
+                    title={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
                   >
                     <Repeat2 className="w-4 h-4" />
                   </button>
 
-                  {onDislike && <button type="button" onClick={onDislike} title="Не предлагать в моей волне" aria-label="Не предлагать в моей волне" className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
+                  {onDislike && <button type="button" onClick={onDislike} title={t('library.waveDislike')} aria-label={t('library.waveDislike')} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button>}
 
-                  <button aria-label="Добавить в плейлист"
+                  <button aria-label={t('library.addToPlaylist')}
                     type="button"
                     onClick={onAddToPlaylist}
                     className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] transition cursor-pointer"
-                    title="Добавить в плейлист"
+                    title={t('library.addToPlaylist')}
                   >
                     <FolderPlus className="w-4 h-4" />
                   </button>
@@ -257,8 +258,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   <Play className="w-5 h-5 ml-0.5" style={{ color: accentColor, fill: accentColor }} />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">Включить мою волну</div>
-                  <div className="text-[11px] text-[color:var(--text-muted)] whitespace-nowrap">Поток из лайков и истории</div>
+                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">{t('library.startWave')}</div>
+                  <div className="text-[11px] text-[color:var(--text-muted)] whitespace-nowrap">{t('library.startWaveSub')}</div>
                 </div>
               </button>
             )}
@@ -267,10 +268,10 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           {/* Center: Controls + SoundCloud Waveform */}
           <div className="player-transport flex-1 max-w-[440px] flex flex-col items-center gap-1 min-w-[260px]">
             <div className="flex items-center gap-3">
-              <button aria-label="Перемешать"
+              <button aria-label={t('library.shuffle')}
                 type="button"
                 onClick={onToggleShuffle}
-                title="Перемешать"
+                title={t('library.shuffle')}
                 style={shuffle ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
                 className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   shuffle ? '' : 'text-zinc-400 hover:text-white'
@@ -279,21 +280,21 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 <Shuffle className="w-3.5 h-3.5" />
               </button>
 
-              <button aria-label="Предыдущий трек"
+              <button aria-label={t('shared.shortcutPrevious')}
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
-                title="Предыдущий трек"
+                title={t('shared.shortcutPrevious')}
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipBack className="w-4 h-4 fill-current" />
               </button>
 
-              <button aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
+              <button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 type="button"
                 onClick={onTogglePlay}
                 disabled={!track || isLoadingStream}
-                title={isPlaying ? 'Пауза' : 'Воспроизвести'}
+                title={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 style={{ backgroundColor: accentColor }}
                 className="w-9 h-9 rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 text-white flex items-center justify-center active:scale-95 cursor-pointer"
               >
@@ -306,11 +307,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 )}
               </button>
 
-              <button aria-label="Следующий трек"
+              <button aria-label={t('shared.shortcutNext')}
                 type="button"
                 onClick={onNext}
                 disabled={!track}
-                title="Следующий трек"
+                title={t('shared.shortcutNext')}
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipForward className="w-4 h-4 fill-current" />
@@ -319,7 +320,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               <button
                 type="button"
                 onClick={onCycleRepeat}
-                title={`Повтор: ${repeat === 'off' ? 'выкл' : repeat === 'all' ? 'плейлист' : 'один трек'}`}
+                title={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}
                 style={repeat !== 'off' ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
                 className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   repeat !== 'off' ? '' : 'text-zinc-400 hover:text-white'
@@ -371,12 +372,12 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
             />
 
             {onOpenLyrics && (
-              <Tooltip label="Текст песни / описание" align="end">
+              <Tooltip label={t('player.lyricsTooltipTitle')} align="end">
                 <button
                   type="button"
                   onClick={onOpenLyrics}
                   disabled={!track}
-                  aria-label="Текст песни или описание"
+                  aria-label={t('player.lyricsTooltipAria')}
                   className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white disabled:opacity-35 flex items-center justify-center cursor-pointer"
                 >
                   <Quote className="w-3.5 h-3.5" />
@@ -384,11 +385,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               </Tooltip>
             )}
 
-            <Tooltip label="Режим мини-плеера" align="end">
+            <Tooltip label={t('player.miniPlayerTooltip')} align="end">
               <button
                 type="button"
                 onClick={onEnterMiniPlayer}
-                aria-label="Режим мини-плеера"
+                aria-label={t('player.miniPlayerTooltip')}
                 className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
               >
                 <PictureInPicture2 className="w-3.5 h-3.5" />
@@ -401,8 +402,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   type="button"
                   ref={sleepButtonRef}
                   onClick={toggleSleepMenu}
-                  title={sleepSetting === null ? 'Таймер сна' : sleepSetting === 'track' ? 'Таймер сна: после окончания трека' : `Таймер сна: ${sleepSetting} мин`}
-                  aria-label="Таймер сна"
+                  title={sleepSetting === null ? t('player.sleepTimerPlain') : sleepSetting === 'track' ? t('player.sleepTimerAfterTrack') : t('player.sleepTimerMinutes', { minutes: sleepSetting })}
+                  aria-label={t('player.sleepTimerPlain')}
                   aria-expanded={sleepMenuOpen}
                   style={
                     sleepSetting !== null
@@ -420,19 +421,19 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     </span>
                   )}
                   {sleepSetting === 'track' && (
-                    <span className="text-[10px] font-semibold leading-none">трек</span>
+                    <span className="text-[10px] font-semibold leading-none">{t('player.sleepTrackSuffix')}</span>
                   )}
                 </button>
                 {sleepMenuOpen && (
                   <>
                     <button
                       type="button"
-                      aria-label="Закрыть таймер сна"
+                      aria-label={t('player.sleepTimerCloseAria')}
                       className="fixed inset-0 z-40 cursor-default"
                       onClick={() => setSleepMenuOpen(false)}
                     />
                     <div className="fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
-                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Таймер сна</div>
+                      <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('player.sleepTimerPlain')}</div>
                       {SLEEP_TIMER_MINUTES.map((minutes) => (
                         <button
                           key={minutes}
@@ -442,8 +443,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                             sleepSetting === minutes ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                           }`}
                         >
-                          Через {minutes} мин
-                          {sleepSetting === minutes && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
+                          {t('player.sleepInMinutes', { minutes })}
+                          {sleepSetting === minutes && <span className="text-[10px] text-[color:var(--text-muted)]">{t('player.sleepEnabled')}</span>}
                         </button>
                       ))}
                       <button
@@ -453,8 +454,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                           sleepSetting === 'track' ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                         }`}
                       >
-                        После окончания трека
-                        {sleepSetting === 'track' && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
+                        {t('player.sleepAfterTrack')}
+                        {sleepSetting === 'track' && <span className="text-[10px] text-[color:var(--text-muted)]">{t('player.sleepEnabled')}</span>}
                       </button>
                       {sleepSetting !== null && (
                         <button
@@ -462,7 +463,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                           onClick={() => { onSetSleepTimer(null); setSleepMenuOpen(false); }}
                           className="w-full h-9 px-3 rounded-xl text-left text-xs text-rose-300 hover:bg-rose-500/10 cursor-pointer transition border-t border-white/[0.06]"
                         >
-                          Выключить таймер
+                          {t('player.sleepTurnOff')}
                         </button>
                       )}
                     </div>
@@ -471,11 +472,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               </div>
             )}
 
-            <Tooltip label="Очередь воспроизведения" align="end">
+            <Tooltip label={t('player.queueTooltip')} align="end">
             <button
               type="button"
               onClick={onToggleQueue}
-              aria-label="Очередь воспроизведения"
+              aria-label={t('player.queueTooltip')}
               aria-pressed={showQueue}
               style={
                 showQueue

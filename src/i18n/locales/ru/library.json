@@ -104,5 +104,14 @@
   "playlistMeta": "{user} · {count} треков",
   "clickHistoryHint": "Клик — история; ПКМ — действия с треком",
   "toastAddTrackToPlaylistFailed": "Не удалось добавить трек",
-  "commentsButton": "Комментарии"
+  "commentsButton": "Комментарии",
+  "likeTrack": "Поставить лайк",
+  "unlikeTrack": "Убрать лайк",
+  "repostTrack": "Сделать репост",
+  "unrepostTrack": "Убрать репост",
+  "waveDislike": "Не предлагать в моей волне",
+  "addToPlaylist": "Добавить в плейлист",
+  "startWave": "Включить мою волну",
+  "startWaveSub": "Поток из лайков и истории",
+  "playTrack": "Воспроизвести"
 }

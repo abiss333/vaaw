@@ -1,6 +1,6 @@
 {
   "sleepTimerOff": "Таймер сна выключен",
-  "sleepTimerAfterTrack": "Остановить после окончания трека",
+  "sleepTimerAfterTrack": "Таймер сна: после окончания трека",
   "sleepTimerAfterMinutes": "Остановить через {minutes} мин",
   "resumeFrom": "Продолжаем с {when}",
   "sleepTimerStopped": "Таймер сна: воспроизведение остановлено",
@@ -11,5 +11,23 @@
   "playerUnavailableFallback": "Плеер временно недоступен — перезагрузите окно",
   "fullscreenPlayerErrorBoundary": "Полноэкранный плеер",
   "streamLoadFailed": "Не удалось загрузить поток трека",
-  "signInToResumePlayback": "Войдите в аккаунт SoundCloud, чтобы продолжить воспроизведение"
+  "signInToResumePlayback": "Войдите в аккаунт SoundCloud, чтобы продолжить воспроизведение",
+  "expandPlayerTitle": "Развернуть экран воспроизведения",
+  "trackFallback": "Трек",
+  "repeatOff": "выкл",
+  "repeatAll": "плейлист",
+  "repeatOne": "один трек",
+  "repeatTitle": "Повтор: {mode}",
+  "lyricsTooltipTitle": "Текст песни / описание",
+  "lyricsTooltipAria": "Текст песни или описание",
+  "miniPlayerTooltip": "Режим мини-плеера",
+  "queueTooltip": "Очередь воспроизведения",
+  "sleepTimerPlain": "Таймер сна",
+  "sleepTimerMinutes": "Таймер сна: {minutes} мин",
+  "sleepTimerCloseAria": "Закрыть таймер сна",
+  "sleepTrackSuffix": "трек",
+  "sleepInMinutes": "Через {minutes} мин",
+  "sleepEnabled": "включён",
+  "sleepAfterTrack": "После окончания трека",
+  "sleepTurnOff": "Выключить таймер"
 }
