@@ -386,7 +386,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
       {/* ===== Модалка «Настроить» (те же параметры волны, что и раньше) ===== */}
       {tuningOpen && (
         <div
-          className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[200] bg-black/70 wc-glass flex items-center justify-center p-4"
           onClick={() => setTuningOpen(false)}
         >
           <div

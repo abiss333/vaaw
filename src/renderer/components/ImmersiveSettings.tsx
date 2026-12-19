@@ -11,7 +11,6 @@ import {
   SlidersHorizontal,
   User,
   Volume2,
-  Palette,
   Info,
 } from 'lucide-react';
 import type {
@@ -381,10 +380,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
       {/* ===== Контент ===== */}
       <div className="flex-1 min-w-0 overflow-y-auto">
-        <div className="w-full max-w-4xl xl:max-w-5xl mx-auto px-6 lg:px-10 py-6 space-y-6">
+        <div className={`w-full mx-auto px-6 lg:px-8 py-6 space-y-6 ${section === 'appearance' ? 'max-w-[1360px]' : 'max-w-4xl xl:max-w-5xl'}`}>
           {/* Шапка + пилюля сохранения */}
           <div className="flex items-end justify-between gap-4">
-            <h1 className="text-[34px] leading-none font-black tracking-tight text-white">Настройки</h1>
+            <h1 className="text-[34px] leading-none font-black tracking-tight text-white">{section === 'appearance' ? 'Внешний вид' : 'Настройки'}</h1>
             <span
               className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
               style={
@@ -529,19 +528,15 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             </Card>
           )}
 
-          {/* ===== Внешний вид ===== */}
+          {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}
           {section === 'appearance' && (
-            <Card title="Внешний вид" Icon={Palette} accent={accent}>
-              <div className="p-3 sm:p-4">
-                <CustomizationModal
-                  inline
-                  open
-                  value={uiCustomization}
-                  onChange={onUiCustomizationChange}
-                  onClose={() => { /* inline — окно не открывается */ }}
-                />
-              </div>
-            </Card>
+            <CustomizationModal
+              inline
+              open
+              value={uiCustomization}
+              onChange={onUiCustomizationChange}
+              onClose={() => { /* inline — окно не открывается */ }}
+            />
           )}
 
           {/* ===== Сеть и прокси ===== */}

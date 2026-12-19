@@ -20,6 +20,7 @@ import {
 import type { ScTrack, ScWaveformData, TrackLyricsResult } from '../../shared/types';
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
 import type { RepeatMode } from './PlayerBar';
+import type { WaveformStyle } from '../../shared/customization';
 import { WaveformBar } from './WaveformBar';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
@@ -40,6 +41,8 @@ export interface ImmersiveNowPlayingProps {
   isLiked: boolean;
   isReposted: boolean;
   accentColor: string;
+  /** Стиль волны из настроек оформления — волна в большом плеере такая же, как в нижнем. */
+  waveformStyle?: WaveformStyle;
   lyrics?: TrackLyricsResult | null;
   lyricsLoading?: boolean;
   showLyrics?: boolean;
@@ -78,6 +81,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   isLiked,
   isReposted,
   accentColor,
+  waveformStyle = 'mirrored',
   lyrics = null,
   lyricsLoading = false,
   showLyrics = true,
@@ -227,6 +231,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             bufferedRatio={bufferedRatio}
             accentColor={accentColor}
             height={64}
+            variant={waveformStyle}
+            mirrored={waveformStyle !== 'classic'}
             onSeek={onSeek}
           />
           <div className="mt-1 flex items-center justify-between text-[11px] text-[color:var(--text-muted)] tabular-nums">

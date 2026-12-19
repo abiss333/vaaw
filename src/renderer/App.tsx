@@ -3305,9 +3305,10 @@ export const App: React.FC = () => {
     <div
       style={{ backgroundColor: 'var(--bg-base)', zoom: uiScale, height: `${100 / uiScale}vh`, width: `${100 / uiScale}vw` }}
       className="h-screen w-screen flex flex-col text-zinc-100 overflow-hidden relative app-immersive"
+      data-app-root
     >
       {sessionExpiredOpen && (
-        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[216] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[216] flex items-center justify-center bg-black/60 wc-glass p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
           <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
@@ -3321,6 +3322,7 @@ export const App: React.FC = () => {
       {/* Dynamic Ambient Afterglow Background */}
       <div
         className="pointer-events-none absolute -top-36 left-1/4 w-[680px] h-[420px] rounded-full transition-all duration-700"
+        data-stage-glow
         style={{
           opacity: ambientGlowOpacity,
           background: `radial-gradient(ellipse at center, ${ambientGlowColor} 0%, transparent 68%)`,
@@ -3439,7 +3441,7 @@ export const App: React.FC = () => {
               }}
             />
           ) : !canRenderAccountView ? (
-            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/90 backdrop-blur-xl shadow-2xl space-y-6">
+            <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/90 wc-glass shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
                 Driftune для Windows
@@ -4548,6 +4550,7 @@ export const App: React.FC = () => {
           isLiked={likedSet.has(currentTrack.id)}
           isReposted={repostedSet.has(currentTrack.id)}
           accentColor={effectiveAccent}
+          waveformStyle={uiCustomization.waveformStyle}
           lyrics={lyricsData}
           lyricsLoading={lyricsLoading}
           showLyrics={lyricsPanelEnabled}
@@ -4650,7 +4653,7 @@ export const App: React.FC = () => {
 
       {/* «Что нового» один раз после обновления */}
       {whatsNewOpen && (
-        <div className="fixed inset-0 z-[215] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
+        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового">
           <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <div className="flex items-center gap-3">
@@ -4757,7 +4760,7 @@ export const App: React.FC = () => {
 
       {/* Update ready: quiet banner, never restarts by itself */}
       {updateReady && !updateReady.dismissed && (
-        <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 backdrop-blur-xl shadow-2xl text-xs text-zinc-100">
+        <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 wc-glass shadow-2xl text-xs text-zinc-100">
           <div className="text-[13px] font-semibold mb-0.5">Обновление Driftune {updateReady.version} готово</div>
           <div className="text-zinc-400 mb-2">Установится, когда вы закроете приложение. Можно обновиться сразу — это займёт несколько секунд.</div>
           <div className="flex gap-2">
@@ -4785,7 +4788,7 @@ export const App: React.FC = () => {
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl transition ${
+          className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass transition ${
             toast.tone === 'error'
               ? 'bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]'
               : 'bg-zinc-900/95 border-white/15 text-zinc-100'

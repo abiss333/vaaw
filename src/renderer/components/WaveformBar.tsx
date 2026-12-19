@@ -242,7 +242,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
       aria-valuemax={durationMs}
       aria-valuenow={Math.round(currentMs)}
     >
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas ref={canvasRef} className="block w-full h-full" data-waveform-variant={variant} />
       {hoverRatio !== null && durationMs > 0 && (
         <div
           className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-md bg-zinc-900/95 border border-white/10 px-1.5 py-0.5 text-[11px] font-medium text-zinc-100 shadow-lg tabular-nums"

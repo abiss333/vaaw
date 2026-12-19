@@ -337,7 +337,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         }}
         className={`app-drag absolute top-0 left-0 right-0 z-40 h-9 px-3 flex items-center justify-between transition-all duration-200 ${
           headerVisible
-            ? 'bg-gradient-to-b from-black/75 via-black/45 to-transparent backdrop-blur-md'
+            ? 'bg-gradient-to-b from-black/75 via-black/45 to-transparent wc-glass'
             : 'bg-transparent'
         }`}
       >
@@ -380,7 +380,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
 
           {/* Contextual dropdown menu */}
           {menuOpen && (
-            <div className="absolute right-0 top-8 w-52 p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 border border-white/15 shadow-2xl backdrop-blur-xl space-y-0.5 text-left z-50">
+            <div className="absolute right-0 top-8 w-52 p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 border border-white/15 shadow-2xl wc-glass space-y-0.5 text-left z-50">
               <button
                 type="button"
                 disabled={!track}

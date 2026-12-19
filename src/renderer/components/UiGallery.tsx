@@ -654,10 +654,10 @@ export const UiGallery: React.FC = () => {
         {/* 16. Ошибка */}
         <Section id="errors" title="Ошибка" hint="Тосты (info/error) и сообщение валидации под полем.">
           <div className="flex flex-wrap items-start gap-4">
-            <div role="status" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl bg-zinc-900/95 border-white/15 text-zinc-100">
+            <div role="status" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass bg-zinc-900/95 border-white/15 text-zinc-100">
               Обновление Driftune 0.19.0 скачано и будет установлено при выходе
             </div>
-            <div role="alert" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur-xl bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]">
+            <div role="alert" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]">
               Не удалось войти в SoundCloud: сессия истекла. Войдите снова через настройки.
             </div>
           </div>
