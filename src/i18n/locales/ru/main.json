@@ -144,5 +144,16 @@
   "messagesEmptyThread": "Сообщений пока нет. Напишите первым!",
   "messagesWriteTo": "Написать {username}…",
   "messagesSending": "Отправка…",
-  "messagesSend": "Отправить"
+  "messagesSend": "Отправить",
+  "bridgeImportEmpty": "Вставьте ссылку подписки или URI узла",
+  "bridgeImportCorsNote": "Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки узлов от вашего провайдера.",
+  "bridgeImportNoValidLinks": "Не найдено корректных ссылок от провайдера",
+  "bridgeDesktopOnly": "Доступно в приложении Windows",
+  "bridgeDesktopOnlyApp": "Доступно только в настольном приложении",
+  "bridgeLoginWindowDesktopOnly": "Окно реального входа SoundCloud доступно при запуске десктопного Windows-приложения (.exe). Здесь активен интерактивный веб-превью режим.",
+  "bridgeTokenDesktopOnly": "Подключение реального oauth_token выполняется в десктопном Windows-приложении (.exe) через встроенный прокси.",
+  "bridgePlaylistNotFound": "Плейлист не найден",
+  "bridgeCommentsRequireSignIn": "Публикация комментариев доступна после входа в SoundCloud",
+  "bridgeProfileImageDesktopOnly": "Загрузка доступна только в приложении с аккаунтом SoundCloud",
+  "bridgeProfileEditRequiresSignIn": "Редактирование профиля доступно после входа в SoundCloud в приложении Windows"
 }

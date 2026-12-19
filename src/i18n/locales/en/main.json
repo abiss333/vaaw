@@ -144,5 +144,16 @@
   "messagesEmptyThread": "No messages yet. Write the first one!",
   "messagesWriteTo": "Message {username}…",
   "messagesSending": "Sending…",
-  "messagesSend": "Send"
+  "messagesSend": "Send",
+  "bridgeImportEmpty": "Paste a subscription link or a node URI",
+  "bridgeImportCorsNote": "Loading remote HTTPS subscriptions across CORS works inside the desktop Windows app (.exe). In the web preview, paste direct node links from your provider instead.",
+  "bridgeImportNoValidLinks": "No valid links from the provider found",
+  "bridgeDesktopOnly": "Available in the Windows app",
+  "bridgeDesktopOnlyApp": "Available only in the desktop app",
+  "bridgeLoginWindowDesktopOnly": "The real SoundCloud sign-in window is available when running the desktop Windows app (.exe). An interactive web preview is active here.",
+  "bridgeTokenDesktopOnly": "Connecting a real oauth_token is done in the desktop Windows app (.exe) through the built-in proxy.",
+  "bridgePlaylistNotFound": "Playlist not found",
+  "bridgeCommentsRequireSignIn": "Posting comments is available after signing in to SoundCloud",
+  "bridgeProfileImageDesktopOnly": "Uploading is available only in the app with a SoundCloud account",
+  "bridgeProfileEditRequiresSignIn": "Editing the profile is available after signing in to SoundCloud in the Windows app"
 }

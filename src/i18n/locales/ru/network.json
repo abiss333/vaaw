@@ -142,5 +142,7 @@
   "autoStartProxy": "Автозапуск прокси при старте",
   "geoBypassTitle": "Автоматически обходит BLOCK/SNIP треки в РФ и РБ через резервный прокси-туннель, виджет SoundCloud и поиск доступных версий",
   "geoBypassLabel": "Автообход BLOCK/SNIP в РФ и РБ",
-  "ipSniDomainParam": "sni=<домен>"
+  "ipSniDomainParam": "sni=<домен>",
+  "defaultProviderLinkName": "Ссылка провайдера",
+  "localSocksProfileName": "Локальный SOCKS5 (Nekoray / v2rayN)"
 }

@@ -142,5 +142,7 @@
   "autoStartProxy": "Auto-start the proxy at launch",
   "geoBypassTitle": "Automatically routes around BLOCK/SNIP tracks in RU and BY via a fallback proxy tunnel, the SoundCloud widget and finding available versions",
   "geoBypassLabel": "Auto-bypass BLOCK/SNIP in RU and BY",
-  "ipSniDomainParam": "sni=<domain>"
+  "ipSniDomainParam": "sni=<domain>",
+  "defaultProviderLinkName": "Provider subscription link",
+  "localSocksProfileName": "Local SOCKS5 (Nekoray / v2rayN)"
 }
