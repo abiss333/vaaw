@@ -29,6 +29,7 @@ import {
 import type { ScTrack } from '../../shared/types';
 import { DEMO_PLAYLISTS, DEMO_TRACKS, DEMO_USER, generateDemoWaveform } from '../services/demoData';
 import { getHighResArtwork } from '../utils/format';
+import { t } from '../../i18n';
 import { TrackList } from './TrackList';
 import { PlayerBar } from './PlayerBar';
 import { ImmersiveNowPlaying } from './ImmersiveNowPlaying';
@@ -176,22 +177,20 @@ export const UiGallery: React.FC = () => {
         {/* Шапка */}
         <header className="space-y-3 border-b border-white/[0.07] pb-6">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">Галерея компонентов</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">{t('demo.gallery.title')}</h1>
             <span className="h-6 px-2.5 inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/10 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">
               dev · demo
             </span>
           </div>
           <p className="text-xs text-[color:var(--text-muted)] max-w-2xl leading-relaxed">
-            Скрытая страница дизайн-системы для автоматических визуальных тестов. Только демонстрационные данные —
-            без реального аккаунта и без токенов. В релизной сборке маршрут <code className="text-zinc-400">/#/ui-gallery</code> отсутствует.
-            Состояния наведения и фокуса заданы атрибутами <code className="text-zinc-400">data-force-hover</code> / <code className="text-zinc-400">data-force-focus</code>.
+            {t('demo.gallery.introPre')}<code className="text-zinc-400">/#/ui-gallery</code>{t('demo.gallery.introMid')}<code className="text-zinc-400">data-force-hover</code> / <code className="text-zinc-400">data-force-focus</code>{t('demo.gallery.introPost')}
           </p>
         </header>
 
         {/* 1. Кнопки плеера */}
-        <Section id="player-buttons" title="Кнопки плеера (включая Play)" hint="Транспорт и инструменты из нижней панели: wc-media-btn и wc-media-play-btn.">
+        <Section id="player-buttons" title={t('demo.gallery.secPlayerButtonsTitle')} hint={t('demo.gallery.secPlayerButtonsHint')}>
           {([
-            { note: 'Обычное', force: undefined },
+            { note: t('demo.gallery.stateDefault'), force: undefined },
             { note: 'Hover', force: 'hover' },
             { note: 'Active', force: 'active' },
             { note: 'Focus', force: 'focus' },
@@ -199,65 +198,65 @@ export const UiGallery: React.FC = () => {
             <div key={note} className="flex items-center gap-4">
               <StateLabel>{note}</StateLabel>
               <div className="flex items-center gap-3">
-                <button type="button" title="Перемешать" aria-label="Перемешать" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
+                <button type="button" title={t('library.shuffle')} aria-label={t('library.shuffle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
                   <Shuffle className="w-3.5 h-3.5" />
                 </button>
-                <button type="button" title="Предыдущий трек" aria-label="Предыдущий трек" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
+                <button type="button" title={t('shared.shortcutPrevious')} aria-label={t('shared.shortcutPrevious')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
                   <SkipBack className="w-4 h-4 fill-current" />
                 </button>
-                <button type="button" title="Воспроизвести" aria-label="Воспроизвести" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} style={{ backgroundColor: accent }} className="w-9 h-9 rounded-full wc-media-play-btn text-white flex items-center justify-center cursor-pointer">
+                <button type="button" title={t('demo.gallery.playTrack')} aria-label={t('demo.gallery.playTrack')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} style={{ backgroundColor: accent }} className="w-9 h-9 rounded-full wc-media-play-btn text-white flex items-center justify-center cursor-pointer">
                   <Play className="w-4 h-4 fill-white ml-0.5" />
                 </button>
-                <button type="button" title="Следующий трек" aria-label="Следующий трек" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
+                <button type="button" title={t('shared.shortcutNext')} aria-label={t('shared.shortcutNext')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
                   <SkipForward className="w-4 h-4 fill-current" />
                 </button>
-                <button type="button" title="Повтор: один трек" aria-label="Повтор: один трек" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
+                <button type="button" title={t('demo.gallery.repeatOneTitle')} aria-label={t('demo.gallery.repeatOneTitle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
                   <Repeat1 className="w-3.5 h-3.5" />
                 </button>
-                <button type="button" title="Текст песни / описание" aria-label="Текст песни или описание" data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+                <button type="button" title={t('demo.gallery.lyricsTitle')} aria-label={t('demo.gallery.lyricsAria')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                   <Quote className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
           ))}
           <div className="flex items-center gap-4">
-            <StateLabel>Отключено</StateLabel>
+            <StateLabel>{t('demo.gallery.stateDisabled')}</StateLabel>
             <div className="flex items-center gap-3">
-              <button type="button" disabled title="Предыдущий трек" aria-label="Предыдущий трек" className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
+              <button type="button" disabled title={t('shared.shortcutPrevious')} aria-label={t('shared.shortcutPrevious')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
                 <SkipBack className="w-4 h-4 fill-current" />
               </button>
-              <button type="button" disabled title="Воспроизвести" aria-label="Воспроизвести" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-40 text-white flex items-center justify-center cursor-not-allowed">
+              <button type="button" disabled title={t('demo.gallery.playTrack')} aria-label={t('demo.gallery.playTrack')} className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-40 text-white flex items-center justify-center cursor-not-allowed">
                 <Play className="w-4 h-4 fill-white ml-0.5" />
               </button>
-              <button type="button" disabled title="Следующий трек" aria-label="Следующий трек" className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
+              <button type="button" disabled title={t('shared.shortcutNext')} aria-label={t('shared.shortcutNext')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
                 <SkipForward className="w-4 h-4 fill-current" />
               </button>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <StateLabel>Загрузка</StateLabel>
+            <StateLabel>{t('demo.gallery.stateLoading')}</StateLabel>
             <div className="flex items-center gap-3">
-              <button type="button" disabled title="Загрузка потока" aria-label="Загрузка потока" aria-busy="true" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-70 text-white flex items-center justify-center" style={{ backgroundColor: accent }}>
+              <button type="button" disabled title={t('demo.gallery.streamLoading')} aria-label={t('demo.gallery.streamLoading')} aria-busy="true" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-70 text-white flex items-center justify-center" style={{ backgroundColor: accent }}>
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               </button>
-              <span className="text-[11px] text-[color:var(--text-muted)]">Поток готовится — кнопка Play неактивна с индикатором загрузки.</span>
+              <span className="text-[11px] text-[color:var(--text-muted)]">{t('demo.gallery.streamLoadingHint')}</span>
             </div>
           </div>
         </Section>
 
         {/* 2. Кнопка мини-плеера */}
-        <Section id="miniplayer-button" title="Кнопка «Режим мини-плеера»" hint="Тот же компонент и классы, что в правом кластере нижней панели.">
+        <Section id="miniplayer-button" title={t('demo.gallery.secMiniplayerTitle')} hint={t('demo.gallery.secMiniplayerHint')}>
           <div className="flex flex-wrap items-center gap-8">
             {([
-              { note: 'Обычное', force: undefined },
+              { note: t('demo.gallery.stateDefault'), force: undefined },
               { note: 'Hover', force: 'hover' },
               { note: 'Focus', force: 'focus' },
             ] as const).map(({ note, force }) => (
               <div key={note} className="flex flex-col items-center gap-2">
                 <button
                   type="button"
-                  title="Режим мини-плеера"
-                  aria-label="Режим мини-плеера"
+                  title={t('demo.gallery.miniplayerMode')}
+                  aria-label={t('demo.gallery.miniplayerMode')}
                   data-force-hover={force === 'hover' || undefined}
                   data-force-focus={force === 'focus' || undefined}
                   className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
@@ -268,18 +267,18 @@ export const UiGallery: React.FC = () => {
               </div>
             ))}
             <div className="flex flex-col items-center gap-2">
-              <Tooltip label="Режим мини-плеера" forceOpen>
-                <button type="button" title="" aria-label="Режим мини-плеера" className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+              <Tooltip label={t('demo.gallery.miniplayerMode')} forceOpen>
+                <button type="button" title="" aria-label={t('demo.gallery.miniplayerMode')} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                   <PictureInPicture2 className="w-3.5 h-3.5" />
                 </button>
               </Tooltip>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)] mt-6">С подсказкой</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)] mt-6">{t('demo.gallery.withTooltip')}</span>
             </div>
           </div>
         </Section>
 
         {/* 3. Строки треков */}
-        <Section id="track-rows" title="Строка трека" hint="Настоящий TrackList: обычный, играет (первая строка), лайкнут (вторая и третья). Ниже — принудительные hover/focus.">
+        <Section id="track-rows" title={t('demo.gallery.secTrackRowsTitle')} hint={t('demo.gallery.secTrackRowsHint')}>
           <TrackList
             rows={DEMO_ROWS}
             currentTrackId={DEMO_TRACKS[0].id}
@@ -299,7 +298,7 @@ export const UiGallery: React.FC = () => {
             <TrackRowReplica track={DEMO_TRACKS[3]} force="focus" note="Focus" />
           </div>
           <details className="group">
-            <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer select-none">Компактная плотность (compact)</summary>
+            <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer select-none">{t('demo.gallery.compactDensity')}</summary>
             <div className="mt-2">
               <TrackList
                 rows={DEMO_ROWS.slice(0, 3)}
@@ -318,148 +317,148 @@ export const UiGallery: React.FC = () => {
         </Section>
 
         {/* 4. Карточка трека и волны */}
-        <Section id="track-cards" title="Карточка трека и волны" hint="Карточка «продолжить прослушивание» из Моей волны и карточка подборки из рекомендаций.">
+        <Section id="track-cards" title={t('demo.gallery.secTrackCardsTitle')} hint={t('demo.gallery.secTrackCardsHint')}>
           <div className="flex flex-wrap gap-4">
             <WaveContinueCard track={DEMO_TRACKS[0]} />
             <WaveContinueCard track={DEMO_TRACKS[1]} hovered />
-            <DiscoverCard title="Ночная Москва / Wave & Phonk" subtitle="Микс · 24 трека" />
-            <DiscoverCard title="Deep Focus & Late Coding" subtitle="Микс · 31 трек" hovered />
+            <DiscoverCard title={t('demo.gallery.discoverCardTitle1')} subtitle={t('demo.gallery.mixTracks', { count: 24 })} />
+            <DiscoverCard title="Deep Focus & Late Coding" subtitle={t('demo.gallery.mixTracks', { count: 31 })} hovered />
           </div>
         </Section>
 
         {/* 5. Плитка плейлиста */}
-        <Section id="playlist-tiles" title="Плитка плейлиста (сайдбар)" hint="Обычная, активная, hover, focus и плитка без обложки.">
+        <Section id="playlist-tiles" title={t('demo.gallery.secPlaylistTilesTitle')} hint={t('demo.gallery.secPlaylistTilesHint')}>
           <div className="grid grid-cols-6 gap-2 max-w-[460px]">
             <PlaylistTileReplica title={DEMO_PLAYLISTS[0].title} />
             <PlaylistTileReplica title={DEMO_PLAYLISTS[0].title} active />
             <PlaylistTileReplica title={DEMO_PLAYLISTS[0].title} force="hover" />
             <PlaylistTileReplica title={DEMO_PLAYLISTS[0].title} force="focus" />
-            <PlaylistTileReplica title="Без обложки" noCover />
-            <PlaylistTileReplica title="Без обложки, активна" noCover active />
+            <PlaylistTileReplica title={t('demo.gallery.noCover')} noCover />
+            <PlaylistTileReplica title={t('demo.gallery.noCoverActive')} noCover active />
           </div>
         </Section>
 
         {/* 6. Чипы жанров */}
-        <Section id="genre-chips" title="Чипы жанров и настроения" hint="Те же классы, что у WaveInterestsPicker.">
+        <Section id="genre-chips" title={t('demo.gallery.secGenreChipsTitle')} hint={t('demo.gallery.secGenreChipsHint')}>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`}>Phonk</button>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-hover="">Wave</button>
             <button type="button" className={`${waveChipClass(true, false)} gallery-chip`} style={waveChipStyle(true, accent)} aria-pressed="true">Ambient</button>
-            <button aria-label="Можно выбрать не больше 5 жанров" type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled title="Можно выбрать не больше 5 жанров">Drill</button>
+            <button aria-label={t('demo.gallery.maxGenres')} type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled title={t('demo.gallery.maxGenres')}>Drill</button>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-focus="">Lo-Fi</button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 h-7 pl-3 pr-1.5 rounded-full text-[11px] font-semibold text-white border" style={{ background: `color-mix(in srgb, ${accent} 30%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 60%, transparent)` }}>
               Phonk
-              <button type="button" aria-label="Убрать Phonk" className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer">
+              <button type="button" aria-label={t('demo.gallery.removeGenreChip', { genre: 'Phonk' })} className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
-            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">1 из 8</span>
+            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">{t('demo.gallery.ofCount', { current: 1, total: 8 })}</span>
           </div>
         </Section>
 
         {/* 7. Переключатель */}
-        <Section id="toggles" title="Переключатель (switch)" hint="Включён / выключен / фокус / отключён.">
+        <Section id="toggles" title={t('demo.gallery.secTogglesTitle')} hint={t('demo.gallery.secTogglesHint')}>
           <div className="flex flex-wrap items-center gap-8">
-            <div className="flex items-center gap-2"><Toggle on={toggleA} onChange={setToggleA} label="Включённый переключатель" accent={accent} /><span className="text-xs text-zinc-400">Включён</span></div>
-            <div className="flex items-center gap-2"><Toggle on={toggleB} onChange={setToggleB} label="Выключенный переключатель" accent={accent} /><span className="text-xs text-zinc-400">Выключен</span></div>
-            <div className="flex items-center gap-2"><span data-force-focus="" className="inline-flex rounded-full"><Toggle on={toggleA} onChange={setToggleA} label="Переключатель в фокусе" accent={accent} /></span><span className="text-xs text-zinc-400">Фокус</span></div>
-            <div className="flex items-center gap-2"><Toggle on={false} onChange={noop} label="Отключённый переключатель" accent={accent} disabled /><span className="text-xs text-zinc-400">Отключён</span></div>
+            <div className="flex items-center gap-2"><Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.toggleOnLabel')} accent={accent} /><span className="text-xs text-zinc-400">{t('demo.gallery.toggleOnText')}</span></div>
+            <div className="flex items-center gap-2"><Toggle on={toggleB} onChange={setToggleB} label={t('demo.gallery.toggleOffLabel')} accent={accent} /><span className="text-xs text-zinc-400">{t('demo.gallery.toggleOffText')}</span></div>
+            <div className="flex items-center gap-2"><span data-force-focus="" className="inline-flex rounded-full"><Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.toggleFocusLabel')} accent={accent} /></span><span className="text-xs text-zinc-400">{t('demo.gallery.toggleFocusText')}</span></div>
+            <div className="flex items-center gap-2"><Toggle on={false} onChange={noop} label={t('demo.gallery.toggleDisabledLabel')} accent={accent} disabled /><span className="text-xs text-zinc-400">{t('demo.gallery.toggleDisabledText')}</span></div>
           </div>
         </Section>
 
         {/* 8. Поле ввода */}
-        <Section id="inputs" title="Поле ввода" hint="Поисковое поле заголовка: обычное, фокус, отключено, ошибка.">
+        <Section id="inputs" title={t('demo.gallery.secInputsTitle')} hint={t('demo.gallery.secInputsHint')}>
           <div className="max-w-md space-y-3">
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-              <input type="text" readOnly value="kaito northside" aria-label="Поиск" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs" />
+              <input type="text" readOnly value="kaito northside" aria-label={t('demo.gallery.searchAria')} className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs" />
             </div>
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-              <input type="text" readOnly value="" placeholder="Поиск артистов, треков, альбомов, плейлистов…" aria-label="Поиск (фокус)" data-force-focus="" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs" />
+              <input type="text" readOnly value="" placeholder={t('common.searchPlaceholder')} aria-label={t('demo.gallery.searchFocusAria')} data-force-focus="" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs" />
             </div>
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 pointer-events-none" />
-              <input type="text" readOnly disabled placeholder="Поиск недоступен" aria-label="Поиск недоступен" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs opacity-40 cursor-not-allowed" />
+              <input type="text" readOnly disabled placeholder={t('demo.gallery.searchUnavailable')} aria-label={t('demo.gallery.searchUnavailable')} className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs opacity-40 cursor-not-allowed" />
             </div>
             <div>
               <div className="relative flex items-center">
                 <Search className="w-3.5 h-3.5 text-rose-400 absolute left-3 pointer-events-none" />
-                <input type="text" readOnly value="soundcloud://некорректная ссылка" aria-label="Ссылка на профиль" aria-invalid="true" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs border-rose-500/60" />
+                <input type="text" readOnly value={t('demo.gallery.invalidProfileLink')} aria-label={t('demo.gallery.profileLinkAria')} aria-invalid="true" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs border-rose-500/60" />
               </div>
-              <p role="alert" className="mt-1.5 text-[11px] text-rose-400">Ссылка не распознана. Проверьте адрес и попробуйте снова.</p>
+              <p role="alert" className="mt-1.5 text-[11px] text-rose-400">{t('demo.gallery.profileLinkError')}</p>
             </div>
           </div>
         </Section>
 
         {/* 9. Карточка настроек */}
-        <Section id="settings-cards" title="Карточка настроек" hint="Настоящий SettingsCard из ImmersiveSettings: заголовок с иконкой, aside, строки с переключателями.">
+        <Section id="settings-cards" title={t('demo.gallery.secSettingsCardsTitle')} hint={t('demo.gallery.secSettingsCardsHint')}>
           <div className="max-w-xl">
-            <SettingsCard title="Воспроизведение" Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Демо</span>}>
+            <SettingsCard title={t('demo.gallery.playbackCardTitle')} Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">{t('demo.gallery.demoBadge')}</span>}>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">Качество звука</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">Приоритет стабильности над битрейтом в слабой сети</p>
+                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.soundQuality')}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.soundQualityHint')}</p>
                 </div>
-                <Toggle on={toggleA} onChange={setToggleA} label="Качество звука" accent={accent} />
+                <Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.soundQuality')} accent={accent} />
               </div>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">Выравнивание громкости</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">Нормализация громкости между треками</p>
+                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.loudnessNormalization')}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.loudnessNormalizationHint')}</p>
                 </div>
-                <Toggle on={toggleB} onChange={setToggleB} label="Выравнивание громкости" accent={accent} />
+                <Toggle on={toggleB} onChange={setToggleB} label={t('demo.gallery.loudnessNormalization')} accent={accent} />
               </div>
             </SettingsCard>
           </div>
         </Section>
 
         {/* 10. Всплывающие меню */}
-        <Section id="menus" title="Всплывающие меню" hint="Реплики стилей TrackActionMenu и меню таймера сна (статично, без портала).">
+        <Section id="menus" title={t('demo.gallery.secMenusTitle')} hint={t('demo.gallery.secMenusHint')}>
           <div className="flex flex-wrap items-start gap-6">
-            <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label="Действия: пример трека">
+            <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.actionsMenuAria')}>
               <div className="px-3 py-2 border-b border-white/10 mb-1">
                 <p className="text-xs font-semibold text-white truncate">{DEMO_TRACKS[0].title}</p>
                 <p className="text-xs text-zinc-400 truncate">{DEMO_TRACKS[0].user?.username}</p>
               </div>
-              <ItemAction label="Воспроизвести" />
-              <ItemAction label="Лайкнуть трек" hovered />
-              <ItemAction label="Добавить в плейлист" />
-              <ItemAction label="Открыть артиста" />
-              <ItemAction label="Комментарии" />
-              <ItemAction label="Удалить из плейлиста" danger />
+              <ItemAction label={t('demo.gallery.playTrack')} />
+              <ItemAction label={t('demo.gallery.likeTrack')} hovered />
+              <ItemAction label={t('demo.gallery.addToPlaylist')} />
+              <ItemAction label={t('demo.gallery.openArtist')} />
+              <ItemAction label={t('library.commentsButton')} />
+              <ItemAction label={t('demo.gallery.removeFromPlaylist')} danger />
             </div>
-            <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="group" aria-label="Таймер сна">
-              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">Таймер сна</div>
+            <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.sleepTimer')}>
+              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('demo.gallery.sleepTimer')}</div>
               {[15, 30, 60].map((m) => (
                 <button key={m} type="button" className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${m === 30 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'}`}>
-                  Через {m} мин
-                  {m === 30 && <span className="text-[10px] text-[color:var(--text-muted)]">включён</span>}
+                  {t('demo.gallery.inMinutes', { minutes: m })}
+                  {m === 30 && <span className="text-[10px] text-[color:var(--text-muted)]">{t('demo.gallery.enabled')}</span>}
                 </button>
               ))}
-              <button type="button" className="w-full h-9 px-3 rounded-xl text-left text-xs text-zinc-300 hover:bg-white/5 hover:text-white cursor-pointer transition">После окончания трека</button>
-              <button type="button" className="w-full h-9 px-3 rounded-xl text-left text-xs text-rose-300 hover:bg-rose-500/10 cursor-pointer transition border-t border-white/[0.06]">Выключить таймер</button>
+              <button type="button" className="w-full h-9 px-3 rounded-xl text-left text-xs text-zinc-300 hover:bg-white/5 hover:text-white cursor-pointer transition">{t('demo.gallery.afterCurrentTrack')}</button>
+              <button type="button" className="w-full h-9 px-3 rounded-xl text-left text-xs text-rose-300 hover:bg-rose-500/10 cursor-pointer transition border-t border-white/[0.06]">{t('demo.gallery.turnOffTimer')}</button>
             </div>
           </div>
         </Section>
 
         {/* 11. Подсказки */}
-        <Section id="tooltips" title="Подсказки (tooltip)" hint="Появляются рядом со своей кнопкой; показаны принудительно через forceOpen.">
+        <Section id="tooltips" title={t('demo.gallery.secTooltipsTitle')} hint={t('demo.gallery.secTooltipsHint')}>
           <div className="flex flex-wrap items-center gap-14 pt-2 pb-4">
-            <Tooltip label="Режим мини-плеера" forceOpen>
-              <button type="button" aria-label="Режим мини-плеера" className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+            <Tooltip label={t('demo.gallery.miniplayerMode')} forceOpen>
+              <button type="button" aria-label={t('demo.gallery.miniplayerMode')} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                 <PictureInPicture2 className="w-3.5 h-3.5" />
               </button>
             </Tooltip>
-            <Tooltip label="Очередь воспроизведения" side="bottom" forceOpen>
-              <button type="button" aria-label="Очередь воспроизведения" className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
+            <Tooltip label={t('demo.gallery.queueTooltip')} side="bottom" forceOpen>
+              <button type="button" aria-label={t('demo.gallery.queueTooltip')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
                 <ListMusic className="w-4 h-4" />
               </button>
             </Tooltip>
-            <Tooltip label="Таймер сна" align="end" forceOpen>
-              <button type="button" aria-label="Таймер сна" className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+            <Tooltip label={t('demo.gallery.sleepTimer')} align="end" forceOpen>
+              <button type="button" aria-label={t('demo.gallery.sleepTimer')} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                 <Moon className="w-3.5 h-3.5" />
               </button>
             </Tooltip>
@@ -467,7 +466,7 @@ export const UiGallery: React.FC = () => {
         </Section>
 
         {/* 12. Нижняя панель */}
-        <Section id="player-bar" title="Нижняя панель (плеер)" hint="Настоящий PlayerBar: играет трек; ниже — пустое состояние с CTA «Включить мою волну».">
+        <Section id="player-bar" title={t('demo.gallery.secPlayerBarTitle')} hint={t('demo.gallery.secPlayerBarHint')}>
           <div className="rounded-2xl overflow-hidden border border-white/[0.08]">
             <PlayerBar
               track={DEMO_TRACKS[0]}
@@ -540,7 +539,7 @@ export const UiGallery: React.FC = () => {
         </Section>
 
         {/* 13. Большой плеер */}
-        <Section id="big-player" title="Большой плеер (на весь экран)" hint="Настоящий ImmersiveNowPlaying в масштабированном артборде.">
+        <Section id="big-player" title={t('demo.gallery.secBigPlayerTitle')} hint={t('demo.gallery.secBigPlayerHint')}>
           <div className="relative h-[620px] overflow-hidden rounded-2xl border border-white/[0.08]" style={{ background: 'var(--bg-base)' }}>
             <div style={{ width: '172%', height: '172%', transform: 'scale(0.58)', transformOrigin: 'top left' }}>
               <ImmersiveNowPlaying
@@ -577,7 +576,7 @@ export const UiGallery: React.FC = () => {
         </Section>
 
         {/* 14. Панель очереди */}
-        <Section id="queue" title="Панель очереди" hint="Настоящая QueueDrawer: очередь из пяти треков и пустое состояние с CTA.">
+        <Section id="queue" title={t('demo.gallery.secQueueTitle')} hint={t('demo.gallery.secQueueHint')}>
           <div className="flex h-[560px] overflow-hidden rounded-2xl border border-white/[0.08]" style={{ background: 'var(--bg-base)' }}>
             <QueueDrawer
               open
@@ -630,54 +629,54 @@ export const UiGallery: React.FC = () => {
         </Section>
 
         {/* 15. Аватар и обложка */}
-        <Section id="artworks" title="Аватар и обложка (включая запасной вариант)" hint="ArtworkImage: исходное изображение и заглушка с инициалами.">
+        <Section id="artworks" title={t('demo.gallery.secArtworksTitle')} hint={t('demo.gallery.secArtworksHint')}>
           <div className="flex flex-wrap items-end gap-8">
             <div className="flex flex-col items-center gap-2">
-              <ArtworkImage src={DEMO_TRACKS[0].artwork_url ?? null} alt="Обложка трека" fallbackText={DEMO_TRACKS[0].title} className="w-24 h-24 rounded-2xl bg-zinc-800 border border-white/10" />
-              <span className="text-[10px] text-[color:var(--text-muted)]">Обложка</span>
+              <ArtworkImage src={DEMO_TRACKS[0].artwork_url ?? null} alt={t('demo.gallery.artworkAlt')} fallbackText={DEMO_TRACKS[0].title} className="w-24 h-24 rounded-2xl bg-zinc-800 border border-white/10" />
+              <span className="text-[10px] text-[color:var(--text-muted)]">{t('demo.gallery.cover')}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <ArtworkImage src={null} alt="Обложка трека" fallbackText={DEMO_TRACKS[1].title} className="w-24 h-24 rounded-2xl border border-white/10" />
-              <span className="text-[10px] text-[color:var(--text-muted)]">Обложка — заглушка</span>
+              <ArtworkImage src={null} alt={t('demo.gallery.artworkAlt')} fallbackText={DEMO_TRACKS[1].title} className="w-24 h-24 rounded-2xl border border-white/10" />
+              <span className="text-[10px] text-[color:var(--text-muted)]">{t('demo.gallery.coverPlaceholder')}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <ArtworkImage src={DEMO_USER.avatar_url ?? null} alt="Аватар" fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full bg-zinc-800 border border-white/10" />
-              <span className="text-[10px] text-[color:var(--text-muted)]">Аватар</span>
+              <ArtworkImage src={DEMO_USER.avatar_url ?? null} alt={t('demo.gallery.avatarAlt')} fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full bg-zinc-800 border border-white/10" />
+              <span className="text-[10px] text-[color:var(--text-muted)]">{t('demo.gallery.avatar')}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <ArtworkImage src={null} alt="Аватар" fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full border border-white/10" />
-              <span className="text-[10px] text-[color:var(--text-muted)]">Аватар — заглушка</span>
+              <ArtworkImage src={null} alt={t('demo.gallery.avatarAlt')} fallbackText={DEMO_USER.full_name ?? DEMO_USER.username} className="w-20 h-20 rounded-full border border-white/10" />
+              <span className="text-[10px] text-[color:var(--text-muted)]">{t('demo.gallery.avatarPlaceholder')}</span>
             </div>
           </div>
         </Section>
 
         {/* 16. Ошибка */}
-        <Section id="errors" title="Ошибка" hint="Тосты (info/error) и сообщение валидации под полем.">
+        <Section id="errors" title={t('demo.gallery.secErrorsTitle')} hint={t('demo.gallery.secErrorsHint')}>
           <div className="flex flex-wrap items-start gap-4">
             <div role="status" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass bg-zinc-900/95 border-white/15 text-zinc-100">
-              Обновление Driftune 0.19.0 скачано и будет установлено при выходе
+              {t('demo.gallery.toastUpdateDownloaded')}
             </div>
             <div role="alert" className="px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]">
-              Не удалось войти в SoundCloud: сессия истекла. Войдите снова через настройки.
+              {t('demo.gallery.toastSessionExpired')}
             </div>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-rose-300">
             <Trash2 className="w-3.5 h-3.5" />
-            Опасные действия (удаление из плейлиста) — розово-красным, см. меню «Действия» выше.
+            {t('demo.gallery.dangerActionsNote')}
           </div>
         </Section>
 
         {/* 17. Пустое состояние */}
-        <Section id="empty-states" title="Пустое состояние" hint="Настоящий TrackList без строк + CTA; пустая выдача поиска.">
+        <Section id="empty-states" title={t('demo.gallery.secEmptyStatesTitle')} hint={t('demo.gallery.secEmptyStatesHint')}>
           <div className="max-w-2xl">
             <TrackList
               rows={[]}
               isPlaying={false}
               likedSet={new Set()}
               accentColor={accent}
-              emptyTitle="Похожие треки не найдены"
-              emptySubtitle="Попробуйте другой запрос или очистите фильтры волны."
-              emptyActionLabel="Включить волну"
+              emptyTitle={t('demo.gallery.emptySimilarTitle')}
+              emptySubtitle={t('demo.gallery.emptySimilarSubtitle')}
+              emptyActionLabel={t('demo.gallery.emptyWaveAction')}
               onEmptyAction={noop}
               onPlayTrack={noop}
               onTogglePlayPause={noop}
@@ -685,14 +684,14 @@ export const UiGallery: React.FC = () => {
               onAddToQueue={noop}
             />
           </div>
-          <p className="text-xs text-[color:var(--text-muted)] text-center py-4 max-w-md mx-auto">Ничего не найдено по «фанк» — проверьте написание или очистите запрос.</p>
+          <p className="text-xs text-[color:var(--text-muted)] text-center py-4 max-w-md mx-auto">{t('demo.gallery.emptySearchFunk')}</p>
           <noscript>
-            <p className="text-xs text-rose-400">Галерея требует JavaScript.</p>
+            <p className="text-xs text-rose-400">{t('demo.gallery.galleryRequiresJs')}</p>
           </noscript>
         </Section>
 
         <footer className="pt-2 pb-8 text-center text-[10px] text-zinc-700">
-          Driftune · Галерея компонентов · только dev/demo · данные: {new Date(FROZEN_NOW).getUTCFullYear()} · все треки и плейлисты вымышленные
+          {t('demo.gallery.footer', { year: new Date(FROZEN_NOW).getUTCFullYear() })}
         </footer>
       </div>
     </div>

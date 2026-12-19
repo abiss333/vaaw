@@ -27,6 +27,7 @@ import ruOnboarding from './locales/ru/onboarding.json';
 import ruDiagnostics from './locales/ru/diagnostics.json';
 import ruMain from './locales/ru/main.json';
 import ruShared from './locales/ru/shared.json';
+import ruDemo from './locales/ru/demo.json';
 
 export const AREAS = [
   'common',
@@ -39,6 +40,7 @@ export const AREAS = [
   'diagnostics',
   'main',
   'shared',
+  'demo',
 ] as const;
 export type Area = (typeof AREAS)[number];
 
@@ -56,6 +58,7 @@ const RU_STATIC = {
   diagnostics: ruDiagnostics,
   main: ruMain,
   shared: ruShared,
+  demo: ruDemo,
 };
 
 // Литеральные динамические import(): Vite кода-сплитит, tsc (CommonJS) понижает до require().
@@ -71,6 +74,7 @@ const LAZY_LOADERS: Record<string, Record<Area, () => Promise<{ default: Dict }>
     diagnostics: () => import('./locales/en/diagnostics.json') as Promise<{ default: Dict }>,
     main: () => import('./locales/en/main.json') as Promise<{ default: Dict }>,
     shared: () => import('./locales/en/shared.json') as Promise<{ default: Dict }>,
+    demo: () => import('./locales/en/demo.json') as Promise<{ default: Dict }>,
   },
 };
 

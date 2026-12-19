@@ -1,6 +1,5 @@
 {
   "src/main/supportReport.ts": 9,
-  "src/renderer/App.tsx": 153,
   "src/renderer/components/AuthModal.tsx": 16,
   "src/renderer/components/ChromeBridgePanel.tsx": 15,
   "src/renderer/components/CommentsModal.tsx": 7,
@@ -11,7 +10,6 @@
   "src/renderer/components/HealthBanner.tsx": 4,
   "src/renderer/components/ImmersiveNowPlaying.tsx": 21,
   "src/renderer/components/ImmersiveSettings.tsx": 97,
-  "src/renderer/components/ImmersiveWave.tsx": 27,
   "src/renderer/components/InfiniteScrollSentinel.tsx": 2,
   "src/renderer/components/LyricsModal.tsx": 19,
   "src/renderer/components/LyricsOffsetControls.tsx": 8,
@@ -32,14 +30,12 @@
   "src/renderer/components/StudioPreview.tsx": 10,
   "src/renderer/components/TrackActionMenu.tsx": 14,
   "src/renderer/components/TrackList.tsx": 17,
-  "src/renderer/components/UiGallery.tsx": 101,
   "src/renderer/components/VolumeSlider.tsx": 4,
-  "src/renderer/components/WaveformBar.tsx": 1,
   "src/renderer/components/WaveInterestsPicker.tsx": 10,
+  "src/renderer/components/WaveformBar.tsx": 1,
   "src/renderer/main.tsx": 6,
   "src/renderer/services/audioEngine.ts": 4,
   "src/renderer/services/bridge.ts": 21,
-  "src/renderer/services/changelog.ts": 126,
   "src/renderer/services/demoData.ts": 27,
   "src/renderer/services/studioPreviewPlayer.ts": 5
 }

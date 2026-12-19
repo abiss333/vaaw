@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const LOCALES_DIR = path.resolve(process.cwd(), 'src/i18n/locales');
-export const AREAS = ['common', 'player', 'library', 'profile', 'settings', 'network', 'onboarding', 'diagnostics', 'main', 'shared'];
+export const AREAS = ['common', 'player', 'library', 'profile', 'settings', 'network', 'onboarding', 'diagnostics', 'main', 'shared', 'demo'];
 export const SOURCE_LANGUAGE = 'ru';
 export const PSEUDO_LANGUAGE = 'xx';
 /** Правила множественного числа: сколько и каких ключевых форм обязан иметь файл. */
