@@ -15,7 +15,6 @@
   "src/renderer/components/MessagesView.tsx": 23,
   "src/renderer/components/MiniPlayerView.tsx": 35,
   "src/renderer/components/NetworkModal.tsx": 5,
-  "src/renderer/components/NetworkSettingsPanel.tsx": 78,
   "src/renderer/components/NotificationsView.tsx": 18,
   "src/renderer/components/OnboardingWizard.tsx": 39,
   "src/renderer/components/PlayerBar.tsx": 37,
