@@ -1,4 +1,5 @@
-import { app, shell } from 'electron';
+import { app } from 'electron';
+import { safeOpenReleasePage } from './openExternal';
 import http from 'node:http';
 import https from 'node:https';
 import {
@@ -169,6 +170,7 @@ export async function checkForUpdates(options: { manual?: boolean } = {}): Promi
 /** Open the release page (or the installer asset direct link) in the default browser. */
 export async function openUpdatePage(): Promise<void> {
   const url = cached?.status.assetUrl ?? cached?.status.releaseUrl ?? RELEASES_PAGE;
-  await shell.openExternal(url);
+  // Открываем только github.com/abiss333/vaaw — адреса из сети проверяются перед открытием.
+  await safeOpenReleasePage(url);
 }
 

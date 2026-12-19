@@ -1,5 +1,6 @@
 import { BrowserWindow, session } from 'electron';
-import { SOUNDCLOUD_USER_AGENT } from '../network/httpClient';
+import { SOUNDCLOUD_USER_AGENT, prepareRedirect, SECRET_HEADER_NAMES } from '../network/httpClient';
+import { isTrustedSoundCloudUrl, safeSoundCloudUrlHost, untrustedUrlError } from '../../shared/soundcloudUrl';
 
 const SOUNDCLOUD_PARTITION = 'persist:soundcloud';
 // Real lightweight SoundCloud HTML page (~88 KB) containing official DataDome SDK config & tags.js
@@ -106,6 +107,52 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
+const MAX_REDIRECT_HOPS = 5;
+
+/** Есть ли в явных заголовках секрет (Authorization / Cookie / Proxy-Authorization). Экспорт для тестов. */
+export function carriesSecretHeaders(headers?: Record<string, string>): boolean {
+  return Object.entries(headers || {}).some(([key]) => SECRET_HEADER_NAMES.has(key.toLowerCase()));
+}
+
+/**
+ * ses.fetch с ручным следованием редиректам (та же семантика, что у httpClient.prepareRedirect):
+ * https→http запрещено, при смене origin секретные заголовки выбрасываются, 303 → GET без тела.
+ * Экспорт для тестов.
+ */
+export async function sessionFetchWithRedirects(
+  ses: Electron.Session,
+  url: string,
+  init: WebBridgeFetchInit
+): Promise<Response> {
+  let currentUrl = url;
+  let headers = { ...(init.headers ?? {}) };
+  let method: WebBridgeFetchInit['method'] = init.method;
+  let body: string | undefined = init.body;
+  for (let hop = 0; ; hop += 1) {
+    const res = await ses.fetch(currentUrl, {
+      method,
+      headers,
+      body: method === 'GET' ? undefined : body,
+      redirect: 'manual',
+    });
+    const location = res.headers.get('location');
+    if (!location || ![301, 302, 303, 307, 308].includes(res.status) || hop >= MAX_REDIRECT_HOPS) {
+      return res;
+    }
+    // Тело редирект-ответа вычитываем и выбрасываем — иначе сокет может остаться висеть.
+    await res.text().catch(() => '');
+    const decision = prepareRedirect(currentUrl, res.status, location, { method, headers });
+    currentUrl = decision.nextUrl;
+    headers = decision.headers;
+    method = decision.method as WebBridgeFetchInit['method'];
+    if (method === 'GET') body = undefined;
+  }
+}
+
+function blockedRedirectError(sourceUrl: string): Error {
+  return new Error(`Недопустимый адрес запроса (кросс-доменный редирект из ${safeSoundCloudUrlHost(sourceUrl)}). Токен не отправлен.`);
+}
+
 export class SoundCloudWebBridge {
   private win: BrowserWindow | null = null;
   private ready = false;
@@ -157,14 +204,15 @@ export class SoundCloudWebBridge {
     return this.enqueue(async () => {
       this.clearIdleDisposeTimer();
       try {
+        // Секретные заголовки недоверенному адресу не отправляем вообще.
+        if (carriesSecretHeaders(init.headers) && !isTrustedSoundCloudUrl(url)) {
+          console.warn(`[driftune] Блокировка запроса: недоверенный адрес (${safeSoundCloudUrlHost(url)}), токен не отправлен`);
+          throw untrustedUrlError(url);
+        }
         const hostname = new URL(url).hostname;
         if (hostname !== 'api-v2.soundcloud.com') {
           const ses = session.fromPartition(SOUNDCLOUD_PARTITION);
-          const directRes = await ses.fetch(url, {
-            method: init.method,
-            headers: init.headers,
-            body: init.body,
-          });
+          const directRes = await sessionFetchWithRedirects(ses, url, init);
           const directBody = await directRes.text();
           if (directRes.status !== 403 || !directBody.includes('captcha-delivery.com')) {
             return { status: directRes.status, body: directBody };
@@ -172,11 +220,7 @@ export class SoundCloudWebBridge {
           await this.ensurePageReady();
           await this.injectManualCaptchaIfNeeded(directBody);
           await this.showAndWaitForCaptcha();
-          const replayRes = await ses.fetch(url, {
-            method: init.method,
-            headers: init.headers,
-            body: init.body,
-          });
+          const replayRes = await sessionFetchWithRedirects(ses, url, init);
           return { status: replayRes.status, body: await replayRes.text() };
         }
 
@@ -184,6 +228,9 @@ export class SoundCloudWebBridge {
         await this.syncAuthCookie();
 
         const first = await this.runPageFetch(url, init);
+        if (first.blockedRedirect) {
+          throw blockedRedirectError(url);
+        }
         if (!first.needsCaptcha) {
           return { status: first.status, body: first.body };
         }
@@ -193,6 +240,9 @@ export class SoundCloudWebBridge {
 
         // Replay request immediately with the verified DataDome session
         const retry = await this.runPageFetch(url, init);
+        if (retry.blockedRedirect) {
+          throw blockedRedirectError(url);
+        }
         return { status: retry.status, body: retry.body };
       } finally {
         this.scheduleIdleDispose();
@@ -585,7 +635,7 @@ export class SoundCloudWebBridge {
   private async runPageFetch(
     targetUrl: string,
     init: WebBridgeFetchInit
-  ): Promise<{ status: number; body: string; needsCaptcha: boolean }> {
+  ): Promise<{ status: number; body: string; needsCaptcha: boolean; blockedRedirect?: boolean }> {
     if (!this.win || this.win.isDestroyed()) {
       throw new Error('Встроенное окно SoundCloud недоступно');
     }
@@ -614,8 +664,50 @@ export class SoundCloudWebBridge {
 
     const script = `(async () => {
       const { targetUrl, method, headers, bodyStr } = ${payload};
-      const reqInit = { method, credentials: 'include', headers };
-      if (bodyStr !== null) reqInit.body = bodyStr;
+      const SECRET_KEYS = ['authorization', 'cookie', 'proxy-authorization'];
+      const REDIRECT_CODES = [301, 302, 303, 307, 308];
+      const MAX_HOPS = 5;
+      const stripSecrets = (h) => {
+        const next = {};
+        for (const k of Object.keys(h || {})) {
+          if (SECRET_KEYS.includes(k.toLowerCase())) continue;
+          next[k] = h[k];
+        }
+        return next;
+      };
+      const doFetch = async () => {
+        let currentUrl = targetUrl;
+        let current = null;
+        try { current = new URL(currentUrl); } catch { return { blockedRedirect: true }; }
+        let currentMethod = method;
+        let currentHeaders = headers;
+        let currentBody = bodyStr;
+        for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
+          const reqInit = { method: currentMethod, credentials: 'include', headers: currentHeaders, redirect: 'manual' };
+          if (currentBody !== null && currentBody !== undefined && currentMethod !== 'GET') reqInit.body = currentBody;
+          const res = await window.fetch(currentUrl, reqInit);
+          const loc = (() => { try { return res.headers.get('location'); } catch { return null; } })();
+          const isRedirect = res.type === 'opaqueredirect' || REDIRECT_CODES.includes(res.status);
+          if (!isRedirect || hop === MAX_HOPS) {
+            const text = await res.text();
+            return { status: res.status, body: text };
+          }
+          if (res.type === 'opaqueredirect' || !loc) {
+            // Кросс-доменный редирект скрывает Location: не следуем, чтобы не отправить токен наугад.
+            return { blockedRedirect: true };
+          }
+          let next;
+          try { next = new URL(loc, currentUrl); } catch { return { blockedRedirect: true }; }
+          if (current.protocol === 'https:' && next.protocol === 'http:') return { blockedRedirect: true };
+          if (next.origin !== current.origin) {
+            currentHeaders = stripSecrets(currentHeaders);
+          }
+          if (res.status === 303) { currentMethod = 'GET'; currentBody = null; }
+          currentUrl = next.toString();
+          current = next;
+        }
+        return { blockedRedirect: true };
+      };
 
       let signalResolve = null;
       let passed = false;
@@ -627,10 +719,13 @@ export class SoundCloudWebBridge {
       window.addEventListener('dd_captcha_passed', onPassed);
 
       try {
-        const res = await window.fetch(targetUrl, reqInit);
-        const text = await res.text();
-        if (res.status !== 403 || !text.includes('captcha-delivery.com')) {
-          return { status: res.status, body: text, needsCaptcha: false };
+        const first = await doFetch();
+        if (first.blockedRedirect) {
+          return { status: 0, body: '', needsCaptcha: false, blockedRedirect: true };
+        }
+        const { status, body: text } = first;
+        if (status !== 403 || !text.includes('captcha-delivery.com')) {
+          return { status, body: text, needsCaptcha: false };
         }
 
         // Wait briefly in case DataDome runs silent device_check and passes automatically
@@ -642,8 +737,11 @@ export class SoundCloudWebBridge {
         }
 
         if (passed) {
-          const retryRes = await window.fetch(targetUrl, reqInit);
-          return { status: retryRes.status, body: await retryRes.text(), needsCaptcha: false };
+          const retry = await doFetch();
+          if (retry.blockedRedirect) {
+            return { status: 0, body: '', needsCaptcha: false, blockedRedirect: true };
+          }
+          return { status: retry.status, body: retry.body, needsCaptcha: false };
         }
 
         let captchaUrl = '';
@@ -665,7 +763,7 @@ export class SoundCloudWebBridge {
             document.body.appendChild(wrap);
           }
         }
-        return { status: res.status, body: text, needsCaptcha: true };
+        return { status, body: text, needsCaptcha: true };
       } finally {
         window.removeEventListener('dd_response_passed', onPassed);
         window.removeEventListener('dd_captcha_passed', onPassed);

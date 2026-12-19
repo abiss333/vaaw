@@ -96,6 +96,7 @@ export class SoundCloudAuth {
       hasClientId: this.clientIdService.hasClientId(),
       likedTrackIds: this.likedTrackIds, repostedTrackIds: this.repostedTrackIds,
       followingUserIds: this.followingUserIds, error: this.lastError,
+      storageEncryptionAvailable: this.store.isStorageProtectionAvailable?.() ?? true,
     };
   }
 
@@ -154,11 +155,13 @@ export class SoundCloudAuth {
     const epoch = this.sessionEpoch;
     await this.diagnostic(this.cookieStartupLogged ? 'validation_start' : 'startup', 'pending');
     const initialToken = this.store.getOAuthToken();
-    if (this.store.getDemoMode() || !initialToken) return this.getCachedAuthState();
+    if (this.store.getDemoMode()) return this.getCachedAuthState();
     const previousUser = this.store.getUserProfile();
     const cookies = await session.fromPartition(SOUNDCLOUD_PARTITION).cookies
       .get({ url: 'https://soundcloud.com', name: 'oauth_token' }).catch(() => []);
-    const candidates = [...new Set([...cookies.map(c => c.value).filter(Boolean).slice(0, 3), initialToken])];
+    // Токен мог не сохраниться на диск (шифрование недоступно) — тогда восстанавливаемся из cookie сессии.
+    const candidates = [...new Set([...cookies.map(c => c.value).filter(Boolean).slice(0, 3), ...(initialToken ? [initialToken] : [])])];
+    if (candidates.length === 0) return this.getCachedAuthState();
     let error: unknown;
     let unauthorized = 0;
     const order: string[] = [];

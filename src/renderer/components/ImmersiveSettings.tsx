@@ -800,6 +800,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               accent={accent}
             />
             <Card title="О приложении" Icon={Info} accent={accent}>
+              {authState.storageEncryptionAvailable === false && (
+                <Row
+                  title="Защита данных входа недоступна"
+                  sub="Windows не может сохранить данные входа в защищённом виде, поэтому они остаются только на время работы — после перезапуска войдите снова."
+                >
+                  <Shield className="w-4 h-4 text-[color:var(--wc-warning)] shrink-0" aria-hidden="true" />
+                </Row>
+              )}
               <Row title="Версия" sub="Driftune для Windows">
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
