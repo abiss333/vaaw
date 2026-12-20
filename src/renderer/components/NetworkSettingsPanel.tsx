@@ -704,7 +704,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     <XCircle className="w-3.5 h-3.5 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate font-medium">{step.label}</div>
+                    <div className="truncate font-medium" title={step.label}>{step.label}</div>
                     {step.extra && <div className="text-[10px] opacity-80">{step.extra}</div>}
                   </div>
                 </div>

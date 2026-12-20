@@ -462,8 +462,14 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         <div className="relative z-10 flex-1 min-h-0 px-4 pt-8 pb-1 flex flex-col">
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">{track?.title}</div>
-              <div className="text-[10px] text-zinc-400 truncate">
+              <div className="text-xs font-semibold text-white truncate" title={track?.title}>{track?.title}</div>
+              <div className="text-[10px] text-zinc-400 truncate" title={lyricsData?.source === 'description'
+                  ? lyricsData.estimatedSync
+                    ? t('player.estimatedSyncDescription')
+                    : t('player.descriptionLyrics')
+                  : lyricsData?.source === 'lrclib'
+                    ? t('player.lrclibLyrics')
+                    : t('player.lyricsDescriptionGeneric')}>
                 {lyricsData?.source === 'description'
                   ? lyricsData.estimatedSync
                     ? t('player.estimatedSyncDescription')
@@ -561,13 +567,13 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               <div
                 style={{ fontSize: titlePx }}
                 className="font-bold text-white truncate leading-snug"
-              >
+               title={track ? track.title : t('player.noActiveTrack')}>
                 {track ? track.title : t('player.noActiveTrack')}
               </div>
               <div
                 style={{ fontSize: artistPx }}
                 className="text-zinc-300/85 truncate mt-0.5"
-              >
+               title={track ? track.user?.username : t('player.pickTrack')}>
                 {track ? track.user?.username : t('player.pickTrack')}
               </div>
             </div>

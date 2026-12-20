@@ -159,11 +159,11 @@ const TrackRow = memo<TrackRowProps>(
             <span
               className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
               style={isActive ? { color: accentColor } : undefined}
-            >
+             title={track.title}>
               {track.title}
             </span>
             {badgeText && (
-              <span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
+              <span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300" title={badgeText}>
                 {badgeText}
               </span>
             )}
@@ -181,7 +181,7 @@ const TrackRow = memo<TrackRowProps>(
                 {track.user?.username || 'Unknown Artist'}
               </button>
             ) : (
-              <span className="truncate">{track.user?.username || 'Unknown Artist'}</span>
+              <span className="truncate" title={track.user?.username || 'Unknown Artist'}>{track.user?.username || 'Unknown Artist'}</span>
             )}
             {track.user?.verified && <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />}
 

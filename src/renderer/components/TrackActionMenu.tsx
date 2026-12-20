@@ -51,7 +51,7 @@ export function TrackActionMenu(props: TrackActionMenuProps) {
   }, []);
   const action = (label: string, fn?: () => void, danger = false) => fn && <button type="button" onClick={() => { props.onClose(); fn(); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] ${danger ? 'text-rose-300' : 'text-zinc-200'}`}>{label}</button>;
   return createPortal(<div ref={ref} role="group" aria-label={t('library.trackActionsAria', { title: props.track.title })} onContextMenu={e => e.preventDefault()} style={{ left: Math.max(8, Math.min(props.x, window.innerWidth - 258)), top: Math.max(8, Math.min(props.y, window.innerHeight - 450)) }} className="fixed z-[300] w-[246px] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5">
-    <div className="px-3 py-2 border-b border-white/10 mb-1"><p className="text-xs font-semibold text-white truncate">{props.track.title}</p><p className="text-xs text-zinc-400 truncate">{props.track.user?.username}</p></div>
+    <div className="px-3 py-2 border-b border-white/10 mb-1"><p className="text-xs font-semibold text-white truncate" title={props.track.title}>{props.track.title}</p><p className="text-xs text-zinc-400 truncate" title={props.track.user?.username}>{props.track.user?.username}</p></div>
     {action(props.playing ? t('library.wavePause') : t('library.playTrack'), props.onPlay)}
     {action(t('library.playNext'), props.onNext)}
     {action(t('library.addToQueueEnd'), props.onQueue)}

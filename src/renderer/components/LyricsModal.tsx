@@ -142,7 +142,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Quote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
-                <h2 className="text-sm font-bold text-white truncate">{track.title}</h2>
+                <h2 className="text-sm font-bold text-white truncate" title={track.title}>{track.title}</h2>
               </div>
               <div className="text-xs text-zinc-400 truncate mt-0.5">
                 {track.user?.username} ·{' '}

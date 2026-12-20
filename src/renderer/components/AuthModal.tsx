@@ -110,7 +110,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="w-14 h-14 rounded-full border border-white/10"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-base font-semibold text-white truncate">
+                  <div className="text-base font-semibold text-white truncate" title={authState.user.username}>
                     {authState.user.username}
                   </div>
                   <div className="text-xs text-zinc-400 mt-0.5">

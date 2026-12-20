@@ -74,7 +74,7 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
             <Speaker className="w-4 h-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-[15px] font-bold text-zinc-100 truncate">{t('settings.audioOutputTitle')}</h2>
+            <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={t('settings.audioOutputTitle')}>{t('settings.audioOutputTitle')}</h2>
             <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('settings.audioOutputSub')}</p>
           </div>
         </div>
@@ -107,7 +107,7 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
                       : { borderColor: 'rgba(255,255,255,0.06)', color: '#a1a1aa', background: 'transparent' }
                   }
                 >
-                  <span className="truncate">{label}</span>
+                  <span className="truncate" title={label}>{label}</span>
                   {active && <Check className="w-4 h-4 shrink-0" style={{ color: accent }} aria-hidden="true" />}
                 </button>
               );

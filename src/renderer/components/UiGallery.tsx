@@ -79,8 +79,8 @@ const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; not
         <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold text-zinc-100 truncate">{track.title}</div>
-        <div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5">{track.user?.username}</div>
+        <div className="text-[13px] font-semibold text-zinc-100 truncate" title={track.title}>{track.title}</div>
+        <div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5" title={track.user?.username}>{track.user?.username}</div>
       </div>
       <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)] w-16 text-center">{note}</span>
     </div>
@@ -98,8 +98,8 @@ const WaveContinueCard: React.FC<{ track: ScTrack; hovered?: boolean }> = ({ tra
     >
       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold text-zinc-100 truncate">{track.title}</span>
-        <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">{track.user?.username}</span>
+        <span className="block text-[14px] font-semibold text-zinc-100 truncate" title={track.title}>{track.title}</span>
+        <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate" title={track.user?.username}>{track.user?.username}</span>
         <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
           <span className="block h-full rounded-full" style={{ width: '42%', background: ACCENT }} />
         </span>
@@ -124,8 +124,8 @@ const DiscoverCard: React.FC<{ title: string; subtitle: string; hovered?: boolea
         <Play className="w-4 h-4 fill-white ml-0.5" />
       </div>
     </div>
-    <div className="text-xs font-semibold text-white truncate">{title}</div>
-    <div className="text-[11px] text-zinc-400 truncate mt-0.5">{subtitle}</div>
+    <div className="text-xs font-semibold text-white truncate" title={title}>{title}</div>
+    <div className="text-[11px] text-zinc-400 truncate mt-0.5" title={subtitle}>{subtitle}</div>
   </button>
 );
 
@@ -420,8 +420,8 @@ export const UiGallery: React.FC = () => {
           <div className="flex flex-wrap items-start gap-6">
             <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.actionsMenuAria')}>
               <div className="px-3 py-2 border-b border-white/10 mb-1">
-                <p className="text-xs font-semibold text-white truncate">{DEMO_TRACKS[0].title}</p>
-                <p className="text-xs text-zinc-400 truncate">{DEMO_TRACKS[0].user?.username}</p>
+                <p className="text-xs font-semibold text-white truncate" title={DEMO_TRACKS[0].title}>{DEMO_TRACKS[0].title}</p>
+                <p className="text-xs text-zinc-400 truncate" title={DEMO_TRACKS[0].user?.username}>{DEMO_TRACKS[0].user?.username}</p>
               </div>
               <ItemAction label={t('demo.gallery.playTrack')} />
               <ItemAction label={t('demo.gallery.likeTrack')} hovered />

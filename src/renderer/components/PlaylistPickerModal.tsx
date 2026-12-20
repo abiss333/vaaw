@@ -123,7 +123,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                             </div>
                           )}
                           <div className="min-w-0">
-                            <div className="text-xs font-medium truncate">{pl.title}</div>
+                            <div className="text-xs font-medium truncate" title={pl.title}>{pl.title}</div>
                             <div className="text-[11px] text-zinc-400">
                               {pl.track_count} {t('profile.tracksWord')}
                             </div>

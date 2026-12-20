@@ -71,6 +71,8 @@ ${DEMO_SEED_SOURCE}
 })();`;
 
 export interface OpenDemoAppOptions {
+  /** Язык интерфейса: 'en' | 'xx' (псевдо) | не задан = системный (ru-RU). */
+  language?: string;
   /** true — localStorage НЕ чистится при перезагрузках (для проверок сохранения); первая загрузка всегда чистая. */
   preserveStateOnReload?: boolean;
 }
@@ -78,6 +80,19 @@ export interface OpenDemoAppOptions {
 /** Открыть приложение в демо-режиме и дождаться готовности оболочки. */
 export async function openDemoApp(page: Page, options?: OpenDemoAppOptions): Promise<void> {
   await page.addInitScript(options?.preserveStateOnReload ? GUARDED_DEMO_INIT_SCRIPT : DEMO_INIT_SCRIPT);
+  if (options?.language) {
+    // Поверх базовой очистки пишем язык в настройки ДО загрузки приложения: бут читает его первым.
+    await page.addInitScript((language: string) => {
+      try {
+        const raw = localStorage.getItem('driftune_browser_settings_v1');
+        const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+        parsed.language = language;
+        localStorage.setItem('driftune_browser_settings_v1', JSON.stringify(parsed));
+      } catch {
+        /* ignore */
+      }
+    }, options.language);
+  }
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {

@@ -552,12 +552,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 /* Строки «label + сегмент» */
 .appearance-row {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: minmax(72px, 168px) minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
 .is-side .appearance-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.appearance-row-label { color: #a2a2b0; font-size: 12.5px; }
+.appearance-row-label { min-width: 0; color: #a2a2b0; font-size: 12.5px; line-height: 1.3; }
 .appearance-seg {
   display: flex;
   gap: 3px;
@@ -569,11 +569,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .appearance-seg button {
   flex: 1 1 0;
   min-width: 0;
-  height: 30px;
+  height: auto;
+  min-height: 30px;
+  padding: 4px 6px;
   border-radius: 8px;
   font-size: 12px;
+  line-height: 1.15;
   color: #a2a2b0;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -641,19 +646,21 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   justify-content: space-between;
   gap: 12px;
 }
-.appearance-foot-note { font-size: 11.5px; color: var(--text-muted); }
+.appearance-foot-note { min-width: 0; font-size: 11.5px; color: var(--text-muted); }
 .appearance-reset {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 14px;
+  height: auto;
+  min-height: 30px;
+  padding: 4px 14px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: transparent;
   color: #c9c9d1;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }

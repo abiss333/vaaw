@@ -57,7 +57,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onLanguage
                   : 'border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
-              <span className="truncate text-left">{option.label}</span>
+              <span className="truncate text-left" title={option.label}>{option.label}</span>
               {active && <Check className="w-4 h-4 shrink-0 text-[color:var(--wc-accent-light)]" />}
             </button>
           );

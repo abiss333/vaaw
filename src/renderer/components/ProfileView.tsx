@@ -204,7 +204,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
               <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold text-white truncate">{user.username}</h1>
+                  <h1 className="text-2xl font-bold text-white truncate" title={user.username}>{user.username}</h1>
                   {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
                   {isOwnProfile && (
                     <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full wc-accent-pill border font-semibold">
@@ -409,7 +409,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white truncate">{pl.title}</div>
+                      <div className="text-xs font-semibold text-white truncate" title={pl.title}>{pl.title}</div>
                       <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                         {pl.track_count} {t('profile.tracksWord')}
                         {pl.likes_count ? ` · ${formatCompactNumber(pl.likes_count)} ♥` : ''}
@@ -545,7 +545,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                           )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-1">
-                              <span className="text-xs font-semibold text-white truncate">
+                              <span className="text-xs font-semibold text-white truncate" title={follower.username}>
                                 {follower.username}
                               </span>
                               {(follower.verified || follower.badges?.verified) && (

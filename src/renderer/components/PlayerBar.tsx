@@ -175,7 +175,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     type="button"
                     onClick={onOpenNowPlaying}
                     className="block w-full text-left text-[13px] font-semibold text-white truncate hover:underline cursor-pointer"
-                  >
+                   title={track.title}>
                     {track.title}
                   </button>
                   {track.user?.id && onOpenArtist ? (
@@ -187,7 +187,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       {track.user?.username}
                     </button>
                   ) : (
-                    <div className="text-xs text-zinc-400 truncate mt-0.5">
+                    <div className="text-xs text-zinc-400 truncate mt-0.5" title={track.user?.username}>
                       {track.user?.username}
                     </div>
                   )}

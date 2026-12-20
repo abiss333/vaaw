@@ -1,6 +1,6 @@
 # Driftune
 
-Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.25.0**.
+Десктопный клиент SoundCloud для Windows x64. Текущая версия: **0.25.1**.
 
 Стек: Electron, React, TypeScript, Vite. Репозиторий: https://github.com/abiss333/vaaw
 
@@ -99,13 +99,13 @@ Leather Robot
 Проверка SHA-256 в PowerShell:
 
 ```powershell
-Get-FileHash .\Driftune-Setup-0.25.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Driftune-Setup-0.25.1-x64.exe -Algorithm SHA256
 ```
 
 или в cmd:
 
 ```cmd
-certutil -hashfile Driftune-Setup-0.25.0-x64.exe SHA256
+certutil -hashfile Driftune-Setup-0.25.1-x64.exe SHA256
 ```
 
 Сравните полученную сумму с `SHA256SUMS.txt` в релизе (там же указан и сам установщик, и `latest.yml`). Если суммы не совпадают — файл повреждён или подменён: не запускайте его и скачайте заново.
