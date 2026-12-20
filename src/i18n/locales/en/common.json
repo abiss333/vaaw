@@ -136,7 +136,7 @@
         "i0": "After a series of same-type failures a banner appears at the top of the main area: a short reason and a single primary button — “Sign in again” / “Check proxy” / “Retry”. A single failure does not trigger an alert.",
         "i1": "The banner offers “Report a problem”: the report is copied to the clipboard with the failure category; personal data in the report is hidden. Nothing is ever sent anywhere automatically.",
         "i2": "Fix steps for each category (network, proxy, session, SoundCloud rate limit, SoundCloud-side changes) — inside the banner under “What to do”.",
-        "i3": "In “Settings → About” a new “Diagnostics” section: internet, DNS, proxy, session and SoundCloud API access, date of the last check and a “Check now” button.",
+        "i3": "In “Settings → About” a new “Diagnostics” section: internet, DNS, proxy, session and SoundCloud access, date of the last check and a “Check now” button.",
         "i4": "Connection diagnostics now checks DNS as well; the check runs from the same button as before and is still available in “Network & proxy”."
       }
     },
