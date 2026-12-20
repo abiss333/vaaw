@@ -8,8 +8,14 @@ import { expect, type Page } from '@playwright/test';
 export const FREEZE_CSS =
   '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 
-/** Общая часть демо-сида: чистый localStorage + демо-флаги + зафиксированные Math.random и Date. */
-const seedDemoState = () => {
+/**
+ * Тело демо-сида для page.addInitScript. ВАЖНО: addInitScript(функция) сериализует
+ * ТОЛЬКО переданную функцию — ссылки на внешние переменные (замыкание на seedDemoState)
+ * в странице не определены, скрипт падает с ReferenceError и состояние не сидится
+ * (пустой localStorage → открывался онбординг → он перехватывал клики → тесты висли до таймаута).
+ * Поэтому ниже — самодостаточные строки-скрипты без замыканий.
+ */
+const DEMO_SEED_SOURCE = `
   try {
     localStorage.clear();
     sessionStorage.clear();
@@ -24,9 +30,8 @@ const seedDemoState = () => {
     // «Сейчас» в демо-данных — фиксированная дата, иначе снимки «текут»
     const FROZEN = Date.UTC(2026, 11, 17, 15, 0, 0);
     const NativeDate = Date;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     class FrozenDate extends NativeDate {
-      constructor(...args: any[]) {
+      constructor(...args) {
         switch (args.length) {
           case 0: super(FROZEN); break;
           case 1: super(args[0]); break;
@@ -41,24 +46,29 @@ const seedDemoState = () => {
       static now() { return FROZEN; }
     }
     Object.setPrototypeOf(FrozenDate, NativeDate);
-    window.Date = FrozenDate as DateConstructor;
-  } catch {
+    window.Date = FrozenDate;
+  } catch (error) {
     /* ignore */
   }
-};
+`;
 
-export const DEMO_INIT_SCRIPT = () => seedDemoState();
+/** Чистый localStorage + демо-флаги + зафиксированные Math.random и Date (самодостаточный скрипт). */
+export const DEMO_INIT_SCRIPT = `(function () {${DEMO_SEED_SOURCE}})();`;
 
 /** Для тестов с page.reload(): очистка localStorage только при ПЕРВОЙ загрузке; состояние переживает перезагрузки. */
-export const GUARDED_DEMO_INIT_SCRIPT = () => {
+export const GUARDED_DEMO_INIT_SCRIPT = `(function () {
   try {
     if (sessionStorage.getItem('driftune-demo-init-done')) return;
-    seedDemoState();
-    sessionStorage.setItem('driftune-demo-init-done', '1');
-  } catch {
+  } catch (error) {
     /* ignore */
   }
-};
+${DEMO_SEED_SOURCE}
+  try {
+    sessionStorage.setItem('driftune-demo-init-done', '1');
+  } catch (error) {
+    /* ignore */
+  }
+})();`;
 
 export interface OpenDemoAppOptions {
   /** Язык интерфейса: 'en' | 'xx' (псевдо) | не задан = системный (ru-RU). */
