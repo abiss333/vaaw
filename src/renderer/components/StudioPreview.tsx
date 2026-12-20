@@ -229,7 +229,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
           >
             {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
           </button>
-          <div className="appearance-preview-wave" role="img" aria-label={t('settings.previewWaveAria')}>
+          <div className="appearance-preview-wave" role="img" aria-label={t('settings.previewWaveAria')} data-allow-clip="waveform">
             {levels.map((level, i) => {
               const played = i / STUDIO_BAR_COUNT <= progress;
               return (
