@@ -19,10 +19,12 @@ import { goToScene, openDemoApp } from './helpers';
 const LANGS = ['en', 'xx'] as const;
 type Lang = (typeof LANGS)[number];
 
-// Названия разделов настроек на языке (xx — через pseudoText от en).
+// Названия разделов настроек на языке. ВАЖНО: псевдолокаль xx строится из РУССКИХ
+// словарей (pseudoDict(RU_STATIC) в i18n/core.ts), поэтому метки xx — это pseudoText
+// от русских строк, а не от английских.
 const SECTION_LABELS: Record<Lang, string[]> = {
   en: ['Account', 'Playback', 'Appearance', 'Network & proxy', 'About'],
-  xx: ['Account', 'Playback', 'Appearance', 'Network & proxy', 'About'].map(pseudoText),
+  xx: ['Аккаунт', 'Воспроизведение', 'Внешний вид', 'Сеть и прокси', 'О приложении'].map(pseudoText),
 };
 
 const SCENES = ['wave', 'feed', 'likes', 'history'] as const;

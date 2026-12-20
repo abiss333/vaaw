@@ -383,6 +383,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 ? ''
                 : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border-white/[0.09] text-zinc-300 hover:text-white'
             }`}
+            data-allow-clip="badge"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             {unreadMessagesCount > 0 && (
@@ -425,6 +426,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   ? ''
                   : 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border-white/[0.09] text-zinc-300 hover:text-white'
               }`}
+              data-allow-clip="badge"
             >
               <Bell className="w-3.5 h-3.5" />
               {unreadNotificationsCount > 0 && (
