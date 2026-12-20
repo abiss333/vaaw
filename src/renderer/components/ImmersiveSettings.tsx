@@ -143,8 +143,14 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
   </section>
 );
 
-const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode }> = ({ title, sub, children }) => (
-  <div className="flex items-center justify-between gap-6 px-5 py-4">
+const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode; info?: string }> = ({ title, sub, children, info }) => (
+  // info — имя из явного списка исключений (информационные строки «О приложении» и статус аккаунта):
+  // интерактивного элемента нет осознанно; см. tests/ui/settings-stubs.spec.ts
+  <div
+    className="flex items-center justify-between gap-6 px-5 py-4"
+    data-settings-row={info ? 'info' : 'interactive'}
+    data-info-row={info}
+  >
     <div className="min-w-0">
       <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{title}</p>
       {sub ? <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{sub}</p> : null}
@@ -474,7 +480,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
       </nav>
 
       {/* ===== Контент ===== */}
-      <div className="flex-1 min-w-0 overflow-y-auto">
+      <div className="flex-1 min-w-0 overflow-y-auto" data-testid="settings-content">
         <div className={`w-full mx-auto px-6 lg:px-8 py-6 space-y-6 ${section === 'appearance' ? 'max-w-[1360px]' : 'max-w-4xl xl:max-w-5xl'}`}>
           {/* Шапка + пилюля сохранения */}
           <div className="flex items-end justify-between gap-4">
@@ -517,6 +523,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {section === 'account' && (
             <Card title={t('settings.navAccount')} Icon={User} accent={accent}>
               <Row
+                info="accountStatus"
                 title={isSignedIn ? authState.user?.username || t('settings.accountSignedIn') : t('settings.accountNotSignedIn')}
                 sub={authState.isDemoMode ? t('settings.demoModeNote') : isSignedIn ? t('settings.syncNote') : t('settings.connectAccountNote')}
               >
@@ -553,10 +560,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Воспроизведение ===== */}
           {section === 'playback' && (
             <Card title={t('settings.navPlayback')} Icon={Volume2} accent={accent}>
-              {/* Честность вместо заглушки: выбор качества не влияет на поток — клиент не управляет битрейтом */}
-              <Row title={t('settings.soundQualityTitle')} sub={t('settings.qualitySub')}>
-                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">{t('settings.soundQualityAuto')}</span>
-              </Row>
               <Row
                 title={t('settings.crossfadeTitle')}
                 sub={t('settings.crossfadeSub')}
@@ -575,9 +578,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <span className="text-[12px] text-zinc-300 tabular-nums w-10 text-right">
                   {crossfade === 0 ? t('settings.crossfadeOff') : t('settings.crossfadeSeconds', { seconds: crossfade })}
                 </span>
-              </Row>
-              <Row title={t('settings.loudnessTitle')} sub={t('settings.loudnessSub')}>
-                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">{t('settings.loudnessUnavailable')}</span>
               </Row>
               <Row title={t('settings.lyricsPanelTitle')} sub={t('settings.lyricsPanelSub')}>
                 <Toggle
@@ -818,13 +818,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             <Card title={t('settings.navAbout')} Icon={Info} accent={accent}>
               {authState.storageEncryptionAvailable === false && (
                 <Row
+                  info="storageWarning"
                   title={t('settings.storageWarningTitle')}
                   sub={t('settings.storageWarningSub')}
                 >
                   <Shield className="w-4 h-4 text-[color:var(--wc-warning)] shrink-0" aria-hidden="true" />
                 </Row>
               )}
-              <Row title={t('settings.versionTitle')} sub={t('settings.versionSub')}>
+              <Row info="version" title={t('settings.versionTitle')} sub={t('settings.versionSub')}>
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
               <Row
@@ -867,10 +868,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </button>
                 </Row>
               )}
-              <Row title={t('settings.statusTitle')} sub={t('settings.statusSub')}>
+              <Row info="status" title={t('settings.statusTitle')} sub={t('settings.statusSub')}>
                 <AppLogo size={22} className="w-5 h-5" title="Driftune" />
               </Row>
-              <Row title={t('settings.authorTitle')} sub="Leather Robot">
+              <Row info="author" title={t('settings.authorTitle')} sub="Leather Robot">
                 <span />
               </Row>
               {onReportProblem && (
