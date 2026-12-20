@@ -36,7 +36,7 @@ const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
     sections: [
       {
         titleKey: 'common.changelog.0_24_1.s0.title',
-        itemKeys: ['common.changelog.0_24_1.s0.i0', 'common.changelog.0_24_1.s0.i1', 'common.changelog.0_24_1.s0.i2', 'common.changelog.0_24_1.s0.i3', 'common.changelog.0_24_1.s0.i4'],
+        itemKeys: ['common.changelog.0_24_1.s0.i0', 'common.changelog.0_24_1.s0.i1', 'common.changelog.0_24_1.s0.i2', 'common.changelog.0_24_1.s0.i3'],
       },
     ],
   },
@@ -96,7 +96,7 @@ const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
     sections: [
       {
         titleKey: 'common.changelog.0_20_1.s0.title',
-        itemKeys: ['common.changelog.0_20_1.s0.i0', 'common.changelog.0_20_1.s0.i1', 'common.changelog.0_20_1.s0.i2', 'common.changelog.0_20_1.s0.i3', 'common.changelog.0_20_1.s0.i4', 'common.changelog.0_20_1.s0.i5'],
+        itemKeys: ['common.changelog.0_20_1.s0.i0', 'common.changelog.0_20_1.s0.i1', 'common.changelog.0_20_1.s0.i2', 'common.changelog.0_20_1.s0.i3', 'common.changelog.0_20_1.s0.i4'],
       },
     ],
   },
@@ -106,7 +106,7 @@ const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
     sections: [
       {
         titleKey: 'common.changelog.0_20_0.s0.title',
-        itemKeys: ['common.changelog.0_20_0.s0.i0', 'common.changelog.0_20_0.s0.i1', 'common.changelog.0_20_0.s0.i2', 'common.changelog.0_20_0.s0.i3', 'common.changelog.0_20_0.s0.i4', 'common.changelog.0_20_0.s0.i5', 'common.changelog.0_20_0.s0.i6', 'common.changelog.0_20_0.s0.i7'],
+        itemKeys: ['common.changelog.0_20_0.s0.i0', 'common.changelog.0_20_0.s0.i1', 'common.changelog.0_20_0.s0.i2', 'common.changelog.0_20_0.s0.i3', 'common.changelog.0_20_0.s0.i5'],
       },
     ],
   },
@@ -116,7 +116,7 @@ const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
     sections: [
       {
         titleKey: 'common.changelog.0_19_0.s0.title',
-        itemKeys: ['common.changelog.0_19_0.s0.i0', 'common.changelog.0_19_0.s0.i1', 'common.changelog.0_19_0.s0.i2', 'common.changelog.0_19_0.s0.i3', 'common.changelog.0_19_0.s0.i4'],
+        itemKeys: ['common.changelog.0_19_0.s0.i0', 'common.changelog.0_19_0.s0.i1', 'common.changelog.0_19_0.s0.i2', 'common.changelog.0_19_0.s0.i3'],
       },
     ],
   },
