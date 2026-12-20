@@ -70,6 +70,8 @@ Baseline: 379 tests in 45 files passed on 0.19.0. Mocked auth tests do not prove
 
 Follow `docs/RELEASE.md`. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
 
+Public changelogs (`.github/release-notes/*.md`, GitHub Release body, `changelog.ts`) are user-facing: no file names, tests, CI details, internal module names or security mechanics. Security fixes get a single neutral line. Verification details belong in the pull request description. See `docs/RELEASE.md`.
+
 ## Collaboration
 
 Work on a branch and submit a focused pull request with rationale, test results and honest testing limitations. Keep auth/network/UI refactors out of small bug fixes. Do not remove tests just to make a change pass. Ask before introducing services, purchases, telemetry or broader permissions.

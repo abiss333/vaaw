@@ -17,6 +17,11 @@ Releases are produced by CI; manual steps are only packaging and publishing.
 7. Announce (DonationAlerts/Boosty, community channels) with the download link and the SmartScreen FAQ.
 8. SignPath Foundation: once approved, submit the Windows build for Authenticode signing; then the installer stops triggering unsigned warnings.
 
+Public release notes (`.github/release-notes/`, the GitHub Release body and the in-app «Что нового» article) are written for users, not for developers:
+- Describe what the user sees or gets. Do not list file names, test files or counts, CI details, internal module names or checklists; keep those in the pull request.
+- For security fixes use one neutral line (for example «Усилена защита данных входа»). Never describe the mechanism, the checks that were added, or what was previously exposed.
+- No `## Проверки` / `Checks performed` section in public notes.
+
 Notes:
 - The sing-box proxy binary is downloaded pinned (`scripts/download-sing-box.ps1`) and verified against its SHA-256; bump it deliberately.
 - `%APPDATA%/Driftune` holds all user state; first launch after the rename migrates `%APPDATA%/WaveCloud` automatically. Uninstalling the NSIS package keeps this folder (`deleteAppDataOnUninstall: false`).
