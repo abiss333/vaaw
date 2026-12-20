@@ -1,5 +1,6 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
+import { enumerateAudioOutputs, isSelectionMissing } from './services/audioOutput';
 import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
@@ -800,6 +801,34 @@ export const App: React.FC = () => {
     return unsubscribe;
   }, [realBridge]);
 
+  // Устройство вывода пропало → возвращаемся на «По умолчанию (системное)» и уведомляем один раз.
+  // Обратно автоматически НЕ переключаемся: пользователь выбирает устройство явно.
+  useEffect(() => {
+    const mediaDevices = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    if (!mediaDevices || typeof mediaDevices.addEventListener !== 'function') return undefined;
+    const handleDeviceChange = () => {
+      const selected = settingsRef.current?.outputDeviceId;
+      if (!selected) return;
+      void enumerateAudioOutputs()
+        .then(({ devices }) => {
+          const current = settingsRef.current;
+          if (!current?.outputDeviceId) return;
+          if (!isSelectionMissing(current.outputDeviceId, devices)) return;
+          const next = { ...current, outputDeviceId: undefined };
+          settingsRef.current = next;
+          setSettings(next);
+          audioRef.current?.setOutputDevice(undefined);
+          showToast(t('settings.audioOutputLost'));
+          realBridge.saveSettings(next).catch((error: unknown) => {
+            console.warn('[driftune] Не удалось сохранить возврат устройства вывода на системное', error);
+          });
+        })
+        .catch(() => undefined);
+    };
+    mediaDevices.addEventListener('devicechange', handleDeviceChange);
+    return () => mediaDevices.removeEventListener('devicechange', handleDeviceChange);
+  }, [realBridge, showToast]);
+
   // Initialize settings, connection status & auth (refreshing remote if logged in)
   useEffect(() => {
     let mounted = true;
@@ -823,6 +852,22 @@ export const App: React.FC = () => {
         if (s.onboardingCompleted !== true) setOnboardingOpen(true);
         crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
         audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+        audioRef.current?.setOutputDevice(s.outputDeviceId);
+        // Стартовая проверка: выбранное ранее устройство могло пропасть, пока приложение было закрыто.
+        if (s.outputDeviceId) {
+          void enumerateAudioOutputs()
+            .then(({ devices }) => {
+              if (!isSelectionMissing(s.outputDeviceId, devices)) return;
+              const next = { ...s, ui: normalizedUi, volume: persistedVol, outputDeviceId: undefined };
+              setSettings((current) => (current ? { ...current, outputDeviceId: undefined } : current));
+              audioRef.current?.setOutputDevice(undefined);
+              showToast(t('settings.audioOutputLost'));
+              realBridge.saveSettings(next).catch((error: unknown) => {
+                console.warn('[driftune] Не удалось сохранить возврат устройства вывода на системное', error);
+              });
+            })
+            .catch(() => undefined);
+        }
         setUiCustomization(normalizedUi);
         volumeRef.current = persistedVol;
         setVolume(persistedVol);
@@ -3094,6 +3139,7 @@ export const App: React.FC = () => {
     setSettings(saved);
     crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
     audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+    audioRef.current?.setOutputDevice(saved.outputDeviceId);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
     showToast(t('settings.toastSettingsSaved'));

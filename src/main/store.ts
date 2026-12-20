@@ -384,8 +384,18 @@ export class AppStore {
       typeof settings.rememberPlayerState === 'boolean' ? settings.rememberPlayerState : undefined;
     const { shortcutBindings: _dropBrokenBindings, rememberPlayerState: _dropBrokenPlayerFlag, ...settingsWithoutShortcutBits } =
       settingsWithoutLegacyEq as AppSettings & { shortcutBindings?: unknown; rememberPlayerState?: unknown };
+    const outputDeviceId = typeof settings.outputDeviceId === 'string'
+      && settings.outputDeviceId.length > 0
+      && settings.outputDeviceId.length <= 512
+      // deviceId — opaque-токен Chromium: управляющие символы не допускаем
+      // eslint-disable-next-line no-control-regex
+      && !/[\x00-\x1f\x7f]/.test(settings.outputDeviceId)
+      ? settings.outputDeviceId
+      : undefined;
+    const { outputDeviceId: _dropInvalidSink, ...settingsWithoutSinkBits } = settingsWithoutShortcutBits as AppSettings & { outputDeviceId?: unknown };
     this.data.settings = {
-      ...settingsWithoutShortcutBits,
+      ...settingsWithoutSinkBits,
+      ...(outputDeviceId ? { outputDeviceId } : {}),
       profiles: normalizeProxyProfileNames(settings.profiles),
       audioQuality: 'auto',
       minimizeToTray: true,

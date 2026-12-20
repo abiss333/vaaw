@@ -49,6 +49,7 @@ import {
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
 import { LanguageCard } from '../i18n/LanguageCard';
+import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
 import { t, type TranslationKey } from '../../i18n';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
@@ -559,6 +560,12 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Воспроизведение ===== */}
           {section === 'playback' && (
+            <>
+            <AudioOutputSettingsCard
+              deviceId={draft.outputDeviceId}
+              accent={accent}
+              onSelect={(deviceId) => apply({ ...draft, outputDeviceId: deviceId })}
+            />
             <Card title={t('settings.navPlayback')} Icon={Volume2} accent={accent}>
               <Row
                 title={t('settings.crossfadeTitle')}
@@ -607,10 +614,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 />
               </Row>
             </Card>
-          )}
 
-          {/* ===== Горячие клавиши (глобальные) ===== */}
-          {section === 'playback' && (
+            {/* ===== Горячие клавиши (глобальные) ===== */}
             <Card title={t('settings.shortcutsTitle')} Icon={Keyboard} accent={accent}>
               {SHORTCUT_ACTIONS.map((action) => {
                 const label = SHORTCUT_ACTION_LABELS[action];
@@ -689,6 +694,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 {t('settings.shortcutsHint3')}
               </div>
             </Card>
+            </>
           )}
 
           {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}

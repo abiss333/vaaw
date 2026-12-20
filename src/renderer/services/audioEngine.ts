@@ -3,6 +3,7 @@ import type { ScTrack, StreamResolveResult } from '../../shared/types';
 import { computeFadeSec, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { getHighResArtwork } from '../utils/format';
 import { t } from '../../i18n';
+import { applySinkToAudioContext, applySinkToElements, audioContextSinkSupported } from './audioOutput';
 
 export interface AudioStateCallbacks {
   onTimeUpdate: (currentMs: number, durationMs: number, bufferedRatio: number) => void;
@@ -30,9 +31,17 @@ class DemoSynthPlayer {
   private step = 0;
   private track: ScTrack | null = null;
   private callbacks: AudioStateCallbacks;
+  /** Выбранное устройство вывода ('' — системное по умолчанию). */
+  private outputSinkId = '';
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
+  }
+
+  /** Применить устройство вывода; при недоступном AudioContext.setSinkId оставляем системное. */
+  setSinkId(sinkId: string): void {
+    this.outputSinkId = sinkId;
+    applySinkToAudioContext(this.ctx, sinkId);
   }
 
   start(track: ScTrack, volume: number): void {
@@ -58,6 +67,7 @@ class DemoSynthPlayer {
       if (!AudioCtx) return;
       if (!this.ctx) {
         this.ctx = new AudioCtx();
+        applySinkToAudioContext(this.ctx, this.outputSinkId);
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.volume * 0.14;
         this.entryGain = this.ctx.createGain();
@@ -214,6 +224,8 @@ export class AudioEngine {
   private crossfadeActive = false;
   private crossfadeTimer: number | null = null;
 
+  /** Выбранное устройство вывода; undefined = системное по умолчанию (хранится как outputDeviceId в настройках). */
+  private outputSinkId: string | undefined;
   private htmlCtx: AudioContext | null = null;
   private htmlSource: MediaElementAudioSourceNode | null = null;
   private htmlSourceShadow: MediaElementAudioSourceNode | null = null;
@@ -287,7 +299,13 @@ export class AudioEngine {
       if (!AudioCtx) return;
 
       if (!this.htmlCtx) {
+        // Выбрано не системное устройство, а этот Chromium не умеет AudioContext.setSinkId:
+        // график увёл бы звук в системное умолчание. Пусть элементы играют напрямую —
+        // element.setSinkId для них работает, кроссфейд сам откатится на обычный переход.
+        if (this.outputSinkId && !audioContextSinkSupported()) return;
         this.htmlCtx = new AudioCtx();
+        // Новый контекст ещё не знает про выбранное устройство — применяем сразу.
+        applySinkToAudioContext(this.htmlCtx, this.outputSinkId ?? '');
         this.gainForCurrent = this.htmlCtx.createGain();
         this.gainForCurrent.gain.value = 1;
         this.gainForShadow = this.htmlCtx.createGain();
@@ -362,6 +380,22 @@ export class AudioEngine {
       this.gainForShadow.gain.cancelScheduledValues(now);
       this.gainForShadow.gain.value = 0;
     }
+  }
+
+  /**
+   * Применить устройство вывода ко всем режимам воспроизведения.
+   * undefined/'' — системное по умолчанию. Никогда не бросает: неудача применения
+   * не должна ломать воспроизведение, список устройств — зона ответственности UI.
+   */
+  setOutputDevice(deviceId: string | undefined): void {
+    this.outputSinkId = deviceId;
+    const sinkId = deviceId ?? '';
+    // Путь без Web Audio (элемент играет напрямую в системный микшер).
+    void applySinkToElements([this.audio, this.shadowAudio], sinkId);
+    // Путь через Web Audio (MediaElementSource → GainNode → destination).
+    applySinkToAudioContext(this.htmlCtx, sinkId);
+    // Демо-синтезатор (собственный AudioContext).
+    this.demoPlayer.setSinkId(sinkId);
   }
 
   setCrossfadeSeconds(sec: number): void {

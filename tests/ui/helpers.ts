@@ -8,8 +8,8 @@ import { expect, type Page } from '@playwright/test';
 export const FREEZE_CSS =
   '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 
-/** Инициализирующий скрипт: чистый localStorage + демо-флаги + зафиксированный Math.random и Date. */
-export const DEMO_INIT_SCRIPT = () => {
+/** Общая часть демо-сида: чистый localStorage + демо-флаги + зафиксированные Math.random и Date. */
+const seedDemoState = () => {
   try {
     localStorage.clear();
     sessionStorage.clear();
@@ -47,9 +47,27 @@ export const DEMO_INIT_SCRIPT = () => {
   }
 };
 
+export const DEMO_INIT_SCRIPT = () => seedDemoState();
+
+/** Для тестов с page.reload(): очистка localStorage только при ПЕРВОЙ загрузке; состояние переживает перезагрузки. */
+export const GUARDED_DEMO_INIT_SCRIPT = () => {
+  try {
+    if (sessionStorage.getItem('driftune-demo-init-done')) return;
+    seedDemoState();
+    sessionStorage.setItem('driftune-demo-init-done', '1');
+  } catch {
+    /* ignore */
+  }
+};
+
+export interface OpenDemoAppOptions {
+  /** true — localStorage НЕ чистится при перезагрузках (для проверок сохранения); первая загрузка всегда чистая. */
+  preserveStateOnReload?: boolean;
+}
+
 /** Открыть приложение в демо-режиме и дождаться готовности оболочки. */
-export async function openDemoApp(page: Page): Promise<void> {
-  await page.addInitScript(DEMO_INIT_SCRIPT);
+export async function openDemoApp(page: Page, options?: OpenDemoAppOptions): Promise<void> {
+  await page.addInitScript(options?.preserveStateOnReload ? GUARDED_DEMO_INIT_SCRIPT : DEMO_INIT_SCRIPT);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
