@@ -32,7 +32,7 @@ jobs:
     # (джоба коммитит освежённые снимки в текущую ветку)
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -58,7 +58,7 @@ jobs:
   visual:
     # Базовые снимки генерируются джобой visual-update на этом же раннере (ubuntu-latest) — джоба блокирующая.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:

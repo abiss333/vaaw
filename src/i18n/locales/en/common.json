@@ -108,6 +108,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_25_0": {
+      "headline": "Audio output device selection",
+      "s0": {
+        "title": "In this update",
+        "i0": "Added an “Audio output device” section in Settings → Playback: “Default (system)” and the devices found; the switch applies immediately and your choice is saved.",
+        "i1": "If the selected device disappears, audio returns to the system default and a short notification is shown; the app never switches back by itself.",
+        "i2": "The device list refreshes automatically on connect/disconnect. Microphone access is not requested: without permission, devices are shown by number."
+      }
+    },
     "0_24_2": {
       "headline": "Cleaner settings, tidier numbers",
       "s0": {

@@ -177,5 +177,12 @@
   "previewArtistLineKyotoRain": "Дрим-поп · 2 дня назад · 4:05",
   "previewArtistLineNeonCoastline": "Синтвейв · 5 репостов · 3:18",
   "previewArtistLinePaperSkies": "Инди-фолк · 3 репоста · 3:21",
-  "previewArtistLineLowTideRadio": "Чиллвейв · лайки 1.2K · 5:02"
+  "previewArtistLineLowTideRadio": "Чиллвейв · лайки 1.2K · 5:02",
+  "audioOutputTitle": "Устройство вывода звука",
+  "audioOutputSub": "Куда воспроизводить звук; переключение применяется сразу",
+  "audioOutputDefault": "По умолчанию (системное)",
+  "audioOutputDeviceNumbered": "Устройство {n}",
+  "audioOutputLabelsHint": "Названия устройств скрыты: Driftune не запрашивает доступ к микрофону, поэтому устройства показаны по порядку. Чтобы увидеть названия, разрешите приложению доступ к устройствам в системе.",
+  "audioOutputUnsupported": "Смена устройства вывода недоступна в этой сборке — звук идёт на системное устройство.",
+  "audioOutputLost": "Выбранное устройство пропало — звук переключён на системное по умолчанию."
 }

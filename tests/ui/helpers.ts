@@ -8,8 +8,14 @@ import { expect, type Page } from '@playwright/test';
 export const FREEZE_CSS =
   '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 
-/** Инициализирующий скрипт: чистый localStorage + демо-флаги + зафиксированный Math.random и Date. */
-export const DEMO_INIT_SCRIPT = () => {
+/**
+ * Тело демо-сида для page.addInitScript. ВАЖНО: addInitScript(функция) сериализует
+ * ТОЛЬКО переданную функцию — ссылки на внешние переменные (замыкание на seedDemoState)
+ * в странице не определены, скрипт падает с ReferenceError и состояние не сидится
+ * (пустой localStorage → открывался онбординг → он перехватывал клики → тесты висли до таймаута).
+ * Поэтому ниже — самодостаточные строки-скрипты без замыканий.
+ */
+const DEMO_SEED_SOURCE = `
   try {
     localStorage.clear();
     sessionStorage.clear();
@@ -24,9 +30,8 @@ export const DEMO_INIT_SCRIPT = () => {
     // «Сейчас» в демо-данных — фиксированная дата, иначе снимки «текут»
     const FROZEN = Date.UTC(2026, 11, 17, 15, 0, 0);
     const NativeDate = Date;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     class FrozenDate extends NativeDate {
-      constructor(...args: any[]) {
+      constructor(...args) {
         switch (args.length) {
           case 0: super(FROZEN); break;
           case 1: super(args[0]); break;
@@ -41,15 +46,38 @@ export const DEMO_INIT_SCRIPT = () => {
       static now() { return FROZEN; }
     }
     Object.setPrototypeOf(FrozenDate, NativeDate);
-    window.Date = FrozenDate as DateConstructor;
-  } catch {
+    window.Date = FrozenDate;
+  } catch (error) {
     /* ignore */
   }
-};
+`;
+
+/** Чистый localStorage + демо-флаги + зафиксированные Math.random и Date (самодостаточный скрипт). */
+export const DEMO_INIT_SCRIPT = `(function () {${DEMO_SEED_SOURCE}})();`;
+
+/** Для тестов с page.reload(): очистка localStorage только при ПЕРВОЙ загрузке; состояние переживает перезагрузки. */
+export const GUARDED_DEMO_INIT_SCRIPT = `(function () {
+  try {
+    if (sessionStorage.getItem('driftune-demo-init-done')) return;
+  } catch (error) {
+    /* ignore */
+  }
+${DEMO_SEED_SOURCE}
+  try {
+    sessionStorage.setItem('driftune-demo-init-done', '1');
+  } catch (error) {
+    /* ignore */
+  }
+})();`;
+
+export interface OpenDemoAppOptions {
+  /** true — localStorage НЕ чистится при перезагрузках (для проверок сохранения); первая загрузка всегда чистая. */
+  preserveStateOnReload?: boolean;
+}
 
 /** Открыть приложение в демо-режиме и дождаться готовности оболочки. */
-export async function openDemoApp(page: Page): Promise<void> {
-  await page.addInitScript(DEMO_INIT_SCRIPT);
+export async function openDemoApp(page: Page, options?: OpenDemoAppOptions): Promise<void> {
+  await page.addInitScript(options?.preserveStateOnReload ? GUARDED_DEMO_INIT_SCRIPT : DEMO_INIT_SCRIPT);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {

@@ -315,6 +315,8 @@ export interface AppSettings {
   rememberPlayerState?: boolean;
   /** Язык интерфейса: «auto» или код локали ('ru', 'en', 'uk', …). Отсутствует = auto (по системной локали). */
   language?: string;
+  /** Устройство вывода звука (deviceId из enumerateDevices). Отсутствует = «По умолчанию (системное)». */
+  outputDeviceId?: string;
 }
 
 export interface StreamResolveOptions {
