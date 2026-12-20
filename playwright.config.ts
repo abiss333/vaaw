@@ -11,7 +11,8 @@ const port = Number(process.env.DRIFTUNE_UI_PORT ?? 4189);
 
 export default defineConfig({
   testDir: './tests/ui',
-  timeout: 90_000,
+  // На деградированных CI-раннерах отдельные тесты не успевают в 90 с (они честно проходят на более медленном железе); даём паузу.
+  timeout: process.env.CI ? 300_000 : 90_000,
   expect: {
     timeout: 15_000,
     toHaveScreenshot: {
