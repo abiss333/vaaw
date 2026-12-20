@@ -108,6 +108,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_25_1": {
+      "headline": "English is now fully ready",
+      "s0": {
+        "title": "In this update",
+        "i0": "Layout is now verified for long English (and pseudo-locale) strings across all screens: no horizontal scrolling, no labels spilling out of their containers.",
+        "i1": "Wherever a line ends with an ellipsis, the full text is available on hover.",
+        "i2": "Appearance and “What’s new” look just as sharp in English as in Russian."
+      }
+    },
     "0_25_0": {
       "headline": "Audio output device selection",
       "s0": {
