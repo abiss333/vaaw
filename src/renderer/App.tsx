@@ -4035,7 +4035,7 @@ export const App: React.FC = () => {
                                       <Play className="w-4 h-4 fill-white ml-0.5" />
                                     </div>
                                   </div>
-                                  <div className="text-xs font-semibold text-white truncate">
+                                  <div className="text-xs font-semibold text-white truncate" title={card.title}>
                                     {card.title}
                                   </div>
                                   <div className="text-[11px] text-zinc-400 truncate mt-0.5">
@@ -4090,7 +4090,7 @@ export const App: React.FC = () => {
                                   <Play className="w-4 h-4 fill-white ml-0.5" />
                                 </div>
                               </div>
-                              <div className="text-xs font-semibold text-white truncate">
+                              <div className="text-xs font-semibold text-white truncate" title={card.title}>
                                 {card.title}
                               </div>
                               <div className="text-[11px] text-zinc-400 truncate mt-0.5">
@@ -4467,7 +4467,7 @@ export const App: React.FC = () => {
                                 selectedPlaylist.user?.username || 'SoundCloud'
                               )}
                             </div>
-                            <h1 className="text-2xl font-bold text-white truncate">
+                            <h1 className="text-2xl font-bold text-white truncate" title={selectedPlaylist.title}>
                               {selectedPlaylist.title}
                             </h1>
                             <p className="text-xs text-zinc-400 mt-1 tabular-nums">
@@ -4591,7 +4591,7 @@ export const App: React.FC = () => {
                               className="w-10 h-10 rounded-full bg-zinc-800 shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-white truncate">
+                              <div className="text-xs font-semibold text-white truncate" title={u.username}>
                                 {u.username}
                               </div>
                               <div className="text-[11px] text-[color:var(--text-muted)] tabular-nums">
@@ -4662,7 +4662,7 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-semibold text-white truncate">
+                                <div className="text-xs font-semibold text-white truncate" title={alb.title}>
                                   {alb.title}
                                 </div>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
@@ -4707,7 +4707,7 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-semibold text-white truncate">
+                                <div className="text-xs font-semibold text-white truncate" title={pl.title}>
                                   {pl.title}
                                 </div>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">

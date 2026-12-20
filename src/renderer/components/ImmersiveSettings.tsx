@@ -136,7 +136,7 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
         >
           <Icon className="w-4 h-4" />
         </span>
-        <h2 className="text-[15px] font-bold text-zinc-100 truncate">{title}</h2>
+        <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={title}>{title}</h2>
       </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}
     </div>

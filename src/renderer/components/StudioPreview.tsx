@@ -155,6 +155,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
                   key={item}
                   aria-current={active ? 'page' : undefined}
                   className={active ? 'is-active' : undefined}
+                  title={item}
                   style={active ? { color: accent, background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.45) } : undefined}
                 >
                   {item}
@@ -184,8 +185,8 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
                   >
                     <span className="appearance-preview-cover" style={{ background: cover }} aria-hidden="true" />
                     <span className="appearance-preview-rowtext">
-                      <b>{song}</b>
-                      <small>{artist}</small>
+                      <b title={song}>{song}</b>
+                      <small title={artist}>{artist}</small>
                     </span>
                     <span className="appearance-preview-duration tabular-nums">
                       {formatClock(demo.durationSec)}
@@ -211,8 +212,8 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
             aria-hidden="true"
           />
           <span className="appearance-preview-tracktext">
-            <b>{splitTitle(track.title).song}</b>
-            <small>{splitTitle(track.title).artist}</small>
+            <b title={splitTitle(track.title).song}>{splitTitle(track.title).song}</b>
+            <small title={splitTitle(track.title).artist}>{splitTitle(track.title).artist}</small>
           </span>
           <button
             type="button"

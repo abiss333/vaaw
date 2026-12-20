@@ -101,7 +101,7 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           >
             <Activity className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="text-[15px] font-bold text-zinc-100 truncate">{t('diagnostics.cardTitle')}</h2>
+          <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={t('diagnostics.cardTitle')}>{t('diagnostics.cardTitle')}</h2>
         </div>
         <span className={`text-[11px] font-semibold ${anyFail ? 'text-rose-300' : 'text-zinc-400'}`}>
           {anyFail ? t('diagnostics.hasFail') : t('diagnostics.allOk')}

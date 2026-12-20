@@ -209,7 +209,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-medium text-white truncate flex items-center gap-1">
-                              <span className="truncate">{u.username}</span>
+                              <span className="truncate" title={u.username}>{u.username}</span>
                               {(u.verified || u.badges?.verified) && (
                                 <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />
                               )}
@@ -281,7 +281,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           className={`text-xs truncate ${
                             unread ? 'font-bold text-white' : 'font-semibold text-zinc-100'
                           }`}
-                        >
+                         title={other?.username || t('main.messagesUserFallback')}>
                           {other?.username || t('main.messagesUserFallback')}
                         </span>
                         {conv.last_message?.sent_at && (
@@ -295,7 +295,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           className={`text-[11px] truncate ${
                             unread ? 'text-zinc-200 font-medium' : 'text-zinc-400'
                           }`}
-                        >
+                         title={conv.last_message?.content || t('main.messagesNoMessages')}>
                           {conv.last_message?.content || t('main.messagesNoMessages')}
                         </span>
                         {unread && (
@@ -347,7 +347,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-semibold text-white group-hover:underline truncate">
+                      <span className="text-sm font-semibold text-white group-hover:underline truncate" title={activeOtherUser.username}>
                         {activeOtherUser.username}
                       </span>
                       {(activeOtherUser.verified || activeOtherUser.badges?.verified) && (

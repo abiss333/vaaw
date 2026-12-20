@@ -244,7 +244,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                     </button>
                   )}
                   {!item.track && item.playlist && (
-                    <div className="text-xs font-medium text-sky-300 truncate mt-0.5">
+                    <div className="text-xs font-medium text-sky-300 truncate mt-0.5" title={item.playlist.title}>
                       {item.playlist.title}
                     </div>
                   )}

@@ -260,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isWaveActive || isWavePlaying ? { color: accentColor } : undefined}
               />
-              <span className="truncate">{t('common.myWave')}</span>
+              <span className="truncate" title={t('common.myWave')}>{t('common.myWave')}</span>
             </span>
             {isWavePlaying && (
               <span
@@ -288,7 +288,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isLikesActive ? { color: accentColor } : undefined}
               />
-              <span className="truncate">{t('common.myLikes')}</span>
+              <span className="truncate" title={t('common.myLikes')}>{t('common.myLikes')}</span>
             </span>
             {likesCount > 0 && (
               <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400">
@@ -312,7 +312,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-[color:var(--text-muted)]'}`} />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate" title={item.label}>{item.label}</span>
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
@@ -406,7 +406,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                       </div>
                     )}
                     <div className="sidebar-playlist-details hidden">
-                      <div className="text-xs font-medium truncate">{pl.title}</div>
+                      <div className="text-xs font-medium truncate" title={pl.title}>{pl.title}</div>
                       <div className="text-[11px] text-[color:var(--text-muted)] truncate">
                         {t('common.tracksCount', { count: pl.track_count })}
                       </div>

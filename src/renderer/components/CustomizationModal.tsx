@@ -191,7 +191,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   ))}
                 </span>
                 <b>{bundle.name}</b>
-                <small>{bundle.description}</small>
+                <small title={bundle.description}>{bundle.description}</small>
               </button>
             );
           })}

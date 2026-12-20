@@ -550,12 +550,12 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               <div
                                 className="text-[11px] font-medium truncate mt-0.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
-                              >
+                               title={item.track.title}>
                                 {item.track.title}
                               </div>
                             )}
                             {item.playlist && !item.track && (
-                              <div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">
+                              <div className="text-[11px] font-medium text-sky-300 truncate mt-0.5" title={item.playlist.title}>
                                 {item.playlist.title}
                               </div>
                             )}
@@ -591,7 +591,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 <User className="w-3 h-3 text-zinc-300" />
               </div>
             )}
-            <span className="text-xs font-medium text-zinc-200 max-w-[110px] truncate">
+            <span className="text-xs font-medium text-zinc-200 max-w-[110px] truncate" title={authState.user
+                ? authState.user.username
+                : authState.isDemoMode
+                  ? t('common.demoMode')
+                  : t('common.signIn')}>
               {authState.user
                 ? authState.user.username
                 : authState.isDemoMode

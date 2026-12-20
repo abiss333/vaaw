@@ -32,7 +32,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
             className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-2 text-left cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5 shrink-0 text-[color:var(--text-muted)]" aria-hidden="true" />
-            <span className="truncate text-xs text-zinc-100">{query}</span>
+            <span className="truncate text-xs text-zinc-100" title={query}>{query}</span>
           </button>
           <button
             type="button"

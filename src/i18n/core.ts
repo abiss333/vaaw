@@ -102,9 +102,14 @@ function notifyLanguageChanged(): void {
 
 function pseudoEnabled(): boolean {
   try {
-    // Открыто в dev/test; в production-сборке псевдоязыка не видно.
-    if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'production') {
-      return process.env.VITEST === 'true';
+    // Production-сборка скрывает псевдоязык, КРОМЕ тестовой visual-сборки рендерера.
+    // Рендерерный код видит VITE_UI_GALLERY через process.env (Vite подставляет),
+    // main-процесс (CommonJS) — через то же окружение сборки; основной сценарий — визуальные тесты.
+    if (typeof process !== 'undefined' && process.env) {
+      if (process.env.VITE_UI_GALLERY === '1') return true;
+      if (process.env.NODE_ENV === 'production') {
+        return process.env.VITEST === 'true';
+      }
     }
     return true;
   } catch {

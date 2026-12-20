@@ -268,10 +268,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       </div>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
+                      <span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white" title={track.title}>
                         {track.title}
                       </span>
-                      <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
+                      <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate" title={track.user?.username || t('library.unknownArtist')}>
                         {track.user?.username || t('library.unknownArtist')}
                       </span>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
