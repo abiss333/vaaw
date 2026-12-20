@@ -113,6 +113,8 @@ import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/Tr
 import { LogoAccentContext } from './services/logoAccent';
 import { AudioEngine } from './services/audioEngine';
 import { createBrowserDemoBridge, getBridge } from './services/bridge';
+import { setLanguage, t } from '../i18n';
+import { formatDate } from '../i18n/intl';
 import { ArtworkImage } from './components/ArtworkImage';
 import {
   buildFallbackPalette,
@@ -300,8 +302,8 @@ function setCappedCache<K, V>(map: Map<K, V>, key: K, value: V, maxEntries: numb
   }
 }
 
-const RECOMMEND_GENRES: Array<{ id: string; label: string }> = [
-  { id: 'soundcloud:genres:all-music', label: 'Все жанры' },
+const RECOMMEND_GENRES: Array<{ id: string; label?: string; labelKey?: 'library.genreAllMusic' }> = [
+  { id: 'soundcloud:genres:all-music', labelKey: 'library.genreAllMusic' },
   { id: 'soundcloud:genres:electronic', label: 'Electronic' },
   { id: 'soundcloud:genres:hiphoprap', label: 'Hip-Hop & Rap' },
   { id: 'soundcloud:genres:danceedm', label: 'Dance & EDM' },
@@ -767,7 +769,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const unsubscribe = realBridge.onUpdateAvailable((status) => {
       showToast(
-        `Доступна новая версия Driftune ${status.latestVersion} — см. «Настройки → Обновление Driftune»`,
+        t('common.toastUpdateAvailable', { version: status.latestVersion ?? '' }),
         'info'
       );
     });
@@ -779,7 +781,7 @@ export const App: React.FC = () => {
     const unsubscribe = realBridge.onUpdateDownloading((version) => {
       if (!version) return;
       setUpdateDownload({ version, percent: 0 });
-      showToast(`Скачиваю обновление Driftune ${version} в фоне — музыка не прервётся`, 'info');
+      showToast(t('common.toastUpdateDownloading', { version }), 'info');
     });
     return unsubscribe;
   }, [realBridge, showToast]);
@@ -1071,7 +1073,7 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         setMessageSendError(
-          err instanceof Error ? err.message : 'Не удалось загрузить переписку'
+          err instanceof Error ? err.message : t('common.toastMessagesLoadFailed')
         );
       } finally {
         setLoadingMessages(false);
@@ -1122,7 +1124,7 @@ export const App: React.FC = () => {
           ...prev.filter((c) => Number(c.otherUser?.id) !== Number(otherUserId)),
         ]);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Не удалось отправить сообщение';
+        const msg = err instanceof Error ? err.message : t('common.toastMessageSendFailed');
         setMessageSendError(msg);
         throw err;
       } finally {
@@ -1218,7 +1220,7 @@ export const App: React.FC = () => {
           if (failure?.status === 'rejected') throw failure.reason;
         }
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Ошибка загрузки данных SoundCloud', 'error');
+        showToast(err instanceof Error ? err.message : t('common.toastLoadSoundCloudFailed'), 'error');
       } finally {
         libraryRefreshingRef.current = false;
         setLoadingView(false);
@@ -1330,7 +1332,7 @@ export const App: React.FC = () => {
         const res = await dataBridge.getRecommendations(genre, seed);
         setRecommendations(res);
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Не удалось загрузить рекомендации', 'error');
+        showToast(err instanceof Error ? err.message : t('common.toastLoadRecommendationsFailed'), 'error');
       } finally {
         setLoadingView(false);
       }
@@ -1395,7 +1397,7 @@ export const App: React.FC = () => {
         setCappedCache(profileCacheRef.current, userId, { data, ts: Date.now() }, 15);
         setProfileData(data);
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Не удалось загрузить профиль', 'error');
+        showToast(err instanceof Error ? err.message : t('common.toastProfileLoadFailed'), 'error');
       } finally {
         setLoadingView(false);
       }
@@ -1422,7 +1424,7 @@ export const App: React.FC = () => {
         setFollowersLoadedUserId(userId);
       } catch (err) {
         showToast(
-          err instanceof Error ? err.message : 'Не удалось загрузить подписчиков',
+          err instanceof Error ? err.message : t('common.toastFollowersLoadFailed'),
           'error'
         );
       } finally {
@@ -1447,7 +1449,7 @@ export const App: React.FC = () => {
         });
       } catch (err) {
         showToast(
-          err instanceof Error ? err.message : 'Не удалось догрузить подписчиков',
+          err instanceof Error ? err.message : t('common.toastFollowersLoadMoreFailed'),
           'error'
         );
       } finally {
@@ -1625,7 +1627,7 @@ export const App: React.FC = () => {
         .catch((error: unknown) => {
           setUiSaving(false);
           setUiCustomization((current) => (current === normalized ? prevUi : current));
-          showToast(error instanceof Error ? error.message : 'Не удалось сохранить оформление', 'error');
+          showToast(error instanceof Error ? error.message : t('settings.toastAppearanceSaveFailed'), 'error');
         });
     },
     [settings, realBridge, uiCustomization]
@@ -1644,15 +1646,15 @@ export const App: React.FC = () => {
   const cycleSidebarPanelMode = () => {
     if (sidebarPanelMode === 'expanded') {
       persistSidebarCompact(true);
-      showToast('Панель: компактная (только иконки)');
+      showToast(t('common.toastPanelCompact'));
     } else if (sidebarPanelMode === 'compact') {
       persistSidebarCompact(false);
       handleUiCustomizationChange({ ...uiCustomization, floatingSidebar: true });
-      showToast('Панель скрыта; открыть можно кнопкой в заголовке окна');
+      showToast(t('common.toastPanelHidden'));
     } else {
       handleUiCustomizationChange({ ...uiCustomization, floatingSidebar: false });
       persistSidebarCompact(false);
-      showToast('Панель: обычная');
+      showToast(t('common.toastPanelNormal'));
     }
   };
 
@@ -1679,7 +1681,7 @@ export const App: React.FC = () => {
             (p) => p.id === uiCustomization.lastProxyProfileId && p.mode !== 'direct'
           ) || settings.profiles.find((p) => p.mode !== 'direct');
         if (!candidate) {
-          showToast('Настройте прокси в разделе «Настройки»', 'error');
+          showToast(t('network.toastProxySetupNeeded'), 'error');
           return;
         }
         const saved = await realBridge.saveSettings({
@@ -1687,12 +1689,12 @@ export const App: React.FC = () => {
           activeProfileId: candidate.id,
         });
         setSettings(saved);
-        showToast(`Прокси включён: ${candidate.name}`);
+        showToast(t('network.toastProxyConnected', { name: candidate.name }));
       } else {
         const existingDirect = settings.profiles.find((p) => p.mode === 'direct');
         const directProfile = existingDirect || {
           id: 'direct',
-          name: 'Напрямую (без прокси)',
+          name: t('network.directProfileName'),
           mode: 'direct' as const,
           proxyUrl: '',
           uri: '',
@@ -1716,7 +1718,7 @@ export const App: React.FC = () => {
           ui: nextUi,
         });
         setSettings(saved);
-        showToast('Прокси отключён (прямой трафик)');
+        showToast(t('network.toastProxyDisabled'));
       }
       const status = await realBridge.getConnectionStatus(); setConnectionStatus(status);
       if (status.state === 'error') {
@@ -1728,9 +1730,9 @@ export const App: React.FC = () => {
           const restored = await realBridge.getConnectionStatus();
           setConnectionStatus(restored);
         } catch { /* откат не удался — оставляем как есть */ }
-        showToast(status.lastError || 'Не удалось подключить профиль. Возвращено прежнее подключение.', 'error');
+        showToast(status.lastError || t('network.toastProfileConnectFailed'), 'error');
       }
-      } catch (error) { showToast(error instanceof Error ? error.message : 'Не удалось переключить подключение', 'error'); }
+      } catch (error) { showToast(error instanceof Error ? error.message : t('network.toastProxySwitchFailed'), 'error'); }
       finally { setProxySwitching(false); }
     },
     [settings, uiCustomization, activeProxyProfile, realBridge, showToast, proxySwitching]
@@ -1861,9 +1863,9 @@ export const App: React.FC = () => {
         if (requestId !== playRequestRef.current) return;
         let badgeNote: string | null = null;
         if (stream.bypassSource && stream.bypassSource !== 'direct') {
-          badgeNote = stream.bypassNote || 'Обход ограничения РФ/РБ';
+          badgeNote = stream.bypassNote || t('library.badgeBypassRestricted');
         } else if (stream.snipped) {
-          badgeNote = stream.bypassNote || 'Отрывок 30 сек.';
+          badgeNote = stream.bypassNote || t('library.badgeSnippedOnly');
         }
         pendingBadge.note = badgeNote;
         // Не-кроссфейд путь: applyTrackUi уже отработал (пока note ещё не было известно) —
@@ -1913,7 +1915,7 @@ export const App: React.FC = () => {
               if (resumeMs !== null) {
                 audioRef.current?.seek(resumeMs);
                 setCurrentMs(resumeMs);
-                showToast(`Продолжаем с ${formatDuration(resumeMs)}`);
+                showToast(t('player.resumeFrom', { when: formatDuration(resumeMs) }));
               }
             } catch {
               // localStorage недоступен — играем с начала
@@ -1927,7 +1929,7 @@ export const App: React.FC = () => {
         if (requestId !== playRequestRef.current) return;
         // Поток не резолвлен — откладывать нечего: UI и так показывает «старый» трек.
         pendingFadeUiCommitRef.current = null;
-        showToast(err instanceof Error ? err.message : 'Не удалось загрузить поток трека', 'error');
+        showToast(err instanceof Error ? err.message : t('player.streamLoadFailed'), 'error');
         setIsPlaying(false);
         if (options.skipOnError === true) {
           // Недоступный трек — пропускаем и переходим к следующему (максимум 5 подряд).
@@ -2092,7 +2094,7 @@ export const App: React.FC = () => {
     if (pending && currentTrackRef.current.id === pending.trackId) {
       if (!canLoadAccountDataRef.current) {
         // Сессия неактивна — не грузим трек, плеер ждёт входа.
-        showToast('Войдите в аккаунт SoundCloud, чтобы продолжить воспроизведение', 'error');
+        showToast(t('player.signInToResumePlayback'), 'error');
         return;
       }
       pendingResumeMsRef.current = null;
@@ -2129,7 +2131,7 @@ export const App: React.FC = () => {
       audioRef.current?.pause();
       setCurrentMs(0);
       setIsPlaying(false);
-      showToast('Таймер сна: воспроизведение остановлено');
+      showToast(t('player.sleepTimerStopped'));
       return;
     }
     const q = queueRef.current;
@@ -2235,7 +2237,7 @@ export const App: React.FC = () => {
             .then(async (fallbackStream) => {
               if (currentTrackRef.current?.id !== active.id) return;
               setBypassBadge(
-                fallbackStream.bypassNote || 'Резервный канал воспроизведения Driftune'
+                fallbackStream.bypassNote || t('library.badgeFallbackRelay')
               );
               await audioRef.current?.loadAndPlay(active, fallbackStream);
             })
@@ -2540,7 +2542,7 @@ export const App: React.FC = () => {
               return [...prev, ...freshItems.map((w) => w.track).filter((t) => !qIds.has(t.id))];
             });
           } else {
-            showToast('Новых треков под текущие фильтры не найдено');
+            showToast(t('library.toastWaveNoNewTracks'));
           }
         } else {
           setWaveTracks(res.tracks);
@@ -2561,7 +2563,7 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         if (!append && reqSeq === waveLoadSeqRef.current) {
-          showToast(err instanceof Error ? err.message : 'Не удалось обновить волну', 'error');
+          showToast(err instanceof Error ? err.message : t('library.toastWaveRefreshFailed'), 'error');
         }
       } finally {
         if (append) {
@@ -2697,10 +2699,10 @@ export const App: React.FC = () => {
         if (result.items.length !== queueRef.current.length) {
           queueRef.current = result.items; currentIndexRef.current = result.current;
           setQueue(result.items); setCurrentIndex(result.current);
-          showToast(`Убрано из очереди. Волна запомнит: ${track.title}`);
+          showToast(t('library.toastWaveRemovedFromQueue', { title: track.title }));
           return;
         }
-        showToast(`Волна учтёт: ${track.title}`);
+        showToast(t('library.toastWaveWillConsider', { title: track.title }));
         return;
       }
       if (waveModeActiveRef.current) {
@@ -2725,8 +2727,8 @@ export const App: React.FC = () => {
       }
       showToast(
         waveModeActiveRef.current
-          ? `Убрано из очереди волны: ${track.title}`
-          : `Волна учтёт это: ${track.title}`
+          ? t('library.toastWaveRemovedFromQueueShort', { title: track.title })
+          : t('library.toastWaveWillConsiderShort', { title: track.title })
       );
     },
     [playIndex, showToast]
@@ -2798,8 +2800,8 @@ export const App: React.FC = () => {
         scheduleSilentSync(['likes', 'profile']);
         showToast(
           shouldLike
-            ? `Добавлен в лайки: «${track.title}»`
-            : `Убран из лайков: «${track.title}»`
+            ? t('library.toastLiked', { title: track.title })
+            : t('library.toastUnliked', { title: track.title })
         );
       } catch (err) {
         // Roll back ALL optimistic state so UI stays consistent with SoundCloud
@@ -2842,7 +2844,7 @@ export const App: React.FC = () => {
         });
 
         showToast(
-          err instanceof Error ? err.message : 'Не удалось синхронизировать лайк',
+          err instanceof Error ? err.message : t('library.toastLikeSyncFailed'),
           'error'
         );
       } finally {
@@ -2886,8 +2888,8 @@ export const App: React.FC = () => {
         scheduleSilentSync(['stream', 'profile']);
         showToast(
           shouldRepost
-            ? `Репост отправлен на SoundCloud: ${track.title}`
-            : `Репост удалён: ${track.title}`
+            ? t('library.toastRepostSent', { title: track.title })
+            : t('library.toastRepostRemoved', { title: track.title })
         );
       } catch (err) {
         setAuthState((prev) => {
@@ -2901,7 +2903,7 @@ export const App: React.FC = () => {
         );
         setLikesItems((prev) => prev.map((l) => ({ ...l, track: bumpCount(l.track, -delta) })));
         setQueue((prev) => prev.map((t) => bumpCount(t, -delta)));
-        showToast(err instanceof Error ? err.message : 'Не удалось выполнить репост', 'error');
+        showToast(err instanceof Error ? err.message : t('library.toastRepostFailed'), 'error');
       }
     },
     [showToast, scheduleSilentSync]
@@ -2935,7 +2937,7 @@ export const App: React.FC = () => {
       const res = await dataBridge.toggleFollowUser(targetUserId, follow);
       setAuthState((prev) => ({ ...prev, followingUserIds: res.followingUserIds }));
       scheduleSilentSync(['stream', 'profile']);
-      showToast(follow ? 'Подписка сохранена на SoundCloud' : 'Вы отписались от пользователя');
+      showToast(follow ? t('library.toastFollowSaved') : t('library.toastUnfollowed'));
     } catch (err) {
       setAuthState((prev) => {
         const next = new Set(prev.followingUserIds);
@@ -2943,7 +2945,7 @@ export const App: React.FC = () => {
         else next.add(targetUserId);
         return { ...prev, followingUserIds: Array.from(next) };
       });
-      showToast(err instanceof Error ? err.message : 'Ошибка подписки', 'error');
+      showToast(err instanceof Error ? err.message : t('library.toastFollowFailed'), 'error');
     } finally {
       setFollowBusy(false);
     }
@@ -2966,14 +2968,14 @@ export const App: React.FC = () => {
     const updated = await dataBridge.addTrackToPlaylist(playlistId, trackId);
     updatePlaylistInState(updated);
     scheduleSilentSync(['playlists']);
-    showToast(`Добавлено в плейлист «${updated.title}» на SoundCloud`);
+    showToast(t('library.toastAddedToPlaylist', { title: updated.title }));
   };
 
   const handleRemoveTrackFromPlaylist = async (playlistId: number, trackId: number) => {
     const updated = await dataBridge.removeTrackFromPlaylist(playlistId, trackId);
     updatePlaylistInState(updated);
     scheduleSilentSync(['playlists']);
-    showToast(`Удалено из плейлиста «${updated.title}»`);
+    showToast(t('library.toastRemovedFromPlaylist', { title: updated.title }));
   };
 
   const handleCreatePlaylist = async (
@@ -2984,7 +2986,7 @@ export const App: React.FC = () => {
     const created = await dataBridge.createPlaylist(title, isPublic, initialTrackId);
     updatePlaylistInState(created);
     scheduleSilentSync(['playlists']);
-    showToast(`Плейлист «${created.title}» создан на SoundCloud`);
+    showToast(t('library.toastPlaylistCreated', { title: created.title }));
   };
 
   const openPlaylistPicker = useCallback((track: ScTrack | null) => {
@@ -3020,7 +3022,7 @@ export const App: React.FC = () => {
       applyQueueEdit(next, currentIndexRef.current, i => i >= at ? i + 1 : i);
       if (where === 'next') nextPriorityRef.current = currentIndexRef.current + 1;
     }
-    showToast(where === 'next' ? `Следующим: ${track.title}` : `Добавлено в очередь: ${track.title}`);
+    showToast(where === 'next' ? t('library.toastQueueNext', { title: track.title }) : t('library.toastQueueLast', { title: track.title }));
   }, [applyQueueEdit, playIndex, showToast]);
 
   const discordPlayback = useRef({ currentTrack, isPlaying, currentMs, durationMs });
@@ -3061,7 +3063,7 @@ export const App: React.FC = () => {
       const res = await dataBridge.searchAll(q);
       setSearchResults(res);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Ошибка поиска', 'error');
+      showToast(err instanceof Error ? err.message : t('library.toastSearchFailed'), 'error');
     } finally {
       setLoadingView(false);
     }
@@ -3094,7 +3096,30 @@ export const App: React.FC = () => {
     audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
-    showToast('Настройки сохранены и применены');
+    showToast(t('settings.toastSettingsSaved'));
+  };
+
+  // Язык интерфейса: выбор в настройках применяется сразу, настройка сохраняется.
+  const handleLanguageChange = async (language: string) => {
+    if (!settings) return;
+    const stored = language === 'auto' ? undefined : language;
+    const next: AppSettings = { ...settings, language: stored };
+    try {
+      const saved = await realBridge.saveSettings(next);
+      setSettings(saved);
+    } catch (error) {
+      console.warn('[driftune] Не удалось сохранить язык интерфейса', error);
+    }
+    try {
+      await setLanguage(stored ?? 'auto');
+    } catch (error) {
+      console.warn('[driftune] Не удалось применить язык интерфейса', error);
+    }
+    try {
+      await realBridge.setLanguage?.(stored ?? 'auto');
+    } catch {
+      /* главный процесс недоступен (демо-режим) — не мешаем */
+    }
   };
 
   // «Что нового» из «О приложении» — повторное открытие заметок текущей версии.
@@ -3112,17 +3137,17 @@ export const App: React.FC = () => {
     setSleepSetting(setting);
     if (setting === null) {
       setSleepDeadline(null);
-      showToast('Таймер сна выключен');
+      showToast(t('player.sleepTimerOffToast'));
       return;
     }
     if (setting === 'track') {
       setSleepDeadline(null);
-      showToast('Таймер сна: остановим после окончания трека');
+      showToast(t('player.sleepTimerAfterTrackToast'));
       return;
     }
     setSleepDeadline(Date.now() + setting * 60_000);
     setSleepNow(Date.now());
-    showToast(`Таймер сна: остановим через ${setting} мин`);
+    showToast(t('player.sleepTimerAfterMinutesToast', { minutes: setting }));
   };
 
   useEffect(() => {
@@ -3137,7 +3162,7 @@ export const App: React.FC = () => {
       setIsPlaying(false);
       setSleepSetting(null);
       setSleepDeadline(null);
-      showToast('Таймер сна: воспроизведение остановлено');
+      showToast(t('player.sleepTimerStopped'));
     }
   }, [sleepNow, sleepDeadline, showToast]);
 
@@ -3168,7 +3193,7 @@ export const App: React.FC = () => {
         setSettings(saved);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Не удалось сохранить настройку', 'error');
+      showToast(err instanceof Error ? err.message : t('settings.toastSettingSaveFailed'), 'error');
     } finally {
       setOnboardingOpen(false);
     }
@@ -3185,12 +3210,12 @@ export const App: React.FC = () => {
     try {
       const res = await realBridge.copySupportReport(failureCategory);
       if (res?.ok) {
-        showToast('Отчёт скопирован в буфер — вставьте его в сообщение поддержке');
+        showToast(t('diagnostics.toastReportCopied'));
       } else {
-        showToast(res?.error || 'Диагностику можно скопировать только в настольном приложении', 'error');
+        showToast(res?.error || t('diagnostics.toastReportUnavailable'), 'error');
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Не удалось скопировать отчёт', 'error');
+      showToast(err instanceof Error ? err.message : t('diagnostics.toastReportFailed'), 'error');
     }
   };
 
@@ -3211,7 +3236,7 @@ export const App: React.FC = () => {
   }, [healthVerdict, navigateTo, refreshLibrary]);
 
   const applyOnboardingProxyProfiles = async (res: ImportProxyUrlResult, target: string) => {
-    if (!settings) throw new Error('Настройки ещё не загружены');
+    if (!settings) throw new Error(t('settings.settingsNotLoaded'));
     const filtered =
       res.sourceType === 'subscription'
         ? settings.profiles.filter((p) => p.subscriptionUrl !== target)
@@ -3235,7 +3260,7 @@ export const App: React.FC = () => {
     try {
       await fn();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Не удалось догрузить данные', 'error');
+      showToast(err instanceof Error ? err.message : t('settings.toastLoadMoreFailed'), 'error');
     } finally {
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -3498,11 +3523,11 @@ export const App: React.FC = () => {
       {sessionExpiredOpen && (
         <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[216] flex items-center justify-center bg-black/60 wc-glass p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
           <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">Нужно войти снова</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-300">SoundCloud отклонил сохранённую сессию (HTTP 401). Текущий трек не прервётся, лайки и плейлисты никуда не денутся — просто подтвердите вход ещё раз.</p>
+            <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">{t('onboarding.sessionExpiredTitle')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">{t('onboarding.sessionExpiredBody')}</p>
             <div className="mt-6 flex items-center justify-end gap-2">
-              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>Позже</button>
-              <button type="button" className="rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_32%,transparent)] transition cursor-pointer" onClick={() => { setSessionExpiredOpen(false); setAuthModalOpen(true); }}>Войти в SoundCloud</button>
+              <button type="button" className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>{t('onboarding.sessionExpiredLater')}</button>
+              <button type="button" className="rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_32%,transparent)] transition cursor-pointer" onClick={() => { setSessionExpiredOpen(false); setAuthModalOpen(true); }}>{t('onboarding.sessionExpiredSignIn')}</button>
             </div>
           </div>
         </div>
@@ -3522,7 +3547,7 @@ export const App: React.FC = () => {
         isElectron={realBridge.isElectron}
         isMaximized={isMaximized}
         searchQuery={searchQuery}
-        onLogout={() => { clearPlayerState(localStorage); void realBridge.logout().then((next) => { setAuthState(next); setAuthModalOpen(true); }).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось выйти', 'error')); }}
+        onLogout={() => { clearPlayerState(localStorage); void realBridge.logout().then((next) => { setAuthState(next); setAuthModalOpen(true); }).catch((error) => showToast(error instanceof Error ? error.message : t('common.toastSignOutFailed'), 'error')); }}
         onSearchSuggest={dataBridge.getSearchSuggestions}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => { setNowPlayingOpen(false); void handleSearchSubmit(); }}
@@ -3575,7 +3600,7 @@ export const App: React.FC = () => {
         <Sidebar
           onDropTrack={(track, playlistId) => {
             if (playlistId !== undefined) {
-              void handleAddTrackToPlaylist(playlistId, track.id).catch((error) => showToast(error instanceof Error ? error.message : 'Не удалось добавить трек', 'error'));
+              void handleAddTrackToPlaylist(playlistId, track.id).catch((error) => showToast(error instanceof Error ? error.message : t('library.toastAddTrackToPlaylistFailed'), 'error'));
             } else if (!likedSet.has(track.id)) {
               void handleToggleLike(track);
             }
@@ -3601,9 +3626,9 @@ export const App: React.FC = () => {
         )}
 
         {/* Scrollable Content */}
-        <ErrorBoundary label={`Раздел: ${activeNav.type}`}>
+        <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
         <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: 'МОЯ ВОЛНА', feed: 'ЛЕНТА', discover: 'РЕКОМЕНДАЦИИ', likes: 'МОИ ЛАЙКИ', history: 'ИСТОРИЯ', messages: 'СООБЩЕНИЯ', notifications: 'УВЕДОМЛЕНИЯ', search: 'ПОИСК', profile: 'ПРОФИЛЬ', settings: 'НАСТРОЙКИ', playlist: 'ПЛЕЙЛИСТ' } as const)[activeNav.type]}</span></div>}
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist') } as const)[activeNav.type]}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
               verdict={healthVerdict}
@@ -3618,6 +3643,8 @@ export const App: React.FC = () => {
               connectionStatus={connectionStatus}
               authState={authState}
               onSaveAndApply={handleSaveSettings}
+              language={settings?.language}
+              onLanguageChange={handleLanguageChange}
               uiSaving={uiSaving}
               onRunDiagnostics={runDiagnostics}
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
@@ -3642,15 +3669,15 @@ export const App: React.FC = () => {
             <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/90 wc-glass shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
-                Driftune для Windows
+                {t('onboarding.forWindows')}
               </div>
 
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                  Ваш SoundCloud — с двусторонней синхронизацией и прокси для РФ
+                  {t('onboarding.tagline')}
                 </h1>
                 <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                  Лайки, репосты, плейлисты и подписки синхронизируются с сайтом SoundCloud в обе стороны. Прокси работает только внутри плеера.
+                  {t('onboarding.body')}
                 </p>
               </div>
 
@@ -3662,10 +3689,10 @@ export const App: React.FC = () => {
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Shield className="w-4 h-4 text-emerald-400" />
-                    1. Настроить сеть / URL подписки
+                    {t('onboarding.step1Title')}
                   </div>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Поддержка ссылок подписки <code className="text-zinc-300">https://...</code> и прямых ссылок от вашего провайдера.
+                    {t('onboarding.step1BodyLead')}<code className="text-zinc-300">https://...</code>{t('onboarding.step1BodyTail')}
                   </p>
                 </button>
 
@@ -3676,16 +3703,16 @@ export const App: React.FC = () => {
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <UserPlus className="w-4 h-4 wc-accent-light" />
-                    2. Войти в SoundCloud
+                    {t('onboarding.step2Title')}
                   </div>
                   <p className="text-xs text-zinc-300 mt-1">
-                    Окно авторизации или вход через cookie <code className="text-white">oauth_token</code>.
+                    {t('onboarding.step2BodyLead')}<code className="text-white">oauth_token</code>{t('onboarding.step2BodyTail')}
                   </p>
                 </button>
               </div>
 
               <div className="pt-2 flex items-center justify-between border-t border-white/[0.07]">
-                <span className="text-xs text-[color:var(--text-muted)]">Хотите сначала посмотреть интерфейс?</span>
+                <span className="text-xs text-[color:var(--text-muted)]">{t('onboarding.previewQuestion')}</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -3695,7 +3722,7 @@ export const App: React.FC = () => {
                   }
                   className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-semibold text-white cursor-pointer"
                 >
-                  Запустить Демо-режим
+                  {t('onboarding.demoStart')}
                 </button>
               </div>
             </div>
@@ -3706,7 +3733,7 @@ export const App: React.FC = () => {
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 wc-accent-light shrink-0" />
                     <span>
-                      Активен <b>Демо-режим</b>.
+                      {t('onboarding.demoActivePre')}<b>{t('onboarding.demoActive')}</b>{t('onboarding.demoActivePost')}
                     </span>
                   </div>
                   <button
@@ -3715,7 +3742,7 @@ export const App: React.FC = () => {
                     style={{ color: readableTextOn(effectiveAccent) }}
                     className="h-7 px-3 rounded-lg wc-accent-btn hover:brightness-110 text-[11px] font-semibold cursor-pointer"
                   >
-                    Подключить свой SoundCloud
+                    {t('onboarding.demoConnect')}
                   </button>
                 </div>
               )}
@@ -3757,7 +3784,7 @@ export const App: React.FC = () => {
                 <>
                   <div className="feed-heading flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl font-bold text-white">Лента</h1>
+                      <h1 className="text-2xl font-bold text-white">{t('library.feedTitle')}</h1>
                     </div>
                   </div>
                   <FeedControls tracks={feedRows.map(row => row.track)} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />
@@ -3773,7 +3800,7 @@ export const App: React.FC = () => {
                       className="p-4 rounded-2xl border text-left hover:brightness-110 transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
-                        <span>Лайкнутые треки</span>
+                        <span>{t('library.feedLikesTitle')}</span>
                         <Heart className="w-4 h-4" style={{ color: effectiveAccent, fill: effectiveAccent }} />
                       </div>
                       <div className="text-2xl font-bold text-white mt-1 tabular-nums">
@@ -3787,7 +3814,7 @@ export const App: React.FC = () => {
                       className="p-4 rounded-2xl bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent border wc-row-border text-left hover:border-violet-500/45 transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
-                        <span className="text-xl font-bold">Моя волна</span>
+                        <span className="text-xl font-bold">{t('common.myWave')}</span>
                         <Sparkles className="w-4 h-4 text-violet-400" />
                       </div>
                       {feedWaveArts.length > 0 && (
@@ -3797,7 +3824,7 @@ export const App: React.FC = () => {
                               key={art.src}
                               track={art.track}
                               trackList={waveTracks.map((item) => item.track)}
-                              title={`${art.title} · ПКМ — действия с треком`}
+                              title={t('library.trackContextMenu', { title: art.title })}
                               className="inline-flex"
                             >
                               <ArtworkImage
@@ -3816,15 +3843,15 @@ export const App: React.FC = () => {
                       track={historyItems[0]?.track}
                       trackList={historyItems.map((h) => h.track).filter((t): t is ScTrack => Boolean(t))}
                       onClick={() => navigateTo({ type: 'history' })}
-                      title="Клик — история; ПКМ — действия с треком"
+                      title={t('library.clickHistoryHint')}
                       className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border wc-row-border text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
-                        <span>История прослушивания</span>
+                        <span>{t('library.historyInlineTitle')}</span>
                         <Clock className="w-4 h-4 text-sky-400" />
                       </div>
                       <div className="text-sm font-semibold text-white mt-2 truncate">
-                        {historyItems[0]?.track ? `${historyItems[0].track.user?.username || 'Неизвестный артист'} — ${historyItems[0].track.title}` : 'Пока пусто'}
+                        {historyItems[0]?.track ? `${historyItems[0].track.user?.username || t('library.unknownArtistShort')} — ${historyItems[0].track.title}` : t('library.nothingYet')}
                       </div>
                     </TrackRmbButton>
                   </div>
@@ -3846,9 +3873,9 @@ export const App: React.FC = () => {
                     onAddToQueue={handleAddToQueue}
                     onOpenArtist={openArtistProfile}
                     onOpenLyrics={openLyricsForTrack}
-                    emptyTitle="Лента подписок пуста"
-                    emptySubtitle="Подпишитесь на артистов в SoundCloud, чтобы видеть новые релизы и репосты."
-                    emptyActionLabel="Слушать волну"
+                    emptyTitle={t('library.feedEmptyTitle')}
+                    emptySubtitle={t('library.feedEmptySubtitle')}
+                    emptyActionLabel={t('library.waveListen')}
                     onEmptyAction={handleStartOrToggleWave}
                   /></div>
 
@@ -3865,7 +3892,7 @@ export const App: React.FC = () => {
                 <>
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl font-bold text-white">Лента рекомендаций</h1>
+                      <h1 className="text-2xl font-bold text-white">{t('library.recommendationsTitle')}</h1>
                     </div>
                   </div>
 
@@ -3875,11 +3902,11 @@ export const App: React.FC = () => {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h2 className="text-sm font-semibold text-white">
-                            Треки на мой вкус
+                            {t('library.tracksForYou')}
                           </h2>
                           {recommendations?.relatedSeedTrack && (
                             <p className="text-xs text-zinc-400">
-                              На основе трека:{' '}
+                              {t('library.basedOnTrack')}{' '}
                               <span className="text-zinc-200">
                                 {recommendations.relatedSeedTrack.title}
                               </span>
@@ -3893,7 +3920,7 @@ export const App: React.FC = () => {
                             className="h-7 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border wc-row-border text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
                           >
                             <Shuffle className="w-3 h-3" style={{ color: effectiveAccent }} />
-                            Сменить основу
+                            {t('library.changeSeed')}
                           </button>
                         )}
                       </div>
@@ -3966,8 +3993,8 @@ export const App: React.FC = () => {
                                     {card.title}
                                   </div>
                                   <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                                    {card.subtitle || 'Микс'}
-                                    {card.track_count ? ` · ${card.track_count} треков` : ''}
+                                    {card.subtitle || t('library.mixFallback')}
+                                    {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
                                   </div>
                                 </button>
                               );
@@ -3983,7 +4010,7 @@ export const App: React.FC = () => {
                     <section className="space-y-2.5">
                       <div className="flex items-center gap-2">
                         <Disc3 className="w-4 h-4" style={{ color: effectiveAccent }} />
-                        <h2 className="text-sm font-semibold text-white">Альбомы для вас</h2>
+                        <h2 className="text-sm font-semibold text-white">{t('library.albumsForYou')}</h2>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                         {recommendations.albums.slice(0, 8).map((card, idx) => {
@@ -4021,8 +4048,8 @@ export const App: React.FC = () => {
                                 {card.title}
                               </div>
                               <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                                {card.subtitle || 'Альбом'}
-                                {card.track_count ? ` · ${card.track_count} треков` : ''}
+                                {card.subtitle || t('library.albumFallback')}
+                                {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
                               </div>
                             </button>
                           );
@@ -4034,7 +4061,7 @@ export const App: React.FC = () => {
                   {/* 4. Trending Charts by Genre */}
                   <section className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-sm font-semibold text-white">В тренде на SoundCloud</h2>
+                      <h2 className="text-sm font-semibold text-white">{t('library.trendingTitle')}</h2>
                       <div className="flex flex-wrap gap-1.5">
                         {RECOMMEND_GENRES.map((g) => {
                           const active = recommendGenre === g.id;
@@ -4054,7 +4081,7 @@ export const App: React.FC = () => {
                                   : 'bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] wc-row-border text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]'
                               }`}
                             >
-                              {g.label}
+                              {g.labelKey ? t(g.labelKey) : g.label}
                             </button>
                           );
                         })}
@@ -4079,9 +4106,9 @@ export const App: React.FC = () => {
                       onOpenArtist={openArtistProfile}
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle={
-                        loadingView ? 'Загрузка рекомендаций…' : 'Рекомендации пока пусты'
+                        loadingView ? t('library.recommendationsLoading') : t('library.recommendationsEmpty')
                       }
-                      emptySubtitle="Проверьте подключение к SoundCloud или выберите другой жанр."
+                      emptySubtitle={t('library.recommendationsEmptySubtitle')}
                     />
                   </section>
                 </>
@@ -4107,9 +4134,9 @@ export const App: React.FC = () => {
                         <Heart className="w-8 h-8 text-white fill-white" />
                       </div>
                       <div>
-                        <h1 className="text-2xl font-bold text-white">Мои лайки</h1>
+                        <h1 className="text-2xl font-bold text-white">{t('library.myLikesTitle')}</h1>
                         <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
-                          {displayLikesCount} треков ·{' '}
+                          {t('library.tracksCountSuffix', { count: displayLikesCount })} ·{' '}
                           {formatDuration(
                             likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0)
                           )}
@@ -4134,7 +4161,7 @@ export const App: React.FC = () => {
                         className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-white" />
-                        Слушать все
+                        {t('library.listenAll')}
                       </button>
                       <button
                         type="button"
@@ -4148,7 +4175,7 @@ export const App: React.FC = () => {
                         className="h-10 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
                       >
                         <Shuffle className="w-4 h-4" />
-                        Перемешать
+                        {t('library.shuffle')}
                       </button>
                     </div>
                   </div>
@@ -4159,7 +4186,7 @@ export const App: React.FC = () => {
                       type="text"
                       value={likesFilter}
                       onChange={(e) => setLikesFilter(e.target.value)}
-                      placeholder="Фильтр по названию, артисту или жанру…"
+                      placeholder={t('library.likesFilterPlaceholder')}
                       className="w-full h-9 pl-9 pr-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border wc-row-border focus:border-white/30 outline-none text-xs text-white placeholder:text-[color:var(--text-muted)]"
                     />
                   </div>
@@ -4181,9 +4208,9 @@ export const App: React.FC = () => {
                     onAddToQueue={handleAddToQueue}
                     onOpenArtist={openArtistProfile}
                     onOpenLyrics={openLyricsForTrack}
-                    emptyTitle="Лайков не найдено"
-                    emptySubtitle="Поставьте лайк любому треку, и он синхронизируется с вашим аккаунтом SoundCloud."
-                    emptyActionLabel="Слушать волну"
+                    emptyTitle={t('library.likesEmptyTitle')}
+                    emptySubtitle={t('library.likesEmptySubtitle')}
+                    emptyActionLabel={t('library.waveListen')}
                     onEmptyAction={handleStartOrToggleWave}
                   />
 
@@ -4191,7 +4218,7 @@ export const App: React.FC = () => {
                     hasMore={Boolean(likesCursor)}
                     loading={loadingMore}
                     onLoadMore={() => void loadMoreLikes()}
-                    label="Загрузить ещё лайки"
+                    label={t('library.likesLoadMore')}
                   />
                 </>
               )}
@@ -4201,7 +4228,7 @@ export const App: React.FC = () => {
                 <>
                   <div className="flex items-end justify-between gap-4">
                     <div>
-                      <h1 className="text-2xl font-bold text-white">История прослушивания</h1>
+                      <h1 className="text-2xl font-bold text-white">{t('library.historyTitle')}</h1>
                     </div>
                   </div>
 
@@ -4223,9 +4250,9 @@ export const App: React.FC = () => {
                       onAddToQueue={handleAddToQueue}
                       onOpenArtist={openArtistProfile}
                       onOpenLyrics={openLyricsForTrack}
-                      emptyTitle="История прослушивания пуста"
-                      emptySubtitle="Включите любой трек — через несколько секунд он автоматически запишется в историю."
-                      emptyActionLabel="Слушать волну"
+                      emptyTitle={t('library.historyEmptyTitle')}
+                      emptySubtitle={t('library.historyEmptySubtitle')}
+                      emptyActionLabel={t('library.waveListen')}
                       onEmptyAction={handleStartOrToggleWave}
                     />
                   ) : (
@@ -4381,7 +4408,7 @@ export const App: React.FC = () => {
                           )}
                           <div className="min-w-0">
                             <div className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
-                              Плейлист ·{' '}
+                              {t('library.playlistLabel')} ·{' '}
                               {selectedPlaylist.user?.id ? (
                                 <button
                                   type="button"
@@ -4398,7 +4425,7 @@ export const App: React.FC = () => {
                               {selectedPlaylist.title}
                             </h1>
                             <p className="text-xs text-zinc-400 mt-1 tabular-nums">
-                              {selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count} треков ·{' '}
+                              {t('library.tracksCountSuffix', { count: selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0 })} ·{' '}
                               {formatDuration(selectedPlaylist.duration)}
                             </p>
                           </div>
@@ -4416,9 +4443,9 @@ export const App: React.FC = () => {
                             className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                           >
                             <Play className="w-4 h-4 fill-white" />
-                            Запустить плейлист
+                            {t('library.startPlaylist')}
                           </button>
-                          <button aria-label="Комментарии к трекам" type="button" title="Комментарии к трекам" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">Комментарии</button>
+                          <button aria-label={t('library.playlistCommentsAria')} type="button" title={t('library.playlistCommentsAria')} onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">{t('library.commentsButton')}</button>
                         </div>
                       </div>
 
@@ -4452,7 +4479,7 @@ export const App: React.FC = () => {
                     </>
                   ) : (
                     <div className="py-16 text-center text-xs text-zinc-400">
-                      Загрузка плейлиста…
+                      {t('library.playlistLoading')}
                     </div>
                   )}
                 </>
@@ -4465,8 +4492,8 @@ export const App: React.FC = () => {
                     <div>
                       <h1 className="text-2xl font-bold text-white">
                         {searchQuery.trim()
-                          ? `Результаты по запросу «${searchQuery.trim()}»`
-                          : 'Поиск по SoundCloud'}
+                          ? t('library.searchResultsFor', { query: searchQuery.trim() })
+                          : t('library.searchAllTitle')}
                       </h1>
                     </div>
 
@@ -4483,7 +4510,7 @@ export const App: React.FC = () => {
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Артист, трек, альбом или плейлист (RU / EN)…"
+                          placeholder={t('library.searchInputPlaceholder')}
                           className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-[color:var(--text-muted)]"
                         />
                       </div>
@@ -4492,7 +4519,7 @@ export const App: React.FC = () => {
                         style={{ backgroundColor: effectiveAccent, color: readableTextOn(effectiveAccent) }}
                         className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer"
                       >
-                        Найти
+                        {t('library.findButton')}
                       </button>
                     </form>
                   </div>
@@ -4501,7 +4528,7 @@ export const App: React.FC = () => {
                   {searchResults.users.length > 0 && (
                     <section className="space-y-2.5">
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                        Артисты
+                        {t('library.artistsSection')}
                       </h2>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {searchResults.users.slice(0, 8).map((u) => (
@@ -4522,7 +4549,7 @@ export const App: React.FC = () => {
                                 {u.username}
                               </div>
                               <div className="text-[11px] text-[color:var(--text-muted)] tabular-nums">
-                                {formatCompactNumber(u.followers_count)} подп.
+                                {t('library.followersShort', { count: formatCompactNumber(u.followers_count) })}
                               </div>
                             </div>
                           </button>
@@ -4534,7 +4561,7 @@ export const App: React.FC = () => {
                   {/* 2. Tracks SECOND */}
                   <section className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                      Треки
+                      {t('library.tracksSection')}
                     </h2>
                     <TrackList
                       onDislike={handleDislikeWaveTrack}
@@ -4553,8 +4580,8 @@ export const App: React.FC = () => {
                       onAddToQueue={handleAddToQueue}
                       onOpenArtist={openArtistProfile}
                       onOpenLyrics={openLyricsForTrack}
-                      emptyTitle={loadingView ? 'Идёт поиск…' : 'Ничего не найдено'}
-                      emptySubtitle="Попробуйте ввести название трека, имя артиста (на русском или английском) и нажать Enter."
+                      emptyTitle={loadingView ? t('library.searchInProgress') : t('library.searchEmptyTitle')}
+                      emptySubtitle={t('library.searchEmptySubtitle')}
                     />
                   </section>
 
@@ -4562,7 +4589,7 @@ export const App: React.FC = () => {
                   {searchResults.albums && searchResults.albums.length > 0 && (
                     <section className="space-y-2.5">
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                        Альбомы
+                        {t('library.albumsSection')}
                       </h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {searchResults.albums.map((alb) => {
@@ -4580,7 +4607,7 @@ export const App: React.FC = () => {
                                 <ArtworkImage
                                   src={cover}
                                   alt=""
-                                  fallbackText="Альбом"
+                                  fallbackText={t('library.albumFallback')}
                                   className="w-12 h-12 rounded-xl shrink-0"
                                 />
                               ) : (
@@ -4593,7 +4620,7 @@ export const App: React.FC = () => {
                                   {alb.title}
                                 </div>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                                  {alb.user?.username} · Альбом · {alb.track_count} треков
+                                  {t('library.albumMeta', { user: alb.user?.username, count: alb.track_count })}
                                 </div>
                               </div>
                             </button>
@@ -4607,7 +4634,7 @@ export const App: React.FC = () => {
                   {searchResults.playlists.length > 0 && (
                     <section className="space-y-2.5">
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                        Плейлисты
+                        {t('library.playlistsSection')}
                       </h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {searchResults.playlists.map((pl) => {
@@ -4638,7 +4665,7 @@ export const App: React.FC = () => {
                                   {pl.title}
                                 </div>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                                  {pl.user?.username} · {pl.track_count} треков
+                                  {t('library.playlistMeta', { user: pl.user?.username, count: pl.track_count })}
                                 </div>
                               </div>
                             </button>
@@ -4673,7 +4700,7 @@ export const App: React.FC = () => {
             ++waveLoadSeqRef.current; setWaveLoading(false); setWaveModeActive(false);
             const last = currentIndexRef.current;
             applyQueueEdit(queueRef.current.slice(0, last + 1), last, i => i <= last ? i : null);
-            showToast('Следующие треки удалены; автодобавление волны остановлено');
+            showToast(t('library.toastWaveQueueCleared'));
           }}
           onLike={handleToggleLikeSync} onRepost={handleToggleRepostSync} onDislike={handleDislikeWaveTrack}
           onPlaylist={openPlaylistPicker} onArtist={openArtistProfile} onLyrics={openLyricsForTrack}
@@ -4683,7 +4710,7 @@ export const App: React.FC = () => {
       </div>
 
       {/* Bottom Persistent Player */}
-      <ErrorBoundary label="Плеер" fallback={<div className="h-16 flex items-center justify-center border-t border-white/10 text-[11px] text-[color:var(--text-muted)]">Плеер временно недоступен — перезагрузите окно</div>}>
+      <ErrorBoundary label={t('player.playerErrorBoundary')} fallback={<div className="h-16 flex items-center justify-center border-t border-white/10 text-[11px] text-[color:var(--text-muted)]">{t('player.playerUnavailableFallback')}</div>}>
       <PlayerBar
         track={currentTrack}
         waveform={waveform}
@@ -4734,7 +4761,7 @@ export const App: React.FC = () => {
 
       {/* Fullscreen Now Playing Overlay */}
       {nowPlayingOpen && currentTrack && (
-        <ErrorBoundary label="Полноэкранный плеер">
+        <ErrorBoundary label={t('player.fullscreenPlayerErrorBoundary')}>
 <ImmersiveNowPlaying
           track={currentTrack}
           waveform={waveform}
@@ -4833,7 +4860,7 @@ export const App: React.FC = () => {
           setAuthState(prev => prev.user?.id === user.id ? { ...prev, user } : prev);
           profileCacheRef.current.delete(user.id);
           setProfileData(prev => prev?.user.id === user.id ? { ...prev, user: { ...prev.user, ...user } } : prev);
-          showToast('Изменения профиля подтверждены SoundCloud');
+          showToast(t('profile.toastProfileChangesConfirmed'));
         }}
       />}
 
@@ -4845,7 +4872,7 @@ export const App: React.FC = () => {
           setAuthState(prev => ({ ...prev, user }));
           profileCacheRef.current.delete(user.id);
           await loadProfile(user.id, true);
-          showToast('Изображение подтверждено в публичном профиле SoundCloud');
+          showToast(t('profile.toastProfileImageConfirmed'));
         }}
       />}
 
@@ -4856,7 +4883,7 @@ export const App: React.FC = () => {
           if (!view?.date) return null;
           const parsed = new Date(view.date);
           if (Number.isNaN(parsed.getTime())) return null;
-          return parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+          return formatDate(parsed, { day: 'numeric', month: 'long', year: 'numeric' });
         })();
         const openReleasePage = () => {
           if (view?.releaseUrl) window.open(view.releaseUrl, '_blank', 'noopener,noreferrer');
@@ -4889,7 +4916,7 @@ export const App: React.FC = () => {
           );
         };
         return (
-        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Что нового" onClick={() => setWhatsNewOpen(false)}>
+        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('common.whatsNewShort')} onClick={() => setWhatsNewOpen(false)}>
           <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <div className="flex items-center gap-3">
@@ -4897,17 +4924,17 @@ export const App: React.FC = () => {
                   <Sparkles className="w-4 h-4 text-amber-300" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">Что нового в Driftune {view?.version ?? appVersion}</h2>
+                  <h2 className="text-sm font-bold text-white">{t('common.whatsNewTitle', { version: view?.version ?? appVersion })}</h2>
                   <p className="text-[11px] text-zinc-400">
-                    {releaseDateLabel ? `Дата выпуска: ${releaseDateLabel}` : 'Обновление установлено'}
+                    {releaseDateLabel ? t('common.releaseDate', { date: releaseDateLabel }) : t('common.updateInstalled')}
                   </p>
                 </div>
               </div>
-              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label="Закрыть" className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 cursor-pointer">
+              <button type="button" onClick={() => setWhatsNewOpen(false)} aria-label={t('common.close')} className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-6 py-5 max-h-72 overflow-y-auto" role="region" aria-label="Заметки о версии" tabIndex={0}>
+            <div className="px-6 py-5 max-h-72 overflow-y-auto" role="region" aria-label={t('common.whatsNewNotesLabel')} tabIndex={0}>
               {view?.mode === 'entry' && view.entry ? (
                 <div className="space-y-4">
                   <p className="text-[13px] leading-snug font-semibold text-white">{view.entry.headline}</p>
@@ -4928,22 +4955,22 @@ export const App: React.FC = () => {
               ) : view?.mode === 'notes' && view.notes ? (
                 <div className="space-y-3">
                   {parseReleaseNotes(view.notes).map(renderNotesBlock)}
-                  <p className="text-[10px] leading-snug text-[color:var(--text-muted)] pt-1">Заметки из GitHub — оформление упрощено: абзацы, списки и жирный текст.</p>
+                  <p className="text-[10px] leading-snug text-[color:var(--text-muted)] pt-1">{t('common.whatsNewGithubNote')}</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-xs leading-relaxed text-zinc-200">Версия {view?.version ?? appVersion} установлена.</p>
-                  <p className="text-xs leading-relaxed text-[color:var(--text-muted)]">Подробное описание релиза — на странице описания на GitHub.</p>
+                  <p className="text-xs leading-relaxed text-zinc-200">{t('common.whatsNewVersionInstalled', { version: view?.version ?? appVersion })}</p>
+                  <p className="text-xs leading-relaxed text-[color:var(--text-muted)]">{t('common.whatsNewGithubDescription')}</p>
                 </div>
               )}
             </div>
             <div className="flex items-center justify-end gap-2 px-6 pb-5">
               {view && (
                 <button type="button" onClick={openReleasePage} className="h-9 px-3 rounded-xl border border-white/10 hover:border-white/20 text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer">
-                  {view.mode === 'minimal' ? 'Открыть описание на GitHub' : 'Открыть страницу релиза'}
+                  {view.mode === 'minimal' ? t('common.whatsNewOpenGithubDescription') : t('common.whatsNewOpenReleasePage')}
                 </button>
               )}
-              <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: readableTextOn(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">Понятно</button>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: readableTextOn(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">{t('common.gotIt')}</button>
             </div>
           </div>
         </div>
@@ -4978,12 +5005,12 @@ export const App: React.FC = () => {
         onOpenLoginWindow={async (provider) => {
           const next = await realBridge.openLoginWindow(provider);
           setAuthState(next);
-          showToast(`Вы вошли как ${next.user?.username || 'пользователь SoundCloud'}`);
+          showToast(t('common.toastSignedInAs', { name: next.user?.username || t('common.soundCloudUserFallback') }));
         }}
         onLoginWithToken={async (token) => {
           const next = await realBridge.loginWithToken(token);
           setAuthState(next);
-          showToast(`Токен подключён: ${next.user?.username || 'SoundCloud'}`);
+          showToast(t('common.toastTokenConnected', { name: next.user?.username || 'SoundCloud' }));
         }}
         onLogout={async () => {
           clearPlayerState(localStorage);
@@ -4996,12 +5023,12 @@ export const App: React.FC = () => {
           setPlaylists([]);
           setProfileData(null);
           setRecommendations(null);
-          showToast('Вы вышли из аккаунта');
+          showToast(t('common.toastSignedOut'));
         }}
         onToggleDemoMode={async (enabled) => {
           const next = await realBridge.enterDemoMode(enabled);
           setAuthState(next);
-          showToast(enabled ? 'Демо-режим включён' : 'Демо-режим отключён');
+          showToast(enabled ? t('common.toastDemoModeEnabled') : t('common.toastDemoModeDisabled'));
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
       />
@@ -5009,15 +5036,15 @@ export const App: React.FC = () => {
       {/* Update ready: quiet banner, never restarts by itself */}
       {updateReady && !updateReady.dismissed && (
         <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 wc-glass shadow-2xl text-xs text-zinc-100">
-          <div className="text-[13px] font-semibold mb-0.5">Обновление Driftune {updateReady.version} готово</div>
-          <div className="text-zinc-400 mb-2">Установится, когда вы закроете приложение. Можно обновиться сразу — это займёт несколько секунд.</div>
+          <div className="text-[13px] font-semibold mb-0.5">{t('settings.updateReadyTitle', { version: updateReady.version })}</div>
+          <div className="text-zinc-400 mb-2">{t('settings.updateReadyBody')}</div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => void realBridge.installUpdateNow()}
               className="h-8 px-3 rounded-lg wc-accent-btn text-[11px] font-semibold text-white cursor-pointer"
             >
-              Перезапустить и обновить
+              {t('settings.updateNow')}
             </button>
             <button
               type="button"
@@ -5027,7 +5054,7 @@ export const App: React.FC = () => {
               }}
               className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
             >
-              Позже
+              {t('settings.updateLater')}
             </button>
           </div>
         </div>

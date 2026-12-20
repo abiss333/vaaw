@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /** Таймер сна. Чистые функции для UI и тестов. */
 
 export const SLEEP_TIMER_MINUTES = [15, 30, 60] as const;
@@ -16,7 +18,7 @@ export function formatSleepRemaining(msLeft: number): string {
 }
 
 export function sleepTimerDescription(setting: SleepTimerSetting): string {
-  if (setting === null) return 'Таймер сна выключен';
-  if (setting === 'track') return 'Остановить после окончания трека';
-  return `Остановить через ${setting} мин`;
+  if (setting === null) return t('player.sleepTimerOff');
+  if (setting === 'track') return t('player.sleepTimerAfterTrack');
+  return t('player.sleepTimerAfterMinutes', { minutes: setting });
 }

@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { inspectProxyProfileInput } from '../../shared/proxyParser';
+import { t } from '../../i18n';
 import type {
   AppSettings,
   ConnectionStatus,
@@ -37,10 +38,10 @@ interface NetworkSettingsPanelProps {
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
 }
 
-const MODE_OPTIONS: Array<{ id: ProxyMode; label: string }> = [
-  { id: 'singbox-uri', label: 'Ссылка провайдера' },
-  { id: 'proxy', label: 'SOCKS5 / HTTP' },
-  { id: 'direct', label: 'Напрямую' },
+const MODE_OPTIONS: Array<{ id: ProxyMode; labelKey: 'network.modeProvider' | 'network.modeSocksHttp' | 'network.modeDirect' }> = [
+  { id: 'singbox-uri', labelKey: 'network.modeProvider' },
+  { id: 'proxy', labelKey: 'network.modeSocksHttp' },
+  { id: 'direct', labelKey: 'network.modeDirect' },
 ];
 
 export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
@@ -108,35 +109,26 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     if (!lines?.length) return null;
     const text = lines.join('\n').toLowerCase();
     if (text.includes('reality verification failed')) {
-      return {
-        title: 'Reality: сервер не подтверждает клиента (reality verification failed)',
-        steps: [
-          'Сравните с личным кабинетом провайдера: pbk (public key), sid (short id, если он задан — обязан быть в ссылке) и sni (домен-маскировка, IP не подходит).',
-          'Reality работает только поверх type=tcp (с flow=xtls-rprx-vision); пара Reality + type=ws не подключается в принципе.',
-          'Проверьте системное время Windows: REALITY чувствителен к рассинхрону (Параметры → Время и язык → Синхронизировать сейчас).',
-          'Если провайдер сменил ключ или узел — возьмите свежую ссылку целиком и замените старую.',
-          'Значения pbk/sid/sni/fp можно посмотреть глазиком в поле «Ссылка» — сверьтесь с личным кабинетом, не вводя их наугад.',
-        ],
-      };
+      return { titleKey: 'network.hintRealityTitle' as const, stepKeys: [
+        'network.hintRealityStep1',
+        'network.hintRealityStep2',
+        'network.hintRealityStep3',
+        'network.hintRealityStep4',
+        'network.hintRealityStep5',
+      ] as const };
     }
     if (text.includes('ip sans') || text.includes('x509') || text.includes('certificate')) {
-      return {
-        title: 'Проверка сертификата не прошла',
-        steps: [
-          'Проверьте, что в ссылке задан sni=<домен> (из личного кабинета провайдера), а не IP-адрес.',
-          'Если sni задан и совпадает с кабинетом — проверьте системное время Windows.',
-          'Критический крайний случай: allowInsecure=1 (проверка сертификата отключится).',
-        ],
-      };
+      return { titleKey: 'network.hintCertTitle' as const, stepKeys: [
+        'network.hintCertStep1',
+        'network.hintCertStep2',
+        'network.hintCertStep3',
+      ] as const };
     }
     if (text.includes('record header too large') || text.includes('handshake failure')) {
-      return {
-        title: 'Сервер не принял рукопожатие',
-        steps: [
-          'Обычно это означает, что тип транспорта/порт ссылки не соответствует настройке сервера (например, WS вместо TCP/TLS).',
-          'Сверьте type=, path=, host= и порт с личным кабинетом провайдера или запросите свежую ссылку.',
-        ],
-      };
+      return { titleKey: 'network.hintHandshakeTitle' as const, stepKeys: [
+        'network.hintHandshakeStep1',
+        'network.hintHandshakeStep2',
+      ] as const };
     }
     return null;
   }, [connectionStatus?.logs]);
@@ -167,7 +159,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     const id = `profile-${Date.now()}`;
     const nextProfile: ProxyProfile = {
       id,
-      name: `Сервер #${draft.profiles.length + 1}`,
+      name: t('network.serverNodeName', { n: draft.profiles.length + 1 }),
       mode: 'singbox-uri',
       proxyUrl: 'socks5://127.0.0.1:10808',
       uri: '',
@@ -196,7 +188,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     setImportInput('');
     setImportOpen(false);
     setImportMessage({
-      text: `Импортировано подключений: ${res.importedCount}${
+      text: `${t('network.importedCount', { count: res.importedCount })}${
         res.subscriptionTitle ? ` (${res.subscriptionTitle})` : ''
       }`,
     });
@@ -209,7 +201,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     setImportMessage(null);
     try {
       const res = await onImportFromUrl(target);
-      if (!res.profiles?.length) throw new Error('Подписка не содержит профилей');
+      if (!res.profiles?.length) throw new Error(t('network.subscriptionEmpty'));
       const hasInsecure = res.profiles.some((p) => {
         const uri = p.uri || '';
         return /(?:^|[?&#])(allowInsecure|insecure)=1(?:&|#|$)/.test(uri) || /allowInsecure%3D1/i.test(uri);
@@ -252,7 +244,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   const getBadgeForProfile = (p: ProxyProfile): string => {
     if (p.mode === 'direct') return 'Direct';
     if (p.mode === 'proxy') return 'Proxy';
-    return 'Узел';
+    return t('network.badgeNode');
   };
 
   return (
@@ -260,7 +252,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
       {/* Left sidebar: Connections */}
       <aside className="w-full md:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-          Подключения ({draft.profiles.length})
+          {t('network.connectionsCount', { count: draft.profiles.length })}
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-1.5 max-h-56 md:max-h-[340px] pr-1">
@@ -289,19 +281,19 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   </div>
                   <div className="text-[10px] text-zinc-300 mt-0.5 pl-3.5 flex items-center gap-1.5">
                     <span>{getBadgeForProfile(prof)}</span>
-                    {prof.subscriptionUrl && <span>· Подписка</span>}
+                    {prof.subscriptionUrl && <span>· {t('network.subscriptionBadge')}</span>}
                   </div>
                 </div>
 
                 {draft.profiles.length > 1 && (
-                  <button aria-label="Удалить профиль"
+                  <button aria-label={t('network.deleteProfile')}
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteProfile(prof.id);
                     }}
                     className="p-1 rounded text-[color:var(--text-muted)] hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
-                    title="Удалить профиль"
+                    title={t('network.deleteProfile')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -321,7 +313,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             className="w-full h-9 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Link2 className="w-3.5 h-3.5" />
-            Импорт из ссылки / URL
+            {t('network.importFromUrl')}
           </button>
 
           <button
@@ -330,7 +322,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             className="w-full h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            Пустой профиль
+            {t('network.emptyProfile')}
           </button>
         </div>
       </aside>
@@ -342,16 +334,16 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-semibold text-white">
-                  Добавить по URL или из ссылки подписки
+                  {t('network.addByUrlTitle')}
                 </h3>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Ссылки подписки (<code className="text-zinc-300">https://...</code>) и прямые ссылки узлов от вашего провайдера: VLESS, VMess, Trojan, Shadowsocks, Hysteria2 (<code className="text-zinc-300">hysteria2://</code>/<code className="text-zinc-300">hy2://</code>)
+                  {t('network.importDescPre')}<code className="text-zinc-300">https://...</code>{t('network.importDescMid')}<code className="text-zinc-300">hysteria2://</code>/<code className="text-zinc-300">hy2://</code>{t('network.importDescPost')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                aria-label="Закрыть импорт"
+                aria-label={t('network.closeImport')}
                 className="p-1 text-zinc-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -362,7 +354,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               rows={2}
               value={importInput}
               onChange={(e) => setImportInput(e.target.value)}
-              placeholder="https://sub.example.com/xxxx  или  ссылка узла"
+              placeholder={t('network.importPlaceholder')}
               className="w-full p-2.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] focus:border-emerald-500/60 outline-none resize-none"
             />
 
@@ -373,7 +365,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
-                Вставить из буфера
+                {t('network.pasteFromClipboard')}
               </button>
 
               <button
@@ -382,7 +374,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 onClick={() => void handleImportSubmit()}
                 className="h-8 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-semibold text-white cursor-pointer"
               >
-                {importing ? 'Загрузка…' : 'Добавить по URL'}
+                {importing ? t('network.importingShort') : t('network.addByUrl')}
               </button>
             </div>
           </div>
@@ -394,14 +386,12 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
               <div>
                 <h3 className="text-xs font-semibold text-amber-100">
-                  Ссылка отключает проверку сертификата
+                  {t('network.insecureTitle')}
                 </h3>
                 <p className="text-[11px] text-amber-200/90 mt-1 leading-relaxed">
-                  В одном или нескольких узлах из этой ссылки включён параметр{' '}
-                  <code className="text-amber-100">allowInsecure</code> (или{' '}
-                  <code className="text-amber-100">insecure=1</code>): приложение перестанет
-                  проверять подлинность сервера, и трафик смогут перехватить. Используйте это,
-                  только если провайдер явно рекомендует и вы ему доверяете.
+                  {t('network.insecureBodyPre')}{' '}
+                  <code className="text-amber-100">allowInsecure</code>{t('network.insecureBodyMid')}{' '}
+                  <code className="text-amber-100">insecure=1</code>{t('network.insecureBodyPost')}
                 </p>
               </div>
             </div>
@@ -411,7 +401,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 onClick={() => setPendingInsecureImport(null)}
                 className="h-8 px-3 rounded-xl bg-black/40 hover:bg-black/60 border border-white/10 text-[11px] font-medium text-zinc-200 cursor-pointer"
               >
-                Не использовать
+                {t('network.doNotUse')}
               </button>
               <button
                 type="button"
@@ -422,7 +412,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 }}
                 className="h-8 px-3 rounded-xl bg-amber-500/80 hover:bg-amber-500 border border-amber-400/50 text-[11px] font-semibold text-black cursor-pointer"
               >
-                Всё равно использовать
+                {t('network.useAnyway')}
               </button>
             </div>
           </div>
@@ -450,7 +440,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="flex-1">
               <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="connection-name-input">
-                Название подключения
+                {t('network.connectionName')}
               </label>
               <input
                 id="connection-name-input"
@@ -469,14 +459,14 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${importing ? 'animate-spin' : ''}`} />
-                Обновить подписку
+                {t('network.refreshSubscription')}
               </button>
             )}
           </div>
 
           <div>
             <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-              Тип маршрутизации
+              {t('network.routingType')}
             </label>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/45 border border-white/[0.08]">
               {MODE_OPTIONS.map((opt) => {
@@ -497,7 +487,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                         : 'text-zinc-400 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)]'
                     }`}
                   >
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </button>
                 );
               })}
@@ -508,7 +498,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="vless-uri-input">
-                  Ссылка от вашего провайдера
+                  {t('network.providerLinkLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -520,15 +510,15 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     spellCheck={false}
                     value={activeProfile.uri}
                     onChange={(e) => updateActiveProfile({ uri: e.target.value })}
-                    placeholder="Вставьте ссылку из письма или личного кабинета провайдера…"
+                    placeholder={t('network.providerLinkPlaceholder')}
                     className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setUriVisible((v) => !v)}
-                    aria-label={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
+                    aria-label={uriVisible ? t('network.hideLink') : t('network.showLink')}
                     aria-pressed={uriVisible}
-                    title={uriVisible ? 'Скрыть ссылку' : 'Показать ссылку'}
+                    title={uriVisible ? t('network.hideLink') : t('network.showLink')}
                     className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] flex items-center justify-center transition cursor-pointer"
                   >
                     {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -551,12 +541,14 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   )}
                   <span className="truncate">
                     {parsedSummary.valid
-                      ? `Узел ${parsedSummary.server}:${parsedSummary.port}${parsedSummary.sni ? ` · SNI: ${parsedSummary.sni}` : ''}`
+                      ? parsedSummary.sni
+                        ? t('network.nodeEndpointSni', { server: parsedSummary.server, port: parsedSummary.port, sni: parsedSummary.sni })
+                        : t('network.nodeEndpointPlain', { server: parsedSummary.server, port: parsedSummary.port })
                       : parsedSummary.error}
                   </span>
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0 text-[11px] text-zinc-400">
-                  <label htmlFor="local-port-input">Порт:</label>
+                  <label htmlFor="local-port-input">{t('network.portLabel')}</label>
                   <input
                     id="local-port-input"
                     type="number"
@@ -575,9 +567,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-rose-500/10 border-rose-500/30 text-rose-200">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    Reality требует <code className="text-rose-100">type=tcp</code> (с <code className="text-rose-100">flow=xtls-rprx-vision</code>).
-                    В ссылке указан другой транспорт — подключение не установится ни при каких ключах.
-                    Возьмите у провайдера корректную ссылку или исправьте <code className="text-rose-100">type=</code>.
+                    {t('network.realityTransportPre')}<code className="text-rose-100">type=tcp</code>{t('network.realityTransportMid')}<code className="text-rose-100">flow=xtls-rprx-vision</code>{t('network.realityTransportPost')}<code className="text-rose-100">type=</code>{t('network.realityTransportEnd')}
                   </span>
                 </div>
               )}
@@ -585,11 +575,8 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    Ссылка не задаёт SNI — сертификат проверяется на адрес <code className="text-amber-100">{effectiveSni}</code>,
-                    а у большинства серверов нет IP SAN. Добавьте в ссылку параметр{' '}
-                    <code className="text-amber-100">sni=&lt;домен&gt;</code> (например, из личного кабинета провайдера)
-                    или укажите параметр <code className="text-amber-100">host=</code> (его же приложение использует как SNI для TLS).
-                    Крайний случай — <code className="text-amber-100">allowInsecure=1</code>: проверка сертификата отключится.
+                    {t('network.ipSniPre')}<code className="text-amber-100">{effectiveSni}</code>{t('network.ipSniMid')}{' '}
+                    <code className="text-amber-100">{t('network.ipSniDomainParam')}</code>{t('network.ipSniMid2')}<code className="text-amber-100">host=</code>{t('network.ipSniMid3')}<code className="text-amber-100">allowInsecure=1</code>{t('network.ipSniEnd')}
                   </span>
                 </div>
               )}
@@ -597,9 +584,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    Ссылка отключает проверку сертификата сервера. Это снижает защиту соединения:
-                    трафик можно перехватить. Используйте только если провайдер явно советует так
-                    делать и вы ему доверяете.
+                    {t('network.insecureUriBody')}
                   </span>
                 </div>
               )}
@@ -607,13 +592,13 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               <div className="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06]">
                 <span className="flex items-center gap-2 text-zinc-300">
                   <Server className="w-3.5 h-3.5 text-zinc-400" />
-                  Встроенный модуль подключения:
+                  {t('network.builtinModule')}
                   {connectionStatus?.singBoxAvailable ? (
                     <span className="text-emerald-400 font-medium">
-                      готово {connectionStatus.singBoxVersion ? `(${connectionStatus.singBoxVersion})` : ''}
+                      {t('network.moduleReady')} {connectionStatus.singBoxVersion ? `(${connectionStatus.singBoxVersion})` : ''}
                     </span>
                   ) : (
-                    <span className="text-amber-400 font-medium">не найдено</span>
+                    <span className="text-amber-400 font-medium">{t('network.moduleNotFound')}</span>
                   )}
                 </span>
                 <button
@@ -622,7 +607,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   className="flex items-center gap-1 text-zinc-400 hover:text-white cursor-pointer"
                 >
                   <Terminal className="w-3.5 h-3.5" />
-                  Логи
+                  {t('network.logs')}
                   {showLogs ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                 </button>
               </div>
@@ -631,16 +616,16 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 <pre className="p-3 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-zinc-400 max-h-32 overflow-y-auto whitespace-pre-wrap">
                   {connectionStatus?.logs?.length
                     ? connectionStatus.logs.join('\n')
-                    : 'Логов пока нет.'}
+                    : t('network.noLogs')}
                 </pre>
               )}
               {singBoxLogHint && (
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-100">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <p className="font-semibold">{singBoxLogHint.title}</p>
+                    <p className="font-semibold">{t(singBoxLogHint.titleKey)}</p>
                     <ul className="mt-1.5 list-disc pl-4 space-y-1 text-amber-200/90">
-                      {singBoxLogHint.steps.map((step, i) => <li key={i}>{step}</li>)}
+                      {singBoxLogHint.stepKeys.map((stepKey, i) => <li key={i}>{t(stepKey)}</li>)}
                     </ul>
                   </div>
                 </div>
@@ -651,7 +636,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           {activeProfile.mode === 'proxy' && (
             <div className="space-y-2">
               <label className="block text-[11px] font-medium text-zinc-400">
-                URL прокси (`socks5://...` или `http://...`)
+                {t('network.proxyUrlLabel')}
               </label>
               <input
                 type="text"
@@ -661,14 +646,14 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white wc-accent-focus outline-none"
               />
               <p className="text-[11px] text-[color:var(--text-muted)]">
-                Совместимо с Nekoray (2080), v2rayN (10808), Hiddify (12334) и личными SOCKS5/HTTP прокси.
+                {t('network.proxyUrlHint')}
               </p>
             </div>
           )}
 
           {activeProfile.mode === 'direct' && (
             <p className="text-xs text-zinc-400">
-              Прямое соединение без встроенного прокси. Используйте, если у вас включён системный VPN.
+              {t('network.directNote')}
             </p>
           )}
         </div>
@@ -677,9 +662,9 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-xs font-semibold text-white">Диагностика доступа к SoundCloud</h3>
+              <h3 className="text-xs font-semibold text-white">{t('network.diagTitle')}</h3>
               <p className="text-[11px] text-zinc-400">
-                Проверяет локальный порт, сайт, API v2 и аудио/обложки CDN
+                {t('network.diagSub')}
               </p>
             </div>
             <button
@@ -689,21 +674,21 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               className="h-8 px-3.5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
               <Activity className={`w-3.5 h-3.5 ${diagnosing ? 'animate-spin' : 'text-emerald-400'}`} />
-              {diagnosing ? 'Проверка…' : 'Проверить связь'}
+              {diagnosing ? t('network.checking') : t('network.checkConnection')}
             </button>
           </div>
 
           {diagResult && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
               {[
-                { label: 'Порт прокси', ok: diagResult.proxyReachable },
+                { label: t('network.diagProxyPort'), ok: diagResult.proxyReachable },
                 {
                   label: 'soundcloud.com',
                   ok: diagResult.webReachable,
-                  extra: diagResult.latencyMs ? `${diagResult.latencyMs}мс` : undefined,
+                  extra: diagResult.latencyMs ? t('network.latencyMs', { ms: diagResult.latencyMs }) : undefined,
                 },
                 { label: 'api-v2 + client_id', ok: diagResult.apiReachable },
-                { label: 'CDN аудио/обложки', ok: diagResult.cdnReachable },
+                { label: t('network.diagCdn'), ok: diagResult.cdnReachable },
               ].map((step) => (
                 <div
                   key={step.label}
@@ -736,20 +721,20 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
         {/* Явное сохранение для текстовых правок (ссылка, порт, имя) */}
         <div className="flex items-center justify-end gap-2">
-          <span className="text-[10px] text-[color:var(--text-muted)] mr-auto">Чекбоксы и выбор подключения применяются сразу; правки полей — по кнопке</span>
+          <span className="text-[10px] text-[color:var(--text-muted)] mr-auto">{t('network.immediateHint')}</span>
           <button
             type="button"
             onClick={() => persist(draft)}
             className="h-9 px-4 rounded-xl text-xs font-semibold text-zinc-100 border border-white/[0.09] bg-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] transition cursor-pointer"
           >
-            Сохранить и применить
+            {t('network.saveAndApply')}
           </button>
         </div>
 
         {/* Network automation preferences */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer">
-            <span className="text-xs text-zinc-200">Автозапуск прокси при старте</span>
+            <span className="text-xs text-zinc-200">{t('network.autoStartProxy')}</span>
             <input
               type="checkbox"
               checked={draft.autoConnectProxy}
@@ -760,10 +745,10 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           </label>
 
           <label
-            title="Автоматически обходит BLOCK/SNIP треки в РФ и РБ через резервный прокси-туннель, виджет SoundCloud и поиск доступных версий"
+            title={t('network.geoBypassTitle')}
             className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer"
           >
-            <span className="text-xs text-zinc-200">Автообход BLOCK/SNIP в РФ и РБ</span>
+            <span className="text-xs text-zinc-200">{t('network.geoBypassLabel')}</span>
             <input
               type="checkbox"
               checked={draft.autoBypassGeoBlocked ?? true}

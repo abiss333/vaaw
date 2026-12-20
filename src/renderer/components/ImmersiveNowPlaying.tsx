@@ -27,6 +27,7 @@ import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../
 import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
+import { t } from '../../i18n';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -165,7 +166,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   };
 
   const repeatIcon = repeat === 'one' ? <Repeat1 className="w-5 h-5" /> : <Repeat className="w-5 h-5" />;
-  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? (lyrics.estimatedSync ? 'ОПИСАНИЕ · ПРИМЕРН. СИНК' : 'ОПИСАНИЕ ТРЕКА') : lyricLines.length ? 'ТЕКСТ' : 'НЕТ ДАННЫХ';
+  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? (lyrics.estimatedSync ? t('player.nowPlayingLyricSourceEstimated') : t('player.nowPlayingLyricSourceDescription')) : lyricLines.length ? t('player.nowPlayingLyricSourceText') : t('player.nowPlayingLyricSourceNone');
 
   return (
     <div
@@ -182,13 +183,13 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Свернуть плеер"
+            aria-label={t('player.nowPlayingCollapseAria')}
             className="shrink-0 rounded-[28px] transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer"
           >
             {art ? (
               <ArtworkImage
                 src={art}
-                alt={`${track.title} — свернуть плеер`}
+                alt={t('player.nowPlayingCollapseAlt', { title: track.title })}
                 fallbackText={track.title}
                 className="w-48 sm:w-60 xl:w-80 2xl:w-[22rem] aspect-square rounded-[28px] border border-white/[0.08] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               />
@@ -215,9 +216,9 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               )}
             </div>
             <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
-              {track.playback_count !== undefined && `${formatCompactNumber(track.playback_count)} прослушиваний`}
-              {track.likes_count !== undefined && ` · ${formatCompactNumber(track.likes_count)} лайков`}
-              {track.reposts_count !== undefined && ` · ${formatCompactNumber(track.reposts_count)} репостов`}
+              {track.playback_count !== undefined && `${formatCompactNumber(track.playback_count)} ${t('player.nowPlayingListensWord')}`}
+              {track.likes_count !== undefined && ` · ${formatCompactNumber(track.likes_count)} ${t('player.nowPlayingLikesWord')}`}
+              {track.reposts_count !== undefined && ` · ${formatCompactNumber(track.reposts_count)} ${t('player.nowPlayingRepostsWord')}`}
             </p>
           </div>
         </div>
@@ -244,22 +245,22 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         {/* Транспорт + громкость в одной строке, как на макете */}
         <div className="flex items-center justify-center gap-6">
           <div className="flex items-center gap-5">
-            <button type="button" onClick={onToggleShuffle} aria-label="Перемешать" aria-pressed={shuffle}
+            <button type="button" onClick={onToggleShuffle} aria-label={t('library.shuffle')} aria-pressed={shuffle}
                     className={`transition cursor-pointer ${shuffle ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-300'}`}
                     style={shuffle ? { color: accentColor } : undefined}>
               <Shuffle className="w-5 h-5" />
             </button>
-            <button type="button" onClick={onPrev} aria-label="Предыдущий трек" className="text-zinc-300 hover:text-white transition cursor-pointer">
+            <button type="button" onClick={onPrev} aria-label={t('shared.shortcutPrevious')} className="text-zinc-300 hover:text-white transition cursor-pointer">
               <SkipBack className="w-6 h-6 fill-current" />
             </button>
-            <button type="button" onClick={onTogglePlay} aria-label={isPlaying ? 'Пауза' : 'Слушать'}
+            <button type="button" onClick={onTogglePlay} aria-label={isPlaying ? t('library.wavePause') : t('player.nowPlayingListenAction')}
                     className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-[0_10px_30px_rgba(255,255,255,0.18)] hover:scale-105 transition cursor-pointer">
               {isPlaying ? <Pause className="w-7 h-7 fill-black" /> : <Play className="w-7 h-7 fill-black ml-1" />}
             </button>
-            <button type="button" onClick={onNext} aria-label="Следующий трек" className="text-zinc-300 hover:text-white transition cursor-pointer">
+            <button type="button" onClick={onNext} aria-label={t('shared.shortcutNext')} className="text-zinc-300 hover:text-white transition cursor-pointer">
               <SkipForward className="w-6 h-6 fill-current" />
             </button>
-            <button type="button" onClick={onCycleRepeat} aria-label="Режим повтора"
+            <button type="button" onClick={onCycleRepeat} aria-label={t('player.nowPlayingRepeatModeAria')}
                     className={`transition cursor-pointer ${repeat !== 'off' ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-300'}`}
                     style={repeat !== 'off' ? { color: accentColor } : undefined}>
               {repeatIcon}
@@ -273,7 +274,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               max={100}
               value={Math.round(volume * 100)}
               onChange={(e) => onVolumeChange(Number(e.target.value) / 100)}
-              aria-label="Громкость"
+              aria-label={t('player.nowPlayingVolumeAria')}
               className="w-24 xl:w-32 cursor-pointer"
               style={{ accentColor }}
             />
@@ -290,7 +291,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                     ? { borderColor: `color-mix(in srgb, ${accentColor} 55%, transparent)`, color: accentColor, background: `color-mix(in srgb, ${accentColor} 14%, transparent)` }
                     : { borderColor: 'rgba(255,255,255,0.09)', color: '#d4d4d8', background: 'rgba(255,255,255,0.03)' }}>
             <Heart className="w-4 h-4" style={isLiked ? { fill: accentColor } : undefined} />
-            {isLiked ? 'В лайках' : 'Нравится'}
+            {isLiked ? t('player.nowPlayingInLikes') : t('player.nowPlayingLikeAction')}
           </button>
           <button type="button" onClick={onToggleRepost} aria-pressed={isReposted}
                   className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold border transition cursor-pointer"
@@ -298,26 +299,26 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                     ? { borderColor: 'color-mix(in srgb, var(--wc-success) 50%, transparent)', color: 'var(--wc-success)', background: 'color-mix(in srgb, var(--wc-success) 12%, transparent)' }
                     : { borderColor: 'rgba(255,255,255,0.09)', color: '#d4d4d8', background: 'rgba(255,255,255,0.03)' }}>
             <Repeat2 className="w-4 h-4" />
-            Репост
+            {t('profile.badgeRepost')}
           </button>
           <button type="button" onClick={onAddToPlaylist}
                   className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold wc-pill wc-pill--chip transition cursor-pointer">
             <FolderPlus className="w-4 h-4" />
-            В плейлист
+            {t('player.nowPlayingToPlaylist')}
           </button>
           <button type="button" onClick={onDislike}
                   className="h-10 px-5 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold wc-pill wc-pill--chip transition cursor-pointer">
             <ThumbsDown className="w-4 h-4" />
-            Не нравится
+            {t('player.nowPlayingDislike')}
           </button>
 
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
-          <button type="button" onClick={onAddToQueue} aria-label="Добавить в очередь" title="Добавить в очередь"
+          <button type="button" onClick={onAddToQueue} aria-label={t('player.nowPlayingAddToQueueAria')} title={t('player.nowPlayingAddToQueueAria')}
                   className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
           </button>
-          <button type="button" onClick={() => void copyLink()} aria-label="Копировать ссылку на трек" title="Копировать ссылку"
+          <button type="button" onClick={() => void copyLink()} aria-label={t('player.nowPlayingCopyLinkAria')} title={t('player.nowPlayingCopyLinkShortTitle')}
                   className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
           </button>
@@ -331,7 +332,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
         <aside className="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
           <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--bg-elevated)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">Текст песни</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsSection')}</span>
               <div className="flex items-center gap-3">
                 {lyrics?.syncedLines && lyrics.syncedLines.length > 0 && (
                   <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
@@ -371,8 +372,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center gap-3 pt-10">
                   <Music className="w-8 h-8 text-zinc-700" />
-                  <p className="text-sm font-semibold text-[color:var(--text-muted)]">Текст для этого трека не найден</p>
-                  <p className="text-[11px] text-[color:var(--text-muted)] max-w-[240px]">Показываем тексты, когда SoundCloud, описание трека или LRCLIB ими располагает.</p>
+                  <p className="text-sm font-semibold text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsNotFound')}</p>
+                  <p className="text-[11px] text-[color:var(--text-muted)] max-w-[240px]">{t('player.nowPlayingLyricsHint')}</p>
                 </div>
               )}
             </div>

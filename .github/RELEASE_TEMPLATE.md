@@ -2,8 +2,19 @@
 
 > Driftune is an unofficial client for SoundCloud. Not affiliated with or endorsed by SoundCloud Ltd.
 
+<!--
+Release notes are user-facing public text. Do NOT include:
+- verification checklists (typecheck, tests, builds, CI, manual smoke) — those go in the pull request description;
+- file, module or function names, configuration keys, internal channels (IPC, preload, safeStorage, DPAPI, CSP);
+- how security fixes work, what is being protected against, what used to be unprotected;
+- build and test plumbing (visual regression, axe, snapshot bases, workflows).
+
+For any security fix, one neutral line is enough, e.g. «Усилена защита данных входа».
+Keep the sections below. Known limitations are written for the user (what to do), without internal terms.
+-->
+
 ## What's new
-- 
+-
 
 ## Что скачать
 Единственная сборка — **`Driftune-Setup-X.Y.Z-x64.exe`** (обычный установщик для текущего пользователя, без админа). Обновления придут сами: при запуске приложение найдёт новую версию, предложит «Скачать», установит при перезапуске. Настройки и сессия SoundCloud сохраняются. `.blockmap` и `latest.yml` прикреплены к этому релизу — это метаданные автообновления (дельта-загрузка), не альтернативные сборки.
@@ -23,15 +34,10 @@ Get-FileHash .\Driftune-Setup-X.Y.Z-x64.exe -Algorithm SHA256
 ## Windows SmartScreen
 This build is not yet Authenticode-signed (an application to SignPath Foundation is pending). Windows may show «Windows protected your PC». Click «More info» → «Run anyway». Only download from this page and verify the SHA-256 above.
 
-## Checks performed
-- [ ] `npm run typecheck` and `npm test` (N tests, M files)
-- [ ] `src/renderer/services/changelog.ts` contains the «Что нового» article for this version
-- [ ] Windows build in CI: https://github.com/abiss333/vaaw/actions/runs/<run-id> (NSIS + `latest.yml` + `.blockmap`)
-- [ ] Manual smoke on a real account: sign in → wave → queue/shuffle → like → lyrics → sign out
-- [ ] NSIS upgrade path smoke: v(N-1) → vN update offer → quitAndInstall → settings/session intact
-
 ## Known limitations
-- Unofficial SoundCloud internal API may change at any time.
+- The unofficial SoundCloud internal API may change at any time. If something breaks after an update, open «Настройки → О приложении → Проверить сейчас».
+- iOS builds are not available; Windows x64 only.
+- Auto-update is offered only for versions older than the latest. If the update fails to download, open «Настройки → О приложении → Проверить сейчас».
 
 ## Legal
 Usage at your own risk. See `legal/TERMS.md`, `legal/PRIVACY.md`, `legal/THIRD_PARTY_NOTICES.md`. Do not share builds containing a SoundCloud session.

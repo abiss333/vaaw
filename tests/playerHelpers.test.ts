@@ -55,12 +55,12 @@ describe('SoundCloud helpers', () => {
   it('formats durations, compact numbers, and artwork URLs cleanly', () => {
     expect(formatDuration(194000)).toBe('3:14');
     expect(formatDuration(3665000)).toBe('1:01:05');
-    expect(formatCompactNumber(18420)).toBe('18.4K');
-    expect(formatCompactNumber(2000000)).toBe('2M');
+    expect(formatCompactNumber(18420).replace(/\u00A0|\u202F/g, ' ')).toBe('18,4 тыс.');
+    expect(formatCompactNumber(2000000).replace(/\u00A0|\u202F/g, ' ')).toBe('2 млн');
     expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-large.jpg')).toBe(
       'https://i1.sndcdn.com/artworks-abc-t500x500.jpg'
     );
-    expect(formatHistoryDate(Date.now())).toBe('Только что');
-    expect(formatHistoryDate(new Date(Date.now() - 10 * 60_000).toISOString())).toContain('мин назад');
+    expect(formatHistoryDate(Date.now())).toBe('сейчас');
+    expect(formatHistoryDate(new Date(Date.now() - 10 * 60_000).toISOString())).toContain('минут назад');
   });
 });

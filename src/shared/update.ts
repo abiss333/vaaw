@@ -1,6 +1,7 @@
 /**
  * Pure helpers for the update check. No Electron/Node dependencies so they can be unit tested.
  */
+import { t } from '../i18n';
 
 export interface ReleaseAsset {
   name: string;
@@ -168,13 +169,13 @@ export type UpdateInstallState =
 /** Превращает техническую ошибку проверки обновлений в понятное сообщение. */
 export function humanizeUpdateError(message: string | null | undefined): string {
   const text = (message ?? '').toLowerCase();
-  if (!text) return 'Не удалось проверить обновления. Попробуйте ещё раз.';
-  if (text.includes('not published yet')) return 'Опубликованных версий пока нет.';
+  if (!text) return t('shared.updateErrorCheck');
+  if (text.includes('not published yet')) return t('shared.updateErrorNonePublished');
   if (/timed out|timeout|etimedout|econnreset|econnrefused|enotfound|eai_again|socket|network|offline/.test(text)) {
-    return 'Нет связи с GitHub. Проверьте интернет или настройки прокси и попробуйте ещё раз.';
+    return t('shared.updateErrorNetwork');
   }
-  if (/http 403|http 429|rate limit/.test(text)) return 'GitHub временно ограничил запросы. Попробуйте через несколько минут.';
-  return 'Не удалось проверить обновления. Попробуйте ещё раз.';
+  if (/http 403|http 429|rate limit/.test(text)) return t('shared.updateErrorRateLimit');
+  return t('shared.updateErrorCheck');
 }
 
 export function initialUpdateStatus(currentVersion: string): UpdateStatus {

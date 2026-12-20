@@ -3,7 +3,7 @@ import {
   classifyFailure,
   extractHttpStatus,
   deriveDiagnosisRows,
-  FAILURE_CATEGORY_LABEL,
+  failureCategoryLabel,
   HEALTH_MIN_CONSECUTIVE,
   HEALTH_MIN_IN_WINDOW,
   HEALTH_SIGNAL_TTL_MS,
@@ -208,9 +208,9 @@ describe('verdictForCategory', () => {
     expect(verdictForCategory('upstream', 2)?.primaryAction).toBe('retry');
   });
   it('метка категории есть у каждой из шести', () => {
-    expect(Object.keys(FAILURE_CATEGORY_LABEL).sort()).toEqual(
-      ['network', 'proxy', 'session', 'throttle', 'unknown', 'upstream'].sort()
-    );
+    for (const category of ['network', 'proxy', 'session', 'throttle', 'upstream', 'unknown'] as FailureCategory[]) {
+      expect(failureCategoryLabel(category).length, category).toBeGreaterThan(0);
+    }
   });
   it('hints не содержат секретов/токенов', () => {
     const categories: FailureCategory[] = ['network', 'proxy', 'session', 'throttle', 'upstream'];

@@ -1,0 +1,94 @@
+{
+  "category": {
+    "network": "Network or DNS",
+    "proxy": "Proxy",
+    "session": "SoundCloud session",
+    "throttle": "SoundCloud rate limit",
+    "upstream": "Changes on SoundCloud's side",
+    "unknown": "Unknown"
+  },
+  "verdict": {
+    "network": {
+      "headline": "Can’t reach SoundCloud",
+      "detail": "The connection itself seems to be failing — check your internet or DNS, not SoundCloud.",
+      "primaryLabel": "Retry",
+      "hint1": "Check that the internet is up: open any page in your browser",
+      "hint2": "Check that soundcloud.com opens in your browser",
+      "hint3": "If you use a VPN or filtered connection — try turning it off for a moment",
+      "hint4": "Check that a firewall or antivirus isn’t blocking the connection"
+    },
+    "proxy": {
+      "headline": "Proxy is not responding",
+      "detail": "SoundCloud can’t be reached through the selected proxy.",
+      "primaryLabel": "Check proxy",
+      "hint1": "Make sure the right proxy is enabled in Settings → Network & proxy",
+      "hint2": "Make sure the proxy is running and its local port answers",
+      "hint3": "Try another node from the list or update the subscription",
+      "hint4": "Open SoundCloud in your browser — check the site loads"
+    },
+    "session": {
+      "headline": "Your SoundCloud session has expired",
+      "detail": "SoundCloud rejected the saved sign-in — you need to sign in again.",
+      "primaryLabel": "Sign in again",
+      "hint1": "Click “Sign in again” and sign in in the window that opens",
+      "hint2": "Check that SoundCloud opens in your browser",
+      "hint3": "If the problem keeps coming back, sign out in settings and sign in again"
+    },
+    "throttle": {
+      "headline": "SoundCloud is rate-limiting requests",
+      "detail": "A temporary anti-bot check or limit kicked in — it usually clears itself after a couple of minutes.",
+      "primaryLabel": "Retry",
+      "hint1": "Wait a couple of minutes and try again",
+      "hint2": "Open SoundCloud in your browser: if it shows a check too, wait for it to finish",
+      "hint3": "Try a different proxy node",
+      "hint4": "Don’t spam buttons — the limit counts requests"
+    },
+    "upstream": {
+      "headline": "Something changed on SoundCloud’s side",
+      "detail": "The client can’t get a response in the expected format — the site or API may have been updated.",
+      "primaryLabel": "Retry",
+      "hint1": "Wait and try later — this may be temporary",
+      "hint2": "Open SoundCloud in your browser — check the site loads",
+      "hint3": "Check for a Driftune update (Settings → About)",
+      "hint4": "If it keeps happening, report the problem — the report helps"
+    }
+  },
+  "row": {
+    "internet": "Internet",
+    "proxy": "Proxy",
+    "session": "SoundCloud session",
+    "soundcloudApi": "Access to SoundCloud (API)"
+  },
+  "internetLatency": "response in {ms} ms",
+  "internetOk": "soundcloud.com is reachable",
+  "internetUnavailable": "soundcloud.com is unreachable",
+  "notChecked": "not checked",
+  "dnsResolves": "soundcloud.com resolves",
+  "dnsViaProxy": "checked via the proxy",
+  "dnsUnresolved": "soundcloud.com does not resolve",
+  "directConnection": "direct connection",
+  "proxyPortOk": "local port is answering",
+  "proxyPortDown": "local port is unavailable",
+  "sessionNotSigned": "not signed in",
+  "sessionOk": "signed in",
+  "sessionDemo": "demo mode",
+  "sessionRejected": "session rejected — sign in again",
+  "apiOk": "api-v2 answers, client_id works",
+  "apiClientIdInvalid": "client_id failed validation",
+  "apiUnavailable": "api-v2 is not answering",
+  "toastReportCopied": "Report copied to the clipboard — paste it into your support message",
+  "toastReportUnavailable": "Diagnostics can only be copied in the desktop app",
+  "toastReportFailed": "Couldn’t copy the report",
+  "cardTitle": "Diagnostics",
+  "allOk": "Looks like everything is fine",
+  "hasFail": "There are problems",
+  "stateOk": "ok",
+  "stateFail": "issue",
+  "stateUnknown": "no data",
+  "lastCheckTitle": "Last check:",
+  "notCheckedYet": "not checked yet",
+  "recently": "recently",
+  "checking": "Checking…",
+  "checkNow": "Check now",
+  "statusChecksAria": "Check statuses"
+}

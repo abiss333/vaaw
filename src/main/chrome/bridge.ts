@@ -6,6 +6,7 @@ import { execFile } from 'node:child_process';
 import { CHROME_EXTENSION_ID, type ChromeBridgeStatus } from '../../shared/chromeBridge';
 import type { ScAuthState, ScUser } from '../../shared/types';
 import { challenge, digest, matchesSignature, MAX_BRIDGE_MESSAGE, validToken } from './protocol';
+import { t } from '../../i18n';
 
 type LinkState = { linkHash?: string; userId?: number; lastSync?: number; installed?: boolean };
 type Dependencies = {
@@ -26,7 +27,7 @@ export class ChromeBridge {
   private generation = 0;
   private pairing: { code: string; expires: number; attempts: number } | null = null;
   private pending: { token: string; user: ScUser; expires: number } | null = null;
-  private message = 'Chrome-помощник ещё не подключён';
+  private message = t('main.chromeBridgeNotConnected');
   private sync: Promise<object> | null = null;
   private acceptedToken: string | null = null;
   readonly pipeName: string;
@@ -38,7 +39,7 @@ export class ChromeBridge {
       this.state = saved;
       this.secret = fs.readFileSync(path.join(deps.root, 'bridge.key'), 'utf8').trim();
       if (!/^[a-f0-9]{64}$/.test(this.secret)) throw new Error();
-      this.message = this.state.linkHash ? 'Ожидаем Chrome. Автоподхват — до одной минуты после запуска.' : this.message;
+      this.message = this.state.linkHash ? t('main.chromeBridgeWaiting') : this.message;
     } catch { this.state = {}; this.secret = ''; }
   }
   getStatus(): ChromeBridgeStatus {
@@ -57,7 +58,7 @@ export class ChromeBridge {
   private save() { fs.mkdirSync(this.deps.root, { recursive: true, mode: 0o700 }); fs.writeFileSync(path.join(this.deps.root, 'link.json'), JSON.stringify(this.state), { mode: 0o600 }); }
 
   async install(): Promise<ChromeBridgeStatus> {
-    if (process.platform !== 'win32') throw new Error('Chrome-помощник устанавливается в приложении Windows');
+    if (process.platform !== 'win32') throw new Error(t('main.chromeBridgeWindowsOnly'));
     this.stop();
     fs.mkdirSync(this.deps.root, { recursive: true, mode: 0o700 });
     for (const name of ['NativeHost.cs', 'Install.ps1', 'Uninstall.ps1']) fs.copyFileSync(path.join(this.deps.resources, 'chrome-bridge', name), path.join(this.deps.root, name));
@@ -66,31 +67,31 @@ export class ChromeBridge {
     fs.writeFileSync(path.join(this.deps.root, 'bridge.key'), this.secret, { mode: 0o600 });
     fs.writeFileSync(path.join(this.deps.root, 'native-config.json'), JSON.stringify({ extensionId: CHROME_EXTENSION_ID, pipeName: this.pipeName }), { mode: 0o600 });
     const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    await new Promise<void>((resolve, reject) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(this.deps.root, 'Install.ps1'), '-Target', this.deps.root, '-ExtensionId', CHROME_EXTENSION_ID], { windowsHide: true, timeout: 60000 }, error => error ? reject(new Error('Не удалось зарегистрировать Chrome-помощник. Требуется Windows PowerShell 5.1 и .NET Framework. Политика организации может запрещать Native Messaging.')) : resolve()));
+    await new Promise<void>((resolve, reject) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(this.deps.root, 'Install.ps1'), '-Target', this.deps.root, '-ExtensionId', CHROME_EXTENSION_ID], { windowsHide: true, timeout: 60000 }, error => error ? reject(new Error(t('main.chromeBridgeInstallFailed'))) : resolve()));
     this.state.installed = true; this.save(); this.start();
     return this.beginPairing();
   }
   beginPairing(): ChromeBridgeStatus {
     this.pairing = { code: String(randomInt(0, 100000000)).padStart(8, '0'), expires: Date.now() + 180000, attempts: 0 };
-    this.notify('Введите этот одноразовый код в расширении Chrome. Код действует 3 минуты.');
+    this.notify(t('main.chromeBridgePairingCode'));
     return this.getStatus();
   }
   disconnect(): ChromeBridgeStatus {
     this.generation++; this.pending = null; this.acceptedToken = null; this.pairing = null;
     this.state = { installed: this.state.installed }; this.save();
-    this.notify('Chrome отключён. Новые токены приниматься не будут.');
+    this.notify(t('main.chromeBridgeDisconnected'));
     return this.getStatus();
   }
   async confirmAccount(): Promise<ChromeBridgeStatus> {
     const pending = this.pending;
-    if (!pending || pending.expires < Date.now()) throw new Error('Подтверждение истекло. Отправьте сессию из Chrome ещё раз.');
+    if (!pending || pending.expires < Date.now()) throw new Error(t('main.chromeBridgeConfirmationExpired'));
     const generation = this.generation;
     await this.deps.prepare();
     const result = await this.deps.adopt(pending.token, () => generation === this.generation && this.pending === pending);
-    if (generation !== this.generation || !this.state.linkHash) throw new Error('Связь с Chrome отключена');
-    if (!result.isAuthenticated || result.user?.id !== pending.user.id) throw new Error('Подключение аккаунта не подтверждено');
+    if (generation !== this.generation || !this.state.linkHash) throw new Error(t('main.chromeBridgeLinkLost'));
+    if (!result.isAuthenticated || result.user?.id !== pending.user.id) throw new Error(t('main.chromeBridgeAccountNotConfirmed'));
     this.state.userId = result.user.id; this.state.lastSync = Date.now(); this.acceptedToken = pending.token; this.pending = null;
-    this.save(); this.notify('Аккаунт из Chrome подключён после вашего подтверждения.');
+    this.save(); this.notify(t('main.chromeBridgeAccountConnected'));
     return this.getStatus();
   }
 
@@ -103,13 +104,13 @@ export class ChromeBridge {
       const linkKey = randomBytes(32).toString('hex');
       this.generation++; this.pending = null; this.acceptedToken = null;
       this.state.linkHash = digest(linkKey); this.state.userId = this.deps.getUser()?.id;
-      this.pairing = null; this.save(); this.notify('Chrome связан. Ожидаем проверку сессии SoundCloud.');
+      this.pairing = null; this.save(); this.notify(t('main.chromeBridgeLinked'));
       return { ok: true, linkKey, bootId: this.bootId };
     }
     if (!this.state.linkHash || typeof request.linkKey !== 'string' || request.linkKey.length > 128 || digest(request.linkKey) !== this.state.linkHash) return { ok: false, code: 'not_paired' };
     if (request.action === 'status') return { ok: true, bootId: this.bootId, needsToken: !this.acceptedToken || this.deps.getToken() !== this.acceptedToken, experimentalRenewalEnabled: false };
     if (request.action === 'unpair') { this.disconnect(); return { ok: true }; }
-    if (request.action === 'cookie_missing') { this.notify('В Chrome нет сессии SoundCloud. Войдите на сайте; сохранённый аккаунт Driftune не удалён.'); return { ok: true }; }
+    if (request.action === 'cookie_missing') { this.notify(t('main.chromeBridgeCookieMissing')); return { ok: true }; }
     if (request.action !== 'sync' || !validToken(request.token)) return { ok: false, code: 'invalid_request' };
     // Never accept a second token concurrently. The helper retries after the
     // current validation rather than racing two browser profiles/accounts.
@@ -124,7 +125,7 @@ export class ChromeBridge {
       const expected = this.deps.getUser()?.id ?? this.state.userId;
       if (expected && user.id !== expected) {
         this.pending = { token, user, expires: Date.now() + 300000 };
-        this.notify('В Chrome открыт другой аккаунт. Подтвердите переключение здесь, в Driftune.');
+        this.notify(t('main.chromeBridgeDifferentAccount'));
         return { ok: false, code: 'account_confirmation_required' };
       }
       if (token !== this.acceptedToken || token !== this.deps.getToken()) {
@@ -133,9 +134,9 @@ export class ChromeBridge {
       }
       if (generation !== this.generation) return { ok: false, code: 'not_paired' };
       this.acceptedToken = token; this.state.userId = user.id; this.state.lastSync = Date.now(); this.pending = null;
-      this.save(); this.notify(`Сессия Chrome проверена: ${user.username}`);
+      this.save(); this.notify(t('main.chromeBridgeSessionVerified', { username: user.username }));
       return { ok: true, bootId: this.bootId, username: user.username };
-    })().catch(() => { if (generation !== this.generation) return { ok: false, code: 'not_paired' }; this.notify('Не удалось проверить сессию Chrome. Проверьте подключение или вход в SoundCloud.'); return { ok: false, code: 'validation_failed' }; }).finally(() => { this.sync = null; });
+    })().catch(() => { if (generation !== this.generation) return { ok: false, code: 'not_paired' }; this.notify(t('main.chromeBridgeVerificationFailed')); return { ok: false, code: 'validation_failed' }; }).finally(() => { this.sync = null; });
     return this.sync;
   }
 
@@ -160,7 +161,7 @@ export class ChromeBridge {
         } catch { socket.destroy(); }
       });
     });
-    this.server.on('error', () => { this.notify('Локальный канал Chrome недоступен. Перезапустите Driftune.'); this.server?.close(); this.server = null; });
+    this.server.on('error', () => { this.notify(t('main.chromeBridgeChannelUnavailable')); this.server?.close(); this.server = null; });
     this.server.listen(`\\\\.\\pipe\\${this.pipeName}`);
   }
   stop(): void { this.generation++; this.sockets.forEach(socket => socket.destroy()); this.sockets.clear(); this.server?.close(); this.server = null; }

@@ -20,7 +20,7 @@ const SC_TOKEN_PATTERN = /\b\d{1,3}-\d{3,10}-\d{3,10}-(?=[A-Za-z0-9]*[A-Za-z])[A
 const JWT_PATTERN = /\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g;
 const DATADOME_PATTERN = /(datadome\s*[:=]?\s*)[A-Za-z0-9._~\-+/=]{6,}/gi;
 const LONG_RUN_PATTERN = /[A-Za-z0-9+_\-/]{48,}={0,2}/g;
-const MASK = '«скрыто»';
+const MASK = '<hidden>';
 
 export function sanitizeLogText(input: string): string {
   if (!input) return '';
@@ -59,12 +59,12 @@ export function buildSupportReport(meta: SupportReportMeta, rawLogTail: string, 
   const tail = logLines.slice(-maxLogLines).join('\n');
   const header = [
     `Driftune ${meta.appVersion}`,
-    `Платформа: ${meta.platform} (${meta.arch})`,
-    `Сформировано: ${meta.generatedAt ?? new Date().toISOString()}`,
-    `Режим сети: ${meta.networkMode ?? 'неизвестно'}`,
-    `Диагностика: ${meta.networkSummary ?? 'не выполнялась'}`,
-    ...(meta.failureCategory ? [`Категория сбоя: ${meta.failureCategory}`] : []),
-    '--- startup.log (хвост, очищен от секретов) ---',
+    `\u041f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0430: ${meta.platform} (${meta.arch})`,
+    `\u0421\u0444\u043e\u0440\u043c\u0438\u0440\u043e\u0432\u0430\u043d\u043e: ${meta.generatedAt ?? new Date().toISOString()}`,
+    `\u0420\u0435\u0436\u0438\u043c \u0441\u0435\u0442\u0438: ${meta.networkMode ?? '\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e'}`,
+    `\u0414\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0430: ${meta.networkSummary ?? '\u043d\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u043b\u0430\u0441\u044c'}`,
+    ...(meta.failureCategory ? [`\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f \u0441\u0431\u043e\u044f: ${meta.failureCategory}`] : []),
+    '--- startup.log ---',
   ].join('\n');
   return sanitizeLogText(`${header}\n${tail}\n`);
 }

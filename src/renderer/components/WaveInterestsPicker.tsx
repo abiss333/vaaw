@@ -8,6 +8,7 @@ import {
   filterWaveGenreOptions,
   findWaveGenreOption,
 } from '../../shared/wave';
+import { t } from '../../i18n';
 
 export interface WaveInterestsValue {
   genres: string[];
@@ -92,7 +93,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
 
   const renderGroups = () => {
     if (trimmedQuery && visibleGenres.length === 0 && visibleMoods.length === 0) {
-      return <p className="text-xs text-[color:var(--text-muted)] py-3 text-center">Ничего не найдено по «{query.trim()}»</p>;
+      return <p className="text-xs text-[color:var(--text-muted)] py-3 text-center">{t('library.waveNotFound', { query: query.trim() })}</p>;
     }
     return (
       <>
@@ -115,7 +116,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                       onClick={() => toggleGenre(g.id)}
                       className={chipClass(active, disabled)}
                       style={chipStyle(active)}
-                      title={disabled ? `Можно выбрать не больше ${WAVE_MAX_GENRES} жанров` : g.label}
+                      title={disabled ? t('library.waveMaxGenres', { max: WAVE_MAX_GENRES }) : g.label}
                     >
                       {g.label}
                     </button>
@@ -127,7 +128,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
         })}
         {visibleMoods.length > 0 && (
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">Настроение (до {WAVE_MAX_MOODS})</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{t('library.waveMoodsSection', { max: WAVE_MAX_MOODS })}</p>
             <div className="flex flex-wrap gap-1.5">
               {visibleMoods.map((m) => {
                 const active = moods.includes(m.id);
@@ -141,7 +142,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                     onClick={() => toggleMood(m.id)}
                     className={chipClass(active, disabled)}
                     style={chipStyle(active)}
-                    title={disabled ? `Можно выбрать не больше ${WAVE_MAX_MOODS} настроений` : m.label}
+                    title={disabled ? t('library.waveMaxMoods', { max: WAVE_MAX_MOODS }) : m.label}
                   >
                     {m.label}
                   </button>
@@ -159,7 +160,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
       {/* Выбранное сверху с крестиком */}
       <div className="flex flex-wrap items-center gap-1.5 min-h-[32px]">
         {selectedChips.length === 0 ? (
-          <span className="text-[11px] text-[color:var(--text-muted)]">Ничего не выбрано — волна соберётся из ваших лайков и истории</span>
+          <span className="text-[11px] text-[color:var(--text-muted)]">{t('library.waveNothingSelected')}</span>
         ) : (
           <>
             {selectedChips.map((chip) => (
@@ -175,14 +176,14 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                 <button
                   type="button"
                   onClick={() => (chip.kind === 'genre' ? toggleGenre(chip.id) : toggleMood(chip.id))}
-                  aria-label={`Убрать ${chip.label}`}
+                  aria-label={t('library.waveRemoveChipAria', { label: chip.label })}
                   className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
               </span>
             ))}
-            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums ml-1">{total} из {WAVE_MAX_GENRES + WAVE_MAX_MOODS}</span>
+            <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums ml-1">{t('library.waveOfMax', { total, max: WAVE_MAX_GENRES + WAVE_MAX_MOODS })}</span>
           </>
         )}
       </div>
@@ -194,15 +195,15 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Найти жанр…"
-          aria-label="Найти жанр или настроение"
+          placeholder={t('library.waveFindPlaceholder')}
+          aria-label={t('library.waveFindAria')}
           className="w-full h-9 pl-10 pr-9 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] outline-none focus:border-white/25"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            aria-label="Очистить поиск"
+            aria-label={t('library.waveClearSearchAria')}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />

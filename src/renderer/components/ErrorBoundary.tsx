@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, ClipboardCopy, RotateCcw, RefreshCw } from 'lucide-react';
 import { sanitizeLogText } from '../../shared/sanitizeLog';
+import { t } from '../../i18n';
 
 interface ErrorBoundaryProps {
   /** Человекочитаемое имя региона — попадает в отчёт. */
@@ -43,10 +44,10 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   private copyReport = (): void => {
     const error = this.state.error;
     const raw = [
-      `Driftune — отчёт об ошибке`,
-      `Регион: ${this.props.label}`,
-      `Ошибка: ${error?.name ?? 'Error'}: ${error?.message ?? ''}`,
-      `Стек: ${error?.stack ?? 'нет стека'}`,
+      t('main.errorBoundaryReportTitle'),
+      t('main.errorBoundaryRegion', { label: this.props.label }),
+      t('main.errorBoundaryLine', { name: error?.name ?? 'Error', message: error?.message ?? '' }),
+      t('main.errorBoundaryStackLine', { stack: error?.stack ?? t('main.errorBoundaryNoStack') }),
     ].join('\n');
     const text = sanitizeLogText(raw);
     void navigator.clipboard?.writeText(text).then(
@@ -65,20 +66,20 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-danger)_10%,transparent)] flex items-center justify-center">
           <AlertTriangle className="w-6 h-6" style={{ color: 'var(--wc-danger)' }} />
         </div>
-        <h2 className="text-sm font-semibold text-zinc-100">В этом разделе что-то сломалось</h2>
+        <h2 className="text-sm font-semibold text-zinc-100">{t('main.errorBoundaryTitle')}</h2>
         <p className="text-[11px] text-[color:var(--text-muted)] max-w-md break-words">{String(error.message || error)}</p>
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button type="button" onClick={this.reset} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
             <RotateCcw className="w-3.5 h-3.5" />
-            Перезагрузить раздел
+            {t('main.errorBoundaryReloadSection')}
           </button>
           <button type="button" onClick={this.copyReport} className="h-9 px-4 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] text-[11px] font-semibold text-zinc-200 hover:text-white transition cursor-pointer inline-flex items-center gap-2">
             <ClipboardCopy className="w-3.5 h-3.5" />
-            {copied ? 'Отчёт скопирован' : 'Копировать отчёт'}
+            {copied ? t('main.errorBoundaryCopied') : t('main.errorBoundaryCopyReport')}
           </button>
           <button type="button" onClick={this.reload} className="h-9 px-4 rounded-xl text-[11px] font-semibold text-white transition cursor-pointer inline-flex items-center gap-2" style={{ background: 'color-mix(in srgb, var(--wc-accent) 80%, #000)' }}>
             <RefreshCw className="w-3.5 h-3.5" />
-            Перезагрузить окно
+            {t('main.errorBoundaryReloadWindow')}
           </button>
         </div>
       </div>

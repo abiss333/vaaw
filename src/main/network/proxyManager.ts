@@ -12,11 +12,12 @@ import type {
 } from '../../shared/types';
 import { httpRequest } from './httpClient';
 import { findSingBoxBinary, SingBoxManager, waitForTcpPort } from './singboxManager';
+import { t } from '../../i18n';
 
 export function explainProxyError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   if (/socks.*(?:rejected|failure|refused)/i.test(text)) {
-    return 'SOCKS-прокси отклонил соединение с SoundCloud. Локальный порт может быть открыт, но сервер или туннель не работает. Переподключите профиль или обновите ссылку подписки / выберите рабочий сервер. Это не ошибка токена. (' + text + ')';
+    return t('network.error.socksRejected') + ' (' + text + ')';
   }
   return text;
 }
@@ -46,7 +47,7 @@ export class ProxyManager {
     this.status = {
       state: 'disconnected',
       activeMode: 'direct',
-      activeProfileName: 'Прямое подключение',
+      activeProfileName: t('network.directConnection'),
       singBoxAvailable: bin.found,
       singBoxPath: bin.path,
       singBoxVersion: bin.version,
@@ -219,7 +220,7 @@ export class ProxyManager {
       ...this.status,
       state: 'connecting',
       activeMode: profile?.mode || 'direct',
-      activeProfileName: profile?.name || 'По умолчанию',
+      activeProfileName: profile?.name || t('network.defaultProfileName'),
       singBoxAvailable: bin.found,
       singBoxPath: bin.path,
       singBoxVersion: bin.version,
@@ -251,7 +252,7 @@ export class ProxyManager {
       if (profile.mode === 'proxy') {
         const raw = profile.proxyUrl.trim();
         if (!raw) {
-          throw new Error('Не указан адрес прокси-сервера');
+          throw new Error(t('network.error.noProxyAddress'));
         }
         const parsed = new URL(raw);
         if (parsed.protocol === 'socks5:' || parsed.protocol === 'socks:') {
@@ -274,7 +275,7 @@ export class ProxyManager {
 
       // singbox-uri mode (VLESS / Shadowsocks / Trojan)
       if (!profile.uri.trim()) {
-        throw new Error('Вставьте ссылку от вашего провайдера в настройках сети');
+        throw new Error(t('network.error.pasteProviderLinkSettings'));
       }
 
       let started = await this.singBox.start(profile.uri, profile.localPort || 17890);
@@ -404,7 +405,7 @@ export class ProxyManager {
         if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }
     } else {
-      error = 'Локальный прокси-порт недоступен';
+      error = t('network.localProxyPortUnavailable');
     }
 
     if (error) error = explainProxyError(error);

@@ -15,6 +15,7 @@ import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { t } from '../../i18n';
 
 interface AuthModalProps {
   open: boolean;
@@ -84,13 +85,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <User className="w-4 h-4 wc-accent-light" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-white">Аккаунт SoundCloud</h2>
+              <h2 className="text-sm font-semibold text-white">{t('main.authTitle')}</h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Закрыть"
+            aria-label={t('common.close')}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -113,7 +114,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {authState.user.username}
                   </div>
                   <div className="text-xs text-zinc-400 mt-0.5">
-                    {authState.user.followers_count} подписчиков · {authState.likedTrackIds.length} лайков
+                    {authState.user.followers_count} {t('profile.followersWord')} · {authState.likedTrackIds.length} {t('player.nowPlayingLikesWord')}
                   </div>
                 </div>
               </div>
@@ -124,14 +125,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="w-full h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-200 flex items-center justify-center gap-2 cursor-pointer transition"
               >
                 <LogOut className="w-4 h-4" />
-                Выйти из аккаунта
+                {t('main.authSignOut')}
               </button>
             </div>
           ) : (
             <>
               {!isElectron && (
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
-                  Сейчас открыто браузерное превью. Реальная авторизация SoundCloud и встроенный прокси работают при запуске десктоп-приложения Windows (Electron).
+                  {t('main.authBrowserPreviewWarning')}
                 </div>
               )}
 
@@ -139,8 +140,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="flex items-center gap-3">
                   <AppLogo size={44} className="w-11 h-11 rounded-xl shadow shrink-0" title="Driftune" />
                   <div>
-                    <h3 className="text-xl font-semibold text-white">Добро пожаловать в Driftune</h3>
-                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">Выбери способ входа. Аккаунт подключится автоматически — копировать токены не нужно.</p>
+                    <h3 className="text-xl font-semibold text-white">{t('main.authWelcome')}</h3>
+                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{t('main.authChooseLogin')}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -148,22 +149,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     { id: 'google', label: 'Google', glyph: 'G', color: '#8ab4f8' },
                     { id: 'apple', label: 'Apple', glyph: '●', color: '#f4f4f5' },
                     { id: 'facebook', label: 'Facebook', glyph: 'f', color: '#74a8ff' },
-                    { id: 'email', label: 'Почта', glyph: '@', color: '#ff914d' },
+                    { id: 'email', label: t('main.authEmailLabel'), glyph: '@', color: '#ff914d' },
                   ] as const).map(method => <button key={method.id} type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin(method.id)} className="h-12 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-sm font-medium flex items-center justify-center gap-3 transition disabled:opacity-40">
                     <span style={{ color: method.color }} className="text-xl font-bold">{method.glyph}</span>{method.label}
                   </button>)}
                 </div>
-                <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin()} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? 'Ожидание завершения входа…' : 'Открыть окно входа'}</button>
-                <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">Пароль и подтверждения — только на официальных страницах SoundCloud и выбранного сервиса. Используется прокси Driftune. Google может ограничить вход из встроенных браузеров.</p>
+                <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin()} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? t('main.authBusy') : t('main.authOpenLoginWindow')}</button>
+                <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">{t('main.authLoginWindowHint')}</p>
               </div>
 
               <details className="rounded-xl border border-white/[0.07] p-3">
-                <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer">Технический резервный способ</summary>
+                <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer">{t('main.authTechSummary')}</summary>
               <form onSubmit={handleTokenLogin} className="space-y-3">
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1.5">
                     <KeyRound className="w-3.5 h-3.5 text-zinc-400" />
-                    Вход через cookie <code className="text-zinc-200">oauth_token</code>
+                    {t('main.authCookieLogin')} <code className="text-zinc-200">oauth_token</code>
                   </label>
                   <input
                     type="password"
@@ -173,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
                   <p className="text-[11px] text-[color:var(--text-muted)] mt-1.5 leading-relaxed">
-                    Только для диагностики. Для обычного входа используй кнопки выше.
+                    {t('main.authCookieHint')}
                   </p>
                 </div>
 
@@ -182,7 +183,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   disabled={busy || !tokenInput.trim()}
                   className="w-full h-9 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border border-white/10 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-40"
                 >
-                  Подключить токен
+                  {t('main.authConnectToken')}
                 </button>
               </form>
 
@@ -204,7 +205,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                  Настроить прокси
+                  {t('main.authOpenProxy')}
                 </button>
 
                 <button
@@ -213,7 +214,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="h-9 px-3 rounded-xl wc-accent-soft-bg hover:brightness-110 border wc-accent-border text-xs font-medium wc-accent-light flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  {authState.isDemoMode ? 'Остаться в Демо' : 'Включить Демо-режим'}
+                  {authState.isDemoMode ? t('main.authStayInDemo') : t('main.authEnableDemo')}
                 </button>
               </div>
             </>

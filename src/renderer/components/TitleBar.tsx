@@ -38,6 +38,7 @@ import type {
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
+import { useT } from '../i18n';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -89,16 +90,19 @@ interface TitleBarProps {
   accentColor: string;
 }
 
-function getNotificationActionText(item: ScNotificationItem): string {
-  const t = String(item.type || '').toLowerCase();
-  if (t.includes('comment')) return 'оставил(а) комментарий';
-  if (t.includes('mention')) return 'упомянул(а) вас';
+function getNotificationActionText(
+  item: ScNotificationItem,
+  t: (key: string) => string
+): string {
+  const type = String(item.type || '').toLowerCase();
+  if (type.includes('comment')) return t('common.commented');
+  if (type.includes('mention')) return t('common.mentionedYou');
   if (item.text) return item.text;
-  if (t.includes('like')) return t.includes('playlist') ? 'оценил(а) плейлист' : 'оценил(а) трек';
-  if (t.includes('repost')) return t.includes('playlist') ? 'сделал(а) репост плейлиста' : 'сделал(а) репост';
-  if (t.includes('follow') || t.includes('affiliation')) return 'подписался(лась) на вас';
-  if (t.includes('playlist')) return 'обновил(а) плейлист';
-  return 'опубликовал(а) новый трек';
+  if (type.includes('like')) return type.includes('playlist') ? t('common.likedPlaylist') : t('common.likedTrack');
+  if (type.includes('repost')) return type.includes('playlist') ? t('common.repostedPlaylist') : t('common.reposted');
+  if (type.includes('follow') || type.includes('affiliation')) return t('common.followed');
+  if (type.includes('playlist')) return t('common.updatedPlaylist');
+  return t('common.publishedTrack');
 }
 
 export const TitleBar: React.FC<TitleBarProps> = memo(
@@ -153,6 +157,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const [notifMenuOpen, setNotifMenuOpen] = useState(false);
     const notifMenuRef = useRef<HTMLDivElement>(null);
     const trackMenu = useTrackMenu();
+    const t = useT();
     // Треки из уведомлений — для контекста «играть из списка»
     const notifTrackList = notifications.map((n) => n.track).filter((t): t is ScTrack => Boolean(t));
 
@@ -182,20 +187,20 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
       <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
-          <button aria-label="Назад (боковая кнопка мыши или Alt+←)"
+          <button aria-label={t('common.backButton')}
             type="button"
             onClick={onGoBack}
             disabled={!canGoBack}
-            title="Назад (боковая кнопка мыши или Alt+←)"
+            title={t('common.backButton')}
             className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <button aria-label="Вперёд (боковая кнопка мыши или Alt+→)"
+          <button aria-label={t('common.forwardButton')}
             type="button"
             onClick={onGoForward}
             disabled={!canGoForward}
-            title="Вперёд (боковая кнопка мыши или Alt+→)"
+            title={t('common.forwardButton')}
             className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
@@ -205,12 +210,12 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             onClick={onCycleSidebarPanelMode}
             title={
               sidebarPanelMode === 'expanded'
-                ? 'Режим панели: обычная. Нажмите — компактная (только иконки)'
+                ? t('common.panelModeExpandedHint')
                 : sidebarPanelMode === 'compact'
-                  ? 'Режим панели: компактная. Нажмите — скрытая (всплывает по кнопке «Driftune»)'
-                  : 'Режим панели: скрытая. Нажмите — обычная'
+                  ? t('common.panelModeCompactHint')
+                  : t('common.panelModeFloatingHint')
             }
-            aria-label="Переключить режим панели (обычная / компактная / скрытая)"
+            aria-label={t('common.cycleSidebarMode')}
             className="order-4 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer"
           >
             {sidebarPanelMode === 'expanded' && <PanelLeft className="w-4 h-4" />}
@@ -222,18 +227,18 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
           <button aria-label={
               floatingSidebar
                 ? floatingSidebarOpen
-                  ? 'Скрыть медиатеку'
-                  : 'Открыть медиатеку'
-                : 'Driftune — Моя волна'
+                  ? t('common.closeMediaLibrary')
+                  : t('common.openMediaLibrary')
+                : t('common.driftuneHome')
             }
             type="button"
             onClick={floatingSidebar ? onToggleFloatingSidebarOpen : onNavigateHome}
             title={
               floatingSidebar
                 ? floatingSidebarOpen
-                  ? 'Скрыть медиатеку'
-                  : 'Открыть медиатеку'
-                : 'Driftune — Моя волна'
+                  ? t('common.closeMediaLibrary')
+                  : t('common.openMediaLibrary')
+                : t('common.driftuneHome')
             }
             style={
               floatingSidebar
@@ -270,7 +275,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
             {isSyncing && (
               <span
-                title="Обновление…"
+                title={t('common.updating')}
                 style={{ backgroundColor: accentColor }}
                 className="w-1.5 h-1.5 rounded-full animate-pulse"
               />
@@ -298,7 +303,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 onBlur={() => setSuggestionsOpen(false)}
                 onKeyDown={(event) => { if (event.key === 'Escape') setSuggestionsOpen(false); }}
                 onChange={(e) => { onSearchChange(e.target.value); setSuggestionsOpen(true); }}
-                placeholder="Поиск артистов, треков, альбомов, плейлистов…"
+                placeholder={t('common.searchPlaceholder')}
                 className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs transition"
               />
               {suggestionsOpen && (searchQuery.trim().length >= 2
@@ -318,8 +323,10 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               onClick={() => onToggleProxy(!proxyEnabled)}
               title={
                 proxyEnabled
-                  ? `РФ-доступ через прокси${connectionStatus?.activeProfileName ? `: ${connectionStatus.activeProfileName}` : ''}. Нажмите — переключить на прямое соединение`
-                  : 'Прямое соединение. Нажмите — включить сохранённый прокси'
+                  ? (connectionStatus?.activeProfileName
+                      ? t('common.proxyRfConnectionNamed', { name: connectionStatus.activeProfileName })
+                      : t('common.proxyRfConnection'))
+                  : t('common.directConnection')
               }
               className="h-7 pl-1.5 pr-1 rounded-full border border-white/[0.1] bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-1.5 text-[11px] font-medium text-zinc-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
@@ -330,7 +337,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   className={`w-3.5 h-3.5 ${proxyEnabled ? 'text-amber-400' : 'text-zinc-400'}`}
                 />
               )}
-              <span className="hidden sm:inline">{proxySwitching ? 'Смена…' : 'РФ'}</span>
+              <span className="hidden sm:inline">{proxySwitching ? t('common.switching') : t('common.proxyRuShort')}</span>
               <span
                 style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
                 className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${
@@ -346,8 +353,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             <button
               type="button"
               onClick={onOpenNetworkSettings}
-              title="Настройки сети и прокси"
-              aria-label="Настройки сети и прокси"
+              title={t('common.networkSettings')}
+              aria-label={t('common.networkSettings')}
               className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer"
             >
               <Settings className="w-4 h-4" />
@@ -358,10 +365,10 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
         {/* Right: Messenger, Notifications, Profile, Window controls */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           {/* SoundCloud Messenger quick button */}
-          <button aria-label={unreadMessagesCount > 0 ? `Сообщения SoundCloud, непрочитанных: ${unreadMessagesCount}` : 'Сообщения SoundCloud'}
+          <button aria-label={unreadMessagesCount > 0 ? t('common.messagesUnread', { count: unreadMessagesCount }) : t('common.messagesSoundCloud')}
             type="button"
             onClick={onOpenMessages}
-            title="Сообщения SoundCloud"
+            title={t('common.messagesSoundCloud')}
             style={
               messagesActive
                 ? {
@@ -390,7 +397,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {/* Notifications Bell + Dropdown */}
           <div className="relative" ref={notifMenuRef}>
-            <button aria-label={unreadNotificationsCount > 0 ? `Уведомления, непрочитанных: ${unreadNotificationsCount}` : 'Уведомления'}
+            <button aria-label={unreadNotificationsCount > 0 ? t('common.notificationsUnread', { count: unreadNotificationsCount }) : t('common.notifications')}
               type="button"
               onClick={() => {
                 const next = !notifMenuOpen;
@@ -403,7 +410,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   }
                 }
               }}
-              title="Уведомления"
+              title={t('common.notifications')}
               style={
                 notifMenuOpen
                   ? {
@@ -435,7 +442,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
-                    <span className="text-xs font-semibold text-white">Уведомления</span>
+                    <span className="text-xs font-semibold text-white">{t('common.notifications')}</span>
                     {notifications.length > 0 && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300 tabular-nums">
                         {notifications.length}
@@ -454,14 +461,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     }}
                     className="h-6 px-2.5 rounded-lg text-[11px] font-medium hover:brightness-110 cursor-pointer"
                   >
-                    Все →
+                    {t('common.viewAll')}
                   </button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto divide-y divide-white/[0.05]">
                   {notifications.length === 0 ? (
                     <div className="py-10 px-4 text-center text-xs text-[color:var(--text-muted)]">
-                      {notificationsLoading ? 'Загрузка уведомлений…' : 'Пока нет новых уведомлений'}
+                      {notificationsLoading ? t('common.loadingNotifications') : t('common.noNotifications')}
                     </div>
                   ) : (
                     notifications.slice(0, 14).map((item) => {
@@ -532,7 +539,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               <span className="font-semibold text-white">
                                 {item.user?.username || 'SoundCloud'}
                               </span>{' '}
-                              {getNotificationActionText(item)}
+                              {getNotificationActionText(item, t)}
                             </div>
                             {isComment && item.text && (
                               <div className="text-[11px] text-zinc-300 line-clamp-2 mt-0.5 italic">
@@ -565,11 +572,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
           </div>
 
-          <button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? 'Демо-режим' : 'Войти в SoundCloud'}
+          <button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
             type="button"
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
-            title={authState.user ? `Профиль: ${authState.user.username}` : authState.isDemoMode ? 'Демо-режим' : 'Войти в SoundCloud'}
+            title={authState.user ? t('common.profileWithName', { name: authState.user.username }) : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
             className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
           >
             {authState.user?.avatar_url ? (
@@ -588,14 +595,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               {authState.user
                 ? authState.user.username
                 : authState.isDemoMode
-                  ? 'Демо-режим'
-                  : 'Войти'}
+                  ? t('common.demoMode')
+                  : t('common.signIn')}
             </span>
           </button>
 
           {profileMenu && <>
             <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />
-            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>Выйти из аккаунта</button></div>
+            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>{t('common.signOut')}</button></div>
           </>}
           {isElectron && (
             <div className="flex items-center ml-1 border-l border-white/[0.08] pl-1">
@@ -603,7 +610,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 type="button"
                 onClick={() => onWindowControl('minimize')}
                 className="w-8 h-7 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center text-zinc-400 hover:text-white transition"
-                aria-label="Свернуть"
+                aria-label={t('common.minimize')}
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -611,7 +618,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 type="button"
                 onClick={() => onWindowControl('maximize')}
                 className="w-8 h-7 rounded hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center justify-center text-zinc-400 hover:text-white transition"
-                aria-label="Развернуть"
+                aria-label={t('common.maximize')}
               >
                 {isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
               </button>
@@ -619,7 +626,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 type="button"
                 onClick={() => onWindowControl('close')}
                 className="w-8 h-7 rounded hover:bg-rose-600/80 flex items-center justify-center text-zinc-400 hover:text-white transition"
-                aria-label="Закрыть"
+                aria-label={t('common.closeWindow')}
               >
                 <X className="w-3.5 h-3.5" />
               </button>

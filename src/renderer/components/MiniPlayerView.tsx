@@ -22,6 +22,7 @@ import { formatDuration, getHighResArtwork } from '../utils/format';
 import { VolumeSlider } from './VolumeSlider';
 import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
+import { t } from '../../i18n';
 
 interface MiniPlayerViewProps {
   track: ScTrack | null;
@@ -303,22 +304,22 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         <>
           <div
             onPointerDown={(e) => startCornerResize('nw', e)}
-            title="Потяните за угол для изменения размера"
+            title={t('player.resizeCornerTitle')}
             className="app-no-drag absolute top-0 left-0 w-3.5 h-3.5 z-50 cursor-nwse-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('ne', e)}
-            title="Потяните за угол для изменения размера"
+            title={t('player.resizeCornerTitle')}
             className="app-no-drag absolute top-0 right-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('sw', e)}
-            title="Потяните за угол для изменения размера"
+            title={t('player.resizeCornerTitle')}
             className="app-no-drag absolute bottom-0 left-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
           />
           <div
             onPointerDown={(e) => startCornerResize('se', e)}
-            title="Потяните за угол для изменения размера"
+            title={t('player.resizeCornerTitle')}
             className="app-no-drag absolute bottom-0 right-0 w-4 h-4 z-50 cursor-nwse-resize flex items-end justify-end p-0.5 group"
           >
             <span className="w-2 h-2 border-r-2 border-b-2 border-white/30 group-hover:border-white/70 rounded-br-[2px] transition" />
@@ -351,10 +352,10 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         </div>
 
         <div className="app-no-drag relative flex items-center gap-1">
-          <button aria-label="Меню мини-плеера"
+          <button aria-label={t('player.miniMenuTitle')}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            title="Меню мини-плеера"
+            title={t('player.miniMenuTitle')}
             className={`w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer ${
               headerVisible
                 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] opacity-100'
@@ -366,10 +367,10 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
 
           {headerVisible && (
             <>
-              <button aria-label="Развернуть полный плеер"
+              <button aria-label={t('player.expandFullPlayerTitle')}
                 type="button"
                 onClick={onExitMiniPlayer}
-                title="Развернуть полный плеер"
+                title={t('player.expandFullPlayerTitle')}
                 className="w-6 h-6 rounded-md flex items-center justify-center text-zinc-200 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] transition cursor-pointer"
               >
                 <Maximize2 className="w-3 h-3" />
@@ -393,7 +394,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
               >
                 <Quote className="w-3.5 h-3.5 text-zinc-400" />
-                <span>{showLyrics ? 'Скрыть текст песни' : 'Текст песни / описание'}</span>
+                <span>{showLyrics ? t('player.hideLyrics') : t('player.lyricsTooltipTitle')}</span>
               </button>
 
               <button
@@ -409,7 +410,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 ) : (
                   <Pin className="w-3.5 h-3.5 text-zinc-400" />
                 )}
-                <span>{alwaysOnTop ? 'Открепить поверх окон' : 'Закрепить поверх окон'}</span>
+                <span>{alwaysOnTop ? t('player.unpinAlwaysOnTop') : t('player.pinAlwaysOnTop')}</span>
               </button>
 
               <button
@@ -421,7 +422,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-2.5 cursor-pointer"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Развернуть полный плеер</span>
+                <span>{t('player.expandFullPlayerAction')}</span>
               </button>
 
               {isElectron && (
@@ -436,7 +437,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                     className="w-full px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-2.5 cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5 text-zinc-400" />
-                    <span>Свернуть окно</span>
+                    <span>{t('player.minimizeWindow')}</span>
                   </button>
                   <button
                     type="button"
@@ -447,7 +448,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                     className="w-full px-2.5 py-1.5 rounded-xl text-xs text-rose-300 hover:bg-rose-500/20 flex items-center gap-2.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
-                    <span>Закрыть</span>
+                    <span>{t('common.close')}</span>
                   </button>
                 </>
               )}
@@ -465,11 +466,11 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               <div className="text-[10px] text-zinc-400 truncate">
                 {lyricsData?.source === 'description'
                   ? lyricsData.estimatedSync
-                    ? 'Примерный синк · описание'
-                    : 'Текст из описания'
+                    ? t('player.estimatedSyncDescription')
+                    : t('player.descriptionLyrics')
                   : lyricsData?.source === 'lrclib'
-                    ? 'Текст (LRCLib)'
-                    : 'Текст / Описание'}
+                    ? t('player.lrclibLyrics')
+                    : t('player.lyricsDescriptionGeneric')}
               </div>
             </div>
             <button
@@ -477,14 +478,14 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               onClick={() => setShowLyrics(false)}
               className="px-2.5 py-1 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] text-[11px] text-white cursor-pointer"
             >
-              Назад
+              {t('player.back')}
             </button>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto pt-2 pr-1 space-y-1">
             {lyricsLoading ? (
               <div className="h-full flex items-center justify-center gap-2 text-xs text-zinc-300">
                 <Loader2 className="w-4 h-4 animate-spin" style={{ color: palette.highlight }} />
-                Загружаем текст…
+                {t('player.loadingLyrics')}
               </div>
             ) : lyricsData?.syncedLines && lyricsData.syncedLines.length > 0 ? (
               lyricsData.syncedLines.map((line, i) => (
@@ -518,7 +519,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               </div>
             ) : (
               <div className="h-full flex items-center justify-center text-xs text-zinc-400 text-center px-4">
-                У этого трека пока нет текста ни в описании, ни в базе.
+                {t('player.noLyrics')}
               </div>
             )}
           </div>
@@ -548,7 +549,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               className="rounded-2xl overflow-hidden shrink-0 bg-zinc-900 transition-all duration-200 relative"
             >
               {cover ? (
-                <ArtworkImage src={cover} alt="" fallbackText={track?.title || 'Трек'} className="w-full h-full" />
+                <ArtworkImage src={cover} alt="" fallbackText={track?.title || t('player.trackFallback')} className="w-full h-full" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Music className="w-1/3 h-1/3 text-[color:var(--text-muted)]" />
@@ -561,22 +562,22 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 style={{ fontSize: titlePx }}
                 className="font-bold text-white truncate leading-snug"
               >
-                {track ? track.title : 'Нет активного трека'}
+                {track ? track.title : t('player.noActiveTrack')}
               </div>
               <div
                 style={{ fontSize: artistPx }}
                 className="text-zinc-300/85 truncate mt-0.5"
               >
-                {track ? track.user?.username : 'Выберите трек в Driftune'}
+                {track ? track.user?.username : t('player.pickTrack')}
               </div>
             </div>
 
             {!isExpandedCard && (
-              <button aria-label={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+              <button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                 type="button"
                 onClick={onToggleLike}
                 disabled={!track}
-                title={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+                title={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                 style={{
                   ...mediaBtnStyle,
                   ...(isLiked
@@ -607,10 +608,10 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-2">
-              <button aria-label="Случайный порядок (Shuffle)"
+              <button aria-label={t('player.shuffleOrderTitle')}
                 type="button"
                 onClick={onToggleShuffle}
-                title="Случайный порядок (Shuffle)"
+                title={t('player.shuffleOrderTitle')}
                 style={{
                   ...mediaBtnStyle,
                   ...(shuffle
@@ -625,22 +626,22 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 <Shuffle style={{ width: iconSize * 0.92, height: iconSize * 0.92 }} />
               </button>
 
-              <button aria-label="Предыдущий трек"
+              <button aria-label={t('shared.shortcutPrevious')}
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
-                title="Предыдущий трек"
+                title={t('shared.shortcutPrevious')}
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
                 <SkipBack style={{ width: iconSize, height: iconSize }} className="fill-current" />
               </button>
 
-              <button aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
+              <button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 type="button"
                 onClick={onTogglePlayPause}
                 disabled={!track && !isLoading}
-                title={isPlaying ? 'Пауза' : 'Воспроизвести'}
+                title={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 style={playBtnStyle}
                 className="rounded-full border text-white hover:brightness-110 hover:scale-105 active:scale-95 flex items-center justify-center disabled:opacity-40 transition cursor-pointer"
               >
@@ -662,11 +663,11 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 )}
               </button>
 
-              <button aria-label="Следующий трек"
+              <button aria-label={t('shared.shortcutNext')}
                 type="button"
                 onClick={onNext}
                 disabled={!track}
-                title="Следующий трек"
+                title={t('shared.shortcutNext')}
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
@@ -674,11 +675,11 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               </button>
 
               {isExpandedCard && (
-                <button aria-label={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+                <button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                   type="button"
                   onClick={onToggleLike}
                   disabled={!track}
-                  title={isLiked ? 'Убрать лайк' : 'Лайкнуть'}
+                  title={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                   style={{
                     ...mediaBtnStyle,
                     ...(isLiked

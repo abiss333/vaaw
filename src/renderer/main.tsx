@@ -1,7 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import { LanguageProvider } from './i18n';
+import { initI18n } from '../i18n';
+import { getBridge } from './services/bridge';
 import './styles.css';
+import { t } from '../i18n';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -34,11 +38,11 @@ class AppErrorBoundary extends React.Component<
         <div className="h-screen w-screen bg-[var(--bg-base)] text-zinc-100 flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/10 p-6 shadow-2xl space-y-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-              Восстановление интерфейса Driftune
+              {t('main.fatalRestoreTitle')}
             </div>
-            <h1 className="text-lg font-bold text-white">Произошёл сбой отрисовки</h1>
+            <h1 className="text-lg font-bold text-white">{t('main.fatalHeading')}</h1>
             <p className="text-xs text-zinc-400 break-words leading-relaxed">
-              {this.state.errorMessage || 'Непредвиденная ошибка интерфейса'}
+              {this.state.errorMessage || t('main.fatalMessageFallback')}
             </p>
             <div className="flex items-center gap-2 pt-2">
               <button
@@ -46,14 +50,14 @@ class AppErrorBoundary extends React.Component<
                 onClick={() => this.setState({ hasError: false, errorMessage: '' })}
                 className="h-9 px-4 rounded-xl wc-accent-btn hover:brightness-110 text-xs font-semibold text-white cursor-pointer"
               >
-                Восстановить интерфейс
+                {t('main.fatalRecover')}
               </button>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
                 className="h-9 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-zinc-200 cursor-pointer"
               >
-                Перезагрузить окно
+                {t('main.errorBoundaryReloadWindow')}
               </button>
             </div>
           </div>
@@ -115,14 +119,39 @@ const isUiGalleryRoute = (): boolean => {
 
 const galleryRequested = isUiGalleryRoute();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <AppErrorBoundary>
+async function readStoredLanguage(): Promise<string | undefined> {
+  try {
+    const bridge = getBridge();
+    const settings = (await bridge.getSettings?.()) as { language?: string } | undefined;
+    const value = settings?.language;
+    return typeof value === 'string' && value && value !== 'auto' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function bootstrap(): Promise<void> {
+  const storedLanguage = await readStoredLanguage();
+  const systemLocale = typeof navigator !== 'undefined' ? navigator.language : undefined;
+  try {
+    await initI18n({ storedLanguage, systemLocale });
+  } catch {
+    // Вёрстка не должна страдать от сбоя локализации: рендерим как есть (русский — исходный).
+    await initI18n({ systemLocale: 'ru-RU' });
+  }
+  renderRoot();
+}
+
+function renderRoot(): void {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <LanguageProvider>
+        <AppErrorBoundary>
       {galleryRequested && UiGalleryLazy ? (
         <React.Suspense
           fallback={
             <div className="h-screen w-screen bg-[var(--bg-base)] text-zinc-400 flex items-center justify-center text-xs">
-              Загрузка галереи…
+              {t('main.fatalGalleryLoading')}
             </div>
           }
         >
@@ -131,6 +160,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       ) : (
         <App />
       )}
-    </AppErrorBoundary>
-  </React.StrictMode>
-);
+        </AppErrorBoundary>
+      </LanguageProvider>
+    </React.StrictMode>
+  );
+}
+
+void bootstrap();

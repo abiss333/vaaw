@@ -30,13 +30,13 @@ export function providerSelectionScript(provider: LoginProvider): string {
     const method = ${JSON.stringify(provider)};
     const visible = e => !!(e.getBoundingClientRect().width && e.getBoundingClientRect().height);
     const controls = [...document.querySelectorAll('button, a, input[type="button"]')].filter(visible);
-    const providerPattern = method === 'email' ? /^(continue with email|sign in with email|войти.*почт.*|продолжить.*почт.*)$/i : new RegExp('^(?:(?:continue with|sign in with|log in with|войти через|продолжить через|продолжить с)[ ]+)?' + method + '$', 'i');
+    const providerPattern = method === 'email' ? /^(continue with email|sign in with email|\u0432\u043e\u0439\u0442\u0438.*\u043f\u043e\u0447\u0442.*|\u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c.*\u043f\u043e\u0447\u0442.*)$/i : new RegExp('^(?:(?:continue with|sign in with|log in with|\u0432\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437|\u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0447\u0435\u0440\u0435\u0437|\u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0441)[ ]+)?' + method + '$', 'i');
     const choice = controls.find(e => [e.innerText || e.value || '', e.getAttribute('aria-label') || ''].some(text => providerPattern.test(text.trim().replace(/\\s+/g, ' '))));
     if (choice && window.__driftuneChosenProvider !== method) {
       window.__driftuneChosenProvider = method; choice.click(); return 'selected';
     }
     if (location.hostname === 'soundcloud.com' && !document.querySelector('iframe[src*="secure.soundcloud.com"]')) {
-      const signIn = controls.find(e => /^(sign in|log in|войти|вход)$/i.test((e.innerText || '').trim()));
+      const signIn = controls.find(e => /^(sign in|log in|\u0432\u043e\u0439\u0442\u0438|\u0432\u0445\u043e\u0434)$/i.test((e.innerText || '').trim()));
       if (signIn && !window.__driftuneOpenedSignIn) { window.__driftuneOpenedSignIn = true; signIn.click(); }
     }
     return 'waiting';

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import { t } from '../../i18n';
 
 interface InfiniteScrollSentinelProps {
   hasMore: boolean;
@@ -12,7 +13,7 @@ export const InfiniteScrollSentinel: React.FC<InfiniteScrollSentinelProps> = ({
   hasMore,
   loading = false,
   onLoadMore,
-  label = 'Загрузить ещё',
+  label = t('main.sentinelLoadMore'),
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const callbackRef = useRef(onLoadMore);
@@ -47,7 +48,7 @@ export const InfiniteScrollSentinel: React.FC<InfiniteScrollSentinelProps> = ({
         className="h-9 px-5 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-xs font-medium text-zinc-200 flex items-center gap-2 cursor-pointer disabled:opacity-60"
       >
         {loading && <Loader2 className="w-3.5 h-3.5 animate-spin wc-accent-text" />}
-        {loading ? 'Подгрузка треков…' : label}
+        {loading ? t('main.sentinelLoading') : label}
       </button>
     </div>
   );

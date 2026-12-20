@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type UiDensity = 'comfortable' | 'compact';
 export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
 export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
@@ -24,14 +26,14 @@ export interface AccentPreset {
 }
 
 export const ACCENT_PRESETS: AccentPreset[] = [
-  { id: 'sc-orange', name: 'SoundCloud', color: '#ff5500' },
-  { id: 'violet', name: 'Аметист', color: '#8b5cf6' },
-  { id: 'cyan', name: 'Кибер-циан', color: '#06b6d4' },
-  { id: 'emerald', name: 'Изумруд', color: '#10b981' },
-  { id: 'rose', name: 'Малина', color: '#f43f5e' },
-  { id: 'blue', name: 'Кобальт', color: '#3b82f6' },
-  { id: 'amber', name: 'Янтарь', color: '#f59e0b' },
-  { id: 'magenta', name: 'Неон', color: '#ec4899' },
+  { id: 'sc-orange', get name() { return t('settings.accent.sc-orange'); }, color: '#ff5500' },
+  { id: 'violet', get name() { return t('settings.accent.violet'); }, color: '#8b5cf6' },
+  { id: 'cyan', get name() { return t('settings.accent.cyan'); }, color: '#06b6d4' },
+  { id: 'emerald', get name() { return t('settings.accent.emerald'); }, color: '#10b981' },
+  { id: 'rose', get name() { return t('settings.accent.rose'); }, color: '#f43f5e' },
+  { id: 'blue', get name() { return t('settings.accent.blue'); }, color: '#3b82f6' },
+  { id: 'amber', get name() { return t('settings.accent.amber'); }, color: '#f59e0b' },
+  { id: 'magenta', get name() { return t('settings.accent.magenta'); }, color: '#ec4899' },
 ];
 
 export interface SurfaceThemeMeta {
@@ -46,7 +48,7 @@ export interface SurfaceThemeMeta {
 export const SURFACE_THEMES: SurfaceThemeMeta[] = [
   {
     id: 'obsidian',
-    name: 'Обсидиан',
+    get name() { return t('settings.surface.obsidian'); },
     bgBase: '#09090d',
     bgSidebar: 'rgba(12, 12, 18, 0.85)',
     bgElevated: '#12121a',
@@ -54,7 +56,7 @@ export const SURFACE_THEMES: SurfaceThemeMeta[] = [
   },
   {
     id: 'midnight',
-    name: 'Полночь',
+    get name() { return t('settings.surface.midnight'); },
     bgBase: '#060913',
     bgSidebar: 'rgba(9, 14, 28, 0.86)',
     bgElevated: '#0f1629',
@@ -62,7 +64,7 @@ export const SURFACE_THEMES: SurfaceThemeMeta[] = [
   },
   {
     id: 'amoled',
-    name: 'OLED Чёрный',
+    get name() { return t('settings.surface.amoled'); },
     bgBase: '#000000',
     bgSidebar: 'rgba(5, 5, 8, 0.94)',
     bgElevated: '#0a0a0f',
@@ -70,7 +72,7 @@ export const SURFACE_THEMES: SurfaceThemeMeta[] = [
   },
   {
     id: 'graphite',
-    name: 'Графит',
+    get name() { return t('settings.surface.graphite'); },
     bgBase: '#14151b',
     bgSidebar: 'rgba(24, 25, 32, 0.88)',
     bgElevated: '#1c1d24',
@@ -90,8 +92,8 @@ export interface QuickThemeBundle {
 export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'classic',
-    name: 'Классика Driftune',
-    description: 'Оранжевый + обсидиан',
+    get name() { return t('settings.bundle.classic'); },
+    get description() { return t('settings.bundle.classicDescription'); },
     dots: ['#ff5500', '#09090d', '#f2f2f6'],
     patch: {
       accentColor: '#ff5500',
@@ -107,8 +109,8 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   },
   {
     id: 'yandex-wave',
-    name: 'Неон Волна',
-    description: 'Аметист + полночь',
+    get name() { return t('settings.bundle.yandex-wave'); },
+    get description() { return t('settings.bundle.yandex-waveDescription'); },
     dots: ['#8b5cf6', '#060913', '#ec4899'],
     patch: {
       accentColor: '#8b5cf6',
@@ -124,8 +126,8 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   },
   {
     id: 'oled-minimal',
-    name: 'OLED Минимал',
-    description: 'Чёрный + циан, компактно',
+    get name() { return t('settings.bundle.oled-minimal'); },
+    get description() { return t('settings.bundle.oled-minimalDescription'); },
     dots: ['#06b6d4', '#000000', '#10b981'],
     patch: {
       accentColor: '#06b6d4',
@@ -141,8 +143,8 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   },
   {
     id: 'studio-graphite',
-    name: 'Студийный',
-    description: 'Графит + изумруд',
+    get name() { return t('settings.bundle.studio-graphite'); },
+    get description() { return t('settings.bundle.studio-graphiteDescription'); },
     dots: ['#10b981', '#14151b', '#f2f2f6'],
     patch: {
       accentColor: '#10b981',

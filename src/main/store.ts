@@ -9,6 +9,7 @@ import { normalizeCrossfadeSec } from '../shared/crossfade';
 import { normalizeShortcutBindings } from '../shared/shortcuts';
 import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
+import { t } from '../i18n';
 
 /**
  * The ui theme lives inside the main config, but this tiny sidecar file is
@@ -88,7 +89,7 @@ export function createDefaultSettings(): AppSettings {
     profiles: [
       {
         id: 'singbox-vless',
-        name: 'Ссылка провайдера',
+        name: t('network.providerLinkProfile'),
         mode: 'singbox-uri',
         proxyUrl: '',
         uri: '',
@@ -96,7 +97,7 @@ export function createDefaultSettings(): AppSettings {
       },
       {
         id: 'local-socks',
-        name: 'Локальный SOCKS5 (Nekoray / v2rayN)',
+        name: t('network.localSocksProfile'),
         mode: 'proxy',
         proxyUrl: 'socks5://127.0.0.1:10808',
         uri: '',
@@ -104,7 +105,7 @@ export function createDefaultSettings(): AppSettings {
       },
       {
         id: 'direct',
-        name: 'Напрямую (без прокси)',
+        name: t('network.directProfileName'),
         mode: 'direct',
         proxyUrl: '',
         uri: '',

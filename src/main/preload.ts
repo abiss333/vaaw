@@ -15,6 +15,7 @@ const bridge: DriftuneBridge = {
   isElectron: true,
 
   windowControl: (action) => ipcRenderer.invoke('window:control', action),
+  setLanguage: (language: string) => ipcRenderer.invoke('i18n:setLanguage', language),
   setMiniPlayerMode: (enabled: boolean) => ipcRenderer.invoke('window:setMiniMode', enabled),
   setAlwaysOnTop: (alwaysOnTop: boolean) => ipcRenderer.invoke('window:setAlwaysOnTop', alwaysOnTop),
   getWindowBounds: () => ipcRenderer.invoke('window:getBounds'),

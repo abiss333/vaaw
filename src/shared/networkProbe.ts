@@ -1,7 +1,8 @@
 /**
- * Классификация ошибок проверки сети в понятные причины (RU).
+ * Классификация ошибок проверки сети в понятные причины.
  * Никакого сетевого жаргона: пользователь должен понять, что делать дальше.
  */
+import { t } from '../i18n';
 
 export type NetworkProbeSubject = 'direct' | 'proxy';
 export interface NetworkProbeFailure {
@@ -26,10 +27,8 @@ const codeOf = (error: unknown): string => {
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message.toLowerCase() : String(error ?? '').toLowerCase();
 
-const PROXY_UNREACHABLE =
-  'Прокси недоступен: проверьте адрес и порт, убедитесь, что прокси запущен.';
-const DIRECT_UNREACHABLE =
-  'Нет соединения с SoundCloud: проверьте интернет-соединение.';
+const PROXY_UNREACHABLE = () => t('network.probe.proxyUnreachable');
+const DIRECT_UNREACHABLE = () => t('network.probe.directUnreachable');
 
 export function classifyNetworkProbeFailure(
   subject: NetworkProbeSubject,
@@ -39,18 +38,18 @@ export function classifyNetworkProbeFailure(
 
   if (typeof status === 'number') {
     if (status === 401) {
-      return 'SoundCloud отклонил запрос (HTTP 401): сохранённый токен недействителен — нужно войти в SoundCloud заново.';
+      return t('network.probe.http401');
     }
     if (status === 403) {
-      return 'SoundCloud вернул 403: запрос отклонён (блокировка по региону или проверка браузера). Попробуйте другой узел прокси.';
+      return t('network.probe.http403');
     }
     if (status === 404) {
-      return 'SoundCloud вернул 404: адрес запроса не найден. Проверьте, что прокси не переписывает запросы.';
+      return t('network.probe.http404');
     }
     if (status >= 500) {
-      return `SoundCloud сейчас недоступен (HTTP ${status}). Попробуйте позже или смените узел прокси.`;
+      return t('network.probe.http5xx', { status });
     }
-    return `SoundCloud вернул HTTP ${status}. Попробуйте сменить узел прокси.`;
+    return t('network.probe.httpOther', { status });
   }
 
   const code = codeOf(error);
@@ -63,25 +62,25 @@ export function classifyNetworkProbeFailure(
     message.includes('timed out')
   ) {
     return subject === 'proxy'
-      ? 'Прокси не ответил вовремя: проверьте, запущен ли он и не перегружен ли узел.'
-      : 'SoundCloud не ответил вовремя. Проверьте интернет-соединение или попробуйте прокси из настроек сети.';
+      ? t('network.probe.proxyTimeout')
+      : t('network.probe.directTimeout');
   }
 
   if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || message.includes('getaddrinfo')) {
     return subject === 'proxy'
-      ? 'Прокси недоступен: не удалось найти адрес (проверьте DNS и что адрес указан верно).'
-      : 'Не удалось найти адрес SoundCloud: проверьте интернет-соединение и DNS.';
+      ? t('network.probe.proxyDns')
+      : t('network.probe.directDns');
   }
 
   if (/cert|tls|ssl|self.signed|certificate/i.test(code) || message.includes('certificate') || message.includes('ssl') || message.includes('tls')) {
-    return 'Ошибка проверки сертификата при подключении. Не включайте «allowInsecure» без доверия к провайдеру — лучше смените узел.';
+    return t('network.probe.certError');
   }
 
   if (/socks/i.test(message) || (message.includes('rejected') && message.includes('proxy'))) {
     // SOCKS-туннель отклонён: локальный порт может быть открыт, но сервер не работает. Токен тут ни при чём.
     return subject === 'proxy'
-      ? 'Прокси отклонил соединение с SoundCloud: локальный порт открыт, но сервер или туннель не работает. Переподключите профиль или смените узел. Это не ошибка токена.'
-      : 'Соединение с SoundCloud отклонено: проверьте интернет-соединение. Это не ошибка токена.';
+      ? t('network.probe.proxyRejected')
+      : t('network.probe.directRejected');
   }
 
   if (
@@ -93,14 +92,14 @@ export function classifyNetworkProbeFailure(
     code === 'UND_ERR_SOCKET' ||
     message.includes('proxy')
   ) {
-    return subject === 'proxy' ? PROXY_UNREACHABLE : DIRECT_UNREACHABLE;
+    return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
   }
 
   const raw = error instanceof Error ? error.message.trim() : String(error ?? '').trim();
   if (raw) {
     return subject === 'proxy'
-      ? `${PROXY_UNREACHABLE} (${raw.slice(0, 120)})`
-      : `${DIRECT_UNREACHABLE} (${raw.slice(0, 120)})`;
+      ? `${PROXY_UNREACHABLE()} (${raw.slice(0, 120)})`
+      : `${DIRECT_UNREACHABLE()} (${raw.slice(0, 120)})`;
   }
-  return subject === 'proxy' ? PROXY_UNREACHABLE : DIRECT_UNREACHABLE;
+  return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
 }

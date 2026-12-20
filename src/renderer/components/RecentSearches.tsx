@@ -1,4 +1,5 @@
 import { Clock, X } from 'lucide-react';
+import { t } from '../../i18n';
 
 interface Props {
   recents: string[];
@@ -15,11 +16,11 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
   return (
     <div
       role="listbox"
-      aria-label="Недавно искали"
+      aria-label={t('main.recentSearchesAria')}
       className="absolute top-full mt-2 left-0 right-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl p-1.5 z-[80]"
       onKeyDown={(event) => { if (event.key === 'Escape') onClose(); }}
     >
-      <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">Недавно искали</p>
+      <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">{t('main.recentSearchesAria')}</p>
       {recents.map((query) => (
         <div key={query} className="group flex w-full items-center gap-1 rounded-xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]">
           <button
@@ -35,8 +36,8 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
           </button>
           <button
             type="button"
-            aria-label={`Убрать из недавних: ${query}`}
-            title="Убрать из недавних"
+            aria-label={t('main.removeRecentAria', { query })}
+            title={t('main.removeRecentTitle')}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onRemove(query)}
             className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[color:var(--text-muted)] opacity-70 hover:opacity-100 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] transition cursor-pointer"

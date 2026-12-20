@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Heart, Pause, Play } from 'lucide-react';
+import {
+  Heart, Pause, Play } from 'lucide-react';
 import type { UiCustomizationSettings } from '../../shared/customization';
-import { getSurfaceTheme, hexToRgba } from '../../shared/customization';
+import {
+  getSurfaceTheme, hexToRgba } from '../../shared/customization';
 import {
   STUDIO_BAR_COUNT,
   STUDIO_DEMO_TRACKS,
@@ -9,6 +11,7 @@ import {
   levelsDifferEnough,
   studioPreviewPlayer,
 } from '../services/studioPreviewPlayer';
+import { t } from '../../i18n';
 
 /**
  * «Живой» мини-экран приложения в Студии кастомизации.
@@ -20,8 +23,6 @@ import {
  * и плавающая боковая панель.
  */
 
-const PREVIEW_SIDEBAR_ITEMS = ['Моя волна', 'Лента', 'Мои лайки', 'История', 'Настройки'] as const;
-const PREVIEW_ACTIVE_NAV = 'Мои лайки';
 const PREVIEW_ACTIVE_ROW = 1;
 
 /** Демо-обложки (CSS-градиенты, без внешних ассетов). */
@@ -105,10 +106,10 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
   return (
     <div
       className="appearance-preview"
-      aria-label="Предпросмотр оформления — мини-экран приложения"
+      aria-label={t('settings.previewAria')}
     >
       <div className="appearance-preview-cap">
-        <span>Предпросмотр · обновляется сразу</span>
+        <span>{t('settings.previewCap')}</span>
         <span className="appearance-preview-hex">
           {accent.toUpperCase()} · {previewTheme.name}
         </span>
@@ -144,11 +145,11 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
           {/* Боковая панель: докнутая или плавающая (настройка «Плавающая боковая панель») */}
           <nav
             className={`appearance-preview-sidebar${value.floatingSidebar ? ' is-floating' : ''}`}
-            aria-label="Демо-разделы"
+            aria-label={t('settings.previewSidebarAria')}
             style={{ background: value.floatingSidebar ? previewTheme.bgElevated : 'var(--preview-sidebar-bg)' }}
           >
-            {PREVIEW_SIDEBAR_ITEMS.map((item) => {
-              const active = item === PREVIEW_ACTIVE_NAV;
+            {[t('common.myWave'), t('library.feedTitle'), t('common.myLikes'), t('common.history'), t('common.settings')].map((item, index) => {
+              const active = index === 2;
               return (
                 <span
                   key={item}
@@ -164,7 +165,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
 
           {/* Основная колонка: список «Мои лайки» */}
           <div className="appearance-preview-main">
-            <h4>Мои лайки</h4>
+            <h4>{t('common.myLikes')}</h4>
             <div className="appearance-preview-rows">
               {visibleTracks.map((demo, i) => {
                 const active = i === PREVIEW_ACTIVE_ROW;
@@ -216,8 +217,8 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
           <button
             type="button"
             onClick={() => studioPreviewPlayer.toggle()}
-            aria-label={isPlaying ? 'Пауза' : 'Слушать демо'}
-            title={isPlaying ? 'Пауза' : 'Слушать демо'}
+            aria-label={isPlaying ? t('library.wavePause') : t('settings.previewListenDemo')}
+            title={isPlaying ? t('library.wavePause') : t('settings.previewListenDemo')}
             className="appearance-preview-play"
             style={{
               background: accent,
@@ -227,7 +228,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
           >
             {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
           </button>
-          <div className="appearance-preview-wave" role="img" aria-label="Волноформа демо-трека">
+          <div className="appearance-preview-wave" role="img" aria-label={t('settings.previewWaveAria')}>
             {levels.map((level, i) => {
               const played = i / STUDIO_BAR_COUNT <= progress;
               return (
@@ -251,7 +252,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
       </div>
 
       <p className="appearance-preview-note">
-        <b>Всё это те же элементы приложения:</b> панель, строки, плеер, волна
+        <b>{t('settings.previewFooterBold')}</b>{t('settings.previewFooterRest')}
       </p>
     </div>
   );

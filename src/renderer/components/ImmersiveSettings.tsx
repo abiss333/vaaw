@@ -48,12 +48,18 @@ import {
   type ShortcutRegistrationStatus,
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
+import { LanguageCard } from '../i18n/LanguageCard';
+import { t, type TranslationKey } from '../../i18n';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
 
 export interface ImmersiveSettingsProps {
   settings: AppSettings;
+  /** Текущий язык интерфейса (undefined/«auto» = автоматически). */
+  language?: string;
+  /** Сменить язык: сохраняет настройку и применяет сразу. */
+  onLanguageChange?: (language: string) => void | Promise<void>;
   connectionStatus: ConnectionStatus | null;
   authState: ScAuthState;
   onSaveAndApply: (next: AppSettings) => Promise<void>;
@@ -82,20 +88,20 @@ export interface ImmersiveSettingsProps {
   onOpenWhatsNew?: () => void;
 }
 
-const SECTIONS: Array<{ id: ImmersiveSettingsSection; label: string }> = [
-  { id: 'account', label: 'Аккаунт' },
-  { id: 'playback', label: 'Воспроизведение' },
-  { id: 'appearance', label: 'Внешний вид' },
-  { id: 'network', label: 'Сеть и прокси' },
-  { id: 'about', label: 'О приложении' },
+const SECTIONS: Array<{ id: ImmersiveSettingsSection; labelKey: TranslationKey }> = [
+  { id: 'account', labelKey: 'settings.navAccount' },
+  { id: 'playback', labelKey: 'settings.navPlayback' },
+  { id: 'appearance', labelKey: 'settings.navAppearance' },
+  { id: 'network', labelKey: 'settings.navNetwork' },
+  { id: 'about', labelKey: 'settings.navAbout' },
 ];
 
-const RAIL: Array<{ id: ImmersiveNavTarget; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'wave', label: 'Моя волна', Icon: AudioWaveform },
-  { id: 'feed', label: 'Лента', Icon: Compass },
-  { id: 'likes', label: 'Мои лайки', Icon: Heart },
-  { id: 'history', label: 'История', Icon: Clock },
-  { id: 'settings', label: 'Настройки', Icon: SlidersHorizontal },
+const RAIL: Array<{ id: ImmersiveNavTarget; labelKey: TranslationKey; Icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'wave', labelKey: 'common.myWave', Icon: AudioWaveform },
+  { id: 'feed', labelKey: 'library.feedTitle', Icon: Compass },
+  { id: 'likes', labelKey: 'common.myLikes', Icon: Heart },
+  { id: 'history', labelKey: 'common.history', Icon: Clock },
+  { id: 'settings', labelKey: 'common.settings', Icon: SlidersHorizontal },
 ];
 
 const readLocal = (key: string, fallback: string): string => {
@@ -168,6 +174,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onRerunOnboarding,
   onReportProblem,
   onOpenWhatsNew,
+  language,
+  onLanguageChange,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -320,7 +328,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     anchor.download = 'driftune-settings.json';
     anchor.click();
     URL.revokeObjectURL(url);
-    setSettingsTransferNote('Настройки выгружены в driftune-settings.json (содержит URI прокси — не публикуйте файл)');
+    setSettingsTransferNote(t('settings.settingsExportedNote'));
   };
 
   const importSettings = async (file: File): Promise<void> => {
@@ -343,11 +351,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
         };
       };
       if (parsed?.app !== 'driftune' || parsed?.kind !== 'settings-export' || typeof parsed?.settings !== 'object') {
-        setSettingsTransferNote('Файл не похож на настройки Driftune');
+        setSettingsTransferNote(t('settings.settingsNotDriftune'));
         return;
       }
       if (typeof parsed.version === 'number' && parsed.version > 1) {
-        setSettingsTransferNote('Файл создан более новой версией Driftune');
+        setSettingsTransferNote(t('settings.settingsNewerVersion'));
         return;
       }
       const s = parsed.settings;
@@ -375,7 +383,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               const localPort = typeof localPortRaw === 'number' && Number.isFinite(localPortRaw) && localPortRaw > 0 && localPortRaw < 65536 ? Math.floor(localPortRaw) : 17890;
               return {
                 id,
-                name: cleanString(p.name, 128) || 'Импортированный профиль',
+                name: cleanString(p.name, 128) || t('settings.importedProfileName'),
                 mode: mode as AppSettings['profiles'][number]['mode'],
                 uri,
                 proxyUrl,
@@ -404,9 +412,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
         useCloudflareDns: boolOr(s?.useCloudflareDns, draft.useCloudflareDns ?? false),
         globalShortcuts: boolOr(s?.globalShortcuts, draft.globalShortcuts),
       });
-      setSettingsTransferNote('Настройки импортированы');
+      setSettingsTransferNote(t('settings.settingsImportedNote'));
     } catch {
-      setSettingsTransferNote('Не удалось прочитать файл настроек');
+      setSettingsTransferNote(t('settings.settingsImportFailed'));
     }
   };
 
@@ -437,13 +445,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   return (
     <div className="h-full flex text-zinc-100 overflow-hidden" style={{ backgroundColor: 'var(--bg-base)' }}>
       {/* ===== Утилитарная рейка (иконки) ===== */}
-      <nav aria-label="Разделы приложения" className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 border-r border-white/[0.05]">
-        {RAIL.map(({ id, label, Icon }) => railButton(id, label, Icon))}
+      <nav aria-label={t('settings.sectionsAppAria')} className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 border-r border-white/[0.05]">
+        {RAIL.map(({ id, labelKey, Icon }) => railButton(id, t(labelKey), Icon))}
       </nav>
 
       {/* ===== Список разделов настроек ===== */}
-      <nav aria-label="Разделы настроек" className="w-56 shrink-0 hidden md:block border-r border-white/[0.05] p-4 space-y-1 overflow-y-auto">
-        {SECTIONS.map(({ id, label }) => {
+      <nav aria-label={t('settings.sectionsSettingsAria')} className="w-56 shrink-0 hidden md:block border-r border-white/[0.05] p-4 space-y-1 overflow-y-auto">
+        {SECTIONS.map(({ id, labelKey }) => {
+          const label = t(labelKey);
           const active = section === id;
           return (
             <button
@@ -469,7 +478,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
         <div className={`w-full mx-auto px-6 lg:px-8 py-6 space-y-6 ${section === 'appearance' ? 'max-w-[1360px]' : 'max-w-4xl xl:max-w-5xl'}`}>
           {/* Шапка + пилюля сохранения */}
           <div className="flex items-end justify-between gap-4">
-            <h1 className="text-[34px] leading-none font-black tracking-tight text-white">{section === 'appearance' ? 'Внешний вид' : 'Настройки'}</h1>
+            <h1 className="text-[34px] leading-none font-black tracking-tight text-white">{section === 'appearance' ? t('settings.navAppearance') : t('common.settings')}</h1>
             <span
               className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
               style={
@@ -479,13 +488,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               }
             >
               {uiSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              {uiSaving ? 'Сохраняю оформление…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+              {uiSaving ? t('settings.savingAppearance') : dirty ? t('settings.unsavedChanges') : t('settings.allSaved')}
             </span>
           </div>
 
           {/* Разделы (мобильная навигация чипами) */}
           <div className="md:hidden flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-            {SECTIONS.map(({ id, label }) => {
+            {SECTIONS.map(({ id, labelKey }) => {
+              const label = t(labelKey);
               const active = section === id;
               return (
                 <button
@@ -505,10 +515,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Аккаунт ===== */}
           {section === 'account' && (
-            <Card title="Аккаунт" Icon={User} accent={accent}>
+            <Card title={t('settings.navAccount')} Icon={User} accent={accent}>
               <Row
-                title={isSignedIn ? authState.user?.username || 'Вы вошли в SoundCloud' : 'Вы не вошли в SoundCloud'}
-                sub={authState.isDemoMode ? 'Демо-режим — показаны примеры треков' : isSignedIn ? 'SoundCloud · двусторонняя синхронизация' : 'Подключите аккаунт, чтобы открылась вся библиотека'}
+                title={isSignedIn ? authState.user?.username || t('settings.accountSignedIn') : t('settings.accountNotSignedIn')}
+                sub={authState.isDemoMode ? t('settings.demoModeNote') : isSignedIn ? t('settings.syncNote') : t('settings.connectAccountNote')}
               >
                 {authState.user?.avatar_url ? (
                   <ArtworkImage src={getHighResArtwork(authState.user.avatar_url)} alt="" fallbackText={authState.user.username || 'D'} className="w-11 h-11 rounded-full border border-white/10" />
@@ -518,22 +528,22 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </span>
                 )}
               </Row>
-              <Row title="Профиль" sub="Любимые треки, подписчики и редактирование профиля">
+              <Row title={t('settings.profileTitle')} sub={t('settings.profileSub')}>
                 <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer">
-                  Открыть профиль
+                  {t('settings.openProfile')}
                 </button>
                 <button type="button" onClick={onOpenAuthModal} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-[#1a0d00] transition cursor-pointer hover:brightness-110" style={{ background: accent }}>
-                  {isSignedIn ? 'Сменить аккаунт' : 'Войти'}
+                  {isSignedIn ? t('settings.switchAccount') : t('common.signIn')}
                 </button>
               </Row>
               <Row
-                title="Поддерживать сессию SoundCloud"
-                sub="Эксперимент, по умолчанию выключен. Открывает скрытую страницу soundcloud.com при ошибке 401 и раз в 6 часов, чтобы подхватить обновлённый токен. Не гарантирует, что вход не слетит."
+                title={t('settings.keepSessionTitle')}
+                sub={t('settings.keepSessionSub')}
               >
                 <Toggle
                   on={draft.keepSessionAlive === true}
                   onChange={(v) => apply({ ...draft, keepSessionAlive: v })}
-                  label="Поддерживать сессию SoundCloud"
+                  label={t('settings.keepSessionTitle')}
                   accent={accent}
                 />
               </Row>
@@ -542,14 +552,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Воспроизведение ===== */}
           {section === 'playback' && (
-            <Card title="Воспроизведение" Icon={Volume2} accent={accent}>
+            <Card title={t('settings.navPlayback')} Icon={Volume2} accent={accent}>
               {/* Честность вместо заглушки: выбор качества не влияет на поток — клиент не управляет битрейтом */}
-              <Row title="Качество звука" sub="Битрейт определяет SoundCloud: бесплатные треки до 128 кбит/с, клиент на поток не влияет">
-                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Автоматически</span>
+              <Row title={t('settings.soundQualityTitle')} sub={t('settings.qualitySub')}>
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">{t('settings.soundQualityAuto')}</span>
               </Row>
               <Row
-                title="Плавный переход между треками"
-                sub="Следующий трек начинается до конца предыдущего"
+                title={t('settings.crossfadeTitle')}
+                sub={t('settings.crossfadeSub')}
               >
                 <input
                   type="range"
@@ -558,41 +568,41 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   step={1}
                   value={crossfade}
                   onChange={(e) => apply({ ...draft, crossfadeSec: Number(e.target.value) })}
-                  aria-label="Длительность кроссфейда в секундах"
+                  aria-label={t('settings.crossfadeAria')}
                   className="w-40 xl:w-48 cursor-pointer"
                   style={{ accentColor: accent }}
                 />
                 <span className="text-[12px] text-zinc-300 tabular-nums w-10 text-right">
-                  {crossfade === 0 ? 'Выкл' : `${crossfade} с`}
+                  {crossfade === 0 ? t('settings.crossfadeOff') : t('settings.crossfadeSeconds', { seconds: crossfade })}
                 </span>
               </Row>
-              <Row title="Выравнивание громкости" sub="Клиент не нормализует громкость — поток звучит так, как подготовлен на стороне SoundCloud">
-                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">Недоступно</span>
+              <Row title={t('settings.loudnessTitle')} sub={t('settings.loudnessSub')}>
+                <span className="text-[12px] font-semibold text-zinc-400 whitespace-nowrap">{t('settings.loudnessUnavailable')}</span>
               </Row>
-              <Row title="Тексты песен в большом плеере" sub="Показывать справа от обложки, когда текст найден">
+              <Row title={t('settings.lyricsPanelTitle')} sub={t('settings.lyricsPanelSub')}>
                 <Toggle
                   on={lyricsPanel}
                   onChange={setLyricsPanel}
-                  label="Тексты песен в большом плеере"
+                  label={t('settings.lyricsPanelTitle')}
                   accent={accent}
                 />
               </Row>
-              <Row title="Показывать трек в Discord" sub="Друзья видят, что вы слушаете">
+              <Row title={t('settings.discordTitle')} sub={t('settings.discordSub')}>
                 <Toggle
                   on={draft.discordActivityEnabled !== false}
                   onChange={(v) => apply({ ...draft, discordActivityEnabled: v })}
-                  label="Показывать трек в Discord"
+                  label={t('settings.discordTitle')}
                   accent={accent}
                 />
               </Row>
               <Row
-                title="Запоминать очередь и позицию"
-                sub="После перезапуска нижний плеер откроется с треком на паузе на том же месте; музыка сама не начнётся"
+                title={t('settings.rememberTitle')}
+                sub={t('settings.rememberSub')}
               >
                 <Toggle
                   on={draft.rememberPlayerState !== false}
                   onChange={(v) => apply({ ...draft, rememberPlayerState: v })}
-                  label="Запоминать очередь и позицию"
+                  label={t('settings.rememberTitle')}
                   accent={accent}
                 />
               </Row>
@@ -601,7 +611,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Горячие клавиши (глобальные) ===== */}
           {section === 'playback' && (
-            <Card title="Горячие клавиши" Icon={Keyboard} accent={accent}>
+            <Card title={t('settings.shortcutsTitle')} Icon={Keyboard} accent={accent}>
               {SHORTCUT_ACTIONS.map((action) => {
                 const label = SHORTCUT_ACTION_LABELS[action];
                 const bindings = effectiveBindings;
@@ -623,11 +633,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                             ref={recordBoxRef}
                             tabIndex={0}
                             role="group"
-                            aria-label={`Запись сочетания для действия «${label}». Нажмите новое сочетание; Esc — отмена`}
+                            aria-label={t('settings.shortcutRecordAria', { action: label })}
                             onKeyDown={(event) => handleRecordKeyDown(event, action)}
                             className="h-9 px-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-[color:var(--wc-accent)] text-[12px] font-semibold text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] whitespace-nowrap"
                           >
-                            Нажмите сочетание…
+                            {t('settings.shortcutPress')}
                             <kbd className="text-[10px] font-semibold text-zinc-400 border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
                           </div>
                         ) : (
@@ -644,25 +654,25 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                             setRecordingAction((current) => (current === action ? null : action));
                           }}
                           aria-pressed={isRecording}
-                          aria-label={isRecording ? `Отменить запись сочетания для «${label}»` : `Изменить сочетание для «${label}»`}
+                          aria-label={isRecording ? t('settings.shortcutCancelAria', { action: label }) : t('settings.shortcutEditAria', { action: label })}
                           className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                         >
-                          {isRecording ? 'Отменить' : 'Изменить'}
+                          {isRecording ? t('settings.cancelShortcut') : t('settings.changeShortcut')}
                         </button>
                         <button
                           type="button"
                           onClick={() => resetShortcut(action)}
                           disabled={!isCustom}
-                          aria-label={`Сбросить к стандартному — сочетание для «${label}» (${formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action])})`}
+                          aria-label={t('settings.shortcutResetAria', { action: label, shortcut: formatAcceleratorForDisplay(DEFAULT_SHORTCUT_BINDINGS[action]) })}
                           className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
                         >
-                          Сбросить к стандартному
+                          {t('settings.resetToDefault')}
                         </button>
                       </div>
                     </div>
                     {conflict && (
                       <p role="alert" className="mt-2 text-[11px] leading-snug text-amber-300/95">
-                        Занято другой программой — сочетание не действует, пока оно занято. Выберите другое.
+                        {t('settings.shortcutConflict')}
                       </p>
                     )}
                     {error && (
@@ -674,15 +684,20 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 );
               })}
               <div className="px-5 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
-                Медиаклавиши (Play/Pause, Next, Previous, Stop) всегда активны и отдельно не настраиваются.
-                Сочетание должно содержать модификатор (Ctrl, Alt или Shift) — кроме отдельных F-клавиш.
-                Запись завершится после действительного сочетания; Esc отменяет запись.
+                {t('settings.shortcutsHint1')}
+                {t('settings.shortcutsHint2')}
+                {t('settings.shortcutsHint3')}
               </div>
             </Card>
           )}
 
           {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}
           {section === 'appearance' && (
+            <>
+            <LanguageCard
+              language={language}
+              onLanguageChange={onLanguageChange ?? (() => undefined)}
+            />
             <CustomizationModal
               inline
               open
@@ -690,11 +705,12 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               onChange={onUiCustomizationChange}
               onClose={() => { /* inline — окно не открывается */ }}
             />
+            </>
           )}
 
           {/* ===== Сеть и прокси ===== */}
           {section === 'network' && (
-            <Card title="Сеть и прокси" Icon={Shield} accent={accent}>
+            <Card title={t('settings.networkCardTitle')} Icon={Shield} accent={accent}>
               <div className="p-4">
                 <NetworkSettingsPanel
                   draft={draft}
@@ -713,16 +729,16 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             <>
           {/* ===== Обновления (перенесено в «О приложении») ===== */}
             <Card
-              title="Обновления"
+              title={t('settings.updatesTitle')}
               Icon={RefreshCw}
               accent={accent}
               aside={
                 <span className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-zinc-400">Искать автоматически</span>
+                  <span className="text-[11px] font-semibold text-zinc-400">{t('settings.searchAuto')}</span>
                   <Toggle
                     on={draft.autoUpdateCheck !== false}
                     onChange={(v) => apply({ ...draft, autoUpdateCheck: v })}
-                    label="Искать и скачивать обновления автоматически"
+                    label={t('settings.autoUpdateAria')}
                     accent={accent}
                   />
                 </span>
@@ -731,42 +747,42 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               <Row
                 title={
                   updateInstall?.phase === 'ready'
-                    ? `Версия ${updateInstall.version} скачана`
+                    ? t('settings.updateReadyVersion', { version: updateInstall.version })
                     : updateInstall?.phase === 'downloading'
-                      ? `Скачиваю версию ${updateInstall.version}… ${updateInstall.percent}%`
+                      ? t('settings.updateDownloadingVersion', { version: updateInstall.version, percent: updateInstall.percent })
                       : checkingUpdate
-                        ? 'Проверяю обновления…'
+                        ? t('settings.checkingUpdates')
                         : updateStatus?.error
                           ? humanizeUpdateError(updateStatus.error)
                           : updateStatus?.updateAvailable
-                            ? `Вышла новая версия ${updateStatus.latestVersion}`
+                            ? t('settings.updateAvailableHeading', { version: updateStatus.latestVersion ?? '' })
                             : updateStatus?.checkedAt
-                              ? 'У вас последняя версия'
-                              : 'Ещё не проверялась'
+                              ? t('settings.upToDate')
+                              : t('settings.notCheckedYet')
                 }
                 sub={
                   updateInstall?.phase === 'ready'
-                    ? 'Она установится, когда вы закроете приложение, или сразу — по кнопке'
+                    ? t('settings.installOnExitNote')
                     : updateInstall?.phase === 'downloading'
-                      ? 'Музыку это не прервёт'
-                      : 'Проверка выполняется при запуске, если включена'
+                      ? t('settings.wontInterrupt')
+                      : t('settings.checkedOnLaunchNote')
                 }
               >
                 {updateInstall?.phase === 'ready' ? (
                   <button type="button" onClick={() => onInstallUpdate?.()} className="h-9 px-4 rounded-xl text-[12px] font-bold text-[#1a0d00] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2" style={{ background: accent }}>
                     <RefreshCw className="w-4 h-4" />
-                    Перезапустить и обновить
+                    {t('settings.restartAndUpdate')}
                   </button>
                 ) : (
                   <>
                   {!updateInstall && updateStatus?.updateAvailable && (
-                    <button aria-label="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
+                    <button aria-label={t('settings.manualDownloadTitle')}
                       type="button"
                       onClick={() => void getBridge().openUpdatePage()}
-                      title="Автоматическая установка недоступна в этой копии — скачайте установщик вручную"
+                      title={t('settings.manualDownloadTitle')}
                       className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                     >
-                      Скачать вручную
+                      {t('settings.downloadManually')}
                     </button>
                   )}
                   <button
@@ -775,7 +791,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                     disabled={checkingUpdate}
                     className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-50"
                   >
-                    {checkingUpdate ? 'Проверяю…' : 'Проверить сейчас'}
+                    {checkingUpdate ? t('settings.checkingShort') : t('settings.checkNow')}
                   </button>
                   </>
                 )}
@@ -788,9 +804,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 </div>
               )}
               <div className="px-5 py-3.5 text-[12px] text-[color:var(--text-muted)]">
-                Сейчас установлена {appVersion}
-                {updateInstall?.phase === 'ready' ? ' · обновление установится, когда вы закроете приложение' : ''}
-                {updateInstall?.phase === 'downloading' ? ' · скачиваю обновление' : ''}
+                {t('settings.installedVersionNow', { version: appVersion })}
+                {updateInstall?.phase === 'ready' ? t('settings.readySuffix') : ''}
+                {updateInstall?.phase === 'downloading' ? t('settings.downloadingSuffix') : ''}
               </div>
             </Card>
             <DiagnosticsCard
@@ -799,30 +815,30 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               onRunDiagnostics={onRunDiagnostics}
               accent={accent}
             />
-            <Card title="О приложении" Icon={Info} accent={accent}>
+            <Card title={t('settings.navAbout')} Icon={Info} accent={accent}>
               {authState.storageEncryptionAvailable === false && (
                 <Row
-                  title="Защита данных входа недоступна"
-                  sub="Windows не может сохранить данные входа в защищённом виде, поэтому они остаются только на время работы — после перезапуска войдите снова."
+                  title={t('settings.storageWarningTitle')}
+                  sub={t('settings.storageWarningSub')}
                 >
                   <Shield className="w-4 h-4 text-[color:var(--wc-warning)] shrink-0" aria-hidden="true" />
                 </Row>
               )}
-              <Row title="Версия" sub="Driftune для Windows">
+              <Row title={t('settings.versionTitle')} sub={t('settings.versionSub')}>
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
               <Row
-                title="Настройки приложения"
-                sub="Темы, прокси (включая URI — файл храните в тайне) и медиа-хоткеи. Без аккаунта, истории и лайков"
+                title={t('settings.appSettingsTitle')}
+                sub={t('settings.appSettingsSub')}
               >
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={exportSettings} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5">
                     <Download className="w-3.5 h-3.5" />
-                    Экспорт
+                    {t('settings.exportSettings')}
                   </button>
                   <button type="button" onClick={() => fileInputRef.current?.click()} className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
-                    Импорт
+                    {t('settings.importSettings')}
                   </button>
                   <input
                     ref={fileInputRef}
@@ -841,48 +857,48 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <div className="px-5 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
               )}
               {onOpenWhatsNew && hasWhatsNewContent(appVersion, updateStatus) && (
-                <Row title="Что нового" sub={`Заметки текущей версии ${appVersion}`}>
+                <Row title={t('common.whatsNewShort')} sub={t('settings.whatsNewRowSub', { version: appVersion })}>
                   <button
                     type="button"
                     onClick={onOpenWhatsNew}
                     className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    Открыть
+                    {t('settings.openWhatsNew')}
                   </button>
                 </Row>
               )}
-              <Row title="Статус" sub="Неофициальный клиент SoundCloud. Не связан с SoundCloud и не одобрен им.">
+              <Row title={t('settings.statusTitle')} sub={t('settings.statusSub')}>
                 <AppLogo size={22} className="w-5 h-5" title="Driftune" />
               </Row>
-              <Row title="Автор" sub="Leather Robot">
+              <Row title={t('settings.authorTitle')} sub="Leather Robot">
                 <span />
               </Row>
               {onReportProblem && (
-                <Row title="Сообщить о проблеме" sub="Копирует санитизированный лог в буфер: токены, cookie и ссылки скрыты">
+                <Row title={t('settings.reportProblemTitle')} sub={t('settings.reportProblemSub')}>
                   <button
                     type="button"
                     onClick={onReportProblem}
                     className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                   >
-                    Копировать отчёт
+                    {t('settings.copyReport')}
                   </button>
                 </Row>
               )}
               {onRerunOnboarding && (
-                <Row title="Первоначальная настройка" sub="Вход, прокси и интересы для «Моей волны» — можно пройти заново">
+                <Row title={t('settings.onboardingAgainTitle')} sub={t('settings.onboardingAgainSub')}>
                   <button
                     type="button"
                     onClick={onRerunOnboarding}
                     className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                   >
-                    Пройти настройку заново
+                    {t('settings.rerunOnboarding')}
                   </button>
                 </Row>
               )}
-              <div className="px-5 py-4 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label="Правовая информация">
-                <p className="text-zinc-300 font-medium text-[12px]">Правовая информация</p>
-                <p>Driftune — неофициальный клиент, не связан с SoundCloud и не одобрен им. Используйте только свой аккаунт и соблюдайте условия SoundCloud. Приложение бесплатное, распространяется по лицензии MIT «как есть», без гарантий.</p>
-                <p>Конфиденциальность: у приложения нет сервера автора, аналитики и рекламы. Токен и cookie входа хранятся только на этом компьютере. Запросы идут в SoundCloud, на lrclib.net (тексты песен) и в выбранный вами прокси. Выход из аккаунта удаляет токен и cookie входа. Полные тексты лежат в папке «legal» рядом с приложением и в репозитории проекта.</p>
+              <div className="px-5 py-4 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label={t('settings.legalAria')}>
+                <p className="text-zinc-300 font-medium text-[12px]">{t('settings.legalTitle')}</p>
+                <p>{t('settings.legalDisclaimer')}</p>
+                <p>{t('settings.legalPrivacy')}</p>
               </div>
             </Card>
             </>

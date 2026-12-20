@@ -12,7 +12,12 @@
  * - unknown-сигнатуры в серии не участвуют: приложение не должно «выдумывать»
  *   причину, которую не может доказать;
  * - в отчёт попадает только ключ категории — токены, cookie и URL туда не пишутся.
+ *
+ * Тексты вердиктов и подписи берутся из i18n (область diagnostics) — модуль чистый,
+ * но t() тоже чистая функция активного языка.
  */
+
+import { t } from '../i18n';
 
 export type FailureCategory =
   | 'network'
@@ -53,9 +58,9 @@ const HTTP_STATUS_RE = /\bhttp\s*(?:status\s*)?([1-5]\d\d)\b/i;
 const HTTP_STATUS_RE_LOOSE = /\bstatus\s*[:=]\s*([1-5]\d\d)\b/i;
 const PROTECTION_RE = /captcha-delivery\.com|datadome/i;
 const DNS_RE = /enotfound|eai_again|eai_fail|getaddrinfo/i;
-const TIMEOUT_RE = /timed?\s*out|etimedout|esockettimedout|econnaborted|timeout|таймаут/i;
+const TIMEOUT_RE = /timed?\s*out|etimedout|esockettimedout|econnaborted|timeout|\u0442\u0430\u0439\u043c\u0430\u0443\u0442|\u0447\u0430\u0441 \u043e\u0447\u0456\u043a\u0443\u0432\u0430\u043d\u043d\u044f/i;
 const CONN_RE = /econnrefused|econnreset|epipe|ehostunreach|enetunreach|und_err_socket|socket hang up|fetch failed|network\s*error|connection\s*(?:refused|reset|closed)/i;
-const CLIENT_ID_RE = /client[\s_-]?id|js-бандлы/i;
+const CLIENT_ID_RE = /client[\s_-]?id|js-\u0431\u0430\u043d\u0434\u043b\u044b/i; // js-\u0431\u0430\u043d\u0434\u043b\u044b — \u0441\u043b\u0435\u0434 \u0441\u0442\u0430\u0440\u044b\u0445 \u0442\u0435\u043a\u0441\u0442\u043e\u0432 \u043e\u0448\u0438\u0431\u043e\u043a, \u043d\u0435 \u043b\u043e\u043a\u0430\u043b\u0438\u0437\u043e\u0432\u0430\u0442\u044c
 const FORMAT_RE = /unexpected\s*token|unexpected\s*end|invalid\s*json|not\s*valid\s*json|malformed|json\.parse/i;
 
 export function extractHttpStatus(message: string): number | null {
@@ -110,81 +115,31 @@ export interface HealthVerdict {
   hints: string[];
 }
 
-export const FAILURE_CATEGORY_LABEL: Record<FailureCategory, string> = {
-  network: 'Сеть или DNS',
-  proxy: 'Прокси',
-  session: 'Сессия SoundCloud',
-  throttle: 'Лимит запросов SoundCloud',
-  upstream: 'Изменения на стороне SoundCloud',
-  unknown: 'Неизвестно',
-};
+export function failureCategoryLabel(category: FailureCategory): string {
+  return t(`diagnostics.category.${category}`);
+}
 
-const VERDICTS: Record<Exclude<FailureCategory, 'unknown'>, Omit<HealthVerdict, 'count' | 'category'>> = {
-  network: {
-    headline: 'Нет соединения с SoundCloud',
-    detail: 'Не удаётся выйти в сеть — похоже, дело в интернет-соединении или DNS, а не у SoundCloud.',
-    primaryAction: 'retry',
-    primaryLabel: 'Повторить',
-    hints: [
-      'Проверьте, что интернет включён: откройте любую страницу в браузере',
-      'Проверьте, что в браузере открывается soundcloud.com',
-      'Если используется VPN или фильтрация трафика — попробуйте временно выключить',
-      'Проверьте, не блокирует ли соединение фаервол или антивирус',
-    ],
-  },
-  proxy: {
-    headline: 'Прокси не отвечает',
-    detail: 'SoundCloud не загружается через выбранный прокси.',
-    primaryAction: 'check-proxy',
-    primaryLabel: 'Проверить прокси',
-    hints: [
-      'Проверьте, что включён нужный прокси в «Настройки → Сеть и прокси»',
-      'Убедитесь, что прокси запущен и его порт отвечает',
-      'Попробуйте другой узел из списка или обновите подписку',
-      'Откройте SoundCloud в браузере и убедитесь, что сайт открывается',
-    ],
-  },
-  session: {
-    headline: 'Сессия SoundCloud истекла',
-    detail: 'SoundCloud отклонил сохранённый вход — нужна повторная авторизация.',
-    primaryAction: 'relogin',
-    primaryLabel: 'Войти заново',
-    hints: [
-      'Нажмите «Войти заново» и авторизуйтесь в открывшемся окне',
-      'Проверьте, что SoundCloud открывается в браузере',
-      'Если проблема повторяется, выйдите из аккаунта в настройках и войдите снова',
-    ],
-  },
-  throttle: {
-    headline: 'SoundCloud ограничил запросы',
-    detail: 'Сработала временная защита или лимит — обычно снимается само через пару минут.',
-    primaryAction: 'retry',
-    primaryLabel: 'Повторить',
-    hints: [
-      'Подождите пару минут и повторите попытку',
-      'Откройте SoundCloud в браузере: если и там «проверка», подождите её завершения',
-      'Попробуйте другой узел прокси',
-      'Не нажимайте кнопки подряд — лимит считает запросы',
-    ],
-  },
-  upstream: {
-    headline: 'SoundCloud изменил что-то на своей стороне',
-    detail: 'Клиент не может получить ответ в ожидаемом формате — сайт или API могли обновиться.',
-    primaryAction: 'retry',
-    primaryLabel: 'Повторить',
-    hints: [
-      'Подождите и попробуйте позже — возможно, это временное состояние',
-      'Откройте SoundCloud в браузере и убедитесь, что сайт открывается',
-      'Проверьте, нет ли обновления Driftune («Настройки → О приложении»)',
-      'Если повторяется — сообщите о проблеме, отчёт поможет разобраться',
-    ],
-  },
+const VERDICT_PRESETS: Record<Exclude<FailureCategory, 'unknown'>, { primaryAction: HealthPrimaryAction; hintKeys: string[] }> = {
+  network: { primaryAction: 'retry', hintKeys: ['hint1', 'hint2', 'hint3', 'hint4'] },
+  proxy: { primaryAction: 'check-proxy', hintKeys: ['hint1', 'hint2', 'hint3', 'hint4'] },
+  session: { primaryAction: 'relogin', hintKeys: ['hint1', 'hint2', 'hint3'] },
+  throttle: { primaryAction: 'retry', hintKeys: ['hint1', 'hint2', 'hint3', 'hint4'] },
+  upstream: { primaryAction: 'retry', hintKeys: ['hint1', 'hint2', 'hint3', 'hint4'] },
 };
 
 export function verdictForCategory(category: FailureCategory, count: number): HealthVerdict | null {
   if (category === 'unknown') return null;
-  const preset = VERDICTS[category];
-  return { category, count, ...preset, hints: [...preset.hints] };
+  const preset = VERDICT_PRESETS[category];
+  const base = `diagnostics.verdict.${category}`;
+  return {
+    category,
+    count,
+    headline: t(`${base}.headline`),
+    detail: t(`${base}.detail`),
+    primaryAction: preset.primaryAction,
+    primaryLabel: t(`${base}.primaryLabel`),
+    hints: preset.hintKeys.map((key) => t(`${base}.${key}`)),
+  };
 }
 
 interface TrackedSignal {
@@ -305,7 +260,7 @@ export interface DiagnosisInput {
   } | null;
 }
 
-const SESSION_ERROR_RE = /401|сессия/i;
+const SESSION_ERROR_RE = /401|\u0441\u0435\u0441\u0441\u0438\u044f|session/i;
 
 /** Пять проверок раздела «Диагностика»: интернет, DNS, прокси, сессия, доступ к API. */
 export function deriveDiagnosisRows(input: DiagnosisInput): DiagnosisRow[] {
@@ -315,67 +270,71 @@ export function deriveDiagnosisRows(input: DiagnosisInput): DiagnosisRow[] {
   const rows: DiagnosisRow[] = [
     {
       id: 'internet',
-      label: 'Интернет',
+      label: t('diagnostics.row.internet'),
       state: d ? (d.webReachable ? 'ok' : 'fail') : 'unknown',
-      detail: d ? (d.webReachable ? (d.latencyMs ? `ответ за ${d.latencyMs} мс` : 'soundcloud.com доступен') : 'soundcloud.com недоступен') : 'не проверялась',
+      detail: d
+        ? (d.webReachable
+            ? (d.latencyMs ? t('diagnostics.internetLatency', { ms: d.latencyMs }) : t('diagnostics.internetOk'))
+            : t('diagnostics.internetUnavailable'))
+        : t('diagnostics.notChecked'),
     },
   ];
 
   let dnsState: DiagnosisState = 'unknown';
-  let dnsDetail = 'не проверялась';
+  let dnsDetail = t('diagnostics.notChecked');
   if (d && d.dnsReachable === true) {
     dnsState = 'ok';
-    dnsDetail = 'адрес soundcloud.com определяется';
+    dnsDetail = t('diagnostics.dnsResolves');
   } else if (d && d.dnsReachable === false) {
     if (proxyActive) {
       dnsState = 'unknown';
-      dnsDetail = 'проверяется через прокси';
+      dnsDetail = t('diagnostics.dnsViaProxy');
     } else {
       dnsState = 'fail';
-      dnsDetail = 'адрес soundcloud.com не определяется';
+      dnsDetail = t('diagnostics.dnsUnresolved');
     }
   }
   rows.push({ id: 'dns', label: 'DNS', state: dnsState, detail: dnsDetail });
 
   let proxyState: DiagnosisState = 'unknown';
-  let proxyDetail = 'не проверялась';
+  let proxyDetail = t('diagnostics.notChecked');
   if (!proxyActive) {
     proxyState = 'ok';
-    proxyDetail = 'прямое подключение';
+    proxyDetail = t('diagnostics.directConnection');
   } else if (d) {
     proxyState = d.proxyReachable ? 'ok' : 'fail';
-    proxyDetail = d.proxyReachable ? 'локальный порт отвечает' : 'локальный порт недоступен';
+    proxyDetail = d.proxyReachable ? t('diagnostics.proxyPortOk') : t('diagnostics.proxyPortDown');
   }
-  rows.push({ id: 'proxy', label: 'Прокси', state: proxyState, detail: proxyDetail });
+  rows.push({ id: 'proxy', label: t('diagnostics.row.proxy'), state: proxyState, detail: proxyDetail });
 
   const auth = input.authState ?? null;
   let sessionState: DiagnosisState = 'unknown';
-  let sessionDetail = 'вход не выполнен';
+  let sessionDetail = t('diagnostics.sessionNotSigned');
   if (auth) {
     if (auth.isAuthenticated) {
       sessionState = 'ok';
-      sessionDetail = 'вход выполнен';
+      sessionDetail = t('diagnostics.sessionOk');
     } else if (auth.isDemoMode) {
       sessionState = 'ok';
-      sessionDetail = 'демо-режим';
+      sessionDetail = t('diagnostics.sessionDemo');
     } else if (auth.error && SESSION_ERROR_RE.test(auth.error)) {
       sessionState = 'fail';
-      sessionDetail = 'сессия отклонена — войдите заново';
+      sessionDetail = t('diagnostics.sessionRejected');
     }
   }
-  rows.push({ id: 'session', label: 'Сессия SoundCloud', state: sessionState, detail: sessionDetail });
+  rows.push({ id: 'session', label: t('diagnostics.row.session'), state: sessionState, detail: sessionDetail });
 
   rows.push({
     id: 'soundcloud',
-    label: 'Доступ к SoundCloud (API)',
+    label: t('diagnostics.row.soundcloudApi'),
     state: d ? (d.apiReachable ? 'ok' : 'fail') : 'unknown',
     detail: d
       ? d.apiReachable
-        ? 'api-v2 отвечает, client_id рабочий'
+        ? t('diagnostics.apiOk')
         : d.clientIdValid === false
-          ? 'client_id не прошёл проверку'
-          : 'api-v2 не отвечает'
-      : 'не проверялась',
+          ? t('diagnostics.apiClientIdInvalid')
+          : t('diagnostics.apiUnavailable')
+      : t('diagnostics.notChecked'),
   });
 
   return rows;

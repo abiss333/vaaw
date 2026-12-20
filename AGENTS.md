@@ -68,7 +68,7 @@ Baseline: 379 tests in 45 files passed on 0.19.0. Mocked auth tests do not prove
 
 ## Release discipline
 
-Follow `docs/RELEASE.md`. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
+Follow `docs/RELEASE.md`. Public release texts (release notes, in-app «Что нового», release template) are user-facing: no verification checklists, no internal names or channels, security fixes as one neutral line; technical verification goes into the PR description. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
 
 ## Collaboration
 

@@ -45,6 +45,7 @@ import {
   resolveDemoUser,
 } from './demoData';
 import { normalizeProxyProfileNames } from '../../shared/proxyProfiles';
+import { t } from '../../i18n';
 
 declare global {
   interface Window {
@@ -57,7 +58,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
   profiles: [
     {
       id: 'singbox-vless',
-      name: 'Ссылка провайдера',
+      name: t('network.defaultProviderLinkName'),
       mode: 'singbox-uri',
       proxyUrl: '',
       uri: 'vless://11111111-2222-3333-4444-555555555555@nl-edge.example.com:443?type=tcp&security=reality&pbk=demoPublicKeyValue123456&fp=chrome&sni=www.cloudflare.com&sid=8a2f&flow=xtls-rprx-vision#NL-Reality-Demo',
@@ -65,7 +66,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
     },
     {
       id: 'local-socks',
-      name: 'Локальный SOCKS5 (Nekoray / v2rayN)',
+      name: t('network.localSocksProfileName'),
       mode: 'proxy',
       proxyUrl: 'socks5://127.0.0.1:10808',
       uri: '',
@@ -73,7 +74,7 @@ const DEFAULT_BROWSER_SETTINGS: AppSettings = {
     },
     {
       id: 'direct',
-      name: 'Напрямую (без прокси)',
+      name: t('network.directProfileName'),
       mode: 'direct',
       proxyUrl: '',
       uri: '',
@@ -242,7 +243,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
 
     importProxyFromUrl: async (urlOrText: string): Promise<ImportProxyUrlResult> => {
       const trimmed = urlOrText.trim();
-      if (!trimmed) throw new Error('Вставьте ссылку подписки или URI узла');
+      if (!trimmed) throw new Error(t('main.bridgeImportEmpty'));
       if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
         try {
           const res = await fetch(trimmed);
@@ -253,13 +254,13 @@ export function createBrowserDemoBridge(): DriftuneBridge {
           }
         } catch {
           throw new Error(
-            'Загрузка удалённых HTTPS-подписок из-за CORS работает внутри десктопного Windows-приложения (.exe). В веб-превью можно вставлять прямые ссылки узлов от вашего провайдера.'
+            t('main.bridgeImportCorsNote')
           );
         }
       }
       const profiles = parseMultipleProxyLinks(trimmed, 17890);
       if (profiles.length === 0) {
-        throw new Error('Не найдено корректных ссылок от провайдера');
+        throw new Error(t('main.bridgeImportNoValidLinks'));
       }
       return { profiles, importedCount: profiles.length, sourceType: 'uri' };
     },
@@ -269,11 +270,11 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       return () => statusListeners.delete(cb);
     },
 
-    getChromeBridgeStatus: async () => ({ installed: false, paired: false, extensionId: '', extensionPath: '', lastSync: null, message: 'Доступно в приложении Windows', experimentalRenewalEnabled: false }),
-    installChromeBridge: async () => { throw new Error('Доступно в приложении Windows'); },
-    beginChromePairing: async () => { throw new Error('Доступно в приложении Windows'); },
-    disconnectChromeBridge: async () => { throw new Error('Доступно в приложении Windows'); },
-    confirmChromeAccount: async () => { throw new Error('Доступно в приложении Windows'); },
+    getChromeBridgeStatus: async () => ({ installed: false, paired: false, extensionId: '', extensionPath: '', lastSync: null, message: t('main.bridgeDesktopOnly'), experimentalRenewalEnabled: false }),
+    installChromeBridge: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
+    beginChromePairing: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
+    disconnectChromeBridge: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
+    confirmChromeAccount: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
     openChromeExtensionFolder: async () => undefined,
     onAuthStateChange: () => () => undefined,
     getAuthState: async (): Promise<ScAuthState> => ({
@@ -288,13 +289,13 @@ export function createBrowserDemoBridge(): DriftuneBridge {
 
     openLoginWindow: async () => {
       throw new Error(
-        'Окно реального входа SoundCloud доступно при запуске десктопного Windows-приложения (.exe). Здесь активен интерактивный веб-превью режим.'
+        t('main.bridgeLoginWindowDesktopOnly')
       );
     },
 
     loginWithToken: async () => {
       throw new Error(
-        'Подключение реального oauth_token выполняется в десктопном Windows-приложении (.exe) через встроенный прокси.'
+        t('main.bridgeTokenDesktopOnly')
       );
     },
 
@@ -360,7 +361,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       const found = [...demoPlaylists, ...DEMO_SYSTEM_PLAYLISTS].find(
         (p) => String(p.id) === String(playlistKey)
       );
-      if (!found) throw new Error('Плейлист не найден');
+      if (!found) throw new Error(t('main.bridgePlaylistNotFound'));
       return found;
     },
 
@@ -456,7 +457,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
         };
         return updated;
       });
-      if (!updated) throw new Error('Плейлист не найден');
+      if (!updated) throw new Error(t('main.bridgePlaylistNotFound'));
       return updated;
     },
 
@@ -473,7 +474,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
         };
         return updated;
       });
-      if (!updated) throw new Error('Плейлист не найден');
+      if (!updated) throw new Error(t('main.bridgePlaylistNotFound'));
       return updated;
     },
 
@@ -641,7 +642,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       if (typeof window !== 'undefined' && window.driftune?.copySupportReport) {
         return window.driftune.copySupportReport(failureCategory);
       }
-      return { ok: false, error: 'Доступно только в настольном приложении' };
+      return { ok: false, error: t('main.bridgeDesktopOnlyApp') };
     },
     openUpdatePage: async () => {
       if (typeof window !== 'undefined') {
@@ -671,10 +672,10 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     },
 
     getTrackComments: async () => ({ items: [], nextHref: null }),
-    postTrackComment: async () => { throw new Error('Публикация комментариев доступна после входа в SoundCloud'); },
-    updateDiscordPresence: async () => 'Доступно в приложении Windows',
-    uploadProfileImage: async () => { throw new Error('Загрузка доступна только в приложении с аккаунтом SoundCloud'); },
-    updateProfile: async () => { throw new Error('Редактирование профиля доступно после входа в SoundCloud в приложении Windows'); },
+    postTrackComment: async () => { throw new Error(t('main.bridgeCommentsRequireSignIn')); },
+    updateDiscordPresence: async () => t('main.bridgeDesktopOnly'),
+    uploadProfileImage: async () => { throw new Error(t('main.bridgeProfileImageDesktopOnly')); },
+    updateProfile: async () => { throw new Error(t('main.bridgeProfileEditRequiresSignIn')); },
     getTrackLyrics: async (track) => {
       const { analyzeTrackDescription } = await import('../../shared/lyrics');
       const analyzed = analyzeTrackDescription(track.description);

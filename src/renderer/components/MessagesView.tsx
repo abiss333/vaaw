@@ -12,6 +12,7 @@ import {
 import type { ScConversation, ScMessage, ScUser } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { t } from '../../i18n';
 
 interface MessagesViewProps {
   myUserId?: number | null;
@@ -140,9 +141,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-medium wc-accent-light mb-1">
             <MessageSquare className="w-3.5 h-3.5" />
-            Личные сообщения
+            {t('main.messagesTitle')}
           </div>
-          <h1 className="text-2xl font-bold text-white">Мессенджер SoundCloud</h1>
+          <h1 className="text-2xl font-bold text-white">{t('main.messagesHeading')}</h1>
         </div>
       </div>
 
@@ -152,7 +153,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           <div className="p-3 border-b border-white/[0.07] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-200">
-                Диалоги ({conversations.length})
+                {t('main.messagesDialogs', { count: conversations.length })}
               </span>
               <button
                 type="button"
@@ -164,7 +165,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 className="h-7 px-2.5 rounded-lg wc-accent-soft-bg border wc-accent-border wc-accent-light hover:brightness-110 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
               >
                 {composeOpen ? <X className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-                {composeOpen ? 'Отмена' : 'Новый чат'}
+                {composeOpen ? t('main.loginShellCancel') : t('main.messagesNewChat')}
               </button>
             </div>
 
@@ -176,16 +177,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     type="text"
                     value={userSearchQuery}
                     onChange={(e) => setUserSearchQuery(e.target.value)}
-                    placeholder="Найти артиста SoundCloud…"
+                    placeholder={t('main.messagesSearchArtists')}
                     autoFocus
                     className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
                 </div>
                 <div className="max-h-44 overflow-y-auto space-y-1">
                   {searchingUsers ? (
-                    <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">Поиск пользователей…</div>
+                    <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">{t('main.messagesSearchingUsers')}</div>
                   ) : userSearchResults.length === 0 && userSearchQuery.trim() ? (
-                    <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">Никого не найдено</div>
+                    <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">{t('main.messagesNotFound')}</div>
                   ) : (
                     userSearchResults.map((u) => {
                       const av = getHighResArtwork(u.avatar_url);
@@ -227,7 +228,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   type="text"
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
-                  placeholder="Поиск по сообщениям…"
+                  placeholder={t('main.messagesSearchPlaceholder')}
                   className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] border border-white/[0.08] text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                 />
               </div>
@@ -236,10 +237,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {loadingConversations && conversations.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[color:var(--text-muted)]">Загрузка диалогов…</div>
+              <div className="py-10 text-center text-xs text-[color:var(--text-muted)]">{t('main.messagesLoadingDialogs')}</div>
             ) : filteredConversations.length === 0 ? (
               <div className="py-10 px-4 text-center text-xs text-[color:var(--text-muted)]">
-                Нет диалогов. Нажмите «Новый чат», чтобы написать артисту.
+                {t('main.messagesNoDialogs')}
               </div>
             ) : (
               filteredConversations.map((conv) => {
@@ -281,7 +282,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             unread ? 'font-bold text-white' : 'font-semibold text-zinc-100'
                           }`}
                         >
-                          {other?.username || 'Пользователь'}
+                          {other?.username || t('main.messagesUserFallback')}
                         </span>
                         {conv.last_message?.sent_at && (
                           <span className="text-[10px] text-[color:var(--text-muted)] shrink-0 tabular-nums">
@@ -295,7 +296,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             unread ? 'text-zinc-200 font-medium' : 'text-zinc-400'
                           }`}
                         >
-                          {conv.last_message?.content || 'Нет сообщений'}
+                          {conv.last_message?.content || t('main.messagesNoMessages')}
                         </span>
                         {unread && (
                           <span className="w-2 h-2 rounded-full wc-accent-bg shrink-0" />
@@ -316,9 +317,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               <div className="w-14 h-14 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] flex items-center justify-center mb-3">
                 <MessageSquare className="w-7 h-7 wc-accent-light" />
               </div>
-              <h3 className="text-sm font-semibold text-white">Выберите диалог</h3>
+              <h3 className="text-sm font-semibold text-white">{t('main.messagesChooseDialog')}</h3>
               <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
-                Откройте переписку слева или нажмите «Новый чат», чтобы отправить сообщение любому пользователю SoundCloud.
+                {t('main.messagesChooseDialogSub')}
               </p>
             </div>
           ) : (
@@ -353,13 +354,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       )}
                     </div>
-                    <div className="text-[11px] text-zinc-400">Перейти в профиль SoundCloud</div>
+                    <div className="text-[11px] text-zinc-400">{t('main.messagesOpenScProfile')}</div>
                   </div>
                 </button>
 
                 {activeConversation && (
                   <button aria-label={
-                      activeConversation.read ? 'Отметить непрочитанным' : 'Отметить прочитанным'
+                      activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
                     }
                     type="button"
                     onClick={() =>
@@ -367,11 +368,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     }
                     className="h-8 px-2.5 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-[11px] text-zinc-300 flex items-center gap-1.5 shrink-0 cursor-pointer"
                     title={
-                      activeConversation.read ? 'Отметить непрочитанным' : 'Отметить прочитанным'
+                      activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
                     }
                   >
                     <MailCheck className="w-3.5 h-3.5 wc-accent-light" />
-                    {activeConversation.read ? 'Непрочитанным' : 'Прочитано'}
+                    {activeConversation.read ? t('main.messagesUnreadShort') : t('main.messagesReadShort')}
                   </button>
                 )}
               </div>
@@ -385,18 +386,18 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       onClick={onLoadMoreMessages}
                       className="h-7 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-[11px] text-zinc-300 cursor-pointer"
                     >
-                      Загрузить ранние сообщения
+                      {t('main.messagesLoadEarlier')}
                     </button>
                   </div>
                 )}
 
                 {loadingMessages && messages.length === 0 ? (
                   <div className="py-14 text-center text-xs text-[color:var(--text-muted)]">
-                    Загрузка переписки…
+                    {t('main.messagesLoadingThread')}
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="py-14 text-center text-xs text-[color:var(--text-muted)]">
-                    Сообщений пока нет. Напишите первым!
+                    {t('main.messagesEmptyThread')}
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -447,7 +448,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       void handleSend();
                     }
                   }}
-                  placeholder={`Написать ${activeOtherUser.username}…`}
+                  placeholder={t('main.messagesWriteTo', { username: activeOtherUser.username })}
                   className="flex-1 min-h-[38px] max-h-28 py-2 px-3.5 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none resize-none"
                 />
                 <button
@@ -456,7 +457,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   className="h-[38px] px-4 rounded-xl wc-accent-btn hover:brightness-110 disabled:opacity-40 text-xs font-semibold text-white flex items-center gap-1.5 shrink-0 cursor-pointer transition"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  {sending ? 'Отправка…' : 'Отправить'}
+                  {sending ? t('main.messagesSending') : t('main.messagesSend')}
                 </button>
               </form>
             </>

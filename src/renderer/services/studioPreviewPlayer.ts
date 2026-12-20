@@ -15,6 +15,8 @@
  * они покрыты юнит-тестами без Web Audio.
  */
 
+import { t } from '../../i18n';
+
 export interface StudioDemoTrack {
   id: string;
   title: string;
@@ -28,11 +30,11 @@ export interface StudioDemoTrack {
 }
 
 export const STUDIO_DEMO_TRACKS: readonly StudioDemoTrack[] = [
-  { id: 'midnight-drift', title: 'Midnight Drift — Lena', artistLine: 'Синтвейв · репост · 3:42', durationSec: 222, bpm: 92, rootMidi: 45 /* A2 */, seed: 1299709 },
-  { id: 'kyoto-rain', title: 'Kyoto Rain — Ren', artistLine: 'Дрим-поп · 2 дня назад · 4:05', durationSec: 245, bpm: 84, rootMidi: 41 /* F2 */, seed: 677 },
-  { id: 'neon-coastline', title: 'Neon Coastline — Volta', artistLine: 'Синтвейв · 5 репостов · 3:18', durationSec: 198, bpm: 100, rootMidi: 48 /* C3 */, seed: 97 },
-  { id: 'paper-skies', title: 'Paper Skies — Hale & Pine', artistLine: 'Инди-фолк · 3 репоста · 3:21', durationSec: 201, bpm: 88, rootMidi: 43 /* G2 */, seed: 4243 },
-  { id: 'low-tide-radio', title: 'Low Tide Radio — Mirai', artistLine: 'Чиллвейв · лайки 1.2K · 5:02', durationSec: 302, bpm: 76, rootMidi: 40 /* E2 */, seed: 7331 },
+  { id: 'midnight-drift', title: 'Midnight Drift — Lena', get artistLine() { return t('settings.previewArtistLineMidnightDrift'); }, durationSec: 222, bpm: 92, rootMidi: 45 /* A2 */, seed: 1299709 },
+  { id: 'kyoto-rain', title: 'Kyoto Rain — Ren', get artistLine() { return t('settings.previewArtistLineKyotoRain'); }, durationSec: 245, bpm: 84, rootMidi: 41 /* F2 */, seed: 677 },
+  { id: 'neon-coastline', title: 'Neon Coastline — Volta', get artistLine() { return t('settings.previewArtistLineNeonCoastline'); }, durationSec: 198, bpm: 100, rootMidi: 48 /* C3 */, seed: 97 },
+  { id: 'paper-skies', title: 'Paper Skies — Hale & Pine', get artistLine() { return t('settings.previewArtistLinePaperSkies'); }, durationSec: 201, bpm: 88, rootMidi: 43 /* G2 */, seed: 4243 },
+  { id: 'low-tide-radio', title: 'Low Tide Radio — Mirai', get artistLine() { return t('settings.previewArtistLineLowTideRadio'); }, durationSec: 302, bpm: 76, rootMidi: 40 /* E2 */, seed: 7331 },
 ] as const;
 
 export type StudioRepeatMode = 'off' | 'all' | 'one';

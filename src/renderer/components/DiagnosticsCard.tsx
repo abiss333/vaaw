@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatDateTime } from '../../i18n/intl';
 import {
   Activity,
   CheckCircle2,
@@ -12,6 +13,7 @@ import type {
   ScAuthState,
 } from '../../shared/types';
 import { deriveDiagnosisRows, type DiagnosisState } from '../../shared/health';
+import { t } from '../../i18n';
 
 interface DiagnosticsCardProps {
   connectionStatus: ConnectionStatus | null;
@@ -28,22 +30,22 @@ const STATE_ICON: Record<DiagnosisState, { Icon: React.ComponentType<{ className
 };
 
 const STATE_LABEL: Record<DiagnosisState, string> = {
-  ok: 'в порядке',
-  fail: 'проблема',
-  unknown: 'нет данных',
+  ok: t('diagnostics.stateOk'),
+  fail: t('diagnostics.stateFail'),
+  unknown: t('diagnostics.stateUnknown'),
 };
 
 const formatLastCheck = (checkedAt: number | undefined): string => {
-  if (!checkedAt) return 'ещё не проверялась';
+  if (!checkedAt) return t('diagnostics.notCheckedYet');
   try {
-    return new Date(checkedAt).toLocaleString('ru-RU', {
+    return formatDateTime(new Date(checkedAt), {
       day: 'numeric',
       month: 'long',
       hour: '2-digit',
       minute: '2-digit',
     });
   } catch {
-    return 'недавно';
+    return t('diagnostics.recently');
   }
 };
 
@@ -99,15 +101,15 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           >
             <Activity className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="text-[15px] font-bold text-zinc-100 truncate">Диагностика</h2>
+          <h2 className="text-[15px] font-bold text-zinc-100 truncate">{t('diagnostics.cardTitle')}</h2>
         </div>
         <span className={`text-[11px] font-semibold ${anyFail ? 'text-rose-300' : 'text-zinc-400'}`}>
-          {anyFail ? 'Есть проблемы' : 'Похоже, всё в порядке'}
+          {anyFail ? t('diagnostics.hasFail') : t('diagnostics.allOk')}
         </span>
       </div>
 
       <div className="px-5 pt-4 pb-2">
-        <ul className="space-y-2" aria-label="Статус проверок">
+        <ul className="space-y-2" aria-label={t('diagnostics.statusChecksAria')}>
           {rows.map((row) => {
             const { Icon, className } = STATE_ICON[row.state];
             return (
@@ -132,7 +134,7 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <p className="text-[11px] text-[#a2a2b0]" aria-live="polite">
-          Последняя проверка: <span className="text-zinc-300">{formatLastCheck(lastCheckedAt)}</span>
+          {t('diagnostics.lastCheckTitle')} <span className="text-zinc-300">{formatLastCheck(lastCheckedAt)}</span>
         </p>
         <button
           type="button"
@@ -141,7 +143,7 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           className="h-8 px-4 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
         >
           {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Activity className="w-3.5 h-3.5" aria-hidden="true" />}
-          {running ? 'Проверяю…' : 'Проверить сейчас'}
+          {running ? t('diagnostics.checking') : t('diagnostics.checkNow')}
         </button>
       </div>
     </section>

@@ -46,6 +46,7 @@ import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow
 import { isAppOwnUrl, isPermissionAllowed, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
 import { safeOpenExternal } from './openExternal';
 import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
+import { initI18n, setLanguage as setI18nLanguage, t } from '../i18n';
 
 
 let mainWindow: BrowserWindow | null = null;
@@ -240,9 +241,9 @@ function getAppUrlOptions(): AppUrlOptions {
 
 function hostForLog(url: string): string {
   try {
-    return new URL(url).hostname.toLowerCase() || '(некорректный адрес)';
+    return new URL(url).hostname.toLowerCase() || t('shared.invalidHost');
   } catch {
-    return '(некорректный адрес)';
+    return t('shared.invalidHost');
   }
 }
 
@@ -362,13 +363,10 @@ function createMainWindow(): void {
   loadMainWindowContent(mainWindow);
 }
 
-function createTray(): void {
-  tray = new Tray(createTrayIcon());
-  tray.setToolTip('Driftune — SoundCloud для Windows');
-
-  const menu = Menu.buildFromTemplate([
+function buildTrayMenuTemplate(): Electron.MenuItemConstructorOptions[] {
+  return [
     {
-      label: 'Открыть Driftune',
+      label: t('main.trayOpen'),
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -378,30 +376,36 @@ function createTray(): void {
     },
     { type: 'separator' },
     {
-      label: 'Пауза / Воспроизведение',
+      label: t('main.trayTogglePlay'),
       click: () => mainWindow?.webContents.send('player:command', 'toggle'),
     },
     {
-      label: 'Следующий трек',
+      label: t('main.trayNext'),
       click: () => mainWindow?.webContents.send('player:command', 'next'),
     },
     {
-      label: 'Предыдущий трек',
+      label: t('main.trayPrev'),
       click: () => mainWindow?.webContents.send('player:command', 'prev'),
     },
     {
-      label: 'Остановить',
+      label: t('main.trayStop'),
       click: () => mainWindow?.webContents.send('player:command', 'stop'),
     },
     { type: 'separator' },
     {
-      label: 'Выход',
+      label: t('main.trayQuit'),
       click: () => {
         isQuitting = true;
         app.quit();
       },
     },
-  ]);
+  ];
+}
+
+function createTray(): void {
+  tray = new Tray(createTrayIcon());
+  tray.setToolTip(t('main.trayTooltip'));
+  const menu = Menu.buildFromTemplate(buildTrayMenuTemplate());
 
   tray.setContextMenu(menu);
   tray.on('click', () => {
@@ -412,6 +416,13 @@ function createTray(): void {
       mainWindow.show();
     }
   });
+}
+
+/** Пересобрать меню трея после смены языка (без пересоздания Tray). */
+function refreshTrayLanguage(): void {
+  if (!tray) return;
+  tray.setToolTip(t('main.trayTooltip'));
+  tray.setContextMenu(Menu.buildFromTemplate(buildTrayMenuTemplate()));
 }
 
 function registerIpcHandlers(): void {
@@ -436,6 +447,12 @@ function registerIpcHandlers(): void {
     const profile = store.getUserProfile() || (await api.getMe());
     return profile.id;
   };
+
+  handle('i18n:setLanguage', (_e, language: unknown) => {
+    const next = typeof language === 'string' ? language : '';
+    void setI18nLanguage(next).then(() => refreshTrayLanguage()).catch(() => { /* tray недоступен до готовности */ });
+    return true;
+  });
 
   handle('window:control', (_e, action: 'minimize' | 'maximize' | 'close' | 'quit') => {
     if (action === 'quit') {
@@ -586,7 +603,7 @@ function registerIpcHandlers(): void {
   handle('chrome:confirmAccount', () => chromeBridge.confirmAccount());
   handle('chrome:openFolder', async () => {
     const result = chromeBridge.getStatus();
-    if (!result.installed) throw new Error('Сначала установите Chrome-помощник');
+    if (!result.installed) throw new Error(t('main.chromeBridgeInstallFirst'));
     await shell.openPath(result.extensionPath);
   });
 
@@ -596,7 +613,7 @@ function registerIpcHandlers(): void {
     return auth.getAuthState(true);
   });
   handleNetwork('auth:loginWindow', (_event, provider?: unknown) => {
-    if (provider !== undefined && !isLoginProvider(provider)) throw new Error('Неизвестный способ входа');
+    if (provider !== undefined && !isLoginProvider(provider)) throw new Error(t('main.unknownLoginProvider'));
     return auth.openLoginWindow(mainWindow, resolveIconPath(), provider);
   });
   handleNetwork('auth:loginToken', (_e, token: string) => auth.loginWithToken(token));
@@ -781,11 +798,11 @@ function registerIpcHandlers(): void {
   handleNetwork('sc:postComment', (_e, trackId: number, body: string) => api.postTrackComment(trackId, body));
   let profileUpdateBusy = false;
   handleNetwork('sc:uploadProfileImage', async (_event, kind: 'avatar' | 'banner', dataUrl: string) => {
-    if (profileUpdateBusy) throw new Error('Обновление профиля уже выполняется');
+    if (profileUpdateBusy) throw new Error(t('main.profileUpdateBusy'));
     const bytes = decodeProfileImage(kind, dataUrl);
     const image = nativeImage.createFromBuffer(bytes);
     const size = image.getSize();
-    if (image.isEmpty() || size.width < 1 || size.height < 1 || size.width > 4096 || size.height > 4096) throw new Error('Не удалось прочитать изображение');
+    if (image.isEmpty() || size.width < 1 || size.height < 1 || size.width > 4096 || size.height > 4096) throw new Error(t('main.imageReadFailed'));
     profileUpdateBusy = true;
     try {
       const user = await api.uploadProfileImage(kind, dataUrl);
@@ -794,7 +811,7 @@ function registerIpcHandlers(): void {
     } finally { profileUpdateBusy = false; }
   });
   handleNetwork('sc:updateProfile', async (_event, expectedUserId: number, fields: ProfileEditFields) => {
-    if (profileUpdateBusy) throw new Error('Обновление профиля уже выполняется');
+    if (profileUpdateBusy) throw new Error(t('main.profileUpdateBusy'));
     profileUpdateBusy = true;
     try {
       return await api.updateProfile(expectedUserId, fields);
@@ -822,7 +839,11 @@ app.whenReady().then(async () => {
   setupSoundCloudSessionStealth();
   setupSessionPermissionHandlers();
 
+  // Язык главного процесса: сначала по системной локали (store может создавать дефолтные имена),
+  // затем — сохранённый язык пользователя.
+  await initI18n({ storedLanguage: null, systemLocale: app.getLocale() });
   store = new AppStore();
+  await setI18nLanguage(store.getSettings().language ?? 'auto');
   proxyManager = new ProxyManager();
   mediaRelay = new MediaRelayServer(
     () => proxyManager.getAgent(),
@@ -971,7 +992,7 @@ app.whenReady().then(async () => {
   });
 }).catch((error) => {
   logStartup('Fatal startup error', error);
-  dialog.showErrorBox('Driftune — ошибка запуска', `${error instanceof Error ? error.message : String(error)}\nПодробности: startup.log в папке данных приложения.`);
+  dialog.showErrorBox(t('main.startupErrorTitle'), `${error instanceof Error ? error.message : String(error)}\n${t('main.startupErrorDetails')}`);
   app.exit(1);
 });
 

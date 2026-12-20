@@ -1,4 +1,5 @@
 import type { ScTrack } from './types';
+import { t } from '../i18n';
 
 export type WaveMood = 'any' | 'energetic' | 'happy' | 'calm' | 'sad' | 'dark' | 'romantic';
 export type WaveActivity = 'any' | 'drive' | 'workout' | 'focus' | 'party' | 'sleep';
@@ -75,46 +76,46 @@ export interface WaveOptionMeta<T extends string> {
 }
 
 export const WAVE_MOODS: WaveOptionMeta<WaveMood>[] = [
-  { id: 'any', label: 'Любое', searchKeywords: [], tagHints: [] },
+  { id: 'any', get label() { return t('shared.waveMood.any'); }, searchKeywords: [], tagHints: [] },
   {
     id: 'energetic',
-    label: 'Бодрое',
-    description: 'Высокий темп и энергия',
+    get label() { return t('shared.waveMood.energetic'); },
+    get description() { return t('shared.waveMood.energeticDescription'); },
     searchKeywords: ['electronic dance', 'drum and bass', 'hyperpop'],
     tagHints: ['electronic', 'dance', 'edm', 'dnb', 'drum', 'bass', 'electro', 'energetic', 'upbeat', 'fast', 'hard', 'hyperpop', 'future'],
   },
   {
     id: 'happy',
-    label: 'Весёлое',
-    description: 'Светлый вайб и грув',
+    get label() { return t('shared.waveMood.happy'); },
+    get description() { return t('shared.waveMood.happyDescription'); },
     searchKeywords: ['nu disco house', 'indie dance', 'funk groove'],
     tagHints: ['house', 'funk', 'disco', 'dance', 'pop', 'happy', 'summer', 'groove', 'soul', 'upbeat'],
   },
   {
     id: 'calm',
-    label: 'Спокойное',
-    description: 'Мягкий темп для баланса',
+    get label() { return t('shared.waveMood.calm'); },
+    get description() { return t('shared.waveMood.calmDescription'); },
     searchKeywords: ['ambient chill', 'downtempo electronic'],
     tagHints: ['ambient', 'chill', 'lo-fi', 'lofi', 'downtempo', 'acoustic', 'soft', 'calm', 'relax', 'dream'],
   },
   {
     id: 'sad',
-    label: 'Грустное',
-    description: 'Меланхолия и атмосфера',
+    get label() { return t('shared.waveMood.sad'); },
+    get description() { return t('shared.waveMood.sadDescription'); },
     searchKeywords: ['sad wave', 'emotional garage', 'cloud rap'],
     tagHints: ['sad', 'melanchol', 'emo', 'garage', 'cloud', 'rain', 'lonely', 'slow', 'depress', 'tear'],
   },
   {
     id: 'dark',
-    label: 'Тёмное',
-    description: 'Вейв, ночной драйв и плотный бас',
+    get label() { return t('shared.waveMood.dark'); },
+    get description() { return t('shared.waveMood.darkDescription'); },
     searchKeywords: ['dark wave', 'witch house', 'night drive synth'],
     tagHints: ['wave', 'witch', 'dark', 'trap', 'drift', 'night', 'noir', 'bass', 'cyber', 'synthwave', 'phonk'],
   },
   {
     id: 'romantic',
-    label: 'Романтика',
-    description: 'Мелодичный R&B и соул',
+    get label() { return t('shared.waveMood.romantic'); },
+    get description() { return t('shared.waveMood.romanticDescription'); },
     searchKeywords: ['alt rnb soul', 'dream pop synth'],
     tagHints: ['r&b', 'rnb', 'soul', 'dream', 'love', 'synthpop', 'romantic', 'velvet', 'chillwave'],
   },
@@ -130,13 +131,13 @@ export type WaveGenreGroupId =
   | 'other';
 
 export const WAVE_GENRE_GROUPS: Array<{ id: WaveGenreGroupId; label: string }> = [
-  { id: 'electronics', label: 'Электроника' },
-  { id: 'hiphop', label: 'Хип-хоп и рэп' },
-  { id: 'rock', label: 'Рок и альтернатива' },
-  { id: 'pop', label: 'Поп и инди' },
-  { id: 'dance', label: 'Танцевальная' },
-  { id: 'calm', label: 'Спокойная' },
-  { id: 'other', label: 'Другое' },
+  { id: 'electronics', get label() { return t('shared.waveGroup.electronics'); } },
+  { id: 'hiphop', get label() { return t('shared.waveGroup.hiphop'); } },
+  { id: 'rock', get label() { return t('shared.waveGroup.rock'); } },
+  { id: 'pop', get label() { return t('shared.waveGroup.pop'); } },
+  { id: 'dance', get label() { return t('shared.waveGroup.dance'); } },
+  { id: 'calm', get label() { return t('shared.waveGroup.calm'); } },
+  { id: 'other', get label() { return t('shared.waveGroup.other'); } },
 ];
 
 export interface WaveGenreOption {
@@ -157,7 +158,7 @@ export const WAVE_GENRE_OPTIONS: WaveGenreOption[] = [
   { id: 'dubstep', label: 'Dubstep', group: 'electronics', searchKeywords: ['dubstep'], tagHints: ['dubstep', 'brostep', 'riddim', '140'] },
   // Хип-хоп и рэп
   { id: 'hip-hop', label: 'Hip-Hop', group: 'hiphop', searchKeywords: ['hip hop'], tagHints: ['hip-hop', 'hip hop', 'hiphop', 'rap'] },
-  { id: 'rap-ru', label: 'Rap RU', group: 'hiphop', searchKeywords: ['русский рэп'], tagHints: ['русский рэп', 'rap ru', 'rus rap', 'рэп'] },
+  { id: 'rap-ru', label: 'Rap RU', group: 'hiphop', searchKeywords: ['\u0440\u0443\u0441\u0441\u043a\u0438\u0439 \u0440\u044d\u043f'], tagHints: ['\u0440\u0443\u0441\u0441\u043a\u0438\u0439 \u0440\u044d\u043f', 'rap ru', 'rus rap', '\u0440\u044d\u043f'] },
   { id: 'trap', label: 'Trap', group: 'hiphop', searchKeywords: ['trap'], tagHints: ['trap', 'future trap', 'trap music'] },
   { id: 'drill', label: 'Drill', group: 'hiphop', searchKeywords: ['drill'], tagHints: ['drill', 'uk drill', 'brooklyn drill', 'ny drill'] },
   { id: 'phonk', label: 'Phonk', group: 'hiphop', searchKeywords: ['phonk'], tagHints: ['phonk', 'drift phonk', 'memphis', 'drift'] },
@@ -255,44 +256,44 @@ export function normalizeWaveSettings(raw: Partial<WaveSettings> | null | undefi
 }
 
 export const WAVE_ACTIVITIES: WaveOptionMeta<WaveActivity>[] = [
-  { id: 'any', label: 'Любое', searchKeywords: [], tagHints: [] },
+  { id: 'any', get label() { return t('shared.waveActivity.any'); }, searchKeywords: [], tagHints: [] },
   {
     id: 'drive',
-    label: 'В дороге',
+    get label() { return t('shared.waveActivity.drive'); },
     searchKeywords: ['night drive wave', 'synthwave'],
     tagHints: ['wave', 'synthwave', 'night', 'drive', 'outrun', 'retrowave', 'cyber', 'phonk'],
   },
   {
     id: 'workout',
-    label: 'Тренировка',
+    get label() { return t('shared.waveActivity.workout'); },
     searchKeywords: ['workout drum and bass', 'hard electronic'],
     tagHints: ['hard', 'trap', 'bass', 'dnb', 'techno', 'workout', 'gym', 'rage', 'phonk'],
   },
   {
     id: 'focus',
-    label: 'Фокус',
+    get label() { return t('shared.waveActivity.focus'); },
     searchKeywords: ['deep focus ambient', 'minimal dub techno'],
     tagHints: ['ambient', 'minimal', 'deep', 'study', 'focus', 'downtempo', 'lofi', 'lo-fi'],
   },
   {
     id: 'party',
-    label: 'Вечеринка',
+    get label() { return t('shared.waveActivity.party'); },
     searchKeywords: ['uk garage dance', 'tech house'],
     tagHints: ['house', 'club', 'party', 'dance', 'tech', 'ukg', 'garage', 'disco'],
   },
   {
     id: 'sleep',
-    label: 'Отдых',
+    get label() { return t('shared.waveActivity.sleep'); },
     searchKeywords: ['ambient sleep', 'chillout soundscape'],
     tagHints: ['ambient', 'sleep', 'drone', 'chill', 'calm', 'meditation', 'rain'],
   },
 ];
 
 export const WAVE_CHARACTERS: Array<{ id: WaveCharacter; label: string; description: string }> = [
-  { id: 'balanced', label: 'Баланс', description: 'Похожее на лайки и новые открытия' },
-  { id: 'favorite', label: 'Любимое', description: 'Ближе к любимым артистам и жанрам' },
-  { id: 'discovery', label: 'Новинки', description: 'Свежие релизы под ваш вкус' },
-  { id: 'unfamiliar', label: 'Незнакомое', description: 'Только новые треки, которых ещё не было' },
+  { id: 'balanced', get label() { return t('shared.waveCharacter.balanced'); }, get description() { return t('shared.waveCharacter.balancedDescription'); }, },
+  { id: 'favorite', get label() { return t('shared.waveCharacter.favorite'); }, get description() { return t('shared.waveCharacter.favoriteDescription'); }, },
+  { id: 'discovery', get label() { return t('shared.waveCharacter.discovery'); }, get description() { return t('shared.waveCharacter.discoveryDescription'); }, },
+  { id: 'unfamiliar', get label() { return t('shared.waveCharacter.unfamiliar'); }, get description() { return t('shared.waveCharacter.unfamiliarDescription'); }, },
 ];
 
 export function createDefaultWaveSettings(): WaveSettings {
@@ -328,7 +329,7 @@ export function normalizeTrackFingerprint(track: Pick<ScTrack, 'title' | 'user' 
 } {
   const artist = (track.user?.username || '')
     .toLowerCase()
-    .replace(/[^a-zа-яё0-9]+/gi, ' ')
+    .replace(/[^a-z\u0430-\u044f\u04510-9]+/gi, ' ')
     .trim();
   const title = normalizeTitleCore(track.title);
   const durationBucket = Math.round((track.duration || 0) / 8000);
@@ -356,19 +357,19 @@ export function isSnippedOrBlockedTrack(track: ScTrack): boolean {
 export type WaveTrackCategory = 'track' | 'soundtrack' | 'exclude';
 
 const BEAT_TRASH_TITLE_RE =
-  /(?:\b(?:type\s*beats?|free\s*beats?|free\s*for\s*profit|beat\s*tape|beat\s*pack|drum\s*kit|loop\s*kit|sample\s*pack|fl\s*studio|flp\b|ableton\s*project|instrumental(?:\s+(?:beat|version|only))?|karaoke|acapella|a\s*capella|backing\s*track|melody(?:\s+loop)?|melodies|loop\s*pack|stems?\b|buy\s*\d+\s*get|lease\s*beats?|dj\s*mix|full\s*mix|live\s*set|dj\s*set|megamix|continuous\s*mix|podcast|interview|radio\s*show|episode\s*#?\d+|1\s*hour|30\s*min|mashup)\b|(?<!heart|dead|up|off|down)\bbeats?\b|(?:^|[\s([\-–.,])(?:бит(?:ы|ок|ами)?|минус(?:овка|ок)?|инструментал|мелодия|мелодии|караоке|акапелла|подкаст|интервью|радиошоу|сэмпл|луп)(?:$|[\s)\]\-–!.,]))/i;
+  /(?:\b(?:type\s*beats?|free\s*beats?|free\s*for\s*profit|beat\s*tape|beat\s*pack|drum\s*kit|loop\s*kit|sample\s*pack|fl\s*studio|flp\b|ableton\s*project|instrumental(?:\s+(?:beat|version|only))?|karaoke|acapella|a\s*capella|backing\s*track|melody(?:\s+loop)?|melodies|loop\s*pack|stems?\b|buy\s*\d+\s*get|lease\s*beats?|dj\s*mix|full\s*mix|live\s*set|dj\s*set|megamix|continuous\s*mix|podcast|interview|radio\s*show|episode\s*#?\d+|1\s*hour|30\s*min|mashup)\b|(?<!heart|dead|up|off|down)\bbeats?\b|(?:^|[\s([\-–.,])(?:\u0431\u0438\u0442(?:\u044b|\u043e\u043a|\u0430\u043c\u0438)?|\u043c\u0438\u043d\u0443\u0441(?:\u043e\u0432\u043a\u0430|\u043e\u043a)?|\u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0430\u043b|\u043c\u0435\u043b\u043e\u0434\u0438\u044f|\u043c\u0435\u043b\u043e\u0434\u0438\u0438|\u043a\u0430\u0440\u0430\u043e\u043a\u0435|\u0430\u043a\u0430\u043f\u0435\u043b\u043b\u0430|\u043f\u043e\u0434\u043a\u0430\u0441\u0442|\u0438\u043d\u0442\u0435\u0440\u0432\u044c\u044e|\u0440\u0430\u0434\u0438\u043e\u0448\u043e\u0443|\u0441\u044d\u043c\u043f\u043b|\u043b\u0443\u043f)(?:$|[\s)\]\-–!.,]))/i;
 
 const BEAT_TRASH_GENRE_RE =
   /^(?:beats?|instrumentals?|type\s*beat|podcast|audiobooks?|speech|spoken|sound\s*effects?|comedy|news|religion|business|storytelling)$/i;
 
 const BEAT_TRASH_USER_RE =
-  /(?:\b(?:type\s*beats?|free\s*beats?|beatmaker|beats?\s*(?:store|shop|channel))\b|битмейкер)/i;
+  /(?:\b(?:type\s*beats?|free\s*beats?|beatmaker|beats?\s*(?:store|shop|channel))\b|\u0431\u0438\u0442\u043c\u0435\u0439\u043a\u0435\u0440)/i;
 
 const BEAT_TAG_RE =
-  /\b(?:typebeat|type\s*beat|freebeat|free\s*beat|beatmaker|drumkit|loopkit|flstudio|биты|минус)\b/i;
+  /\b(?:typebeat|type\s*beat|freebeat|free\s*beat|beatmaker|drumkit|loopkit|flstudio|\u0431\u0438\u0442\u044b|\u043c\u0438\u043d\u0443\u0441)\b/i;
 
 const SOUNDTRACK_RE =
-  /(?:\b(?:soundtrack|ost|original\s*(?:motion\s*picture\s*)?score|film\s*score|game\s*music|anime\s*ost)\b|(?:^|[\s([\-–])(?:саундтрек|ост)(?:$|[\s)\]\-–!.,]))/i;
+  /(?:\b(?:soundtrack|ost|original\s*(?:motion\s*picture\s*)?score|film\s*score|game\s*music|anime\s*ost)\b|(?:^|[\s([\-–])(?:\u0441\u0430\u0443\u043d\u0434\u0442\u0440\u0435\u043a|\u043e\u0441\u0442)(?:$|[\s)\]\-–!.,]))/i;
 
 /**
  * Classifies a SoundCloud track for My Wave:
@@ -509,13 +510,13 @@ export function waveHasCustomFilter(settings: WaveSettings): boolean {
 export function waveEmptyState(settings: WaveSettings): { title: string; subtitle: string } {
   if (waveHasCustomFilter(settings)) {
     return {
-      title: 'Нет треков под выбранные фильтры',
-      subtitle: 'Попробуйте выбрать другое настроение или жанр',
+      title: t('shared.waveFilteredTitle'),
+      subtitle: t('shared.waveFilteredSubtitle'),
     };
   }
   return {
-    title: 'Лайкните несколько треков, и волна подстроится под вас',
-    subtitle: 'Лайки синхронизируются с вашим аккаунтом SoundCloud',
+    title: t('shared.waveEmptyTitle'),
+    subtitle: t('shared.waveEmptySubtitle'),
   };
 }
 

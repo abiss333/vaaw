@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Agent } from 'node:http';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import type { ImportProxyUrlResult } from '../../shared/types';
@@ -24,7 +25,7 @@ export async function importProxyFromUrlOrText(
 ): Promise<ImportProxyUrlResult> {
   const trimmed = rawInput.trim();
   if (!trimmed) {
-    throw new Error('Вставьте ссылку подписки или ссылку узла от вашего провайдера');
+    throw new Error(t('network.error.pasteSubscriptionLink'));
   }
 
   // Direct single or multi-line node / socks links
@@ -36,7 +37,7 @@ export async function importProxyFromUrlOrText(
   if (!isHttpSubscription) {
     const profiles = parseMultipleProxyLinks(trimmed, defaultLocalPort);
     if (profiles.length === 0) {
-      throw new Error('Не удалось распознать ссылки: вставьте ссылку подписки или ссылки узлов от вашего провайдера');
+      throw new Error(t('network.error.unrecognizedLinks'));
     }
     return {
       profiles,
@@ -68,7 +69,7 @@ export async function importProxyFromUrlOrText(
         response = res;
         break;
       }
-      lastError = new Error(`Сервер подписки вернул HTTP ${res.status}`);
+      lastError = new Error(t('network.error.subscriptionHttp', { status: res.status }));
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
     }
@@ -113,5 +114,5 @@ export async function importProxyFromUrlOrText(
     }
   }
 
-  throw lastError || new Error('По указанной ссылке не найдено рабочих серверов подписки');
+  throw lastError || new Error(t('network.error.subscriptionNoNodes'));
 }

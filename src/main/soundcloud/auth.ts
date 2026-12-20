@@ -1,4 +1,5 @@
 import { cookieDiagnostic, tokenHash, visitForSession } from './sessionMaintenance';
+import { t } from '../../i18n';
 import { session, type BrowserWindow } from 'electron';
 import type { LoginProvider } from '../../shared/auth';
 import { SoundCloudLoginWindow } from './loginWindow';
@@ -139,7 +140,7 @@ export class SoundCloudAuth {
     const state = Date.now() - this.lastValidation < 60000
       ? this.getCachedAuthState() : await this.getAuthState(true);
     if (state.error) throw new Error(state.error);
-    if (!state.isAuthenticated) throw new Error('SoundCloud API HTTP 401: Сессия отклонена. Требуется новый вход в SoundCloud.');
+    if (!state.isAuthenticated) throw new Error(t('main.authSessionRejected'));
   }
 
   async getAuthState(refreshFromRemote = false): Promise<ScAuthState> {
@@ -190,7 +191,7 @@ export class SoundCloudAuth {
       if (await this.maintainSession()) return this.loadAuthState(false);
     }
     if (this.sessionEpoch !== epoch || this.store.getOAuthToken() !== initialToken || this.store.getUserProfile()?.id !== previousUser?.id) return this.getCachedAuthState();
-    this.lastError = error instanceof Error ? error.message : 'Не удалось подтвердить аккаунт SoundCloud';
+    this.lastError = error instanceof Error ? error.message : t('main.authConfirmFailed');
     if (/HTTP 401\b/.test(this.lastError)) this.rejectedToken = initialToken;
     this.lastValidation = Date.now();
     const state = this.getCachedAuthState(); this.onStateChange?.(state);
@@ -240,14 +241,14 @@ export class SoundCloudAuth {
       .trim();
 
     if (!cleaned) {
-      throw new Error('Введите oauth_token из cookies SoundCloud');
+      throw new Error(t('main.authTokenRequired'));
     }
 
     this.sessionEpoch++;
     let user;
     try { user = await this.api.getMe(cleaned); await this.diagnostic('login_me', 200, ['manual']); }
     catch (error) { await this.diagnostic('login_me', /HTTP 401\b/.test(String(error)) ? 401 : 'error', ['manual']); throw error; }
-    if (stillActive && !stillActive()) throw new Error('Вход отменён');
+    if (stillActive && !stillActive()) throw new Error(t('main.authLoginCancelled'));
     if (user.id !== this.store.getUserProfile()?.id) {
       this.likedTrackIds = []; this.repostedTrackIds = []; this.followingUserIds = [];
     }
@@ -259,7 +260,7 @@ export class SoundCloudAuth {
       domain: '.soundcloud.com', path: '/', secure: true, sameSite: 'lax',
       expirationDate: Math.floor(Date.now() / 1000) + 365 * 86400,
     }).catch(() => undefined);
-    if (stillActive && !stillActive()) throw new Error('Вход отменён');
+    if (stillActive && !stillActive()) throw new Error(t('main.authLoginCancelled'));
     this.store.setOAuthToken(cleaned);
     this.store.setUserProfile(user);
     this.store.setDemoMode(false);
