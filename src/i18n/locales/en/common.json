@@ -108,6 +108,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_24_2": {
+      "headline": "Cleaner settings, tidier numbers",
+      "s0": {
+        "title": "In this update",
+        "i0": "Removed from Settings → Playback the rows that did nothing: “Sound quality” and “Loudness normalization”",
+        "i1": "Play count, repost and like numbers are now shown in your language’s format",
+        "i2": "Settings no longer show non-working items: everything you see can actually be changed"
+      }
+    },
     "0_24_1": {
       "headline": "Security and privacy",
       "s0": {

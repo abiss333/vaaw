@@ -70,10 +70,6 @@
     "profileLinkError": "The link was not recognized. Check the address and try again.",
     "playbackCardTitle": "Playback",
     "demoBadge": "Demo",
-    "soundQuality": "Sound quality",
-    "soundQualityHint": "Prioritize stability over bitrate on a weak network",
-    "loudnessNormalization": "Loudness normalization",
-    "loudnessNormalizationHint": "Normalize loudness between tracks",
     "actionsMenuAria": "Actions: track example",
     "playTrack": "Play",
     "likeTrack": "Like track",
@@ -105,7 +101,11 @@
       "other": "Mix · {count} tracks"
     },
     "discoverCardTitle1": "Night Moscow / Wave & Phonk",
-    "footer": "Driftune · Component gallery · dev/demo only · data: {year} · all tracks and playlists are fictional"
+    "footer": "Driftune · Component gallery · dev/demo only · data: {year} · all tracks and playlists are fictional",
+    "demoToggleA": "Demo setting row",
+    "demoToggleAHint": "An example of a settings row with a toggle",
+    "demoToggleB": "Second setting row",
+    "demoToggleBHint": "Looks the same with the option enabled"
   },
   "dataUserFullName": "Mikhail (Demo account)",
   "dataTrackNightSadovoeDescription": "Lyrics:\n[Verse 1]\nHeadlights cutting through the wet asphalt on Sadovoe,\nNight air catching the pulse of the metropolis again.\nReflections in the glass, neon on the water,\nWe leave our doubts somewhere in the darkness.\n\n[Chorus]\nNight drive till dawn, bass thumping in the chest,\nThis wave won't let us get any sleep.\nThrough the lights of the flyovers we fly forward,\nWhile the city sleeps — music lives.\n\nSoundCloud: https://soundcloud.com",

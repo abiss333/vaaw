@@ -193,7 +193,7 @@ const TrackRow = memo<TrackRowProps>(
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <span title={t('library.trackListenCountTooltip')} className="flex items-center gap-1 w-16 justify-end">
+            <span title={t('library.trackListenCountTooltip')} className="flex items-center gap-1 min-w-16 justify-end whitespace-nowrap">
               <Play className="w-3 h-3 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
             </span>
@@ -244,7 +244,7 @@ const TrackRow = memo<TrackRowProps>(
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
-              } w-[4.5rem] justify-center tabular-nums`}
+              } min-w-[4.5rem] justify-center tabular-nums whitespace-nowrap`}
             >
               <Repeat2 className="w-3.5 h-3.5 shrink-0" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
@@ -267,7 +267,7 @@ const TrackRow = memo<TrackRowProps>(
                   }
                 : undefined
             }
-            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-[4.5rem] justify-center ${
+            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer min-w-[4.5rem] justify-center whitespace-nowrap ${
               isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >

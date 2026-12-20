@@ -399,17 +399,17 @@ export const UiGallery: React.FC = () => {
             <SettingsCard title={t('demo.gallery.playbackCardTitle')} Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">{t('demo.gallery.demoBadge')}</span>}>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.soundQuality')}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.soundQualityHint')}</p>
+                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.demoToggleA')}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.demoToggleAHint')}</p>
                 </div>
-                <Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.soundQuality')} accent={accent} />
+                <Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.demoToggleA')} accent={accent} />
               </div>
               <div className="flex items-center justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.loudnessNormalization')}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.loudnessNormalizationHint')}</p>
+                  <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.demoToggleB')}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.demoToggleBHint')}</p>
                 </div>
-                <Toggle on={toggleB} onChange={setToggleB} label={t('demo.gallery.loudnessNormalization')} accent={accent} />
+                <Toggle on={toggleB} onChange={setToggleB} label={t('demo.gallery.demoToggleB')} accent={accent} />
               </div>
             </SettingsCard>
           </div>
