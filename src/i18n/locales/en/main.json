@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Save and connect",
   "audioErrorPlayback": "Could not play the audio stream (check the proxy for the CDN)",
   "audioErrorHlsDetails": "HLS stream error ({details})",
+  "audioErrorMediaDetails": "Media playback error (code {code})",
   "audioErrorStart": "Could not start the stream: {message}"
 }

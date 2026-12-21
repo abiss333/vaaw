@@ -2338,7 +2338,12 @@ export const App: React.FC = () => {
               );
               await audioRef.current?.loadAndPlay(active, fallbackStream);
             })
-            .catch(() => showToast(msg, 'error'));
+            .catch((err: unknown) =>
+              showToast(
+                err instanceof Error && err.message ? err.message : msg,
+                'error'
+              )
+            );
           return;
         }
         showToast(msg, 'error');

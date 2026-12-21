@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_6": {
+      "headline": "Der Fallback greift immer; Fehler zeigen die Ursache",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Öffnet sich das HLS-Manifest nicht über den Proxy (z. B. „manifestLoadError“), wiederholt die App den Stream automatisch über den lokalen Fallback — und auch Medienelement-Fehler lösen jetzt diese Kette aus, statt still zu hängen.",
+        "i1": "Der HLS-Fehlertext enthält jetzt HTTP-Code und Host (z. B. „403 · cf-media.sndcdn.com“) — Netzwerkblock oder Serverantwort ist sofort erkennbar.",
+        "i2": "Scheitert auch der Fallback, nennt die Meldung die Ursache des letzten Versuchs statt des ursprünglichen HLS-Fehlers."
+      }
+    },
     "0_26_5": {
       "headline": "Alles über Ihren Proxy; der Relay ist nur noch Fallback",
       "s0": {

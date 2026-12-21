@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Guardar y conectar",
   "audioErrorPlayback": "No se pudo reproducir el flujo de audio (comprueba el proxy para el CDN)",
   "audioErrorHlsDetails": "Error del flujo HLS ({details})",
+  "audioErrorMediaDetails": "Error de reproducción de medios (código {code})",
   "audioErrorStart": "Error al iniciar el flujo: {message}"
 }

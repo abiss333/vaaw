@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Zapisz i połącz",
   "audioErrorPlayback": "Nie udało się odtworzyć strumienia audio (sprawdź proxy dla CDN)",
   "audioErrorHlsDetails": "Błąd strumienia HLS ({details})",
+  "audioErrorMediaDetails": "Błąd odtwarzania mediów (kod {code})",
   "audioErrorStart": "Błąd uruchomienia strumienia: {message}"
 }

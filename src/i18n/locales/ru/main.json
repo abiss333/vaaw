@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Сохранить и подключить",
   "audioErrorPlayback": "Не удалось воспроизвести аудиопоток (проверьте прокси для CDN)",
   "audioErrorHlsDetails": "Ошибка HLS-потока ({details})",
+  "audioErrorMediaDetails": "Ошибка воспроизведения медиа (код {code})",
   "audioErrorStart": "Ошибка запуска потока: {message}"
 }

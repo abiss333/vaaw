@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_6": {
+      "headline": "Le secours fonctionne toujours ; l’erreur affiche la cause",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Si le manifeste HLS ne s’ouvre pas via le proxy (p. ex. « manifestLoadError »), l’application rejoue le flux via le secours local ; les erreurs d’élément média déclenchent désormais la même récupération au lieu de rester silencieuses.",
+        "i1": "L’erreur HLS affiche désormais le code HTTP et l’hôte (p. ex. « 403 · cf-media.sndcdn.com ») — on distingue d’un coup d’œil un blocage réseau d’une réponse serveur.",
+        "i2": "Si le secours échoue aussi, la notification indique la cause de la dernière tentative, pas l’erreur HLS d’origine."
+      }
+    },
     "0_26_5": {
       "headline": "Tout passe par votre proxy ; le relais est un secours",
       "s0": {

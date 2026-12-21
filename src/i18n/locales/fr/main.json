@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Enregistrer et connecter",
   "audioErrorPlayback": "Impossible de lire le flux audio (vérifiez le proxy pour le CDN)",
   "audioErrorHlsDetails": "Erreur du flux HLS ({details})",
+  "audioErrorMediaDetails": "Erreur de lecture du média (code {code})",
   "audioErrorStart": "Erreur au démarrage du flux : {message}"
 }
