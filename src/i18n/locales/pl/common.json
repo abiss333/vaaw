@@ -110,6 +110,15 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_8": {
+      "headline": "Karta „Wyjście audio” pokazuje prawdziwe nazwy",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "«Ustawienia → Odtwarzanie → Urządzenie wyjściowe» dostaje przycisk «Pokaż nazwy urządzeń»: aplikacja prosi o dostęp do urządzeń audio na ułamek sekundy (nagrywanie nie jest prowadzone) — nazwy systemowe zastępują «Urządzenie N».",
+        "i1": "Urządzeń bez adresu/etykiety nie można już wybrać (i tak działały jak domyślne systemowe), a podwójny znacznik na liście jest naprawiony.",
+        "i2": "Przyznawany jest wyłącznie dostęp audio: jeśli system podaje typy mediów, typ wideo zawsze jest odrzucany."
+      }
+    },
     "0_26_7": {
       "headline": "Dźwięk wrócił: SoundCloud przeniósł się na nowe CDN",
       "s0": {

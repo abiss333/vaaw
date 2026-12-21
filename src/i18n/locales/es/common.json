@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_8": {
+      "headline": "La tarjeta «Salida de audio» muestra nombres reales",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "«Ajustes → Reproducción → Dispositivo de salida» añade el botón «Mostrar nombres de dispositivos»: la app pide acceso a dispositivos de audio durante una fracción de segundo (no se graba nada) — los nombres del sistema sustituyen a «Dispositivo N».",
+        "i1": "Los dispositivos sin dirección/etiqueta ya no se pueden seleccionar (ya operaban como el predeterminado del sistema) y la doble marca de la lista está corregida.",
+        "i2": "Solo se concede acceso de audio: si el sistema indica los tipos de medio, el tipo de vídeo siempre se rechaza."
+      }
+    },
     "0_26_7": {
       "headline": "El sonido vuelve: SoundCloud cambió de CDN",
       "s0": {

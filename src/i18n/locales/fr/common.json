@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_8": {
+      "headline": "La carte « Sortie audio » affiche les vrais noms",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "« Réglages → Lecture → Sortie audio » reçoit le bouton « Afficher les noms des périphériques » : l’application demande l’accès aux périphériques audio pendant une fraction de seconde (aucun enregistrement) — les noms du système remplacent « Périphérique N ».",
+        "i1": "Les périphériques sans adresse/étiquette ne peuvent plus être sélectionnés (ils se comportaient de toute façon comme la valeur par défaut), et la double coche de la liste est corrigée.",
+        "i2": "Seul l’accès audio est accordé : lorsque le système signale les types de média, le type vidéo est toujours refusé."
+      }
+    },
     "0_26_7": {
       "headline": "Le son revient : SoundCloud a changé de CDN",
       "s0": {

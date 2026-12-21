@@ -182,7 +182,10 @@
   "audioOutputSub": "Gdzie odtwarzać dźwięk; przełączenie działa od razu",
   "audioOutputDefault": "Domyślne (systemowe)",
   "audioOutputDeviceNumbered": "Urządzenie {n}",
-  "audioOutputLabelsHint": "Nazwy urządzeń są ukryte: Driftune nie prosi o dostęp do mikrofonu, więc urządzenia pokazywane są po kolei. Aby zobaczyć nazwy, zezwól aplikacji na dostęp do urządzeń w systemie.",
+    "audioOutputLabelsHint": "Nazwy są ukryte: bez dostępu do urządzeń system nie udostępnia ani nazw, ani adresów. Naciśnij przycisk powyżej — aplikacja poprosi o dostęp audio na ułamek sekundy (nagrywanie nie jest prowadzone), a nazwy się pojawią.",
+  "audioOutputShowNames": "Pokaż nazwy urządzeń",
+  "audioOutputShowNamesFailed": "Nie udało się pokazać nazw. Włącz dostęp do mikrofonu dla aplikacji klasycznych w „Ustawienia Windows → Prywatność i zabezpieczenia → Mikrofon” i naciśnij przycisk ponownie.",
+  "audioOutputRowUnavailable": "Nazwa ukryta — urządzenia nie można wybrać, dopóki system nie ujawni nazw",
   "audioOutputUnsupported": "Zmiana urządzenia wyjściowego jest niedostępna w tej kompilacji — dźwięk idzie na urządzenie systemowe.",
   "audioOutputLost": "Wybrane urządzenie zniknęło — dźwięk przełączono na systemowe domyślne."
 }

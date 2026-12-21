@@ -43,7 +43,7 @@ import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
 import { copySupportReportToClipboard } from './supportReport';
 import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
-import { isAppOwnUrl, isPermissionAllowed, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
+import { isAppOwnUrl, isPermissionAllowedWithDetails, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
 import { safeOpenExternal } from './openExternal';
 import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
 import { initI18n, setLanguage as setI18nLanguage, t } from '../i18n';
@@ -256,15 +256,25 @@ function onAppNavigation(event: Electron.Event, url: string): void {
   }
 }
 
-/** Разрешения сессии главного окна: приложение просит только буфер (копия отчёта и вставка прокси). */
+/**
+ * Разрешения сессии главного окна: буфер + (только по явному действию пользователя) аудио —
+ * нужно, чтобы показать названия устройств вывода. Видео не выдаём.
+ */
+function mediaTypesOf(details: unknown): readonly string[] | undefined {
+  const list = (details as { mediaTypes?: unknown } | undefined)?.mediaTypes;
+  return Array.isArray(list) ? (list as string[]) : undefined;
+}
+
 function setupSessionPermissionHandlers(): void {
   const ses = session.defaultSession;
-  ses.setPermissionRequestHandler((_webContents, permission, callback) => {
-    const granted = isPermissionAllowed(permission);
+  ses.setPermissionRequestHandler((_webContents, permission, callback, details) => {
+    const granted = isPermissionAllowedWithDetails(permission, mediaTypesOf(details));
     if (!granted) console.warn(`[driftune] Разрешение заблокировано: ${permission}`);
     callback(granted);
   });
-  ses.setPermissionCheckHandler((_webContents, permission) => isPermissionAllowed(permission));
+  ses.setPermissionCheckHandler((_webContents, permission, _requestingOrigin, details) =>
+    isPermissionAllowedWithDetails(permission, mediaTypesOf(details))
+  );
 }
 
 function loadMainWindowContent(win: BrowserWindow): void {

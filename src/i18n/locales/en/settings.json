@@ -182,7 +182,10 @@
   "audioOutputSub": "Where to play audio; the switch applies immediately",
   "audioOutputDefault": "Default (system)",
   "audioOutputDeviceNumbered": "Device {n}",
-  "audioOutputLabelsHint": "Device names are hidden: Driftune does not request microphone access, so devices are listed by number. To see names, allow device access for the app in your system settings.",
+    "audioOutputLabelsHint": "Names are hidden: until Driftune gets device access, the system withholds names and addresses. Press the button above — the app asks for audio access for a split second (no recording happens), and the names appear.",
+  "audioOutputShowNames": "Show device names",
+  "audioOutputShowNamesFailed": "Could not show device names. Enable microphone access for desktop apps under “Windows Settings → Privacy & security → Microphone”, then press the button again.",
+  "audioOutputRowUnavailable": "Name hidden — this device cannot be selected until the system reveals its name",
   "audioOutputUnsupported": "Audio output selection is unavailable in this build — audio plays on the system device.",
   "audioOutputLost": "The selected device was disconnected — audio switched to the system default."
 }

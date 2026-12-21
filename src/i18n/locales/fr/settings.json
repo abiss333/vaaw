@@ -182,7 +182,10 @@
   "audioOutputSub": "Où lire le son ; le changement s’applique immédiatement",
   "audioOutputDefault": "Par défaut (système)",
   "audioOutputDeviceNumbered": "Périphérique {n}",
-  "audioOutputLabelsHint": "Les noms des périphériques sont masqués : Driftune ne demande pas l’accès au microphone, les périphériques sont donc listés par ordre. Pour voir les noms, autorisez l’application à accéder aux périphériques dans le système.",
+    "audioOutputLabelsHint": "Noms masqués : sans accès aux périphériques, le système ne fournit ni noms ni adresses. Appuyez sur le bouton ci-dessus — l’application demande l’accès audio pendant une fraction de seconde (aucun enregistrement), puis les noms apparaissent.",
+  "audioOutputShowNames": "Afficher les noms des périphériques",
+  "audioOutputShowNamesFailed": "Impossible d’afficher les noms. Activez l’accès au micro pour les applications de bureau dans « Paramètres Windows → Confidentialité et sécurité → Microphone », puis appuyez à nouveau sur le bouton.",
+  "audioOutputRowUnavailable": "Nom masqué — le périphérique ne peut pas être sélectionné tant que le système ne révèle pas les noms",
   "audioOutputUnsupported": "Le changement de périphérique de sortie n’est pas disponible dans cette version — le son sort sur le périphérique système.",
   "audioOutputLost": "Le périphérique choisi a disparu — le son est basculé sur le périphérique système par défaut."
 }

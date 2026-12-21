@@ -83,11 +83,35 @@ export function isAppOwnUrl(url: string, options: AppUrlOptions): boolean {
   return parsed.origin === devOrigin;
 }
 
-/** Разрешения сессии главного окна: приложению нужны только буферные (копия отчёта/вставка прокси). */
+/**
+ * Разрешения сессии главного окна.
+ * clipboard-* — всегда (копия отчёта/вставка прокси).
+ * media — ТОЛЬКО аудио и только для показа названий устройств вывода:
+ * без него enumerateDevices отдаёт пустые метки и deviceId. Видео не выдаём.
+ */
 const ALLOWED_PERMISSIONS = new Set(['clipboard-read', 'clipboard-sanitized-write']);
 
 export function isPermissionAllowed(permission: string): boolean {
   return typeof permission === 'string' && ALLOWED_PERMISSIONS.has(permission);
+}
+
+/**
+ * Проверка разрешения с типами медиа (Electron: details.mediaTypes).
+ * media допускается только если ВСЕ запрошенные типы — audio.
+ * Рантайм может не передать детали (старый Electron / нет параметров): считаем аудио —
+ * renderer наше собственное приложение, видео всё равно отказываем при известных типах.
+ */
+export function isPermissionAllowedWithDetails(
+  permission: string,
+  mediaTypes?: readonly string[] | null,
+): boolean {
+  if (typeof permission !== 'string') return false;
+  if (ALLOWED_PERMISSIONS.has(permission)) return true;
+  if (permission === 'media') {
+    if (!mediaTypes || mediaTypes.length === 0) return true;
+    return mediaTypes.every((type) => type === 'audio');
+  }
+  return false;
 }
 
 export const ALLOWED_PERMISSION_NAMES = Object.freeze([...ALLOWED_PERMISSIONS]);
