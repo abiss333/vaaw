@@ -110,6 +110,15 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_10": {
+      "headline": "Procesy to po prostu Driftune",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "W Menedżerze zadań Windows grupa aplikacji i wiersze podrzędne nazywają się teraz po prostu „Driftune” — długi opis pakietu nie jest już pokazywany, a tytuł okna to także tylko „Driftune”.",
+        "i1": "Podgląd na żywo w Ustawienia → Wygląd rysuje falę tym samym silnikiem co odtwarzacz multimedialny i jest powiązany ze „Stylem fali” — Mirrored, Gesta i Linia przełączają się synchronicznie.",
+        "i2": "Wiersze języków w karcie „Język” mają teraz obrys, jak „Obrys wierszy” na listach."
+      }
+    },
     "0_26_9": {
       "headline": "Podgląd studia: fala zamiast kropek",
       "s0": {

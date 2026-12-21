@@ -16,6 +16,8 @@ interface WaveformBarProps {
   mirrored?: boolean;
   variant?: WaveformStyle;
   onSeek: (targetMs: number) => void;
+  /** false — статичная волна (превью в Студии): без слайдера, hover и пунктов перемотки. */
+  seekable?: boolean;
 }
 
 export const WaveformBar: React.FC<WaveformBarProps> = ({
@@ -29,6 +31,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
   mirrored = true,
   variant = 'mirrored',
   onSeek,
+  seekable = true,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -205,7 +208,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (durationMs <= 0) return;
+    if (!seekable || durationMs <= 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     const ratio = ratioFromClientX(e.clientX);
@@ -214,6 +217,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!seekable) return;
     const ratio = ratioFromClientX(e.clientX);
     setHoverRatio(ratio);
     if (isDragging && durationMs > 0) {
@@ -222,29 +226,35 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({
   };
 
   const handlePointerUp = () => {
+    if (!seekable) return;
     setIsDragging(false);
   };
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full select-none cursor-pointer group"
+      className={`relative w-full select-none ${seekable ? 'cursor-pointer group' : ''}`}
       style={{ height }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={() => {
+        if (!seekable) return;
         setIsDragging(false);
         setHoverRatio(null);
       }}
-      role="slider"
-      aria-label={t('player.seekWaveAria')}
-      aria-valuemin={0}
-      aria-valuemax={durationMs}
-      aria-valuenow={Math.round(currentMs)}
+      role={seekable ? 'slider' : 'img'}
+      aria-label={seekable ? t('player.seekWaveAria') : t('settings.previewWaveAria')}
+      {...(seekable
+        ? {
+            'aria-valuemin': 0,
+            'aria-valuemax': durationMs,
+            'aria-valuenow': Math.round(currentMs),
+          }
+        : {})}
     >
       <canvas ref={canvasRef} className="block w-full h-full" data-waveform-variant={variant} />
-      {hoverRatio !== null && durationMs > 0 && (
+      {seekable && hoverRatio !== null && durationMs > 0 && (
         <div
           className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-md bg-zinc-900/95 border border-white/10 px-1.5 py-0.5 text-[11px] font-medium text-zinc-100 shadow-lg tabular-nums"
           style={{ left: `${Math.max(4, Math.min(96, hoverRatio * 100))}%` }}

@@ -28,23 +28,35 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
   while (verParts.length < 4) verParts.push(0);
 
   const viList = resedit.Resource.VersionInfo.fromEntries(res.entries);
-  const vi = viList.length > 0 ? viList[0] : resedit.Resource.VersionInfo.createEmpty();
-  vi.setFileVersion(verParts[0], verParts[1], verParts[2], verParts[3], 1033);
-  vi.setProductVersion(verParts[0], verParts[1], verParts[2], verParts[3], 1033);
-  vi.setStringValues(
-    { lang: 1033, codepage: 1200 },
-    {
-      CompanyName: 'Driftune',
-      FileDescription: 'Driftune',
-      FileVersion: versionStr,
-      InternalName: 'Driftune',
-      LegalCopyright: 'Copyright © Driftune',
-      OriginalFilename: 'Driftune.exe',
-      ProductName: 'Driftune',
-      ProductVersion: versionStr,
+  const versionInfos = viList.length > 0 ? viList : [resedit.Resource.VersionInfo.createEmpty()];
+  for (const vi of versionInfos) {
+    // Task Manager показывает имена из VS_VERSIONINFO: патчим ВСЕ существующие
+    // Lang/Codepage-таблицы (Electron может нести больше одной), а не только 1033.
+    const langs = typeof vi.getAllLanguagesForStringValues === 'function'
+      ? vi.getAllLanguagesForStringValues()
+      : [];
+    if (langs.length === 0) {
+      langs.push({ lang: 1033, codepage: 1200 });
     }
-  );
-  vi.outputToResourceEntries(res.entries);
+    for (const language of langs) {
+      vi.setFileVersion(verParts[0], verParts[1], verParts[2], verParts[3], language.lang);
+      vi.setProductVersion(verParts[0], verParts[1], verParts[2], verParts[3], language.lang);
+      vi.setStringValues(
+        { lang: language.lang, codepage: language.codepage },
+        {
+          CompanyName: 'Driftune',
+          FileDescription: 'Driftune',
+          FileVersion: versionStr,
+          InternalName: 'Driftune',
+          LegalCopyright: 'Copyright © Driftune',
+          OriginalFilename: 'Driftune.exe',
+          ProductName: 'Driftune',
+          ProductVersion: versionStr,
+        }
+      );
+    }
+    vi.outputToResourceEntries(res.entries);
+  }
 
   res.outputResource(exe);
   const outBuf = Buffer.from(exe.generate());
