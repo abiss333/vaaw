@@ -7,6 +7,7 @@ import {
   STUDIO_DEMO_TRACKS,
   STUDIO_BAR_COUNT,
   formatClock,
+  idleBarLevels,
   midiToFreq,
   mulberry32,
   nextDemoIndex,
@@ -29,6 +30,39 @@ describe('STUDIO_DEMO_TRACKS', () => {
 
   it('STUDIO_BAR_COUNT соответствует превью (46 полос)', () => {
     expect(STUDIO_BAR_COUNT).toBe(46);
+  });
+});
+
+describe('idleBarLevels', () => {
+  it('длина и диапазон [0.2, 0.95]', () => {
+    const levels = idleBarLevels(STUDIO_BAR_COUNT);
+    expect(levels.length).toBe(STUDIO_BAR_COUNT);
+    for (const level of levels) {
+      expect(level).toBeGreaterThanOrEqual(0.2);
+      expect(level).toBeLessThanOrEqual(0.95);
+    }
+  });
+
+  it('детерминирована (стабильна между кадрами)', () => {
+    const a = idleBarLevels(STUDIO_BAR_COUNT);
+    const b = idleBarLevels(STUDIO_BAR_COUNT);
+    expect(Array.from(a)).toEqual(Array.from(b));
+  });
+
+  it('не плоская: ощутимый разброс высот баров', () => {
+    const levels = idleBarLevels(STUDIO_BAR_COUNT);
+    let min = Infinity;
+    let max = -Infinity;
+    for (const level of levels) {
+      if (level < min) min = level;
+      if (level > max) max = level;
+    }
+    expect(max - min).toBeGreaterThan(0.25);
+  });
+
+  it('0 и 1 бар — не падает', () => {
+    expect(idleBarLevels(0).length).toBe(0);
+    expect(idleBarLevels(1).length).toBe(1);
   });
 });
 

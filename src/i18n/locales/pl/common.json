@@ -110,6 +110,15 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_9": {
+      "headline": "Podgląd studia: fala zamiast kropek",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Mini-player w podglądzie pokazuje teraz statyczną falę o różnych wysokościach słupków, nawet gdy demo jest zatrzymane — zamiast „kropkowanej” linii z zerowych słupków.",
+        "i1": "Po naciśnięciu play fala nadal animuje się w rytm syntezowanego dźwięku; przy pauzie zostają te same równe słupki.",
+        "i2": "Kształt fali w spoczynku jest deterministyczny — brak migotania między klatkami renderu."
+      }
+    },
     "0_26_8": {
       "headline": "Karta „Wyjście audio” pokazuje prawdziwe nazwy",
       "s0": {

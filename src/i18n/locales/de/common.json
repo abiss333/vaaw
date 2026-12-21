@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_9": {
+      "headline": "Studio-Vorschau: echte Welle statt Punkten",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Der Mini-Player in der Live-Vorschau zeigt jetzt eine statische Welle mit unterschiedlichen Balkenhöhen, auch wenn das Demo gestoppt ist — statt einer „gepunkteten“ Reihe aus Null-Balken.",
+        "i1": "Bei Wiedergabe pulsiert die Welle weiterhin im Takt des synthetisierten Klangs; bei Pause bleiben dieselben gleichmäßigen Balken.",
+        "i2": "Die Form der Welle im Ruhezustand ist deterministisch — kein Flackern zwischen Render-Frames."
+      }
+    },
     "0_26_8": {
       "headline": "Karte „Audioausgabe“ zeigt jetzt echte Namen",
       "s0": {
