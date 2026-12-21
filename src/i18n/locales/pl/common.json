@@ -109,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_2": {
+      "headline": "Podpowiedzi odtwarzacza ponad separatorem",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Podpowiedzi przycisków odtwarzacza (kolejka, miniodtwarzacz, tekst utworu) są teraz w całości powyżej separatora i zawsze widoczne."
+      }
+    },
     "0_26_1": {
       "headline": "Cicha poprawka przełączania sekcji",
       "s0": {

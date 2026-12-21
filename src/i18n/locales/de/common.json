@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_2": {
+      "headline": "Player-Tooltips bleiben über dem Trenner",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Tooltips an den Buttons des Mediaplayers (Warteschlange, Mini-Player, Songtext) liegen jetzt vollständig über dem Trenner und sind immer sichtbar."
+      }
+    },
     "0_26_1": {
       "headline": "Ein stilles Update für den Bereichswechsel",
       "s0": {

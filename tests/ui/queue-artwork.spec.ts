@@ -100,6 +100,9 @@ test('hover overlay reveals play affordance on demand', async ({ page }) => {
   const rowCover = page.locator('.studio-row-cover').first();
   await expect(rowCover).toBeVisible({ timeout: 10_000 });
   await rowCover.hover();
-  // opacity анимируется ~150 мс — опрашиваем, а не читаем одномоментно
-  await expect(rowCover.locator('.studio-cover-play')).toHaveCSS('opacity', '1');
+  // Догрузка <img> может подменить узел и сбросить :hover — наводим повторно, пока оверлей не закрепился
+  await expect(async () => {
+    await rowCover.hover();
+    await expect(rowCover.locator('.studio-cover-play')).toHaveCSS('opacity', '1', { timeout: 1_500 });
+  }).toPass({ timeout: 15_000 });
 });
