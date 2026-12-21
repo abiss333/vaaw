@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_9": {
+      "headline": "Vista previa: onda real, no puntos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El mini-reproductor de la vista previa ahora muestra una onda estática con barras de alturas variadas incluso con la demo detenida — en lugar de una «punteada» de barras a cero.",
+        "i1": "Al pulsar play, la onda sigue animándose al ritmo del sonido sintetizado; en pausa quedan las mismas barras regulares.",
+        "i2": "La forma de la onda en reposo es determinista — sin parpadeo entre fotogramas."
+      }
+    },
     "0_26_8": {
       "headline": "La tarjeta «Salida de audio» muestra nombres reales",
       "s0": {

@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_9": {
+      "headline": "Studio preview: a real wave, not dots",
+      "s0": {
+        "title": "In this update",
+        "i0": "The mini player in the live preview now shows a static wave with varied bar heights even when the demo is stopped — instead of a “dotted” row of zero-height bars.",
+        "i1": "On play, the wave still animates to the synthesized audio; on pause, the same even bars remain.",
+        "i2": "The idle wave shape is deterministic — no flicker between render frames."
+      }
+    },
     "0_26_8": {
       "headline": "Device output card now shows real names",
       "s0": {

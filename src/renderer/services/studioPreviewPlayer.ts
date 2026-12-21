@@ -106,6 +106,27 @@ export function levelsDifferEnough(previous: ArrayLike<number>, next: ArrayLike<
   return false;
 }
 
+/**
+ * Статичная «волна» для покоя (демо не играет / на паузе): детерминированная
+ * огибающая из трёх синусов — полоски «как в настоящем плеере», а не плоская
+ * пунктирная линия из нулевых баров. Значения в [0.2, 0.95], без генератора —
+ * стабильна между кадрами и перезапусками.
+ */
+export function idleBarLevels(count: number): Float32Array {
+  const out = new Float32Array(Math.max(0, Math.floor(count)));
+  if (out.length === 0) return out;
+  const last = out.length - 1;
+  for (let i = 0; i < out.length; i += 1) {
+    const t = last === 0 ? 0.5 : i / last;
+    const a = Math.sin(t * Math.PI * 3.1 + 0.6) * 0.5 + 0.5;
+    const b = Math.sin(t * Math.PI * 7.7 + 1.9) * 0.5 + 0.5;
+    const c = Math.sin(t * Math.PI * 13.3 + 4.2) * 0.5 + 0.5;
+    const envelope = 0.72 + 0.28 * Math.sin(Math.PI * t); // приглушить края — как у настоящей волны
+    out[i] = 0.2 + 0.73 * (a * 0.55 + b * 0.3 + c * 0.15) * envelope;
+  }
+  return out;
+}
+
 const MINOR_PENTATONIC = [0, 3, 5, 7, 10, 12, 15];
 const SCHEDULER_LOOKAHEAD_S = 0.12;
 const SCHEDULER_INTERVAL_MS = 40;

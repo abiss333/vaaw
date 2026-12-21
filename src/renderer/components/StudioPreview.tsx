@@ -8,6 +8,7 @@ import {
   STUDIO_BAR_COUNT,
   STUDIO_DEMO_TRACKS,
   formatClock,
+  idleBarLevels,
   levelsDifferEnough,
   studioPreviewPlayer,
 } from '../services/studioPreviewPlayer';
@@ -24,6 +25,9 @@ import { t } from '../../i18n';
  */
 
 const PREVIEW_ACTIVE_ROW = 1;
+
+/** Статичная волна для состояния покоя (демо остановлено/пауза) — как в «настоящем» мини-плеере. */
+const IDLE_LEVELS = idleBarLevels(STUDIO_BAR_COUNT);
 
 /** Демо-обложки (CSS-градиенты, без внешних ассетов). */
 const COVER_GRADIENTS = [
@@ -230,7 +234,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
             {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
           </button>
           <div className="appearance-preview-wave" role="img" aria-label={t('settings.previewWaveAria')} data-allow-clip="waveform">
-            {levels.map((level, i) => {
+            {Array.from(state.status === 'playing' ? levels : IDLE_LEVELS).map((level, i) => {
               const played = i / STUDIO_BAR_COUNT <= progress;
               return (
                 <span

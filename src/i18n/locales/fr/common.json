@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_9": {
+      "headline": "Aperçu studio : une vraie onde, pas des points",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Le mini-lecteur de l’aperçu affiche désormais une onde statique avec des barres de hauteurs variées, même lorsque la démo est arrêtée — au lieu d’une « pointillée » de barres à zéro.",
+        "i1": "En lecture, l’onde s’anime toujours au rythme du son synthétisé ; en pause, les mêmes barres régulières restent.",
+        "i2": "La forme de l’onde au repos est déterministe — pas de scintillement entre les frames."
+      }
+    },
     "0_26_8": {
       "headline": "La carte « Sortie audio » affiche les vrais noms",
       "s0": {
