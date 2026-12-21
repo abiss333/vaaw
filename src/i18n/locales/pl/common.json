@@ -110,6 +110,14 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_5": {
+      "headline": "Wszystko przez Twój proxy; relay jest tylko zapasowy",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie — bez lokalnego CDN relay. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
+        "i1": "CDN relay pozostaje zapasowy: włącza się tylko, gdy strumień się nie uda (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
+      }
+    },
     "0_26_4": {
       "headline": "Płynne przeskoki między utworami wróciły",
       "s0": {

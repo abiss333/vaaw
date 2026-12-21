@@ -84,6 +84,18 @@ export class ProxyManager {
     };
   }
 
+  /**
+   * Активен ли Electron session proxy (state=connected и профиль не direct):
+   * renderer (<audio>, hls.js, img) идёт через профиль напрямую, без локального ретранслятора.
+   */
+  isSessionProxyActive(): boolean {
+    return (
+      this.status.state === 'connected' &&
+      this.status.activeMode !== 'direct' &&
+      Boolean(this.activeProxyEndpoint)
+    );
+  }
+
   getAgent(): Agent | undefined {
     if (!this.activeProxyEndpoint) return undefined;
     return this.agentFor(this.activeProxyEndpoint);

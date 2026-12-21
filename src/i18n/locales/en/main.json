@@ -66,6 +66,7 @@
   "bypassRelayNote": "Driftune CDN relay (network error bypass)",
   "bypassRegionalNote": "Regional restriction bypass (not tied to the account’s region)",
   "bypassReserveTunnelNote": "RU/BY restriction bypass via a reserve proxy tunnel",
+  "bypassProxyNote": "Media goes through your proxy",
   "bypassFullVersionNote": "Full SoundCloud available (RU/BY restriction bypass)",
   "snippedOnlyNote": "Only a 30-second preview is available (Go+ / region). Add a foreign proxy in Settings for the full version.",
   "regionBlockedError": "This track is unavailable in your region (BLOCK / SNIP in RU/BY). Enable a foreign proxy in Network settings or pick another version of the track.",

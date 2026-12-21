@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_5": {
+      "headline": "Todo por tu proxy; el relay queda como respaldo",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Cuando hay un proxy conectado, la música, las portadas y los manifiestos HLS van directamente por él — sin el relay CDN local. Esto elimina el error «manifestLoadError» y la latencia extra por segmento.",
+        "i1": "El relay CDN queda como reserva: solo entra si un stream falla (p. ej. en el reintento tras un error de reproducción) — el que resuelve, no la vía principal."
+      }
+    },
     "0_26_4": {
       "headline": "Las transiciones suaves vuelven",
       "s0": {
