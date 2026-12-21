@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_4": {
+      "headline": "Smooth track changes are back",
+      "s0": {
+        "title": "In this update",
+        "i0": "The app now prepares the next track’s stream while the current one is playing — smooth transitions and crossfade work again, even when media goes through the CDN relay.",
+        "i1": "If the primary stream variant is unreachable directly, the app tries alternative formats (HLS / progressive) directly before falling back to the relay."
+      }
+    },
     "0_26_3": {
       "headline": "\"What’s new\" shows everything you missed",
       "s0": {

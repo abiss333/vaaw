@@ -156,6 +156,38 @@ export function selectPreferredTranscoding(
   return sorted[0] ?? null;
 }
 
+/**
+ * Несколько лучших вариантов транскодирования (до limit), в приоритетном порядке.
+ * Нужно, чтобы при недоступном прямом варианте не падать сразу в обход через ретранслятор:
+ * сначала пробуем альтернативы (например, progressive вместо HLS) напрямую.
+ */
+export function selectPreferredTranscodings(
+  transcodings: ScTranscoding[],
+  preference: 'auto' | 'hls' | 'progressive' = 'auto',
+  allowSnipped = false,
+  limit = 3
+): ScTranscoding[] {
+  const best = selectPreferredTranscoding(transcodings, preference, allowSnipped);
+  if (!best) return [];
+  const rest = selectPreferredTranscoding(
+    transcodings.filter((t) => t.url !== best.url),
+    preference,
+    allowSnipped
+  );
+  const candidates = [best];
+  let _rest = rest;
+  while (_rest && candidates.length < limit) {
+    candidates.push(_rest);
+    const pickedUrls = new Set(candidates.map((c) => c.url));
+    _rest = selectPreferredTranscoding(
+      transcodings.filter((t) => !pickedUrls.has(t.url)),
+      preference,
+      allowSnipped
+    );
+  }
+  return candidates;
+}
+
 export function hasFullPlayableTranscoding(track: ScTrack | null | undefined): boolean {
   if (!track || track.policy === 'BLOCK' || track.policy === 'SNIP') return false;
   return Boolean(selectPreferredTranscoding(track.media?.transcodings || [], 'auto', false));
@@ -1891,30 +1923,30 @@ export class SoundCloudApi {
         }
       }
 
-      const directTrans = selectPreferredTranscoding(
+      const directCandidates = selectPreferredTranscodings(
         sourceTrack.media?.transcodings || [],
         effectivePref,
-        false
+        false,
+        3
       );
-      if (directTrans) {
+      for (const directTrans of directCandidates) {
         const directUrl = await this.resolveTranscodingUrl(sourceTrack, directTrans);
-        if (directUrl) {
-          const finalUrl =
-            options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
-              ? await this.bypassHooks.wrapRelayUrl(directUrl, false)
-              : directUrl;
-          return {
-            url: finalUrl,
-            protocol: directTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
-            mimeType: directTrans.format.mime_type,
-            preset: directTrans.preset,
-            snipped: false,
-            bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
-            bypassNote: options?.forceProxyRelay
-              ? t('main.bypassRelayNote')
-              : undefined,
-          };
-        }
+        if (!directUrl) continue;
+        const finalUrl =
+          options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
+            ? await this.bypassHooks.wrapRelayUrl(directUrl, false)
+            : directUrl;
+        return {
+          url: finalUrl,
+          protocol: directTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
+          mimeType: directTrans.format.mime_type,
+          preset: directTrans.preset,
+          snipped: false,
+          bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
+          bypassNote: options?.forceProxyRelay
+            ? t('main.bypassRelayNote')
+            : undefined,
+        };
       }
     }
 
@@ -1927,16 +1959,20 @@ export class SoundCloudApi {
       for (const ep of anonEndpoints) {
         try {
           const anonTrack = await this.request<ScTrack>(ep.url, { omitAuth: true });
-          const anonTrans = selectPreferredTranscoding(
+          const anonCandidates = selectPreferredTranscodings(
             anonTrack.media?.transcodings || [],
             effectivePref,
-            false
+            false,
+            2
           );
-          if (anonTrans && hasFullPlayableTranscoding(anonTrack)) {
-            const anonUrl = await this.resolveTranscodingUrl(anonTrack, anonTrans, {
-              omitAuth: true,
-            });
-            if (anonUrl) {
+          if (hasFullPlayableTranscoding(anonTrack)) {
+            let anonUrl: string | null = null;
+            let anonTrans: ScTranscoding | null = null;
+            for (const candidate of anonCandidates) {
+              anonUrl = await this.resolveTranscodingUrl(anonTrack, candidate, { omitAuth: true });
+              if (anonUrl) { anonTrans = candidate; break; }
+            }
+            if (anonUrl && anonTrans) {
               const finalUrl =
                 options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
                   ? await this.bypassHooks.wrapRelayUrl(anonUrl, false)

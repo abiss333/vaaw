@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_4": {
+      "headline": "Les transitions en douceur sont de retour",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L’app prépare désormais le flux du prochain titre pendant la lecture du titre en cours — les transitions fluides et le fondu enchaîné fonctionnent à nouveau, même via le relais CDN.",
+        "i1": "Si la variante principale du flux est injoignable en direct, l’app essaie d’abord les formats alternatifs (HLS / progressive) en direct avant de basculer sur le relais."
+      }
+    },
     "0_26_3": {
       "headline": "« Nouveautés » affiche tout ce que vous avez manqué",
       "s0": {

@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_4": {
+      "headline": "Las transiciones suaves vuelven",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La app prepara ahora el stream del siguiente tema mientras suena el actual — las transiciones fluidas y el crossfade vuelven a funcionar, incluso con la media a través del relay CDN.",
+        "i1": "Si la variante principal del stream no es accesible directamente, la app intenta primero formatos alternativos (HLS / progressive) en directo antes de recurrir al relay."
+      }
+    },
     "0_26_3": {
       "headline": "«Novedades» muestra todo lo que te perdiste",
       "s0": {
