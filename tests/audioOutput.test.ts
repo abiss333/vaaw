@@ -50,6 +50,17 @@ describe('enumerateAudioOutputs', () => {
     expect(result.devices.every((d) => d.isDefault === (d.deviceId === ''))).toBe(true);
   });
 
+  it('пустые deviceId при скрытых метках → labelsHidden тоже true', async () => {
+    vi.stubGlobal('navigator', mediaDevicesOf([
+      { deviceId: 'default', kind: 'audiooutput', label: '' },
+      { deviceId: '', kind: 'audiooutput', label: '' },
+      { deviceId: '', kind: 'audiooutput', label: '' },
+    ]));
+    const result = await enumerateAudioOutputs();
+    expect(result.labelsHidden).toBe(true);
+    expect(result.devices).toHaveLength(3);
+  });
+
   it('devicechange/ошибки enumerateDevices не роняют приложение', async () => {
     vi.stubGlobal('navigator', {
       mediaDevices: {

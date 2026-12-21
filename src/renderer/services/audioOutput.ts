@@ -61,7 +61,12 @@ export async function enumerateAudioOutputs(): Promise<AudioOutputEnumeration> {
     return { devices: [], labelsHidden: true, supported: true };
   }
   const outputs = raw.filter((device) => device.kind === 'audiooutput');
-  const labelsHidden = outputs.some((device) => !device.label);
+  const physicalRaw = outputs.filter((device) => !DEFAULT_DEVICE_IDS.has(device.deviceId));
+  // Без разрешения Chromium отдаёт не только пустые метки, но и пустые deviceId —
+  // тогда и устройство не выбрать, и сравнение даёт ложные «совпадения».
+  const labelsHidden =
+    outputs.some((device) => !device.label) ||
+    (physicalRaw.length > 0 && physicalRaw.every((device) => !device.deviceId));
   const physical = outputs.filter((device) => !DEFAULT_DEVICE_IDS.has(device.deviceId));
   const devices: AudioOutputDevice[] = [
     { deviceId: '', label: '', isDefault: true },

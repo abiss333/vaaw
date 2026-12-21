@@ -182,7 +182,10 @@
   "audioOutputSub": "Worüber der Ton ausgegeben wird; Änderungen gelten sofort",
   "audioOutputDefault": "Standard (System)",
   "audioOutputDeviceNumbered": "Gerät {n}",
-  "audioOutputLabelsHint": "Gerätenamen sind verborgen: Driftune fordert keinen Zugriff auf das Mikrofon an, daher werden Geräte anhand ihrer Reihenfolge angezeigt. Um die Namen zu sehen, erlaube den App-Zugriff auf Geräte in den Systemeinstellungen.",
+    "audioOutputLabelsHint": "Namen verborgen: Ohne Gerätezugriff liefert das System weder Namen noch Adressen. Drücken Sie die Schaltfläche oben — die App fordert den Audiozugriff für den Bruchteil einer Sekunde an (es wird nicht aufgenommen), danach erscheinen die Namen.",
+  "audioOutputShowNames": "Gerätenamen anzeigen",
+  "audioOutputShowNamesFailed": "Gerätenamen konnten nicht angezeigt werden. Aktivieren Sie den Mikrofonzugriff für Desktop-Apps unter „Einstellungen → Datenschutz & Sicherheit → Mikrofon“ und drücken Sie die Schaltfläche erneut.",
+  "audioOutputRowUnavailable": "Name verborgen — das Gerät kann nicht ausgewählt werden, bis das System die Namen freigibt",
   "audioOutputUnsupported": "Der Wechsel des Ausgabegeräts ist in diesem Build nicht verfügbar — der Ton geht auf das Systemgerät.",
   "audioOutputLost": "Das gewählte Gerät ist verschwunden — der Ton wurde auf das Systemstandardgerät umgeschaltet."
 }

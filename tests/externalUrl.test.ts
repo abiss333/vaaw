@@ -3,6 +3,7 @@ import {
   isAppOwnUrl,
   isGitHubReleaseUrl,
   isPermissionAllowed,
+  isPermissionAllowedWithDetails,
   isSafeExternalUrl,
   ALLOWED_PERMISSION_NAMES,
 } from '../src/shared/externalUrl';
@@ -98,5 +99,27 @@ describe('isPermissionAllowed — только буферные разрешен
   });
   it('список разрешений стабилен', () => {
     expect([...ALLOWED_PERMISSION_NAMES].sort()).toEqual(['clipboard-read', 'clipboard-sanitized-write']);
+  });
+});
+
+describe('isPermissionAllowedWithDetails — аудио только для названий устройств', () => {
+  it('clipboard-* по-прежнему разрешены', () => {
+    expect(isPermissionAllowedWithDetails('clipboard-read')).toBe(true);
+    expect(isPermissionAllowedWithDetails('clipboard-sanitized-write')).toBe(true);
+  });
+  it('media с audio-типом разрешён (нужен для показа названий устройств)', () => {
+    expect(isPermissionAllowedWithDetails('media', ['audio'])).toBe(true);
+    expect(isPermissionAllowedWithDetails('media', [])).toBe(true);
+    expect(isPermissionAllowedWithDetails('media')).toBe(true);
+    expect(isPermissionAllowedWithDetails('media', null)).toBe(true);
+  });
+  it('media с видео — отказ (камеру приложению не выдаём)', () => {
+    expect(isPermissionAllowedWithDetails('media', ['video'])).toBe(false);
+    expect(isPermissionAllowedWithDetails('media', ['audio', 'video'])).toBe(false);
+  });
+  it('все остальные разрешения по-прежнему отклоняются', () => {
+    for (const perm of ['notifications', 'geolocation', 'display-capture', 'speaker-selection', 'unknown']) {
+      expect(isPermissionAllowedWithDetails(perm, ['audio']), perm).toBe(false);
+    }
   });
 });

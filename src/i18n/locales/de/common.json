@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_8": {
+      "headline": "Karte „Audioausgabe“ zeigt jetzt echte Namen",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "„Einstellungen → Wiedergabe → Audioausgabegerät“ erhält die Schaltfläche „Gerätenamen anzeigen“: Die App fordert für den Bruchteil einer Sekunde den Zugriff auf Audiogeräte an (es wird nicht aufgenommen) — statt „Gerät N“ erscheinen die Namen des Systems.",
+        "i1": "Geräte ohne Adresse/Label lassen sich nicht mehr auswählen (sie wirkten ohnehin wie die Systemvorgabe), und das doppelte Häkchen in der Liste ist behoben.",
+        "i2": "Es wird nur der Audiozugriff erteilt: Melden Systeme Medientypen, wird der Video-Typ immer abgelehnt."
+      }
+    },
     "0_26_7": {
       "headline": "Der Ton läuft wieder: SoundCloud nutzt ein neues CDN",
       "s0": {

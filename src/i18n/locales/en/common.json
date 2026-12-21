@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_8": {
+      "headline": "Device output card now shows real names",
+      "s0": {
+        "title": "In this update",
+        "i0": "“Settings → Playback → Audio output device” gets a “Show device names” button: the app asks for audio device access for a split second (no recording happens) and the system-provided names replace “Device N”.",
+        "i1": "Devices without addresses/labels cannot be selected anymore (they behaved as system default anyway), and the double checkmark in the list is fixed.",
+        "i2": "Only audio access is granted: when the system reports media types, the video type is always denied."
+      }
+    },
     "0_26_7": {
       "headline": "Sound is back: SoundCloud moved to a new CDN",
       "s0": {

@@ -182,7 +182,10 @@
   "audioOutputSub": "Dónde reproducir el sonido; el cambio se aplica al instante",
   "audioOutputDefault": "Predeterminado (sistema)",
   "audioOutputDeviceNumbered": "Dispositivo {n}",
-  "audioOutputLabelsHint": "Los nombres de los dispositivos están ocultos: Driftune no pide acceso al micrófono, así que los dispositivos se muestran por orden. Para ver los nombres, permite a la aplicación acceder a los dispositivos en el sistema.",
+    "audioOutputLabelsHint": "Nombres ocultos: sin acceso a dispositivos, el sistema no entrega nombres ni direcciones. Pulsa el botón de arriba — la app pide acceso de audio durante una fracción de segundo (no se graba nada); después aparecerán los nombres.",
+  "audioOutputShowNames": "Mostrar nombres de dispositivos",
+  "audioOutputShowNamesFailed": "No se pudieron mostrar los nombres. Activa el acceso al micrófono para aplicaciones de escritorio en «Configuración de Windows → Privacidad y seguridad → Micrófono» y pulsa el botón de nuevo.",
+  "audioOutputRowUnavailable": "Nombre oculto — no se puede seleccionar el dispositivo hasta que el sistema revele los nombres",
   "audioOutputUnsupported": "Cambiar el dispositivo de salida no está disponible en esta versión — el sonido va al dispositivo del sistema.",
   "audioOutputLost": "El dispositivo elegido desapareció — el sonido se ha cambiado al dispositivo predeterminado del sistema."
 }
