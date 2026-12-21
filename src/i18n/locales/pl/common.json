@@ -110,6 +110,15 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_6": {
+      "headline": "Zasób zapasowy zawsze zadziała; błąd pokaże przyczynę",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Jeśli manifest HLS nie otworzy się przez proxy (np. „manifestLoadError”), aplikacja sama powtórzy strumień przez lokalny zasób zapasowy — i błędy elementu media też uruchamiają tę ścieżkę, zamiast po cichu zawieszać.",
+        "i1": "Błąd HLS zawiera teraz kod HTTP i host (np. „403 · cf-media.sndcdn.com”) — od razu widać, czy to blokada sieci, czy odpowiedź serwera.",
+        "i2": "Jeśli nawet zasób zapasowy nie pomoże, komunikat pokazuje przyczynę ostatniej próby, a nie pierwotny błąd HLS."
+      }
+    },
     "0_26_5": {
       "headline": "Wszystko przez Twój proxy; relay jest tylko zapasowy",
       "s0": {

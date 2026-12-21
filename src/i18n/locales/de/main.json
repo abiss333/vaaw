@@ -319,5 +319,6 @@
   "networkModalSaveAndConnect": "Speichern & verbinden",
   "audioErrorPlayback": "Der Audiostream konnte nicht abgespielt werden (prüfe den Proxy für CDN)",
   "audioErrorHlsDetails": "HLS-Stream-Fehler ({details})",
+  "audioErrorMediaDetails": "Medienwiedergabefehler (Code {code})",
   "audioErrorStart": "Fehler beim Start des Streams: {message}"
 }

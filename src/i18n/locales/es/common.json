@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_6": {
+      "headline": "El respaldo siempre actúa; el error muestra la causa",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Si el manifiesto HLS no abre por el proxy (p. ej. «manifestLoadError»), la app reintenta por el respaldo local; los errores del elemento media ahora también activan esa cadena en vez de quedarse en silencio.",
+        "i1": "El error HLS incluye ahora el código HTTP y el host (p. ej. «403 · cf-media.sndcdn.com») — se distingue de un vistazo entre bloqueo de red y respuesta del servidor.",
+        "i2": "Si también falla el respaldo, el aviso muestra la causa del último intento, no el error HLS original."
+      }
+    },
     "0_26_5": {
       "headline": "Todo por tu proxy; el relay queda como respaldo",
       "s0": {

@@ -18,6 +18,34 @@ export interface AudioStateCallbacks {
   onCrossfadeStart?: (track: ScTrack, fadeSec: number) => void;
 }
 
+function safeHost(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).host;
+  } catch {
+    return '';
+  }
+}
+
+/** Подробности фатальной ошибки HLS для тоста: тип, HTTP-статус (если есть) и хост. */
+function formatHlsDetails(
+  details: string | undefined,
+  url: string,
+  responseCode?: number
+): string {
+  const parts: string[] = [details || 'error'];
+  if (typeof responseCode === 'number' && Number.isFinite(responseCode)) {
+    parts.push(`HTTP ${responseCode}`);
+  }
+  const host = safeHost(url);
+  if (host) parts.push(host);
+  return parts.join(' · ');
+}
+
+function hlsResponseCode(data: unknown): number | undefined {
+  const code = (data as { response?: { code?: unknown } } | null)?.response?.code;
+  return typeof code === 'number' ? code : undefined;
+}
+
 class DemoSynthPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -496,10 +524,15 @@ export class AudioEngine {
             () => fail()
           );
         });
+        shadow.onerror = null;
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (generation === this.loadGeneration && this.hlsShadow === hls && data.fatal) {
             this.cancelShadowPipeline();
-            this.callbacks.onError(t('main.audioErrorHlsDetails', { details: data.details }));
+            this.callbacks.onError(
+              t('main.audioErrorHlsDetails', {
+                details: formatHlsDetails(data.details, stream.url, hlsResponseCode(data)),
+              })
+            );
             finish(false);
           }
         });
@@ -508,6 +541,11 @@ export class AudioEngine {
       });
     }
 
+    shadow.onerror = () => {
+      if (generation !== this.loadGeneration || !this.wantsPlayback) return;
+      const code = shadow.error?.code ?? -1;
+      this.callbacks.onError(t('main.audioErrorMediaDetails', { code: String(code) }));
+    };
     shadow.src = stream.url;
     if (!this.wantsPlayback) {
       // Пауза/стоп успели нажать до старта входящего трека.
@@ -516,10 +554,18 @@ export class AudioEngine {
     }
     try {
       await shadow.play();
-    } catch {
-      if (generation === this.loadGeneration) this.cancelShadowPipeline();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        if (generation === this.loadGeneration) this.cancelShadowPipeline();
+        return false;
+      }
+      if (generation === this.loadGeneration) {
+        this.cancelShadowPipeline();
+        this.callbacks.onError(t('main.audioErrorStart', { message: String(error) }));
+      }
       return false;
     }
+    shadow.onerror = null;
     this.beginFade(track, fadeSec, generation);
     return true;
   }
@@ -577,6 +623,7 @@ export class AudioEngine {
     this.ensureHtmlEqGraph();
 
     if (stream.protocol === 'hls' && Hls.isSupported()) {
+      this.audio.onerror = null;
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
@@ -597,10 +644,19 @@ export class AudioEngine {
       });
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (generation === this.loadGeneration && this.hls === hls && this.wantsPlayback && data.fatal) {
-          this.callbacks.onError(t('main.audioErrorHlsDetails', { details: data.details }));
+          this.callbacks.onError(
+            t('main.audioErrorHlsDetails', {
+              details: formatHlsDetails(data.details, stream.url, hlsResponseCode(data)),
+            })
+          );
         }
       });
     } else {
+      this.audio.onerror = () => {
+        if (generation !== this.loadGeneration || !this.wantsPlayback) return;
+        const code = this.audio.error?.code ?? -1;
+        this.callbacks.onError(t('main.audioErrorMediaDetails', { code: String(code) }));
+      };
       this.audio.src = stream.url;
       try {
         await this.audio.play();
@@ -608,6 +664,8 @@ export class AudioEngine {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         throw error;
       }
+      // onerror оставляем: сетевой сбой посреди трека тоже должен запускать
+      // восстановительную цепочку (повтор через ретранслятор), а не тихую паузу.
     }
 
     if (generation === this.loadGeneration && this.wantsPlayback) this.updateMediaSession(track);

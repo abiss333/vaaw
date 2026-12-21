@@ -2090,8 +2090,12 @@ export class SoundCloudApi {
     if (snippedTrans) {
       const snipUrl = await this.resolveTranscodingUrl(sourceTrack, snippedTrans);
       if (snipUrl) {
+        const finalSnipUrl =
+          options?.forceProxyRelay && this.bypassHooks?.wrapRelayUrl
+            ? await this.bypassHooks.wrapRelayUrl(snipUrl, false)
+            : snipUrl;
         return {
-          url: snipUrl,
+          url: finalSnipUrl,
           protocol: snippedTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
           mimeType: snippedTrans.format.mime_type,
           preset: snippedTrans.preset,

@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_6": {
+      "headline": "The reserve always kicks in; errors show the cause",
+      "s0": {
+        "title": "In this update",
+        "i0": "If the HLS manifest cannot be opened through the proxy (e.g. “manifestLoadError”), the app retries via the local reserve; media element errors now trigger the same recovery flow instead of stalling silently.",
+        "i1": "The HLS error now includes the HTTP code and host (e.g. “403 · cf-media.sndcdn.com”) — you can tell a network block from a server response at a glance.",
+        "i2": "If even the reserve fails, the toast shows the cause of the last attempt, not the original HLS error."
+      }
+    },
     "0_26_5": {
       "headline": "Everything via your proxy; the relay is now a fallback",
       "s0": {
