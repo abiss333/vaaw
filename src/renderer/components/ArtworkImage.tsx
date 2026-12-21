@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface ArtworkImageProps {
   /** Уже подготовленный URL (getHighResArtwork и т.п.). Пустая строка — сразу заглушка. */
@@ -30,12 +30,24 @@ function initialsOf(text: string): string {
  * Единая картинка обложки/аватара: при пустой ссылке или ошибке загрузки
  * показывает градиентную плитку с инициалами — вместо чёрного кружка или битой иконки.
  */
+/** Максимум ожидания сетевой обложки: дальше считаем загрузку неудачной и показываем инициалы, а не вечный скелетон. */
+const ARTWORK_LOAD_TIMEOUT_MS = 10_000;
+
 export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackText, className, loading = 'lazy' }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const loadedRef = useRef(false);
   useEffect(() => {
     setFailed(false);
     setLoaded(false);
+    loadedRef.current = false;
+    if (!src || src.startsWith('data:')) return undefined;
+    // Страховка от «зависшего» <img> (прокси/VPN не отвечает и не шлёт error):
+    // по таймауту уходим в заглушку с инициалами, а не оставляем плитку пустой навсегда.
+    const timer = window.setTimeout(() => {
+      if (!loadedRef.current) setFailed(true);
+    }, ARTWORK_LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
   }, [src]);
 
   const text = (fallbackText || '?').trim() || '?';
@@ -100,7 +112,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
         loading={loading}
         decoding="async"
         draggable={false}
-        onLoad={() => setLoaded(true)}
+        onLoad={() => { loadedRef.current = true; setLoaded(true); }}
         onError={() => setFailed(true)}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />

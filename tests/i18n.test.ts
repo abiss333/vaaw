@@ -28,10 +28,18 @@ describe('matchLanguageTag', () => {
     expect(matchLanguageTag('ru')).toBe('ru');
     expect(matchLanguageTag('en-US')).toBe('en');
     expect(matchLanguageTag('en_GB')).toBe('en');
+    expect(matchLanguageTag('de-DE')).toBe('de');
+    expect(matchLanguageTag('de_AT')).toBe('de');
+    expect(matchLanguageTag('uk-UA')).toBe('uk');
+    expect(matchLanguageTag('pl')).toBe('pl');
+    expect(matchLanguageTag('fr-FR')).toBe('fr');
+    expect(matchLanguageTag('fr-CA')).toBe('fr');
+    expect(matchLanguageTag('es-MX')).toBe('es');
+    expect(matchLanguageTag('es-ES')).toBe('es');
   });
 
   it('неподдерживаемый или пустой тег → английский', () => {
-    expect(matchLanguageTag('de-DE')).toBe('en'); // до этапа 4
+    expect(matchLanguageTag('pt-BR')).toBe('en');
     expect(matchLanguageTag('')).toBe('en');
     expect(matchLanguageTag(null)).toBe('en');
     expect(matchLanguageTag(undefined)).toBe('en');

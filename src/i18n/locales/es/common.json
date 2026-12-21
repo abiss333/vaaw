@@ -1,0 +1,344 @@
+{
+  "backButton": "Atrás (botón lateral del ratón o Alt+←)",
+  "forwardButton": "Adelante (botón lateral del ratón o Alt+→)",
+  "cycleSidebarMode": "Cambiar el modo del panel (normal / compacto / oculto)",
+  "panelModeExpandedHint": "Modo del panel: normal. Pulsa — compacto (solo iconos)",
+  "panelModeCompactHint": "Modo del panel: compacto. Pulsa — oculto (reaparece con el botón «Driftune»)",
+  "panelModeFloatingHint": "Modo del panel: oculto. Pulsa — normal",
+  "closeMediaLibrary": "Ocultar la mediabiblioteca",
+  "openMediaLibrary": "Abrir la mediabiblioteca",
+  "driftuneHome": "Driftune — Mi Marea",
+  "mediaLibrary": "Mediabiblioteca",
+  "mediaLibraryActions": "Acciones de la mediabiblioteca",
+  "hidePanel": "Ocultar el panel",
+  "customizationAndButtons": "Personalización y botones",
+  "notifications": "Notificaciones",
+  "notificationsUnread": "Notificaciones, sin leer: {count}",
+  "messagesSoundCloud": "Mensajes de SoundCloud",
+  "messagesUnread": "Mensajes de SoundCloud, sin leer: {count}",
+  "miniPlayer": "Mini-reproductor",
+  "closeApp": "Cerrar Driftune",
+  "subscriptionFeed": "Novedades de tus seguidos",
+  "history": "Historial",
+  "settings": "Configuración",
+  "myWave": "Mi Marea",
+  "wavePlaying": "La marea está sonando",
+  "myLikes": "Mis me gusta",
+  "playlists": "Playlists",
+  "createPlaylist": "Crear playlist",
+  "playlistsEmpty": "Tus playlists aparecerán aquí",
+  "tracksCount": {
+    "one": "{count} pista",
+    "other": "{count} pistas"
+  },
+  "networkSettings": "Configuración de red y proxy",
+  "proxyRuShort": "RF",
+  "proxyRfConnection": "Acceso RF mediante proxy. Pulsa — cambiar a conexión directa",
+  "proxyRfConnectionNamed": "Acceso RF mediante proxy: {name}. Pulsa — cambiar a conexión directa",
+  "directConnection": "Conexión directa. Pulsa — activar el proxy guardado",
+  "switching": "Cambiando…",
+  "updating": "Actualizando…",
+  "searchPlaceholder": "Buscar artistas, pistas, álbumes, playlists…",
+  "viewAll": "Todo →",
+  "loadingNotifications": "Cargando notificaciones…",
+  "noNotifications": "Aún no hay notificaciones nuevas",
+  "commented": "comentó",
+  "mentionedYou": "te mencionó",
+  "likedPlaylist": "le gustó la playlist",
+  "likedTrack": "le gustó la pista",
+  "repostedPlaylist": "hizo repost de la playlist",
+  "reposted": "hizo repost",
+  "followed": "te siguió",
+  "updatedPlaylist": "actualizó la playlist",
+  "publishedTrack": "publicó una nueva pista",
+  "demoMode": "Modo demo",
+  "signInToSoundCloud": "Entrar en SoundCloud",
+  "signIn": "Entrar",
+  "profileWithName": "Perfil: {name}",
+  "signOut": "Cerrar sesión",
+  "minimize": "Contraer",
+  "maximize": "Expandir",
+  "closeWindow": "Cerrar",
+  "today": "Hoy",
+  "yesterday": "Ayer",
+  "thisWeek": "Esta semana",
+  "earlier": "Antes",
+  "close": "Cerrar",
+  "toastUpdateAvailable": "Está disponible la nueva versión de Driftune {version} — véase «Configuración → Actualización de Driftune»",
+  "toastUpdateDownloading": "Descargando la actualización de Driftune {version} en segundo plano — la música no se interrumpirá",
+  "toastMessagesLoadFailed": "No se pudo cargar la conversación",
+  "toastMessageSendFailed": "No se pudo enviar el mensaje",
+  "toastLoadSoundCloudFailed": "Error al cargar los datos de SoundCloud",
+  "toastLoadRecommendationsFailed": "No se pudieron cargar las recomendaciones",
+  "toastProfileLoadFailed": "No se pudo cargar el perfil",
+  "toastFollowersLoadFailed": "No se pudieron cargar los seguidores",
+  "toastFollowersLoadMoreFailed": "No se pudieron cargar más seguidores",
+  "toastPanelCompact": "Panel: compacto (solo iconos)",
+  "toastPanelHidden": "Panel oculto; puedes abrirlo con el botón en el encabezado de la ventana",
+  "toastPanelNormal": "Panel: normal",
+  "toastSignedInAs": "Has entrado como {name}",
+  "toastTokenConnected": "Token conectado: {name}",
+  "toastSignedOut": "Has cerrado sesión",
+  "toastDemoModeEnabled": "Modo demo activado",
+  "toastDemoModeDisabled": "Modo demo desactivado",
+  "soundCloudUserFallback": "usuario de SoundCloud",
+  "soundCloud": "SoundCloud",
+  "errorBoundarySection": "Sección: {name}",
+  "whatsNewShort": "Novedades",
+  "whatsNewTitle": "Novedades en Driftune {version}",
+  "whatsNewNotesLabel": "Notas de la versión",
+  "whatsNewGithubNote": "Notas desde GitHub — formato simplificado: párrafos, listas y negrita.",
+  "whatsNewVersionInstalled": "La versión {version} está instalada.",
+  "whatsNewGithubDescription": "La descripción detallada del release está en la página del release en GitHub.",
+  "whatsNewOpenGithubDescription": "Abrir la descripción en GitHub",
+  "whatsNewOpenReleasePage": "Abrir la página del release",
+  "releaseDate": "Fecha de publicación: {date}",
+  "updateInstalled": "Actualización instalada",
+  "gotIt": "Entendido",
+  "breadcrumbWave": "MI MAREA",
+  "breadcrumbFeed": "NOVEDADES",
+  "breadcrumbDiscover": "RECOMENDACIONES",
+  "breadcrumbLikes": "MIS ME GUSTA",
+  "breadcrumbHistory": "HISTORIAL",
+  "breadcrumbMessages": "MENSAJES",
+  "breadcrumbNotifications": "NOTIFICACIONES",
+  "breadcrumbSearch": "BÚSQUEDA",
+  "breadcrumbProfile": "PERFIL",
+  "breadcrumbSettings": "CONFIGURACIÓN",
+  "breadcrumbPlaylist": "PLAYLIST",
+  "toastSignOutFailed": "No se pudo cerrar sesión",
+  "changelog": {
+    "0_26_0": {
+      "headline": "Cinco idiomas más y detalles vivos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La aplicación ya habla alemán, ucraniano, polaco, francés y español — el idioma se elige en « Ajustes → Apariencia »; toda la interfaz está traducida, incluidas «Novedades».",
+        "i1": "Las carátulas en la cola vuelven a verse (corregida la opacidad de los mosaicos) y las listas densas cargan imágenes compactas — menos memoria y tráfico.",
+        "i2": "Los mensajes emergentes ya no se solapan ni se recortan con el borde de la ventana.",
+        "i3": "La aplicación cobra vida: transiciones suaves entre secciones, aparición fluida de menús, avisos y cuadros de diálogo, y un discreto «pop» del corazón al pulsar me gusta. Respeta el ajuste del sistema «Reducir movimiento».",
+        "i4": "Además: el búfer ya reproducido está limitado (antes el búfer HLS crecía sin límite) y las listas de notificaciones vistas y de desfases de letras tienen un tamaño limitado."
+      }
+    },
+    "0_25_1": {
+      "headline": "Inglés listo para el público",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Comprobaciones de maquetación con cadenas inglesas (y pseudo-) largas en todas las pantallas: sin scroll horizontal ni etiquetas que se salgan de los elementos.",
+        "i1": "Cuando un texto está cortado con puntos suspensivos, el texto completo se ve al pasar el ratón por encima.",
+        "i2": "«Apariencia» y «Novedades» igual de cuidados en ruso e inglés."
+      }
+    },
+    "0_25_0": {
+      "headline": "Elige tu dispositivo de salida de audio",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "En «Configuración → Reproducción» se añadió la sección «Dispositivo de salida de audio»: «Predeterminado (sistema)» y los dispositivos encontrados; el cambio se aplica al instante y la elección se guarda.",
+        "i1": "Si el dispositivo elegido desaparece, el sonido volverá al predeterminado del sistema y aparecerá un aviso breve en la esquina; la aplicación no vuelve a cambiar sola.",
+        "i2": "La lista de dispositivos se actualiza sola al conectar o desconectar. No se pide acceso al micrófono: sin permiso, los dispositivos se muestran por número."
+      }
+    },
+    "0_24_2": {
+      "headline": "Ajustes más limpios, números más finos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Se quitaron de «Configuración → Reproducción» las filas que no cambiaban nada: «Calidad de audio» y «Normalización de volumen»",
+        "i1": "Los números de reproducciones, reposts y me gusta se muestran con el formato de tu idioma",
+        "i2": "Los ajustes ya no muestran elementos que no funcionan: todo lo que ves se puede cambiar"
+      }
+    },
+    "0_24_1": {
+      "headline": "Seguridad y privacidad",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Protección reforzada de los datos de acceso",
+        "i1": "Mejorada la protección de datos personales",
+        "i2": "Protección reforzada de la propia aplicación",
+        "i3": "Mejorada la protección de datos personales en el informe «Informar de un problema»"
+      }
+    },
+    "0_24_0": {
+      "headline": "Retomar donde lo dejaste, tus propios atajos y «Novedades»",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La cola y la posición se recuerdan: tras reiniciar, el reproductor inferior abre con la pista actual en pausa exactamente donde estaba — la música no empieza sola. «Reproducir» continúa desde la posición guardada. En «Configuración → Reproducción» apareció la casilla «Recordar la cola y la posición» (activada por defecto); al desactivarla se borra el estado guardado.",
+        "i1": "Se guarda: la cola (hasta 200 pistas, una ventana alrededor de la actual), el índice de la pista, la posición, los modos de repetición y mezcla. El volumen se guarda aparte. Los enlaces de flujo no se guardan — se piden de nuevo al reproducir. Al cerrar sesión, el estado guardado se borra.",
+        "i2": "Una pista no disponible se omite automáticamente al restaurar — la reproducción no se atasca en un archivo «muerto». La ventana «Novedades» tras la actualización muestra las notas de la versión actual: título, fecha de publicación (si la hay) y texto. Se cierra con Esc y con un clic fuera.",
+        "i3": "«Atajos de teclado» en «Configuración → Reproducción»: «Pausa / Reproducción», «Pista siguiente», «Pista anterior», «Stop». Cada acción muestra su combinación actual; «Cambiar» graba una nueva (se captura la siguiente pulsación), «Restablecer al valor predeterminado» devuelve el original. Las teclas multimedia están siempre activas y no se configuran por separado. La combinación debe contener Ctrl, Alt o Shift (salvo las teclas F sueltas) y no coincidir con otra acción; Esc cancela la grabación. Si la combinación está ocupada por otro programa, aparece un aviso al lado.",
+        "i4": "«Novedades» en «Configuración → Acerca de» vuelve a abrir las notas de la versión actual. Si no hay notas, se muestra una plantilla mínima con un enlace a la página del release."
+      }
+    },
+    "0_23_0": {
+      "headline": "Autodiagnóstico: «¿Algo no funciona?»",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Tras una serie de fallos iguales aparece una franja arriba del área principal: causa breve y un botón principal — «Volver a entrar» / «Comprobar proxy» / «Reintentar». Un fallo aislado no dispara la alarma.",
+        "i1": "La franja ofrece «Informar de un problema»: una copia del informe va al portapapeles con la categoría del fallo; los datos personales quedan ocultos en el informe. Nada se envía automáticamente a ningún sitio.",
+        "i2": "Los pasos de arreglo para cada categoría (red, proxy, sesión, límite de SoundCloud, cambios en SoundCloud) están dentro de la franja con el botón «Qué hacer».",
+        "i3": "En «Configuración → Acerca de» se añadió la sección «Diagnóstico»: Internet, DNS, proxy, sesión y acceso a SoundCloud, fecha de la última comprobación y botón «Comprobar ahora».",
+        "i4": "El diagnóstico de conexión ahora también comprueba el DNS; la comprobación se lanza con el mismo botón de siempre y sigue disponible en «Red y proxy»."
+      }
+    },
+    "0_22_1": {
+      "headline": "Apariencia: una sola tarjeta y una minipantalla viva",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "«Apariencia» en la configuración se ha rehecho: una sola tarjeta en vez de anidadas, dos columnas — ajustes a la izquierda, vista previa fija a la derecha al hacer scroll; en ventana ancha, el contenido centrado.",
+        "i1": "La vista previa es una minipantalla de la aplicación: barra de título de la ventana, panel lateral, cinco filas de «Mis me gusta» con una activa, reproductor inferior con una ola viva y resplandor. Refleja cada ajuste: tema, acento, estilo de ola, escala, densidad, contorno de filas, resplandor, cristal esmerilado y panel flotante.",
+        "i2": "Los segmentos tienen el mismo ancho y se cambian con las flechas; los interruptores son toggles reales; el código hex del acento y tu color siguen ahí; pulsar un preset aplica toda la combinación de golpe.",
+        "i3": "Corregido: «Cristal esmerilado» ahora desactiva el desenfoque en todas partes — ventanas modales, menús, panel lateral, reproductor.",
+        "i4": "Reproductor grande: la ola obedece al ajuste «Estilo de la ola» (antes siempre era espejada).",
+        "i5": "El tema «Grafito» ahora es visiblemente más claro que «Obsidiana» y OLED; el texto secundario se lee en todos los temas.",
+        "i6": "«Contorno blanco de filas» pasó a llamarse «Contorno de filas»; «Menú emergente» se precisó como «Panel lateral flotante» — está desvinculado del borde de la ventana y se abre con el botón Driftune en el encabezado.",
+        "i7": "La apariencia guardada se retoma como siempre."
+      }
+    },
+    "0_22_0": {
+      "headline": "Botones como en los ajustes y vista previa viva",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los botones de toda la aplicación pasan al estilo de los ajustes: un realce suave con tinte de acento al pasar el ratón en vez del gris, y nuevos estilos unificados para chips y botones de icono.",
+        "i1": "«Estudio de personalización»: la vista previa es ahora un mini-reproductor demo vivo — play/pausa activa música sintetizada (sin red ni archivos), las barras se mueven al ritmo del sonido, el tiempo avanza de verdad, los botones cambian entre pistas demo, repetir y mezclar controlan la transición, el me gusta alterna.",
+        "i2": "Reproductor grande: el engranaje y el botón Driftune del encabezado ya no abren secciones bajo la pantalla de portada — llegar allí la cierra.",
+        "i3": "El logotipo se tiñe automáticamente con el color de acento; la sección «Acento del logotipo» se eliminó."
+      }
+    },
+    "0_21_0": {
+      "headline": "Portada de la pista en el estado de Discord",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La actividad de Discord «Escuchando …» ahora muestra una imagen grande — la portada de la pista actual; al pasar el ratón — el nombre de la pista.",
+        "i1": "La portada la carga el propio Discord mediante un enlace público; las portadas de demostración no se envían (se muestra el icono de la aplicación).",
+        "i2": "El ajuste «Mostrar la pista en Discord» — sin cambios; el botón «Escuchar en SoundCloud» y la barra de progreso funcionan igual que antes.",
+        "i3": "La política de privacidad se precisó: la portada la carga el propio Discord mediante un enlace público; los datos de la cuenta de Discord nunca pasan a la aplicación."
+      }
+    },
+    "0_20_1": {
+      "headline": "Parche: logotipo en tu color e iconos en su sitio",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El logotipo bajo un acento fuera de marca se retiñe automáticamente; la forma y el resplandor se conservan.",
+        "i1": "Los botones de me gusta y repost ya no aplastan el icono ni con contadores largos (999.9K / 1.2M).",
+        "i2": "El texto en botones con relleno de acento pasa a ser de contraste: oscuro sobre acento claro, blanco sobre acento oscuro.",
+        "i3": "«Red y proxy»: los campos «Nombre de la conexión» y «Puerto» tienen etiquetas asociadas para lectores de pantalla; las pequeñas insignias de modo de conexión ya se leen.",
+        "i4": "El estado vacío de la cola y las etiquetas de las tarjetas «Carácter» en «Ajustar la marea» — contraste AA."
+      }
+    },
+    "0_20_0": {
+      "headline": "Accesibilidad: AA por delante",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El texto gris pequeño en toda la aplicación pasa a un contraste legible.",
+        "i1": "Todos los botones de icono tienen etiquetas para lectores de pantalla; las insignias de no leído están ocultas de ellos (el número va en los nombres de los botones «Mensajes» y «Notificaciones»).",
+        "i2": "Esc cierra: el temporizador de apagado, el menú de acciones de la pista, la cola («Cola»), las ventanas «Autorización», «Red y proxy», «Añadir a la playlist», «Novedades» — donde haya «cerrar».",
+        "i3": "En navegación con teclado el foco siempre es visible — en botones, enlaces, campos, interruptores, pestañas y elementos de menú.",
+        "i5": "Corregido: el marco de foco de los azulejos de playlist ya no se recorta con el borde de la barra lateral; el menú de acciones de la pista ya no se cierra solo; la fila de la lista no intercepta el clic en «Escuchar/Pausa» (la portada es un botón aparte para el teclado)."
+      }
+    },
+    "0_19_0": {
+      "headline": "Fondo por temas, reproductor centrado",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "«Mi Marea», las secciones a pantalla completa («Configuración», «Sonando ahora») y el marco ya no se rellenan de negro puro: el fondo y las superficies vienen del tema «Superficies» elegido (Obsidiana/Medianoche/AMOLED/Grafito). AMOLED sigue siendo negro a propósito.",
+        "i1": "Diálogos, tarjetas, menús y el panel lateral flotante pasan al tema unificado: el tema se aplica entero, no quedan «islas» de color ajeno.",
+        "i2": "Reproductor: el clúster derecho se ajustó al ancho del izquierdo — el bloque de transporte con la ola cae justo en el centro de la ventana.",
+        "i3": "Hero «Mi Marea»: el fondo es ahora temático con acento y luce igual con cualquier color de acento."
+      }
+    },
+    "0_18_0": {
+      "headline": "Ajustes en un solo archivo, teclado en la cola, resistencia",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Exportar e importar ajustes en un solo JSON («Acerca de»): apariencia, perfiles de proxy (incluida la URI) y atajos multimedia. La cuenta, el historial y los me gusta no van en el archivo.",
+        "i1": "Marea: el botón 👎 fuera de la marea elimina la pista de las posiciones próximas de la cola.",
+        "i2": "Cola: flechas ↑/↓ — selección, Enter — reproducir, Supr — quitar pista (no la actual). Las flechas también funcionan en los azulejos de playlist.",
+        "i3": "Los estados vacíos de «Novedades», «Me gusta», «Historial» y la cola vacía tienen botón «Escuchar la marea».",
+        "i4": "Mejorada la protección de los datos de proxy guardados.",
+        "i5": "Mientras carga la portada se muestra un esqueleto pulsante con iniciales en vez de un cuadrado vacío.",
+        "i6": "Las secciones de la aplicación están aisladas de los fallos: un fallo en una no cierra todo el reproductor — «Copiar informe» y la recarga de la sección siguen disponibles."
+      }
+    },
+    "0_17_4": {
+      "headline": "El logotipo «01» en la app y el icono",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El encabezado y todos los puntos de la aplicación muestran el arte rasterizado «01»: neón sobre cuadrado azul oscuro, esquinas transparentes.",
+        "i1": "El icono del .exe y del instalador se rerenderizó desde el mismo arte.",
+        "i2": "«Acento del logotipo» retiñe el neón (vectorial), «De marca» devuelve el azul de marca."
+      },
+      "s1": {
+        "title": "De 0.17.3 (incluido en esta actualización)",
+        "i0": "Azul de marca del logotipo por defecto y nueva sección «Acento del logotipo» en Apariencia."
+      }
+    },
+    "0_17_3": {
+      "headline": "Logotipo azul de marca",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El nuevo logotipo principal — «01»: ola neón sobre azul oscuro. El icono de la aplicación, el encabezado, el mini-reproductor, «Acerca de», el onboarding y la ventana de acceso pasan todos a él.",
+        "i1": "En Apariencia apareció la sección «Acento del logotipo»: el neón de la ola se puede reteñir (azul de marca por defecto) — independiente del acento de la interfaz; el botón «De marca» devuelve el azul de marca.",
+        "i2": "«Color de acento» de la interfaz ya no cambia el logotipo — son dos elecciones independientes."
+      },
+      "s1": {
+        "title": "De 0.17.2 (incluido en esta actualización)",
+        "i0": "Nueva señal vectorial en lugar del icono antiguo (ola neón sobre azul oscuro); en 0.17.2 seguía el acento de la interfaz, en 0.17.3 se convirtió en un ajuste de marca independiente."
+      }
+    },
+    "0_17_2": {
+      "headline": "Nuevo logotipo de marca de Driftune",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El logotipo principal se sustituyó por el nuevo (ola neón sobre cuadrado azul oscuro): la ventana de la aplicación, el mini-reproductor, «Acerca de», el onboarding y la ventana de acceso lo muestran en vivo.",
+        "i1": "El acento del logotipo sigue el color de la interfaz: cambia «Color de acento» en Apariencia — el logotipo se reteñe junto con toda la aplicación.",
+        "i2": "El icono de la aplicación (.exe, instalador, bandeja) se rerenderizó con el nuevo logotipo."
+      },
+      "s1": {
+        "title": "De 0.17.1 (incluido en esta actualización)",
+        "i0": "«Novedades» tras la actualización muestra el artículo de cambios integrado del patch."
+      }
+    },
+    "0_17_1": {
+      "headline": "Artículo de cambios al abrir",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "«Novedades» tras la actualización ahora muestra el artículo de cambios integrado de este patch en lugar de una plantilla corta.",
+        "i1": "Nada más cambió — todas las actualizaciones de 0.17.0 se conservan y están descritas en su artículo."
+      },
+      "s1": {
+        "title": "De 0.17.0 (incluido en esta actualización)",
+        "i0": "Menú contextual con clic derecho en cualquier pista en todas las secciones (salvo la barra multimedia inferior).",
+        "i1": "Estudio de personalización rehecho: resplandor de la portada funcionando, escala real de la interfaz, cristal esmerilado y temas de fondo en marcha; la sección muerta «Botones multimedia» eliminada.",
+        "i2": "La apariencia sobrevive a las actualizaciones de la aplicación (archivo de servicio aparte).",
+        "i3": "Resplandor suave del objetivo de soltado al arrastrar una pista a una playlist.",
+        "i4": "La versión iOS se eliminó del repositorio (la versión de Windows no se toca)."
+      }
+    },
+    "0_17_0": {
+      "headline": "Clic derecho en las pistas, en todas partes",
+      "s0": {
+        "title": "Menú de la pista (clic derecho)",
+        "i0": "El clic derecho en cualquier pista abre el menú — en todas las secciones: novedades, «Mi Marea», me gusta, historial, búsqueda y sugerencias, notificaciones, mensajes, playlists, cola, «Sonando ahora».",
+        "i1": "Acciones: reproducir/pausa, «Reproducir a continuación», «Al final de la cola», me gusta/repost, «No sugerir en mi marea», «Añadir a la playlist», «Comentarios», «Letra», «Copiar enlace», «Abrir en SoundCloud», «Abrir el artista».",
+        "i2": "La barra multimedia inferior sigue sin menú contextual."
+      },
+      "s1": {
+        "title": "Estudio de personalización rehecho",
+        "i0": "«Resplandor de la portada» ahora funciona: se toma de la paleta de la pista actual y se desactiva con el interruptor.",
+        "i1": "«Escala de texto» pasó a llamarse «Escala de la interfaz» y escala de verdad toda la interfaz (0.92 / 1 / 1.1).",
+        "i2": "«Cristal esmerilado» arreglado: el desenfoque de los paneles vuelve a aplicarse.",
+        "i3": "«Tema de fondo» (Obsidiana / Medianoche / Negro OLED / Grafito) ahora actúa en todas las superficies.",
+        "i4": "La sección muerta «Botones multimedia» se eliminó; el resto funciona como antes."
+      },
+      "s2": {
+        "title": "La apariencia sobrevive a las actualizaciones",
+        "i0": "El tema se duplica en un archivo de servicio aparte; si se pierden los ajustes, se restaura automáticamente.",
+        "i1": "Guardar ajustes sin apariencia ya no restablece el tema a los valores por defecto."
+      },
+      "s3": {
+        "title": "Varios",
+        "i0": "La marca DRIFTUNE se presenta como migas de pan.",
+        "i1": "Arrastrar una pista a una playlist: resplandor de acento suave en el objetivo en vez del relleno naranja macizo y el marco duro.",
+        "i2": "La versión iOS se eliminó del repositorio (la versión de Windows no se toca)."
+      }
+    }
+  }
+}

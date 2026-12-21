@@ -37,12 +37,23 @@ export function loadLyricsOffsetMs(trackId: number | null | undefined): number {
   return clampOffset(all[String(trackId)] ?? 0);
 }
 
+/** Потолок словаря оффсетов — иначе localStorage растёт бесконечно (запись на каждый прослушанный трек). */
+const LYRICS_OFFSET_CAP = 300;
+
 export function saveLyricsOffsetMs(trackId: number | null | undefined, ms: number): void {
   if (trackId == null) return;
   const all = readAll();
   const clamped = clampOffset(ms);
   if (clamped === 0) delete all[String(trackId)];
   else all[String(trackId)] = clamped;
+  // Ключи с целочисленными именами упорядочены по возрастанию — отбрасываем самые старые (наименьшие id)
+  const keys = Object.keys(all);
+  if (keys.length > LYRICS_OFFSET_CAP) {
+    const sorted = [...keys].sort((a, b) => Number(a) - Number(b));
+    for (const key of sorted.slice(0, keys.length - LYRICS_OFFSET_CAP)) {
+      delete all[key];
+    }
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   } catch {

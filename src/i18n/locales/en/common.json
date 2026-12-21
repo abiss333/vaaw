@@ -108,6 +108,17 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_0": {
+      "headline": "Five more languages and lively details",
+      "s0": {
+        "title": "In this update",
+        "i0": "The app now speaks German, Ukrainian, Polish, French and Spanish — pick a language in Settings → Appearance; the entire UI is translated, including What’s New.",
+        "i1": "Queue covers are visible again (tile opacity fixed), and dense lists load compact artwork — less memory and network usage.",
+        "i2": "Tooltips no longer overlap each other or clip at the window edge.",
+        "i3": "The app feels alive: soft transitions between sections, smooth menu, toast and dialog entrances, and a tidy heart pop on like. Respects the system “reduce motion” setting.",
+        "i4": "Also: the played-audio buffer is now capped (the HLS buffer used to grow without limit), and the seen-notifications and lyrics-offset lists are size-capped."
+      }
+    },
     "0_25_1": {
       "headline": "English is now fully ready",
       "s0": {

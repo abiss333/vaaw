@@ -1,0 +1,344 @@
+{
+  "backButton": "Zurück (Seitentaste der Maus oder Alt+←)",
+  "forwardButton": "Vor (Seitentaste der Maus oder Alt+→)",
+  "cycleSidebarMode": "Panel-Modus umschalten (normal / kompakt / ausgeblendet)",
+  "panelModeExpandedHint": "Panel-Modus: normal. Klicken — kompakt (nur Icons)",
+  "panelModeCompactHint": "Panel-Modus: kompakt. Klicken — ausgeblendet (öffnet sich über die „Driftune“-Schaltfläche)",
+  "panelModeFloatingHint": "Panel-Modus: ausgeblendet. Klicken — normal",
+  "closeMediaLibrary": "Mediathek ausblenden",
+  "openMediaLibrary": "Mediathek öffnen",
+  "driftuneHome": "Driftune — Mein Wave",
+  "mediaLibrary": "Mediathek",
+  "mediaLibraryActions": "Mediathek-Aktionen",
+  "hidePanel": "Panel ausblenden",
+  "customizationAndButtons": "Anpassung & Schaltflächen",
+  "notifications": "Benachrichtigungen",
+  "notificationsUnread": "Benachrichtigungen, ungelesen: {count}",
+  "messagesSoundCloud": "SoundCloud-Nachrichten",
+  "messagesUnread": "SoundCloud-Nachrichten, ungelesen: {count}",
+  "miniPlayer": "Mini-Player",
+  "closeApp": "Driftune beenden",
+  "subscriptionFeed": "Feed abonnierter Künstler",
+  "history": "Verlauf",
+  "settings": "Einstellungen",
+  "myWave": "Mein Wave",
+  "wavePlaying": "Wave läuft",
+  "myLikes": "Meine Likes",
+  "playlists": "Playlists",
+  "createPlaylist": "Playlist erstellen",
+  "playlistsEmpty": "Hier erscheinen deine Playlists",
+  "tracksCount": {
+    "one": "{count} Track",
+    "other": "{count} Tracks"
+  },
+  "networkSettings": "Netzwerk- und Proxy-Einstellungen",
+  "proxyRuShort": "RU",
+  "proxyRfConnection": "RU-Zugriff über Proxy. Klicken — auf direkte Verbindung umschalten",
+  "proxyRfConnectionNamed": "RU-Zugriff über Proxy: {name}. Klicken — auf direkte Verbindung umschalten",
+  "directConnection": "Direkte Verbindung. Klicken — gespeicherten Proxy aktivieren",
+  "switching": "Wechsle …",
+  "updating": "Aktualisiere …",
+  "searchPlaceholder": "Suche nach Künstlern, Tracks, Alben, Playlists …",
+  "viewAll": "Alle →",
+  "loadingNotifications": "Benachrichtigungen werden geladen …",
+  "noNotifications": "Bisher keine neuen Benachrichtigungen",
+  "commented": "hat kommentiert",
+  "mentionedYou": "hat dich erwähnt",
+  "likedPlaylist": "hat eine Playlist geliked",
+  "likedTrack": "hat einen Track geliked",
+  "repostedPlaylist": "hat eine Playlist repostet",
+  "reposted": "hat repostet",
+  "followed": "folgt dir jetzt",
+  "updatedPlaylist": "hat eine Playlist aktualisiert",
+  "publishedTrack": "hat einen neuen Track veröffentlicht",
+  "demoMode": "Demomodus",
+  "signInToSoundCloud": "Bei SoundCloud anmelden",
+  "signIn": "Anmelden",
+  "profileWithName": "Profil: {name}",
+  "signOut": "Vom Konto abmelden",
+  "minimize": "Minimieren",
+  "maximize": "Maximieren",
+  "closeWindow": "Schließen",
+  "today": "Heute",
+  "yesterday": "Gestern",
+  "thisWeek": "Diese Woche",
+  "earlier": "Früher",
+  "close": "Schließen",
+  "toastUpdateAvailable": "Neue Driftune-Version {version} verfügbar — siehe „Einstellungen → Driftune-Update“",
+  "toastUpdateDownloading": "Driftune {version} wird im Hintergrund geladen — die Musik läuft weiter",
+  "toastMessagesLoadFailed": "Konversation konnte nicht geladen werden",
+  "toastMessageSendFailed": "Nachricht konnte nicht gesendet werden",
+  "toastLoadSoundCloudFailed": "SoundCloud-Daten konnten nicht geladen werden",
+  "toastLoadRecommendationsFailed": "Empfehlungen konnten nicht geladen werden",
+  "toastProfileLoadFailed": "Profil konnte nicht geladen werden",
+  "toastFollowersLoadFailed": "Follower konnten nicht geladen werden",
+  "toastFollowersLoadMoreFailed": "Weitere Follower konnten nicht geladen werden",
+  "toastPanelCompact": "Panel: kompakt (nur Icons)",
+  "toastPanelHidden": "Panel ausgeblendet; Öffnen über die Schaltfläche in der Titelleiste",
+  "toastPanelNormal": "Panel: normal",
+  "toastSignedInAs": "Angemeldet als {name}",
+  "toastTokenConnected": "Token verbunden: {name}",
+  "toastSignedOut": "Du wurdest abgemeldet",
+  "toastDemoModeEnabled": "Demomodus aktiviert",
+  "toastDemoModeDisabled": "Demomodus deaktiviert",
+  "soundCloudUserFallback": "SoundCloud-Benutzer",
+  "soundCloud": "SoundCloud",
+  "errorBoundarySection": "Abschnitt: {name}",
+  "whatsNewShort": "Neu",
+  "whatsNewTitle": "Neu in Driftune {version}",
+  "whatsNewNotesLabel": "Versionshinweise",
+  "whatsNewGithubNote": "Die Notizen von GitHub wurden vereinfacht dargestellt: Absätze, Listen und Fettdruck.",
+  "whatsNewVersionInstalled": "Version {version} ist installiert.",
+  "whatsNewGithubDescription": "Die ausführliche Beschreibung des Releases findest du auf der GitHub-Release-Seite.",
+  "whatsNewOpenGithubDescription": "Beschreibung auf GitHub öffnen",
+  "whatsNewOpenReleasePage": "Release-Seite öffnen",
+  "releaseDate": "Veröffentlicht: {date}",
+  "updateInstalled": "Update installiert",
+  "gotIt": "Verstanden",
+  "breadcrumbWave": "MEIN WAVE",
+  "breadcrumbFeed": "FEED",
+  "breadcrumbDiscover": "EMPFEHLUNGEN",
+  "breadcrumbLikes": "MEINE LIKES",
+  "breadcrumbHistory": "VERLAUF",
+  "breadcrumbMessages": "NACHRICHTEN",
+  "breadcrumbNotifications": "BENACHRICHTIGUNGEN",
+  "breadcrumbSearch": "SUCHE",
+  "breadcrumbProfile": "PROFIL",
+  "breadcrumbSettings": "EINSTELLUNGEN",
+  "breadcrumbPlaylist": "PLAYLIST",
+  "toastSignOutFailed": "Abmeldung fehlgeschlagen",
+  "changelog": {
+    "0_26_0": {
+      "headline": "Fünf weitere Sprachen und lebendige Details",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Die App spricht jetzt Deutsch, Ukrainisch, Polnisch, Französisch und Spanisch — Sprachwahl unter «Erscheinungsbild» in den Einstellungen; die gesamte Oberfläche ist übersetzt, inklusive «Was ist neu».",
+        "i1": "Covers in der Warteschlange sind wieder sichtbar (Deckkraft der Kacheln behoben); in dichten Listen werden Bilder kompakt geladen — weniger Speicher- und Datenverbrauch.",
+        "i2": "Tooltips überlagern sich nicht mehr und werden nicht mehr am Fensterrand abgeschnitten.",
+        "i3": "Die App wirkt lebendig: weiche Übergänge zwischen Bereichen, sanftes Erscheinen von Menüs, Toasts und Dialogen und ein dezenter Herz-Pop beim Liken. Die Systemeinstellung «Bewegung reduzieren» wird berücksichtigt.",
+        "i4": "Außerdem: Der Puffer für bereits abgespieltes Audio ist begrenzt (der HLS-Puffer wuchs zuvor unbegrenzt), und die Listen gesehener Benachrichtigungen sowie der Lyric-Offsets sind in der Größe begrenzt."
+      }
+    },
+    "0_25_1": {
+      "headline": "Englisch auf Release-Niveau",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Layout-Prüfungen für lange englische (und Pseudo-)Strings auf allen Bildschirmen: kein horizontales Scrollen und keine Texte, die aus ihren Elementen herauslaufen.",
+        "i1": "Wo Text mit Auslassungspunkten gekürzt ist, ist jetzt der volle Text beim Überfahren sichtbar.",
+        "i2": "Erscheinungsbild und „Was ist neu“ sind auf Russisch und Englisch gleichermaßen sorgfältig."
+      }
+    },
+    "0_25_0": {
+      "headline": "Audio-Ausgabegerät wählen",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "In „Einstellungen → Wiedergabe“ gibt es den neuen Abschnitt „Audio-Ausgabegerät“: „Standard (System)“ und gefundene Geräte; Änderungen gelten sofort, und die Auswahl wird gespeichert.",
+        "i1": "Verschwindet das gewählte Gerät, kehrt der Ton zum Systemstandard zurück und in der Ecke erscheint ein kurzer Hinweis; die App schaltet nicht von selbst zurück.",
+        "i2": "Die Geräteliste aktualisiert sich beim An- und Abstecken von selbst. Es wird keine Mikrofon-Berechtigung angefordert: Ohne sie werden Geräte anhand von Nummern angezeigt."
+      }
+    },
+    "0_24_2": {
+      "headline": "Sauberere Einstellungen, sauberere Zahlen",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Aus „Einstellungen → Wiedergabe“ wurden Zeilen entfernt, die nichts bewirkt haben: „Tonqualität“ und „Lautstärkennormalisierung“",
+        "i1": "Abspiel-, Repost- und Like-Zahlen werden im Format deiner Sprache angezeigt",
+        "i2": "Die Einstellungen zeigen keine nicht funktionierenden Elemente mehr: Alles, was du siehst, lässt sich ändern"
+      }
+    },
+    "0_24_1": {
+      "headline": "Sicherheit und Datenschutz",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Der Schutz der Anmeldedaten wurde verstärkt",
+        "i1": "Der Schutz privater Daten wurde verbessert",
+        "i2": "Der Schutz der App selbst wurde verstärkt",
+        "i3": "Der Schutz privater Daten im Bericht „Problem melden“ wurde verbessert"
+      }
+    },
+    "0_24_0": {
+      "headline": "Dort weitermachen, eigene Tastenkürzel und „Was ist neu“",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Warteschlange und Position werden gemerkt: Nach einem Neustart öffnet der untere Player mit dem aktuellen Track auf Pause an derselben Stelle — die Musik startet nicht von selbst. „Abspielen“ macht an der gespeicherten Position weiter. In „Einstellungen → Wiedergabe“ gibt es das Häkchen „Warteschlange und Position merken“ (standardmäßig aktiv); wenn es deaktiviert wird, wird der gespeicherte Zustand gelöscht.",
+        "i1": "Gespeichert werden: die Warteschlange (bis zu 200 Tracks, Fenster um den aktuellen), der Track-Index, die Position, Wiederhol- und Shuffle-Modi. Die Lautstärke wird separat gespeichert. Stream-Links werden nicht gespeichert — sie werden beim Abspielen neu angefordert. Beim Abmelden wird der gespeicherte Zustand geleert.",
+        "i2": "Ein beim Wiederherstellen nicht verfügbarer Track wird automatisch übersprungen — die Wiedergabe stoppt nicht an einem „toten“ Eintrag. Das Fenster „Was ist neu“ zeigt nach dem Update die Notizen der aktuellen Version: Titel, Veröffentlichungsdatum (falls vorhanden) und Text. Es schließt mit Esc und per Klick außerhalb des Fensters.",
+        "i3": "„Tastenkürzel“ in „Einstellungen → Wiedergabe“: „Pause / Wiedergabe“, „Nächster Track“, „Voriger Track“, „Stopp“. Bei jeder Aktion ist die aktuelle Kombination sichtbar, die Schaltfläche „Ändern“ zeichnet die neue auf (der nächste Tastendruck), „Auf Standard zurücksetzen“ stellt die ursprüngliche wieder her. Medientasten sind immer aktiv und können nicht gesondert konfiguriert werden. Die Kombination muss Ctrl, Alt oder Shift enthalten (außer einzelnen F-Tasten) und darf keiner anderen Aktion entsprechen; Esc bricht die Aufzeichnung ab. Ist die Kombination in einem anderen Programm belegt, erscheint daneben eine Warnung.",
+        "i4": "„Was ist neu“ in „Einstellungen → Über“ öffnet die Notizen der aktuellen Version erneut. Sind keine Notizen vorhanden, wird ein minimaler Platzhalter mit Link zur Release-Seite angezeigt."
+      }
+    },
+    "0_23_0": {
+      "headline": "Selbstdiagnose: „Funktioniert etwas nicht?“",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Nach einer Serie gleichartiger Fehler erscheint oben im Hauptbereich ein Banner: eine kurze Ursache und eine Haupt-Schaltfläche — „Erneut anmelden“ / „Proxy prüfen“ / „Erneut versuchen“. Ein einzelner Aussetzer löst keinen Alarm aus.",
+        "i1": "Das Banner bietet „Problem melden“: Eine Kopie des Berichts mit der Fehlerkategorie wird in die Zwischenablage gelegt; persönliche Daten sind im Bericht abgedeckt. Nichts wird automatisch irgendwohin gesendet.",
+        "i2": "Schritte zur Behebung für jede Kategorie (Netzwerk, Proxy, Sitzung, SoundCloud-Limit, Änderungen auf der SoundCloud-Seite) — über die Schaltfläche „Was tun“ im Banner.",
+        "i3": "In „Einstellungen → Über“ gibt es den neuen Abschnitt „Diagnose“: Internet, DNS, Proxy, Sitzung und SoundCloud-Zugriff, Datum der letzten Prüfung sowie die Schaltfläche „Jetzt prüfen“.",
+        "i4": "Die Verbindungsprüfung prüft jetzt auch DNS; sie startet über dieselbe Schaltfläche wie zuvor und ist weiterhin unter „Netzwerk und Proxy“ verfügbar."
+      }
+    },
+    "0_22_1": {
+      "headline": "Außendesign: eine Karte und ein lebendiger Mini-Bildschirm",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "„Darstellung“ in den Einstellungen ist überarbeitet: eine Karte statt verschachtelter, zwei Spalten — links die Einstellungen, rechts die Vorschau, beim Scrollen angeheftet; in einem breiten Fenster ist der Inhalt zentriert.",
+        "i1": "Die Vorschau ist ein Mini-Bildschirm der App: Fenstertitel, Seitenleiste, fünf „Meine Likes“-Zeilen mit einer aktiven, der untere Player mit lebendiger Welle und Leuchten. Sie bildet jede Einstellung ab: Thema, Akzent, Wellenstil, Skalierung, Dichte, Zeilenrand, Leuchten, Milchglas und schwebendes Panel.",
+        "i2": "Segmente haben gleiche Breite und lassen sich mit Pfeiltasten umschalten; Schalter sind echte Toggles; der Akzent-Hexcode und die eigene Farbe sind an Ort und Stelle; ein Klick auf ein Preset wendet das ganze Bündel sofort an.",
+        "i3": "Behoben: „Milchglas“ schaltet das Verwischen jetzt überall ab — modale Fenster, Menüs, Seitenleiste, Player.",
+        "i4": "Vollbild-Player: die Welle folgt der Einstellung „Wellenstil“ (vorher war sie immer spiegelbildlich).",
+        "i5": "Das Thema „Graphit“ ist deutlich heller als „Obsidian“ und OLED; Sekundärtext ist auf allen Themes lesbar.",
+        "i6": "„Weißer Zeilenrand“ wurde in „Zeilenrand“ umbenannt; „Aufklappmenü“ präzisiert zu „Schwebende Seitenleiste“ — sie ist vom Fensterrand abgesetzt und öffnet sich über die Driftune-Schaltfläche in der Kopfzeile.",
+        "i7": "Gespeicherte Darstellung wird wie zuvor übernommen."
+      }
+    },
+    "0_22_0": {
+      "headline": "Schaltflächen wie in den Einstellungen und lebendige Vorschau",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Schaltflächen in der ganzen App im Einstellungen-Stil: sanfte Akzent-Aufhellung beim Darüberfahren statt Grau, neue einheitliche Stile für Chips und Icon-Schaltflächen.",
+        "i1": "„Anpassungsstudio“: Die Vorschau ist jetzt ein lebendiger Demo-Player — Play/Pause schaltet synthetisierte Musik (ohne Netz und Dateien), die Balken bewegen sich im Takt des Sounds, die Zeit läuft richtig, die Schaltflächen wechseln Demo-Tracks, Wiederholen und Mischen steuern den Übergang, Like schaltet um.",
+        "i2": "Vollbild-Player: Das Zahnrad und die Driftune-Schaltfläche in der Kopfzeile öffnen keine Abschnitte mehr unter dem Cover-Bildschirm — der Wechsel schließt ihn.",
+        "i3": "Das Logo färbt sich automatisch in die Akzentfarbe; der separate Abschnitt „Logo-Akzent“ wurde entfernt."
+      }
+    },
+    "0_21_0": {
+      "headline": "Track-Cover im Discord-Status",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Die Discord-Aktivität „Hört …“ zeigt jetzt das große Bild — das Cover des aktuellen Tracks; beim Überfahren — der Titel des Tracks.",
+        "i1": "Das Cover wird von Discord selbst über einen öffentlichen Link geladen; Demo-Cover werden nicht gesendet (es erscheint das App-Icon).",
+        "i2": "Die Einstellung „Track in Discord anzeigen“ — unverändert; die Schaltfläche „Auf SoundCloud hören“ und der Fortschrittsbalken funktionieren wie bisher.",
+        "i3": "Die Datenschutzerklärung wurde präzisiert: Das Cover lädt Discord selbst über einen öffentlichen Link; Discord-Kontodaten werden der App nicht übermittelt."
+      }
+    },
+    "0_20_1": {
+      "headline": "Patch: Logo in deiner Farbe und Symbole an ihrem Platz",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Das Logo unter einem Nicht-Brand-Akzent wird automatisch umgefärbt; Form und Leuchten bleiben erhalten.",
+        "i1": "Like- und Repost-Schaltflächen stauchen das Symbol auch bei langen Zählern nicht (999.9K / 1.2M).",
+        "i2": "Text auf Schaltflächen mit Akzentfüllung ist jetzt kontrastreich: dunkel auf hellem Akzent, weiß auf dunklem.",
+        "i3": "„Netzwerk und Proxy“: Die Felder „Verbindungsname“ und „Port“ haben verknüpfte Beschriftungen für Bildschirmleseprogramme; die kleinen Modus-Badges sind lesbar geworden.",
+        "i4": "Der Leerzustand der Warteschlange und die Beschriftungen der Karten „Charakter“ in „Wave anpassen“ — Kontrast nach AA."
+      }
+    },
+    "0_20_0": {
+      "headline": "Barrierefreiheit: AA in der Tasche",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Kleiner grauer Text in der gesamten App ist auf einen lesbaren Kontrast gebracht.",
+        "i1": "Alle Icon-Schaltflächen haben Beschriftungen für Bildschirmleseprogramme; Ungelesen-Badges sind vor ihnen verborgen (die Zahl ist im Namen der Schaltflächen „Nachrichten“ und „Benachrichtigungen“ enthalten).",
+        "i2": "Escape schließt: den Sleep-Timer, das Track-Aktionsmenü, die Warteschlange („Warteschlange“), die Fenster „Anmeldung“, „Netzwerk und Proxy“, „Zu Playlist hinzufügen“, „Was ist neu“ — überall, wo es ein „Schließen“ gibt.",
+        "i3": "Bei der Tastaturnavigation ist der Fokus immer sichtbar — auf Schaltflächen, Links, Eingabefeldern, Schaltern, Registerkarten und Menüpunkten.",
+        "i5": "Behoben: der Fokusrahmen der Playlist-Kacheln wird nicht mehr vom Rand der Seitenleiste abgeschnitten; das Track-Aktionsmenü schließt nicht mehr von selbst; die Listenzeile fängt den Klick auf „Hören/Pause“ nicht ab (das Cover ist eine eigene Schaltfläche für die Tastatur)."
+      }
+    },
+    "0_19_0": {
+      "headline": "Themenhintergrund, Player in der Mitte",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "„Mein Wave“, Vollbild-Abschnitte („Einstellungen“, „Jetzt läuft“) und die Hülle werden nicht mehr mit reinem Schwarz gefüllt: Hintergrund und Oberflächen kommen aus dem gewählten „Oberflächen“-Thema (Obsidian/Mitternacht/AMOLED/Graphit). AMOLED bleibt absichtlich schwarz.",
+        "i1": "Dialoge, Karten, Menüs und die schwebende Seitenleiste nutzen jetzt ein einheitliches Designthema: das Thema gilt ganzheitlich, es gibt keine Farb-„Inseln“ mehr.",
+        "i2": "Player: Der rechte Cluster ist auf die Breite des linken gebracht — der Transportblock mit der Welle sitzt genau in der Fenstermitte.",
+        "i3": "Hero „Mein Wave“: Der Untergrund ist jetzt akzent-thematisch und sieht mit jeder Akzentfarbe gleich gut aus."
+      }
+    },
+    "0_18_0": {
+      "headline": "Einstellungen in einer Datei, Tastatur in der Warteschlange, Stabilität",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Export und Import der Einstellungen in eine JSON („Über“): Darstellung, Proxy-Profile (inkl. URIs) und Media-Hotkeys. Konto, Verlauf und Likes landen nicht in der Datei.",
+        "i1": "Wave: Die Schaltfläche 👎 außerhalb von Wave entfernt den Track aus zukünftigen Warteschlangen-Positionen.",
+        "i2": "Warteschlange: Pfeiltasten ↑/↓ — Auswahl, Enter — abspielen, Delete — Track entfernen (nicht den aktuellen). Mit den Pfeiltasten geht es auch über die Playlist-Kacheln.",
+        "i3": "Die Leerezustände von „Feed“, „Likes“, „Verlauf“ und der leeren Warteschlange haben eine Schaltfläche „Wave hören“ erhalten.",
+        "i4": "Der Schutz gespeicherter Proxy-Daten wurde verbessert.",
+        "i5": "Solange das Cover lädt, wird ein pulsierender Platzhalter mit Initialen statt eines leeren Quadrats angezeigt.",
+        "i6": "App-Abschnitte sind gegen Abstürze isoliert: Ein Fehler in einem schließt nicht den ganzen Player — „Bericht kopieren“ und ein Neuladen des Abschnitts stehen bereit."
+      }
+    },
+    "0_17_4": {
+      "headline": "Das „01“-Logo in App und Icon",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Kopfzeile und alle Stellen in der App zeigen das Raster-Artwork „01“: Neon auf dunkelblauem Quadrat, transparente Ecken.",
+        "i1": "Das .exe- und Installer-Icon wurde aus demselben Artwork neu gerendert.",
+        "i2": "„Logo-Akzent“ färbt das Neon um (Vektor), „Standard“ stellt das Marken-Blau wieder her."
+      },
+      "s1": {
+        "title": "Aus 0.17.3 (in diesem Release enthalten)",
+        "i0": "Das Standard-Logo ist das Marken-Blau, und in „Darstellung“ gibt es den neuen Abschnitt „Logo-Akzent“."
+      }
+    },
+    "0_17_3": {
+      "headline": "Standard-Logo in Marken-Blau",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Das neue Hauptlogo — „01“: Neon-Welle auf Dunkelblau. App-Icon, Kopfzeile, Mini-Player, „Über“, Onboarding und das Anmeldefenster nutzen es jetzt.",
+        "i1": "In „Darstellung“ gibt es den Abschnitt „Logo-Akzent“: Das Wellen-Neon lässt sich umfärben (Standard ist das Marken-Blau) — unabhängig vom Interface-Akzent; die Schaltfläche „Standard“ stellt das Marken-Blau wieder her.",
+        "i2": "Der „Akzentfarbe“ des Interface ändert das Logo nicht mehr — das sind zwei unabhängige Wahlen."
+      },
+      "s1": {
+        "title": "Aus 0.17.2 (in diesem Release enthalten)",
+        "i0": "Das neue Vektor-Zeichen statt des alten Icons (Neon-Welle auf Dunkelblau); in 0.17.2 folgte es dem Interface-Akzent, in 0.17.3 wurde es eine unabhängige Marken-Einstellung."
+      }
+    },
+    "0_17_2": {
+      "headline": "Neues Driftune-Markenlogo",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "Das Hauptlogo wurde ersetzt (Neon-Welle auf dunkelblauem Quadrat): App-Fenster, Mini-Player, „Über“, Onboarding und das Anmeldefenster zeigen es live.",
+        "i1": "Der Logo-Akzent folgt der Interface-Farbe: Ändere die „Akzentfarbe“ in „Darstellung“ — das Logo färbt sich zusammen mit der ganzen App um.",
+        "i2": "Das App-Icon (.exe, Installer, Tray) wurde auf das neue Logo umgestellt."
+      },
+      "s1": {
+        "title": "Aus 0.17.1 (in diesem Release enthalten)",
+        "i0": "„Was ist neu“ zeigt nach dem Update den integrierten Artikel zu den Änderungen dieses Patches."
+      }
+    },
+    "0_17_1": {
+      "headline": "Der Änderungsartikel direkt beim Öffnen",
+      "s0": {
+        "title": "In diesem Release",
+        "i0": "„Was ist neu“ zeigt nach dem Update jetzt den integrierten Änderungsartikel dieses Patches statt des kurzen Platzhalters.",
+        "i1": "Sonst hat sich nichts geändert — alle Neuerungen aus 0.17.0 sind erhalten und in dessen Artikel beschrieben."
+      },
+      "s1": {
+        "title": "Aus 0.17.0 (in diesem Release enthalten)",
+        "i0": "Rechtsklick-Kontextmenü auf jedem Track in allen Abschnitten (außer der unteren Media-Leiste).",
+        "i1": "Überarbeitetes Anpassungsstudio: funktionierende Cover-Glow, realer Interface-Maßstab, Milchglas und Hintergrundthemen funktionieren jetzt; der tote Abschnitt „Media-Schaltflächen“ wurde entfernt.",
+        "i2": "Das Erscheinungsbild überlebt App-Updates (separate interne Datei).",
+        "i3": "Sanfter Highlight-Glow beim Ablegen eines Tracks auf eine Playlist.",
+        "i4": "Die iOS-Version wurde aus dem Repository entfernt (der Windows-Build ist nicht betroffen)."
+      }
+    },
+    "0_17_0": {
+      "headline": "Rechtsklick auf Tracks überall",
+      "s0": {
+        "title": "Track-Menü (Rechtsklick)",
+        "i0": "Ein Rechtsklick auf jeden Track öffnet das Menü — in allen Abschnitten: Feed, „Mein Wave“, Likes, Verlauf, Suche und Vorschläge, Benachrichtigungen, Nachrichten, Playlists, Warteschlange, „Jetzt läuft“.",
+        "i1": "Aktionen: Abspielen/Pause, „Als Nächstes abspielen“, „Ans Ende der Warteschlange“, Like/Repost, „In meinem Wave nicht vorschlagen“, „Zu Playlist hinzufügen“, „Kommentare“, „Liedtext“, „Link kopieren“, „Auf SoundCloud öffnen“, „Künstler öffnen“.",
+        "i2": "Die untere Media-Leiste hat weiterhin kein Kontextmenü."
+      },
+      "s1": {
+        "title": "Anpassungsstudio überarbeitet",
+        "i0": "„Cover-Glow“ funktioniert: aus der Palette des aktuellen Tracks übernommen, per Schalter abschaltbar.",
+        "i1": "„Textskalierung“ heißt jetzt „Interface-Skalierung“ und skaliert die gesamte Oberfläche (0.92 / 1 / 1.1).",
+        "i2": "„Milchglas“ repariert: das Verwischen der Panels wirkt wieder.",
+        "i3": "„Hintergrundthema“ (Obsidian / Mitternacht / OLED-Schwarz / Graphit) wirkt jetzt auf alle Oberflächen.",
+        "i4": "Der tote Abschnitt „Media-Schaltflächen“ wurde entfernt; der Rest funktioniert wie zuvor."
+      },
+      "s2": {
+        "title": "Die Darstellung überlebt Updates",
+        "i0": "Das Thema wird in einer separaten internen Datei dupliziert; gehen die Einstellungen verloren, wird es automatisch wiederhergestellt.",
+        "i1": "Beim Speichern von Einstellungen ohne Darstellung wird das Thema nicht mehr auf den Standard zurückgesetzt."
+      },
+      "s3": {
+        "title": "Sonstiges",
+        "i0": "Der DRIFTUNE-Wortname ist jetzt als Breadcrumb gestaltet.",
+        "i1": "Track per Drag-and-Drop auf eine Playlist: ein sanfter Akzent-Glow des Ziels statt flächig orangefarbener Füllung und hartem Rahmen.",
+        "i2": "Die iOS-Version wurde aus dem Repository entfernt (der Windows-Build ist nicht betroffen)."
+      }
+    }
+  }
+}

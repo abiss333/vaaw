@@ -189,7 +189,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">{t('main.messagesNotFound')}</div>
                   ) : (
                     userSearchResults.map((u) => {
-                      const av = getHighResArtwork(u.avatar_url);
+                      const av = getHighResArtwork(u.avatar_url, null, 300);
                       return (
                         <button
                           key={u.id}
@@ -248,7 +248,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 const otherId = Number(other?.id);
                 const selected = Number(selectedOtherUserId) === otherId;
                 const unread = !conv.read;
-                const avatar = getHighResArtwork(other?.avatar_url);
+                const avatar = getHighResArtwork(other?.avatar_url, null, 300);
 
                 return (
                   <button
@@ -334,7 +334,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   <div className="w-9 h-9 rounded-full overflow-hidden bg-zinc-800 border border-white/10 shrink-0">
                     {activeOtherUser.avatar_url ? (
                       <ArtworkImage
-                        src={getHighResArtwork(activeOtherUser.avatar_url)}
+                        src={getHighResArtwork(activeOtherUser.avatar_url, null, 300)}
                         alt=""
                         fallbackText={activeOtherUser.username}
                         className="w-full h-full"

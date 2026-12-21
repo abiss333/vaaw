@@ -529,7 +529,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 sub={authState.isDemoMode ? t('settings.demoModeNote') : isSignedIn ? t('settings.syncNote') : t('settings.connectAccountNote')}
               >
                 {authState.user?.avatar_url ? (
-                  <ArtworkImage src={getHighResArtwork(authState.user.avatar_url)} alt="" fallbackText={authState.user.username || 'D'} className="w-11 h-11 rounded-full border border-white/10" />
+                  <ArtworkImage src={getHighResArtwork(authState.user.avatar_url, null, 300)} alt="" fallbackText={authState.user.username || 'D'} className="w-11 h-11 rounded-full border border-white/10" />
                 ) : (
                   <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white" style={{ background: `color-mix(in srgb, ${accent} 45%, #1c1917)` }}>
                     {(authState.user?.username || 'D')[0]?.toUpperCase()}

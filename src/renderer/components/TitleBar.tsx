@@ -440,7 +440,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             </button>
 
             {notifMenuOpen && (
-              <div className="absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 wc-glass border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
+              <div className="wc-anim-menu absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 wc-glass border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
                 <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
@@ -476,7 +476,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     notifications.slice(0, 14).map((item) => {
                       const avatar = getHighResArtwork(
                         item.user?.avatar_url,
-                        item.track?.artwork_url
+                        item.track?.artwork_url ?? null,
+                        300
                       );
                       const typeLower = String(item.type || '').toLowerCase();
                       const BadgeIcon = typeLower.includes('like')
@@ -583,7 +584,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
           >
             {authState.user?.avatar_url ? (
               <ArtworkImage
-                src={getHighResArtwork(authState.user.avatar_url)}
+                src={getHighResArtwork(authState.user.avatar_url, null, 300)}
                 alt={authState.user.username}
                 fallbackText={authState.user.username}
                 className="w-5 h-5 rounded-full"

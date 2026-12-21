@@ -466,9 +466,12 @@ export class AudioEngine {
           this.cancelShadowPipeline();
           finish(false);
         };
+        // backBufferLength: буфер «уже сыгранного» в MSE по умолчанию Infinity —
+        // на длинных миксах/сессиях звук съедает десятки МБ; 30 с достаточно для отмотки.
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
+          backBufferLength: 30,
         });
         this.hlsShadow = hls;
         const timer = window.setTimeout(fail, 12000);
@@ -577,6 +580,7 @@ export class AudioEngine {
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
+        backBufferLength: 30,
       });
       this.hls = hls;
       hls.loadSource(stream.url);

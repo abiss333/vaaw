@@ -28,11 +28,19 @@ export function formatCompactNumber(num?: number): string {
   return intlFormatCompactNumber(num);
 }
 
-export function getHighResArtwork(url?: string | null, fallbackAvatar?: string | null): string {
+/**
+ * SoundCloud отдаёт размеры обложек суффиксом в имени файла: `-t300x300.jpg`, `-large.jpg` и т.п.
+ * По умолчанию нормализуем к `-t500x500` для крупных карточек; для плотных списков
+ * (строки по 40–50px) передайте targetSize=300 — это ~3× меньше пикселей на плитку
+ * и заметно меньше декодированной памяти у Chromium. Незнакомые ссылки не трогаем.
+ */
+export function getHighResArtwork(url?: string | null, fallbackAvatar?: string | null, targetSize: 300 | 500 = 500): string {
   const src = url || fallbackAvatar || '';
   if (!src) return '';
   if (src.startsWith('data:')) return src;
-  return src.replace('-large.', '-t500x500.');
+  return src
+    .replace(/-t\d+x\d+(\.(jpe?g|png|webp))/i, `-t${targetSize}x${targetSize}$1`)
+    .replace(/-large(\.)/i, `-t${targetSize}x${targetSize}$1`);
 }
 
 export function normalizeTimestampMs(timestampOrIso: number | string): number {

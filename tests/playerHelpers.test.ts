@@ -60,6 +60,15 @@ describe('SoundCloud helpers', () => {
     expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-large.jpg')).toBe(
       'https://i1.sndcdn.com/artworks-abc-t500x500.jpg'
     );
+    expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-t300x300.jpg')).toBe(
+      'https://i1.sndcdn.com/artworks-abc-t500x500.jpg'
+    );
+    expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-large.jpg', null, 300)).toBe(
+      'https://i1.sndcdn.com/artworks-abc-t300x300.jpg'
+    );
+    expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-t500x500.png', null, 300)).toBe(
+      'https://i1.sndcdn.com/artworks-abc-t300x300.png'
+    );
     expect(formatHistoryDate(Date.now())).toBe('сейчас');
     expect(formatHistoryDate(new Date(Date.now() - 10 * 60_000).toISOString())).toContain('минут назад');
   });

@@ -87,7 +87,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   if (!open || !track) return null;
 
-  const cover = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+  const cover = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
   const textToCopy = lyrics?.plainLyrics || lyrics?.description || '';
 
   const handleCopy = () => {
@@ -110,7 +110,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4"
+      className="app-backdrop fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div

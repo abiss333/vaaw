@@ -183,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           </div>
 
           {menuOpen && (
-            <div className="sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[var(--bg-elevated)] border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
+            <div className="wc-anim-menu sidebar-tools absolute left-3 right-3 top-full mt-1.5 rounded-2xl bg-[var(--bg-elevated)] border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -374,7 +374,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               playlists.map((pl) => {
                 const active =
                   activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
-                const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
+                const cover = getHighResArtwork(pl.artwork_url, null, 300) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url, null, 300);
                 return (
                   <button aria-label={pl.title}
                     key={pl.id}
