@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_1": {
+      "headline": "A quiet fix for section switching",
+      "s0": {
+        "title": "In this update",
+        "i0": "Switching sections no longer recreates the page: scroll position, filtered lists and expanded blocks are preserved, and the fade-in is smoother."
+      }
+    },
     "0_26_0": {
       "headline": "Five more languages and lively details",
       "s0": {

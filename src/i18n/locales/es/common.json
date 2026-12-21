@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_1": {
+      "headline": "Un arreglo discreto para el cambio de secciones",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Cambiar de sección ya no vuelve a crear la página: se conservan la posición de desplazamiento, las listas filtradas y los bloques desplegados, y el fundido de aparición es más sutil."
+      }
+    },
     "0_26_0": {
       "headline": "Cinco idiomas más y detalles vivos",
       "s0": {

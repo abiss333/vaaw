@@ -710,6 +710,16 @@ export const App: React.FC = () => {
     setActiveNav(target);
   }, []);
 
+  // Перезапуск fade-перехода раздела без remount <main>: убираем класс, форсируем reflow,
+  // возвращаем его. Так key не нужен и состояние вью (скролл, развёрнутость, ленивые списки) сохраняется.
+  useEffect(() => {
+    const el = mainScrollRef.current;
+    if (!el) return;
+    el.classList.remove('app-view-fade');
+    void el.offsetWidth;
+    el.classList.add('app-view-fade');
+  }, [activeNav.type]);
+
   useEffect(() => {
     if (pendingScrollRestoreRef.current === null) return;
     const targetTop = pendingScrollRestoreRef.current;
@@ -3677,7 +3687,9 @@ export const App: React.FC = () => {
 
         {/* Scrollable Content */}
         <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
-        <main ref={mainScrollRef} key={activeNav.type} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
+        {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
+            Анимация появления перезапускается через effect (см. ниже). */}
+        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist') } as const)[activeNav.type]}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
