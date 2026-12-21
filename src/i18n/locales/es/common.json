@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_2": {
+      "headline": "Los tooltips del reproductor, por encima del separador",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los tooltips de los botones del reproductor (cola, mini-reproductor, letra) ahora se muestran por completo por encima del separador y siempre son visibles."
+      }
+    },
     "0_26_1": {
       "headline": "Un arreglo discreto para el cambio de secciones",
       "s0": {

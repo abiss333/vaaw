@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_2": {
+      "headline": "Les info-bulles du lecteur restent au-dessus du séparateur",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les info-bulles des boutons du lecteur (file d'attente, mini-lecteur, paroles) s'affichent désormais entièrement au-dessus du séparateur et restent toujours visibles."
+      }
+    },
     "0_26_1": {
       "headline": "Un correctif discret pour le changement de section",
       "s0": {

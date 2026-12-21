@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_2": {
+      "headline": "Player tooltips stay above the divider",
+      "s0": {
+        "title": "In this update",
+        "i0": "Tooltips on media-player buttons (queue, mini player, lyrics) now sit fully above the player divider and are always visible."
+      }
+    },
     "0_26_1": {
       "headline": "A quiet fix for section switching",
       "s0": {
