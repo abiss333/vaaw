@@ -1,17 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Heart, Pause, Play } from 'lucide-react';
 import type { UiCustomizationSettings } from '../../shared/customization';
 import {
   getSurfaceTheme, hexToRgba } from '../../shared/customization';
 import {
-  STUDIO_BAR_COUNT,
   STUDIO_DEMO_TRACKS,
   formatClock,
   idleBarLevels,
-  levelsDifferEnough,
   studioPreviewPlayer,
 } from '../services/studioPreviewPlayer';
+import { WaveformBar } from './WaveformBar';
+import type { ScWaveformData } from '../../shared/types';
 import { t } from '../../i18n';
 
 /**
@@ -26,8 +26,14 @@ import { t } from '../../i18n';
 
 const PREVIEW_ACTIVE_ROW = 1;
 
-/** Статичная волна для состояния покоя (демо остановлено/пауза) — как в «настоящем» мини-плеере. */
-const IDLE_LEVELS = idleBarLevels(STUDIO_BAR_COUNT);
+/**
+ * Демо-волна для превью — ровно та, что видит пользователь в медиа плеере:
+ * тот же WaveformBar и те же сэмплы (детерминированная огибающая).
+ */
+const IDLE_WAVEFORM: ScWaveformData = (() => {
+  const samples = Array.from(idleBarLevels(180));
+  return { width: samples.length, height: 1, samples };
+})();
 
 /** Демо-обложки (CSS-градиенты, без внешних ассетов). */
 const COVER_GRADIENTS = [
@@ -59,34 +65,6 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
   // Подписка на состояние плеера (включая авто-переход по окончании трека)
   useEffect(() => studioPreviewPlayer.subscribe(setState), []);
 
-  // Анимация полос от живого анализатора; вне воспроизведения — плавный спад к покою
-  const levelsRef = useRef<Float32Array>(new Float32Array(STUDIO_BAR_COUNT).fill(0.08));
-  const lastCommitRef = useRef<number[]>(Array.from(levelsRef.current));
-  const [levels, setLevels] = useState<number[]>(() => Array.from(levelsRef.current));
-  useEffect(() => {
-    const smooth = levelsRef.current;
-    const sample = new Float32Array(STUDIO_BAR_COUNT);
-    let raf = 0;
-    const tick = () => {
-      // Планируем следующий кадр сразу: при скрытом окне просто ничего не делаем.
-      raf = requestAnimationFrame(tick);
-      if (typeof document !== 'undefined' && document.hidden) return;
-      studioPreviewPlayer.sampleBars(sample);
-      for (let i = 0; i < smooth.length; i += 1) {
-        const target = Math.max(0.08, sample[i] * 0.95);
-        smooth[i] += (target - smooth[i]) * 0.32;
-      }
-      // Не перерисовываем 60 fps ради нулевого диффа: коммитим только реальные изменения.
-      if (levelsDifferEnough(lastCommitRef.current, smooth)) {
-        const next = Array.from(smooth);
-        lastCommitRef.current = next;
-        setLevels(next);
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   // Закрыли студию (размонтировали панель) — выключаем демо-звук
   useEffect(() => () => studioPreviewPlayer.dispose(), []);
 
@@ -100,12 +78,6 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
   const visibleTracks = STUDIO_DEMO_TRACKS.slice(0, compact ? 5 : 4);
 
   const progress = track.durationSec > 0 ? Math.min(1, state.elapsedSec / track.durationSec) : 0;
-
-  // Параметры бара в духе WaveformBar: «Зеркальная» — скруглённые 3px, «Плотная» — 4px, «Линия» — низкая 2px
-  const barWidth = value.waveformStyle === 'minimal' ? 2 : value.waveformStyle === 'classic' ? 4 : 3;
-  const barRadius = value.waveformStyle === 'mirrored' ? 999 : 2;
-  const barMinHeight = value.waveformStyle === 'minimal' ? 2 : 8;
-  const barScale = value.waveformStyle === 'minimal' ? 0.24 : 1;
 
   return (
     <div
@@ -233,22 +205,21 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
           >
             {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
           </button>
-          <div className="appearance-preview-wave" role="img" aria-label={t('settings.previewWaveAria')} data-allow-clip="waveform">
-            {Array.from(state.status === 'playing' ? levels : IDLE_LEVELS).map((level, i) => {
-              const played = i / STUDIO_BAR_COUNT <= progress;
-              return (
-                <span
-                  key={i}
-                  style={{
-                    width: barWidth,
-                    height: `${Math.max(barMinHeight, Math.round(level * 100 * barScale))}%`,
-                    borderRadius: barRadius,
-                    background: played ? accent : 'rgba(255,255,255,0.24)',
-                    opacity: value.waveformStyle === 'minimal' ? 0.85 : 1,
-                  }}
-                />
-              );
-            })}
+          {/* Волна превью — тот же рендерер, что и в медиа плеере (WaveformBar),
+              привязана к настройке «стиль волны» и обновляется вживую. */}
+          <div className="appearance-preview-wave" data-allow-clip="waveform">
+            <WaveformBar
+              waveform={IDLE_WAVEFORM}
+              currentMs={Math.round(state.elapsedSec * 1000)}
+              durationMs={track.durationSec * 1000}
+              bufferedRatio={Math.min(1, progress + 0.12)}
+              accentColor={accent}
+              height={26}
+              variant={value.waveformStyle}
+              mirrored={value.waveformStyle !== 'classic'}
+              seekable={false}
+              onSeek={() => undefined}
+            />
           </div>
           <span className="appearance-preview-clock tabular-nums">
             {formatClock(state.elapsedSec)} / {formatClock(track.durationSec)}

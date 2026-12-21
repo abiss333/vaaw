@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_10": {
+      "headline": "Processes are plain Driftune",
+      "s0": {
+        "title": "In this update",
+        "i0": "In Windows Task Manager the app group and its child rows are now plain “Driftune” — the long package description is no longer shown, and the window title is just “Driftune” too.",
+        "i1": "The live preview under Settings → Appearance draws the waveform with the same renderer as the media player and is bound to “Wave style” — Mirrored, Dense and Line switch in sync.",
+        "i2": "Language rows in the Language card now have an outline, like “Row outline” in lists."
+      }
+    },
     "0_26_9": {
       "headline": "Studio preview: a real wave, not dots",
       "s0": {

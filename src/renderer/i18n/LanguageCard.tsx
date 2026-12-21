@@ -54,7 +54,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onLanguage
               className={`h-9 px-3 rounded-xl flex items-center justify-between gap-2 text-[12px] font-semibold transition cursor-pointer border ${
                 active
                   ? 'border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+                  : 'border-white/[0.10] bg-white/[0.02] text-zinc-400 hover:text-white hover:bg-white/[0.05] hover:border-white/[0.18]'
               }`}
             >
               <span className="truncate text-left" title={option.label}>{option.label}</span>

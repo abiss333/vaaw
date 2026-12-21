@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_10": {
+      "headline": "Les processus, c’est juste Driftune",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Dans le Gestionnaire des tâches Windows, le groupe de l’app et ses lignes enfants s’affichent désormais simplement « Driftune » — la longue description du paquet n’apparaît plus, et le titre de la fenêtre est également « Driftune ».",
+        "i1": "L’aperçu en direct dans Paramètres → Apparence dessine l’onde avec le même moteur que le lecteur multimédia et suit le « Style de la vague » : Miroir, Dense et Ligne basculent ensemble.",
+        "i2": "Les lignes de langue dans la carte « Langue » ont maintenant un contour, comme le « Contour des lignes » des listes."
+      }
+    },
     "0_26_9": {
       "headline": "Aperçu studio : une vraie onde, pas des points",
       "s0": {

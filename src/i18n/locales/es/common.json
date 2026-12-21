@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_10": {
+      "headline": "Los procesos son solo Driftune",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "En el Administrador de tareas de Windows el grupo de la aplicación y sus filas secundarias ahora se llaman solo “Driftune”: ya no se muestra la descripción larga del paquete, y el título de la ventana también es solo “Driftune”.",
+        "i1": "La vista previa en vivo en Configuración → Apariencia dibuja la onda con el mismo renderizador que el reproductor multimedia y está vinculada a “Estilo de la ola”: Espejada, Densa y Línea cambian a la vez.",
+        "i2": "Las filas de idioma en la tarjeta “Idioma” ahora tienen contorno, como el “Contorno de filas” en las listas."
+      }
+    },
     "0_26_9": {
       "headline": "Vista previa: onda real, no puntos",
       "s0": {

@@ -820,7 +820,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 }
 .appearance-preview-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .appearance-preview-wave { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 30px; overflow: hidden; }
-.appearance-preview-wave span { flex: none; display: block; }
+.appearance-preview-wave > div { flex: 1 1 auto; min-width: 0; }
 .appearance-preview-clock { flex: none; font-size: 9.5px; color: var(--text-muted); }
 .appearance-preview-note { margin: 0; font-size: 11px; color: var(--text-muted); }
 .appearance-preview-note b { color: #a2a2b0; font-weight: 500; }

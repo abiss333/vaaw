@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_10": {
+      "headline": "Prozesse heißen schlicht Driftune",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Im Windows-Task-Manager heißen die App-Gruppe und ihre Kindprozesse jetzt schlicht „Driftune“ — die lange Paketbeschreibung wird nicht mehr angezeigt, und der Fenstertitel lautet ebenfalls nur „Driftune“.",
+        "i1": "Die Live-Vorschau unter Einstellungen → Darstellung zeichnet die Welle mit demselben Renderer wie der Medien-Player und ist an den „Wellenstil“ gebunden — Spiegel, Dicht und Linie schalten synchron um.",
+        "i2": "Die Sprachzeilen in der Karte „Sprache“ haben jetzt einen Rahmen, wie der „Zeilenrand“ in Listen."
+      }
+    },
     "0_26_9": {
       "headline": "Studio-Vorschau: echte Welle statt Punkten",
       "s0": {
