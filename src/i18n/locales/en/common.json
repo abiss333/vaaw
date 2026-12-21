@@ -92,6 +92,7 @@
   "whatsNewGithubDescription": "A full description of the release is on the GitHub release page.",
   "whatsNewOpenGithubDescription": "Open the description on GitHub",
   "whatsNewOpenReleasePage": "Open the release page",
+  "whatsNewEarlierReleases": "Also in the versions you missed",
   "releaseDate": "Released: {date}",
   "updateInstalled": "Update installed",
   "gotIt": "Got it",
@@ -108,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_3": {
+      "headline": "\"What’s new\" shows everything you missed",
+      "s0": {
+        "title": "In this update",
+        "i0": "The \"What’s new\" window after an update now shows the articles of every version you missed, not just the latest one."
+      }
+    },
     "0_26_2": {
       "headline": "Player tooltips stay above the divider",
       "s0": {

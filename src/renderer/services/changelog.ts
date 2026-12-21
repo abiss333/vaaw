@@ -5,6 +5,7 @@
  * Полный текст релиза по-прежнему публикуется в .github/release-notes/v<version>.md.
  */
 import { t, type TranslationKey } from '../../i18n';
+import { compareVersions, normalizeVersion } from '../../shared/update';
 
 export interface ChangelogSection {
   title: string;
@@ -30,6 +31,16 @@ interface ChangelogEntrySpec {
 }
 
 const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
+  {
+    version: '0.26.3',
+    headlineKey: 'common.changelog.0_26_3.headline',
+    sections: [
+      {
+        titleKey: 'common.changelog.0_26_3.s0.title',
+        itemKeys: ['common.changelog.0_26_3.s0.i0'],
+      },
+    ],
+  },
   {
     version: '0.26.2',
     headlineKey: 'common.changelog.0_26_2.headline',
@@ -290,4 +301,24 @@ function buildEntry(spec: ChangelogEntrySpec): ChangelogEntry {
 export function getChangelogEntry(version: string): ChangelogEntry | null {
   const spec = CHANGELOG_SPEC.find((entry) => entry.version === version);
   return spec ? buildEntry(spec) : null;
+}
+
+/**
+ * Встроенные статьи для всех версий в (fromExclusive, toInclusive], от новых к старым.
+ * Версии без статьи пропускаются. Невалидные/одинаковые границы → пустой массив.
+ */
+export function getChangelogEntriesBetween(fromExclusive: string | null | undefined, toInclusive: string): ChangelogEntry[] {
+  const from = normalizeVersion(fromExclusive ?? null);
+  const to = normalizeVersion(toInclusive);
+  if (!to) return [];
+  return CHANGELOG_SPEC
+    .filter((spec) => {
+      const v = normalizeVersion(spec.version);
+      if (!v) return false;
+      if (compareVersions(v, to) >= 0) return false; // сама текущая версия собирается отдельно
+      if (from && compareVersions(v, from) <= 0) return false; // уже виденные
+      return true;
+    })
+    .sort((a, b) => compareVersions(b.version, a.version))
+    .map((spec) => buildEntry(spec));
 }

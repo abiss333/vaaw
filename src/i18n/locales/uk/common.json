@@ -93,6 +93,7 @@
   "whatsNewGithubDescription": "Детальний опис релізу — на сторінці опису на GitHub.",
   "whatsNewOpenGithubDescription": "Відкрити опис на GitHub",
   "whatsNewOpenReleasePage": "Відкрити сторінку релізу",
+  "whatsNewEarlierReleases": "Також у пропущених версіях",
   "releaseDate": "Дата випуску: {date}",
   "updateInstalled": "Оновлення встановлено",
   "gotIt": "Зрозуміло",
@@ -109,6 +110,13 @@
   "breadcrumbPlaylist": "ПЛЕЙЛИСТ",
   "toastSignOutFailed": "Не вдалося вийти",
   "changelog": {
+    "0_26_3": {
+      "headline": "«Що нового» показує все пропущене",
+      "s0": {
+        "title": "У цьому оновленні",
+        "i0": "Вікно «Що нового» після оновлення тепер показує статті всіх версій, які ви пропустили, а не лише останньої."
+      }
+    },
     "0_26_2": {
       "headline": "Підказки плеєра — над роздільником",
       "s0": {

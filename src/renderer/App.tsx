@@ -2660,11 +2660,11 @@ export const App: React.FC = () => {
       realBridge
         .getUpdateStatus()
         .then((status) => {
-          setWhatsNewView(resolveWhatsNewView(appVersion, status));
+          setWhatsNewView(resolveWhatsNewView(appVersion, status, { since: last }));
           setWhatsNewOpen(true);
         })
         .catch(() => {
-          setWhatsNewView(resolveWhatsNewView(appVersion, null));
+          setWhatsNewView(resolveWhatsNewView(appVersion, null, { since: last }));
           setWhatsNewOpen(true);
         });
     } catch {
@@ -4950,6 +4950,27 @@ export const App: React.FC = () => {
         const openReleasePage = () => {
           if (view?.releaseUrl) window.open(view.releaseUrl, '_blank', 'noopener,noreferrer');
         };
+        const renderEntryBlock = (entry: NonNullable<WhatsNewView['entry']>, keyPrefix: string, showVersionTag: boolean) => (
+          <div key={`${keyPrefix}-${entry.version}`} className="space-y-4">
+            {showVersionTag && (
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)]">v{entry.version}</p>
+            )}
+            <p className="text-[13px] leading-snug font-semibold text-white">{entry.headline}</p>
+            {entry.sections.map((section) => (
+              <section key={section.title}>
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)] mb-1.5">{section.title}</h3>
+                <ul className="space-y-1.5">
+                  {section.items.map((item) => (
+                    <li key={item.slice(0, 48)} className="flex gap-2 text-xs leading-relaxed text-zinc-200">
+                      <span className="mt-[5px] w-1 h-1 rounded-full bg-[var(--wc-accent)] shrink-0" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        );
         const renderInline = (segments: Array<{ text: string; bold: boolean }>, keyPrefix: string) =>
           segments.map((segment, index) =>
             segment.bold ? (
@@ -4996,24 +5017,9 @@ export const App: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-6 py-5 max-h-72 overflow-y-auto" role="region" aria-label={t('common.whatsNewNotesLabel')} tabIndex={0}>
+            <div className="px-6 py-5 max-h-96 overflow-y-auto" role="region" aria-label={t('common.whatsNewNotesLabel')} tabIndex={0}>
               {view?.mode === 'entry' && view.entry ? (
-                <div className="space-y-4">
-                  <p className="text-[13px] leading-snug font-semibold text-white">{view.entry.headline}</p>
-                  {view.entry.sections.map((section) => (
-                    <section key={section.title}>
-                      <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)] mb-1.5">{section.title}</h3>
-                      <ul className="space-y-1.5">
-                        {section.items.map((item) => (
-                          <li key={item.slice(0, 48)} className="flex gap-2 text-xs leading-relaxed text-zinc-200">
-                            <span className="mt-[5px] w-1 h-1 rounded-full bg-[var(--wc-accent)] shrink-0" aria-hidden="true" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  ))}
-                </div>
+                renderEntryBlock(view.entry, 'current', false)
               ) : view?.mode === 'notes' && view.notes ? (
                 <div className="space-y-3">
                   {parseReleaseNotes(view.notes).map(renderNotesBlock)}
@@ -5023,6 +5029,16 @@ export const App: React.FC = () => {
                 <div className="space-y-2">
                   <p className="text-xs leading-relaxed text-zinc-200">{t('common.whatsNewVersionInstalled', { version: view?.version ?? appVersion })}</p>
                   <p className="text-xs leading-relaxed text-[color:var(--text-muted)]">{t('common.whatsNewGithubDescription')}</p>
+                </div>
+              )}
+              {view && view.previousEntries.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-white/[0.07] space-y-4">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-muted)]">{t('common.whatsNewEarlierReleases')}</p>
+                  {view.previousEntries.map((entry) => (
+                    <div key={entry.version} className="pl-3 border-l border-white/[0.08]">
+                      {renderEntryBlock(entry, 'earlier', true)}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

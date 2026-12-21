@@ -93,6 +93,7 @@
   "whatsNewGithubDescription": "Pełny opis wydania znajduje się na stronie wydania na GitHub.",
   "whatsNewOpenGithubDescription": "Otwórz opis na GitHub",
   "whatsNewOpenReleasePage": "Otwórz stronę wydania",
+  "whatsNewEarlierReleases": "Również w pominiętych wersjach",
   "releaseDate": "Data wydania: {date}",
   "updateInstalled": "Aktualizacja zainstalowana",
   "gotIt": "Rozumiem",
@@ -109,6 +110,13 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_3": {
+      "headline": "„Co nowego” pokazuje wszystko, co przegapiłeś",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Okno „Co nowego” po aktualizacji pokazuje teraz artykuły wszystkich wersji, które przegapiłeś — nie tylko najnowszej."
+      }
+    },
     "0_26_2": {
       "headline": "Podpowiedzi odtwarzacza ponad separatorem",
       "s0": {

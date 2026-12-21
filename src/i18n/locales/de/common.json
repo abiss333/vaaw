@@ -92,6 +92,7 @@
   "whatsNewGithubDescription": "Die ausführliche Beschreibung des Releases findest du auf der GitHub-Release-Seite.",
   "whatsNewOpenGithubDescription": "Beschreibung auf GitHub öffnen",
   "whatsNewOpenReleasePage": "Release-Seite öffnen",
+  "whatsNewEarlierReleases": "Außerdem in den übersprungenen Versionen",
   "releaseDate": "Veröffentlicht: {date}",
   "updateInstalled": "Update installiert",
   "gotIt": "Verstanden",
@@ -108,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_3": {
+      "headline": "«Neu» zeigt alles, was Sie verpasst haben",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Das Fenster „Neu“ nach einem Update zeigt jetzt die Artikel aller verpassten Versionen, nicht nur der neuesten."
+      }
+    },
     "0_26_2": {
       "headline": "Player-Tooltips bleiben über dem Trenner",
       "s0": {

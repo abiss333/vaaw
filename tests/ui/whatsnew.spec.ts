@@ -34,6 +34,16 @@ test('окно «Что нового» показывается один раз 
   expect(lastSeen).toBe(APP_VERSION);
 });
 
+test('кумулятивно показывает статьи всех непросмотренных версий, а не только текущей', async ({ page }) => {
+  await openWithInit(page, seedLastSeen('0.0.1'));
+  const dialog = page.getByRole('dialog', { name: 'Что нового' });
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByText('Также в пропущенных версиях')).toBeVisible();
+  // Текущая версия — вот статья 0.26.1 про пропущенный хотфикс, она должна быть в списке
+  await expect(dialog.getByText('v0.26.1', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Тихое исправление переключения разделов')).toBeVisible();
+});
+
 test('закрытие по клику вне окна', async ({ page }) => {
   await openWithInit(page, seedLastSeen('0.0.1'));
   const dialog = page.getByRole('dialog', { name: 'Что нового' });
