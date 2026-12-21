@@ -1,0 +1,344 @@
+{
+  "backButton": "Retour (bouton latéral de la souris ou Alt+←)",
+  "forwardButton": "Avancer (bouton latéral de la souris ou Alt+→)",
+  "cycleSidebarMode": "Changer le mode du panneau (normal / compact / masqué)",
+  "panelModeExpandedHint": "Mode du panneau : normal. Appuyez — compact (icônes uniquement)",
+  "panelModeCompactHint": "Mode du panneau : compact. Appuyez — masqué (réapparaît via le bouton « Driftune »)",
+  "panelModeFloatingHint": "Mode du panneau : masqué. Appuyez — normal",
+  "closeMediaLibrary": "Masquer la médiathèque",
+  "openMediaLibrary": "Ouvrir la médiathèque",
+  "driftuneHome": "Driftune — Mon Flux",
+  "mediaLibrary": "Médiathèque",
+  "mediaLibraryActions": "Actions de la médiathèque",
+  "hidePanel": "Masquer le panneau",
+  "customizationAndButtons": "Personnalisation et boutons",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, non lues : {count}",
+  "messagesSoundCloud": "Messages SoundCloud",
+  "messagesUnread": "Messages SoundCloud, non lus : {count}",
+  "miniPlayer": "Mini-lecteur",
+  "closeApp": "Fermer Driftune",
+  "subscriptionFeed": "Fil d’abonnements",
+  "history": "Historique",
+  "settings": "Paramètres",
+  "myWave": "Mon Flux",
+  "wavePlaying": "Le flux joue",
+  "myLikes": "Mes likes",
+  "playlists": "Playlists",
+  "createPlaylist": "Créer une playlist",
+  "playlistsEmpty": "Vos playlists s’afficheront ici",
+  "tracksCount": {
+    "one": "{count} titre",
+    "other": "{count} titres"
+  },
+  "networkSettings": "Paramètres réseau et proxy",
+  "proxyRuShort": "RF",
+  "proxyRfConnection": "Accès RF via proxy. Appuyez — basculer en connexion directe",
+  "proxyRfConnectionNamed": "Accès RF via proxy : {name}. Appuyez — basculer en connexion directe",
+  "directConnection": "Connexion directe. Appuyez — activer le proxy enregistré",
+  "switching": "Bascule…",
+  "updating": "Actualisation…",
+  "searchPlaceholder": "Rechercher artistes, titres, albums, playlists…",
+  "viewAll": "Tout →",
+  "loadingNotifications": "Chargement des notifications…",
+  "noNotifications": "Pas encore de nouvelles notifications",
+  "commented": "a commenté",
+  "mentionedYou": "vous a mentionné",
+  "likedPlaylist": "a aimé la playlist",
+  "likedTrack": "a aimé le titre",
+  "repostedPlaylist": "a reposté la playlist",
+  "reposted": "a fait un repost",
+  "followed": "s’est abonné à vous",
+  "updatedPlaylist": "a mis à jour la playlist",
+  "publishedTrack": "a publié un nouveau titre",
+  "demoMode": "Mode démo",
+  "signInToSoundCloud": "Se connecter à SoundCloud",
+  "signIn": "Se connecter",
+  "profileWithName": "Profil : {name}",
+  "signOut": "Se déconnecter",
+  "minimize": "Réduire",
+  "maximize": "Plein écran",
+  "closeWindow": "Fermer",
+  "today": "Aujourd’hui",
+  "yesterday": "Hier",
+  "thisWeek": "Cette semaine",
+  "earlier": "Plus ancien",
+  "close": "Fermer",
+  "toastUpdateAvailable": "Driftune {version} vous attend — voir « Paramètres → Mise à jour Driftune »",
+  "toastUpdateDownloading": "Téléchargement de Driftune {version} en arrière-plan — la musique ne s’interrompra pas",
+  "toastMessagesLoadFailed": "Impossible de charger la conversation",
+  "toastMessageSendFailed": "Impossible d’envoyer le message",
+  "toastLoadSoundCloudFailed": "Erreur de chargement des données SoundCloud",
+  "toastLoadRecommendationsFailed": "Impossible de charger les recommandations",
+  "toastProfileLoadFailed": "Impossible de charger le profil",
+  "toastFollowersLoadFailed": "Impossible de charger les abonnés",
+  "toastFollowersLoadMoreFailed": "Impossible de charger plus d’abonnés",
+  "toastPanelCompact": "Panneau : compact (icônes uniquement)",
+  "toastPanelHidden": "Panneau masqué ; rouvrez-le avec le bouton dans l’en-tête de la fenêtre",
+  "toastPanelNormal": "Panneau : normal",
+  "toastSignedInAs": "Connecté en tant que {name}",
+  "toastTokenConnected": "Jeton connecté : {name}",
+  "toastSignedOut": "Vous vous êtes déconnecté",
+  "toastDemoModeEnabled": "Mode démo activé",
+  "toastDemoModeDisabled": "Mode démo désactivé",
+  "soundCloudUserFallback": "utilisateur SoundCloud",
+  "soundCloud": "SoundCloud",
+  "errorBoundarySection": "Section : {name}",
+  "whatsNewShort": "Nouveautés",
+  "whatsNewTitle": "Nouveautés dans Driftune {version}",
+  "whatsNewNotesLabel": "Notes de la version",
+  "whatsNewGithubNote": "Notes depuis GitHub — présentation simplifiée : paragraphes, listes et gras.",
+  "whatsNewVersionInstalled": "La version {version} est installée.",
+  "whatsNewGithubDescription": "Le descriptif détaillé du release se trouve sur la page de release sur GitHub.",
+  "whatsNewOpenGithubDescription": "Ouvrir le descriptif sur GitHub",
+  "whatsNewOpenReleasePage": "Ouvrir la page de release",
+  "releaseDate": "Date de sortie : {date}",
+  "updateInstalled": "Mise à jour installée",
+  "gotIt": "Compris",
+  "breadcrumbWave": "MON FLUX",
+  "breadcrumbFeed": "FIL",
+  "breadcrumbDiscover": "RECOMMANDATIONS",
+  "breadcrumbLikes": "MES LIKES",
+  "breadcrumbHistory": "HISTORIQUE",
+  "breadcrumbMessages": "MESSAGES",
+  "breadcrumbNotifications": "NOTIFICATIONS",
+  "breadcrumbSearch": "RECHERCHE",
+  "breadcrumbProfile": "PROFIL",
+  "breadcrumbSettings": "PARAMÈTRES",
+  "breadcrumbPlaylist": "PLAYLIST",
+  "toastSignOutFailed": "Impossible de se déconnecter",
+  "changelog": {
+    "0_26_0": {
+      "headline": "Cinq langues de plus et des détails vivants",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L’application parle désormais allemand, ukrainien, polonais, français et espagnol — choix de la langue dans « Paramètres → Apparence » ; toute l’interface est traduite, y compris « Nouveautés ».",
+        "i1": "Les pochettes de la file sont de nouveau visibles (opacité des vignettes corrigée) et les listes denses chargent des visuels compacts — moins de mémoire et de trafic.",
+        "i2": "Les infobulles ne se chevauchent plus et ne sont plus rognées par le bord de la fenêtre.",
+        "i3": "L’application prend vie : transitions douces entre les sections, apparition fluide des menus, des notifications et des boîtes de dialogue, et un petit « pop » du cœur lors d’un j’aime. Respecte le réglage système « Réduire les animations ».",
+        "i4": "Également : le tampon déjà joué est plafonné (le tampon HLS pouvait croître sans limite) et les listes des notifications vues et des décalages de paroles sont bornées."
+      }
+    },
+    "0_25_1": {
+      "headline": "L’anglais est prêt",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Vérifications de mise en page avec des chaînes anglaises (et pseudo-) longues sur tous les écrans : pas de défilement horizontal ni d’étiquettes débordant des éléments.",
+        "i1": "Quand un texte est coupé par des points de suspension, le texte complet apparaît au survol.",
+        "i2": "« Apparence » et « Nouveautés » sont tout aussi soignés en russe et en anglais."
+      }
+    },
+    "0_25_0": {
+      "headline": "Choisissez votre périphérique de sortie audio",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Dans « Paramètres → Lecture », une nouvelle section « Périphérique de sortie audio » : « Par défaut (système) » et les périphériques détectés ; le basculement s’applique immédiatement et le choix est enregistré.",
+        "i1": "Si le périphérique choisi disparaît, le son revient sur le système par défaut et une courte notification s’affiche dans le coin ; l’application ne rebascule pas en arrière toute seule.",
+        "i2": "La liste des périphériques se met à jour d’elle-même au branchement ou au débranchement. Aucun accès microphone n’est demandé : sans autorisation, les périphériques sont affichés par numéro."
+      }
+    },
+    "0_24_2": {
+      "headline": "Des paramètres plus propres, des nombres plus soignés",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Supprimées de « Paramètres → Lecture » les lignes qui ne changeaient rien : « Qualité audio » et « Normalisation de volume »",
+        "i1": "Les nombres d’écoutes, de reposts et de likes s’affichent selon le format de votre langue",
+        "i2": "Les paramètres n’affichent plus d’éléments sans effet : tout ce que vous voyez peut être modifié"
+      }
+    },
+    "0_24_1": {
+      "headline": "Sécurité et confidentialité",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Protection des données de connexion renforcée",
+        "i1": "Protection des données personnelles améliorée",
+        "i2": "Protection de l’application elle-même renforcée",
+        "i3": "Meilleure protection des données personnelles dans le rapport « Signaler un problème »"
+      }
+    },
+    "0_24_0": {
+      "headline": "Reprendre là où vous en étiez, vos propres raccourcis et « Nouveautés »",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "La file et la position sont mémorisées : après un redémarrage, le lecteur bas s’ouvre sur le titre en cours, en pause, au même endroit — la musique ne démarre pas toute seule. « Lire » reprend à la position enregistrée. Dans « Paramètres → Lecture », une case « Mémoriser la file et la position » (activée par défaut) ; une fois désactivée, l’état enregistré est supprimé.",
+        "i1": "Mémorisés : la file (jusqu’à 200 titres, une fenêtre autour du titre courant), l’index du titre, la position, les modes de répétition et de mélange. Le volume est stocké à part. Les liens de flux ne sont pas mémorisés — ils sont redemandés à la lecture. Lors de la déconnexion du compte, l’état enregistré est effacé.",
+        "i2": "Un titre indisponible est automatiquement ignoré lors de la restauration — la lecture ne se fige pas sur un morceau « mort ». La fenêtre « Nouveautés » après mise à jour affiche les notes de la version courante : titre, date de sortie (si connue) et contenu. Se ferme via Échap et un clic à l’extérieur.",
+        "i3": "« Raccourcis clavier » dans « Paramètres → Lecture » : « Pause / Lecture », « Titre suivant », « Titre précédent », « Stop ». Chaque action affiche son raccourci actuel ; « Modifier » enregistre le nouveau (la prochaine frappe est capturée), « Réinitialiser par défaut » restaure l’original. Les touches multimédias sont toujours actives et ne se configurent pas séparément. Le raccourci doit contenir Ctrl, Alt ou Shift (sauf les touches F isolées) et ne pas entrer en conflit avec une autre action ; Échap annule l’enregistrement. Si le raccourci est pris par un autre programme, un avertissement s’affiche à côté.",
+        "i4": "« Nouveautés » dans « Paramètres → À propos » rouvre les notes de la version courante. En l’absence de notes, un modèle minimal avec un lien vers la page de release s’affiche."
+      }
+    },
+    "0_23_0": {
+      "headline": "Autodiagnostic : « Quelque chose ne marche pas ? »",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Après une série de pannes semblables, une bannière s’affiche en haut de la zone principale : cause courte et un bouton principal — « Se reconnecter » / « Vérifier le proxy » / « Réessayer ». Une panne isolée ne déclenche rien.",
+        "i1": "La bannière propose « Signaler un problème » : une copie du rapport est placée dans le presse-papier avec la catégorie de la panne ; les données personnelles sont masquées dans le rapport. Rien n’est jamais envoyé automatiquement.",
+        "i2": "Les étapes de correction pour chaque catégorie (réseau, proxy, session, limite SoundCloud, changements côté SoundCloud) se trouvent dans la bannière via le bouton « Que faire ».",
+        "i3": "Dans « Paramètres → À propos », une section « Diagnostic » a été ajoutée : Internet, DNS, proxy, session et accès à SoundCloud, date de la dernière vérification et bouton « Vérifier maintenant ».",
+        "i4": "Le diagnostic de connexion vérifie maintenant aussi le DNS ; la vérification se lance avec le même bouton qu’avant et reste disponible dans « Réseau et proxy »."
+      }
+    },
+    "0_22_1": {
+      "headline": "Apparence : une seule carte et un mini-écran vivant",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "« Apparence » dans les paramètres est remanié : une seule carte au lieu de cartes imbriquées, deux colonnes — paramètres à gauche, aperçu épinglé à droite pendant le défilement ; dans une large fenêtre, le contenu est centré.",
+        "i1": "L’aperçu est un mini-écran de l’application : barre de titre de la fenêtre, panneau latéral, cinq lignes « Mes likes » avec une ligne active, lecteur bas avec une vague vivante et un halo. Il reflète chaque réglage : thème, accent, style de vague, échelle, densité, contour des lignes, halo, verre dépoli et panneau flottant.",
+        "i2": "Les segments ont la même largeur et basculent aux flèches ; les interrupteurs sont de vrais toggles ; le code hex de l’accent et la couleur personnalisée sont toujours là ; cliquer sur un préréglage applique toute la combinaison d’un coup.",
+        "i3": "Correction : « Verre dépoli » désactive maintenant le flou partout — fenêtres modales, menus, panneau latéral, lecteur.",
+        "i4": "Grand lecteur : la vague obéit au réglage « Style de la vague » (avant, elle était toujours en miroir).",
+        "i5": "Le thème « Graphite » est nettement plus clair qu’« Obsidienne » et OLED ; le texte secondaire est lisible sur tous les thèmes.",
+        "i6": "« Contour blanc des lignes » est devenu « Contour des lignes » ; « Menu flottant » est précisé en « Panneau latéral flottant » — il est détaché du bord de la fenêtre et s’ouvre via le bouton Driftune dans l’en-tête.",
+        "i7": "L’apparence enregistrée est reprise comme avant."
+      }
+    },
+    "0_22_0": {
+      "headline": "Des boutons comme dans les paramètres et un aperçu vivant",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les boutons dans toute l’application adoptent le style des paramètres : un surlignage doux teinté d’accent au survol au lieu de gris, de nouveaux styles unifiés pour les puces et les boutons iconiques.",
+        "i1": "« Studio de personnalisation » : l’aperçu est devenu un mini-lecteur de démo vivant — play/pause lance une musique synthétisée (sans réseau ni fichiers), les barres bougent au rythme du son, l’heure défile pour de vrai, les boutons basculent entre les titres de démo, la répétition et le mélange pilotent la transition, le like bascule.",
+        "i2": "Grand lecteur : la roue dentée et le bouton Driftune dans l’en-tête n’ouvrent plus de sections sous l’écran de pochette — y accéder le referme.",
+        "i3": "Le logo se teinte automatiquement dans la couleur d’accent ; la section « Accent du logo » a été retirée."
+      }
+    },
+    "0_21_0": {
+      "headline": "Pochette du titre dans le statut Discord",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L’activité Discord « Écoute … » affiche désormais une grande image — la pochette du titre en cours ; au survol — le nom du titre.",
+        "i1": "La pochette est chargée par Discord lui-même via un lien public ; les pochettes de démonstration ne sont pas envoyées (l’icône de l’application s’affiche à la place).",
+        "i2": "Le réglage « Afficher le titre dans Discord » — inchangé ; le bouton « Écouter sur SoundCloud » et la barre de progression fonctionnent comme avant.",
+        "i3": "La politique de confidentialité est précisée : la pochette est chargée par Discord via un lien public ; les données du compte Discord ne sont jamais transmises à l’application."
+      }
+    },
+    "0_20_1": {
+      "headline": "Patch : logo à votre couleur et icônes en place",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Le logo sous un accent hors marque se reteinte automatiquement ; la forme et le halo sont conservés.",
+        "i1": "Les boutons j’aime et repost n’écrasent plus l’icône, même avec des compteurs longs (999.9K / 1.2M).",
+        "i2": "Le texte sur les boutons à fond d’accent passe à un texte à contraste : sombre sur accent clair, blanc sur accent foncé.",
+        "i3": "« Réseau et proxy » : les champs « Nom de la connexion » et « Port » ont des étiquettes liées pour les lecteurs d’écran ; les petits badges de mode de connexion sont devenus lisibles.",
+        "i4": "L’état vide de la file et les libellés de cartes « Caractère » dans « Paramètres du flux » — contraste AA."
+      }
+    },
+    "0_20_0": {
+      "headline": "Accessibilité : AA derrière nous",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Le petit texte gris dans toute l’application passe à un contraste lisible.",
+        "i1": "Tous les boutons iconiques ont des étiquettes pour les lecteurs d’écran ; les badges de non-lu en sont masqués (le nombre figure dans les noms des boutons « Messages » et « Notifications »).",
+        "i2": "Échap ferme : la minuterie de veille, le menu d’actions du titre, la file (« File d’attente »), les fenêtres « Autorisation », « Réseau et proxy », « Ajouter à la playlist », « Nouveautés » — partout où il y a « fermer ».",
+        "i3": "En navigation clavier, le focus est toujours visible — sur les boutons, liens, champs de saisie, interrupteurs, onglets et entrées de menu.",
+        "i5": "Correction : le cadre de focus des tuiles de playlist n’est plus coupé par le bord de la barre latérale ; le menu d’actions du titre ne se ferme plus tout seul ; la ligne de liste n’intercepte plus le clic sur « Écouter/Pause » (la pochette est un bouton distinct au clavier)."
+      }
+    },
+    "0_19_0": {
+      "headline": "Un fond par thème, le lecteur centré",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "« Mon Flux », les sections plein écran (« Paramètres », « En cours de lecture ») et le shell ne sont plus remplis en noir pur : le fond et les surfaces viennent du thème « Surfaces » choisi (Obsidienne/Minuit/AMOLED/Graphite). AMOLED reste noir, volontairement.",
+        "i1": "Les dialogues, cartes, menus et le panneau latéral flottant passent au thème unifié : le thème s’applique en entier, plus d’« îlots » de couleur étrangère.",
+        "i2": "Lecteur : le cluster droit est ramené à la largeur du gauche — le bloc transport avec la vague tombe parfaitement au centre de la fenêtre.",
+        "i3": "Hero « Mon Flux » : la toile de fond est désormais thématique avec accent et rend aussi bien avec n’importe quel accent."
+      }
+    },
+    "0_18_0": {
+      "headline": "Paramètres en un seul fichier, clavier dans la file, stabilité",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Export et import des paramètres en un seul JSON (« À propos ») : apparence, profils proxy (y compris l’URI) et raccourcis multimédias. Le compte, l’historique et les likes ne sont pas dans le fichier.",
+        "i1": "Flux : le bouton 👎 hors du flux retire le titre des positions à venir dans la file.",
+        "i2": "File : flèches ↑/↓ — sélection, Entrée — lire, Suppr — retirer un titre (pas le courant). Les flèches marchent aussi sur les tuiles de playlist.",
+        "i3": "Les états vides de « Fil », « Likes », « Historique » et la file vide ont gagné un bouton « Écouter le flux ».",
+        "i4": "Protection des données proxy enregistrées améliorée.",
+        "i5": "Tant que la pochette est en cours de chargement, un squelette pulsant avec des initiales s’affiche à la place d’un carré vide.",
+        "i6": "Les sections de l’application sont isolées des plantages : un crash dans l’une n’arrête plus tout le lecteur — « Copier le rapport » et le rechargement de la section restent disponibles."
+      }
+    },
+    "0_17_4": {
+      "headline": "Le logo « 01 » dans l’app et l’icône",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L’en-tête et tous les points de l’application affichent l’art matriciel « 01 » : néon sur un carré bleu foncé, coins transparents.",
+        "i1": "L’icône du .exe et de l’installeur est re-rendue à partir du même art.",
+        "i2": "« Accent du logo » reteinte le néon (vectoriel), « Marque » rétablit le bleu de la marque."
+      },
+      "s1": {
+        "title": "De 0.17.3 (inclus dans cette mise à jour)",
+        "i0": "Bleu de marque du logo par défaut et nouvelle section « Accent du logo » dans Apparence."
+      }
+    },
+    "0_17_3": {
+      "headline": "Logo bleu de marque",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Le nouveau logo principal — « 01 » : vague néon sur bleu foncé. L’icône de l’application, l’en-tête, le mini-lecteur, « À propos », l’onboarding et la fenêtre de connexion passent tous à ce logo.",
+        "i1": "Dans Apparence, une section « Accent du logo » est apparue : le néon de la vague est reteintable (bleu de marque par défaut) — indépendamment de l’accent de l’interface ; le bouton « Marque » rétablit le bleu de marque.",
+        "i2": "« Couleur d’accent » de l’interface ne change plus le logo — ce sont deux choix indépendants."
+      },
+      "s1": {
+        "title": "De 0.17.2 (inclus dans cette mise à jour)",
+        "i0": "Nouveau signe vectoriel à la place de l’ancienne icône (vague néon sur bleu foncé) ; dans 0.17.2 il suivait l’accent de l’interface, dans 0.17.3 il devient un réglage de marque indépendant."
+      }
+    },
+    "0_17_2": {
+      "headline": "Nouveau logo de marque pour Driftune",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Le logo principal est remplacé par le nouveau (vague néon sur un carré bleu foncé) : la fenêtre de l’application, le mini-lecteur, « À propos », l’onboarding et la fenêtre de connexion le montrent en direct.",
+        "i1": "L’accent du logo suit la couleur de l’interface : changez la « Couleur d’accent » dans Apparence — le logo se reteint avec toute l’application.",
+        "i2": "L’icône de l’application (.exe, installeur, tray) est re-rendue sur le nouveau logo."
+      },
+      "s1": {
+        "title": "De 0.17.1 (inclus dans cette mise à jour)",
+        "i0": "« Nouveautés » après une mise à jour affiche l’article de changelog intégré du patch."
+      }
+    },
+    "0_17_1": {
+      "headline": "Article de changelog dès l’ouverture",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "« Nouveautés » après une mise à jour affiche désormais l’article de changelog intégré de ce patch, au lieu d’un court modèle.",
+        "i1": "Rien d’autre n’a changé — toutes les mises à jour de 0.17.0 sont conservées et décrites dans son article."
+      },
+      "s1": {
+        "title": "De 0.17.0 (inclus dans cette mise à jour)",
+        "i0": "Menu contextuel du clic droit sur n’importe quel titre dans toutes les sections (sauf la barre média inférieure).",
+        "i1": "Studio de personnalisation remanié : halo de pochette fonctionnel, échelle réelle de l’interface, verre dépoli et thèmes d’arrière-plan opérationnels ; la section morte « Boutons multimédias » supprimée.",
+        "i2": "L’apparence survit aux mises à jour de l’application (fichier de service distinct).",
+        "i3": "Halo doux de la cible de dépôt pendant le glisser d’un titre dans une playlist.",
+        "i4": "Version iOS supprimée du dépôt (build Windows intacte)."
+      }
+    },
+    "0_17_0": {
+      "headline": "Clic droit sur les titres, partout",
+      "s0": {
+        "title": "Menu du titre (clic droit)",
+        "i0": "Clic droit sur n’importe quel titre ouvre le menu — dans toutes les sections : fil, « Mon Flux », likes, historique, recherche et suggestions, notifications, messages, playlists, file, « En cours de lecture ».",
+        "i1": "Actions : lire/pause, « Lire ensuite », « À la fin de la file », like/repost, « Ne pas suggérer dans mon flux », « Ajouter à la playlist », « Commentaires », « Paroles », « Copier le lien », « Ouvrir sur SoundCloud », « Ouvrir l’artiste ».",
+        "i2": "La barre média inférieure n’a toujours pas de menu contextuel."
+      },
+      "s1": {
+        "title": "Studio de personnalisation remanié",
+        "i0": "« Halo de pochette » désormais vivant : il vient de la palette du titre courant et se coupe via l’interrupteur.",
+        "i1": "« Échelle du texte » renommée « Échelle de l’interface » et redimensionne réellement toute l’interface (0.92 / 1 / 1.1).",
+        "i2": "« Verre dépoli » corrigé : le flou des panneaux s’applique de nouveau.",
+        "i3": "« Thème d’arrière-plan » (Obsidienne / Minuit / Noir OLED / Graphite) agit maintenant sur toutes les surfaces.",
+        "i4": "La section morte « Boutons multimédias » est supprimée ; le reste fonctionne comme avant."
+      },
+      "s2": {
+        "title": "L’apparence survit aux mises à jour",
+        "i0": "Le thème est dupliqué dans un fichier de service distinct ; en cas de perte de paramètres, il est restauré automatiquement.",
+        "i1": "L’enregistrement des paramètres sans apparence ne réinitialise plus le thème aux valeurs par défaut."
+      },
+      "s3": {
+        "title": "Divers",
+        "i0": "Le wordmark DRIFTUNE est traité en fil d’Ariane.",
+        "i1": "Glisser un titre dans une playlist : halo d’accent doux sur la cible au lieu d’un remplissage orange plein et d’un cadre dur.",
+        "i2": "Version iOS supprimée du dépôt (build Windows intacte)."
+      }
+    }
+  }
+}

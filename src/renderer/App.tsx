@@ -258,12 +258,15 @@ function trackTagHints(track: ScTrack): string[] {
   return Array.from(new Set(genre ? [...pieces, genre] : pieces)).slice(0, 8);
 }
 
+/** Потолок списка просмотренного — иначе localStorage растёт без границ месяцами. */
+const SEEN_NOTIFS_CAP = 500;
+
 function readSeenNotificationIds(): Set<string> {
   try {
     const raw = localStorage.getItem(SEEN_NOTIFS_KEY);
     if (raw) {
       const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return new Set(arr.map(String));
+      if (Array.isArray(arr)) return new Set(arr.map(String).slice(-SEEN_NOTIFS_CAP));
     }
   } catch {
     // ignore storage errors
@@ -274,7 +277,7 @@ function readSeenNotificationIds(): Set<string> {
 function saveSeenNotificationIds(ids: Set<string>): void {
   try {
     const arr = Array.from(ids);
-    localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(arr));
+    localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(arr.length > SEEN_NOTIFS_CAP ? arr.slice(-SEEN_NOTIFS_CAP) : arr));
   } catch {
     // ignore storage errors
   }
@@ -2725,9 +2728,9 @@ export const App: React.FC = () => {
 
       try {
         const stored = readWaveDisliked();
-        const ids = Array.from(new Set([...stored.ids, track.id]));
-        const fps = Array.from(new Set([...stored.fps, fp]));
-        const artistIds = track.user?.id ? Array.from(new Set([...stored.artistIds, track.user.id])) : stored.artistIds;
+        const ids = Array.from(new Set([...stored.ids, track.id])).slice(-1000);
+        const fps = Array.from(new Set([...stored.fps, fp])).slice(-1000);
+        const artistIds = track.user?.id ? Array.from(new Set([...stored.artistIds, track.user.id])).slice(-1000) : stored.artistIds;
         const tags = Array.from(new Set([...stored.tags, ...trackTagHints(track)])).slice(0, 40);
         localStorage.setItem(WAVE_DISLIKED_KEY, JSON.stringify({ ids, fps, artistIds, tags }));
       } catch {
@@ -3425,13 +3428,14 @@ export const App: React.FC = () => {
   // Схлопываем одну и ту же запись, которая приходит и как исходный пост,
   // и как репосты разных друзей (см. shared/feed.ts).
   const feedRows = useMemo(() => dedupeFeedReposts(feedItems), [feedItems]);
+  const feedRowTracks = useMemo(() => feedRows.map((row) => row.track), [feedRows]);
 
   const feedWaveArts = useMemo(() => {
     const seen = new Set<string>();
     const arts: Array<{ src: string; title: string; track: ScTrack }> = [];
     for (const item of waveTracks) {
       const track = item?.track;
-      const src = track ? getHighResArtwork(track.artwork_url) : '';
+      const src = track ? getHighResArtwork(track.artwork_url, null, 300) : '';
       if (track && src && !seen.has(src)) {
         seen.add(src);
         arts.push({ src, title: track.title, track });
@@ -3567,7 +3571,7 @@ export const App: React.FC = () => {
       data-app-root
     >
       {sessionExpiredOpen && (
-        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="fixed inset-0 z-[216] flex items-center justify-center bg-black/60 wc-glass p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="session-expired-title" className="app-backdrop fixed inset-0 z-[216] flex items-center justify-center bg-black/60 wc-glass p-4" onClick={() => { sessionExpiryRef.current.dismiss(); setSessionExpiredOpen(false); }}>
           <div className="w-full max-w-md rounded-2xl border border-amber-400/25 bg-zinc-950 p-6 text-left shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <h2 id="session-expired-title" className="text-lg font-bold text-amber-200">{t('onboarding.sessionExpiredTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">{t('onboarding.sessionExpiredBody')}</p>
@@ -3673,7 +3677,7 @@ export const App: React.FC = () => {
 
         {/* Scrollable Content */}
         <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
-        <main ref={mainScrollRef} className={`app-content @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
+        <main ref={mainScrollRef} key={activeNav.type} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist') } as const)[activeNav.type]}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
@@ -3833,7 +3837,7 @@ export const App: React.FC = () => {
                       <h1 className="text-2xl font-bold text-white">{t('library.feedTitle')}</h1>
                     </div>
                   </div>
-                  <FeedControls tracks={feedRows.map(row => row.track)} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />
+                  <FeedControls tracks={feedRowTracks} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />
                   {/* Quick Stats Cards */}
                   <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
                     <button
@@ -4585,7 +4589,7 @@ export const App: React.FC = () => {
                             className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
                             <ArtworkImage
-                              src={getHighResArtwork(u.avatar_url)}
+                              src={getHighResArtwork(u.avatar_url, null, 300)}
                               alt=""
                               fallbackText={u.username}
                               className="w-10 h-10 rounded-full bg-zinc-800 shrink-0"
@@ -4962,7 +4966,7 @@ export const App: React.FC = () => {
           );
         };
         return (
-        <div className="fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('common.whatsNewShort')} onClick={() => setWhatsNewOpen(false)}>
+        <div className="app-backdrop fixed inset-0 z-[215] bg-black/70 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('common.whatsNewShort')} onClick={() => setWhatsNewOpen(false)}>
           <div className="w-full max-w-md rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl overflow-hidden" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <div className="flex items-center gap-3">
@@ -5109,7 +5113,7 @@ export const App: React.FC = () => {
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass transition ${
+          className={`fixed bottom-28 right-5 z-[350] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl wc-glass wc-anim-toast transition ${
             toast.tone === 'error'
               ? 'bg-[color-mix(in_srgb,var(--wc-danger)_16%,#16090c)] border-[color-mix(in_srgb,var(--wc-danger)_40%,transparent)] text-[color-mix(in_srgb,var(--wc-danger)_75%,white)]'
               : 'bg-zinc-900/95 border-white/15 text-zinc-100'

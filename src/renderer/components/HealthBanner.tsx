@@ -29,7 +29,7 @@ export const HealthBanner: React.FC<HealthBannerProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-3 shadow-lg"
+      className="wc-anim-rise mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-3 shadow-lg"
     >
       <div className="flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />

@@ -1,0 +1,94 @@
+{
+  "category": {
+    "network": "Réseau ou DNS",
+    "proxy": "Proxy",
+    "session": "Session SoundCloud",
+    "throttle": "Limite de requêtes SoundCloud",
+    "upstream": "Changements côté SoundCloud",
+    "unknown": "Inconnu"
+  },
+  "verdict": {
+    "network": {
+      "headline": "Pas de connexion à SoundCloud",
+      "detail": "Impossible de sortir sur le réseau — c’est probablement la connexion Internet ou le DNS, pas SoundCloud.",
+      "primaryLabel": "Réessayer",
+      "hint1": "Vérifiez que l’Internet fonctionne : ouvrez n’importe quelle page dans le navigateur",
+      "hint2": "Vérifiez que soundcloud.com s’ouvre dans le navigateur",
+      "hint3": "Si vous utilisez un VPN ou un filtrage — essayez de le couper un instant",
+      "hint4": "Vérifiez que le pare-feu ou l’antivirus ne bloque pas la connexion"
+    },
+    "proxy": {
+      "headline": "Le proxy ne répond pas",
+      "detail": "SoundCloud ne se charge pas via le proxy sélectionné.",
+      "primaryLabel": "Vérifier le proxy",
+      "hint1": "Vérifiez que le bon proxy est activé dans Paramètres → Réseau et proxy",
+      "hint2": "Assurez-vous que le proxy est lancé et que son port répond",
+      "hint3": "Essayez un autre nœud de la liste ou mettez à jour l’abonnement",
+      "hint4": "Ouvrez SoundCloud dans le navigateur et vérifiez que le site se charge"
+    },
+    "session": {
+      "headline": "Votre session SoundCloud a expiré",
+      "detail": "SoundCloud a rejeté la connexion enregistrée — une nouvelle autorisation est nécessaire.",
+      "primaryLabel": "Se reconnecter",
+      "hint1": "Cliquez sur « Se reconnecter » et authentifiez-vous dans la fenêtre qui s’ouvre",
+      "hint2": "Vérifiez que SoundCloud s’ouvre dans le navigateur",
+      "hint3": "Si le problème revient, déconnectez-vous dans les paramètres et reconnectez-vous"
+    },
+    "throttle": {
+      "headline": "SoundCloud limite les requêtes",
+      "detail": "Une protection anti-robot temporaire ou une limite s’est déclenchée — elle se lève généralement d’elle-même après quelques minutes.",
+      "primaryLabel": "Réessayer",
+      "hint1": "Attendez quelques minutes et réessayez",
+      "hint2": "Ouvrez SoundCloud dans le navigateur : s’il affiche aussi une vérification, attendez qu’elle se termine",
+      "hint3": "Essayez un autre nœud proxy",
+      "hint4": "N’enchaînez pas les clics — la limite compte les requêtes"
+    },
+    "upstream": {
+      "headline": "Quelque chose a changé côté SoundCloud",
+      "detail": "Le client ne peut pas obtenir de réponse dans le format attendu — le site ou l’API ont peut-être été mis à jour.",
+      "primaryLabel": "Réessayer",
+      "hint1": "Attendez et réessayez plus tard — c’est peut-être temporaire",
+      "hint2": "Ouvrez SoundCloud dans le navigateur et vérifiez que le site se charge",
+      "hint3": "Vérifiez s’il existe une mise à jour de Driftune (Paramètres → À propos)",
+      "hint4": "Si cela se répète — signalez le problème, le rapport aide"
+    }
+  },
+  "row": {
+    "internet": "Internet",
+    "proxy": "Proxy",
+    "session": "Session SoundCloud",
+    "soundcloudApi": "Accès à SoundCloud (API)"
+  },
+  "internetLatency": "réponse en {ms} ms",
+  "internetOk": "soundcloud.com est joignable",
+  "internetUnavailable": "soundcloud.com est injoignable",
+  "notChecked": "non vérifiée",
+  "dnsResolves": "soundcloud.com se résout",
+  "dnsViaProxy": "vérifié via le proxy",
+  "dnsUnresolved": "soundcloud.com ne se résout pas",
+  "directConnection": "connexion directe",
+  "proxyPortOk": "le port local répond",
+  "proxyPortDown": "le port local est indisponible",
+  "sessionNotSigned": "non connecté",
+  "sessionOk": "connecté",
+  "sessionDemo": "mode démo",
+  "sessionRejected": "session rejetée — reconnectez-vous",
+  "apiOk": "api-v2 répond, le client_id fonctionne",
+  "apiClientIdInvalid": "le client_id n’a pas passé la vérification",
+  "apiUnavailable": "api-v2 ne répond pas",
+  "toastReportCopied": "Rapport copié dans le presse-papier — collez-le dans votre message au support",
+  "toastReportUnavailable": "Le diagnostic ne peut être copié que dans l’appli de bureau",
+  "toastReportFailed": "Impossible de copier le rapport",
+  "cardTitle": "Diagnostic",
+  "allOk": "Tout a l’air d’aller",
+  "hasFail": "Il y a des problèmes",
+  "stateOk": "ok",
+  "stateFail": "problème",
+  "stateUnknown": "pas de données",
+  "lastCheckTitle": "Dernière vérification :",
+  "notCheckedYet": "pas encore vérifiée",
+  "recently": "récemment",
+  "checking": "Vérification…",
+  "checkNow": "Vérifier maintenant",
+  "statusChecksAria": "Statut des vérifications"
+}

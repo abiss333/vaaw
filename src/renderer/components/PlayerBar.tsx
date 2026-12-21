@@ -1,7 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   FolderPlus,
-  Heart,
   ThumbsDown,
   ListOrdered,
   Maximize2,
@@ -25,6 +24,7 @@ import { formatDuration, getHighResArtwork } from '../utils/format';
 import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
 import { Tooltip } from './Tooltip';
+import { PopHeart } from './PopHeart';
 import { WaveformBar } from './WaveformBar';
 import { t } from '../../i18n';
 import { ArtworkImage } from './ArtworkImage';
@@ -141,7 +141,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     }
     setSleepMenuOpen((v) => !v);
   };
-    const art = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url) : '';
+    const art = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
@@ -213,9 +213,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                     }`}
                     title={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                   >
-                    <Heart
+                    <PopHeart
+                      size={16}
+                      liked={isLiked}
+                      likedFill={accentColor}
                       className="w-4 h-4"
-                      style={isLiked ? { fill: accentColor } : undefined}
                     />
                   </button>
 
@@ -432,7 +434,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       className="fixed inset-0 z-40 cursor-default"
                       onClick={() => setSleepMenuOpen(false)}
                     />
-                    <div className="fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
+                    <div className="wc-anim-menu fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
                       <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('player.sleepTimerPlain')}</div>
                       {SLEEP_TIMER_MINUTES.map((minutes) => (
                         <button

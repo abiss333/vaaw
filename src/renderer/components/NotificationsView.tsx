@@ -149,11 +149,11 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
           {items.map((item) => {
             const badge = getBadge(item);
             const Icon = badge.icon;
-            const userAvatar = getHighResArtwork(item.user?.avatar_url);
+            const userAvatar = getHighResArtwork(item.user?.avatar_url, null, 300);
             const trackArt = item.track
-              ? getHighResArtwork(item.track.artwork_url, item.track.user?.avatar_url)
+              ? getHighResArtwork(item.track.artwork_url, item.track.user?.avatar_url, 300)
               : item.playlist
-                ? getHighResArtwork(item.playlist.artwork_url, item.playlist.user?.avatar_url)
+                ? getHighResArtwork(item.playlist.artwork_url, item.playlist.user?.avatar_url, 300)
                 : '';
             const isComment =
               item.type.toLowerCase().includes('comment') ||

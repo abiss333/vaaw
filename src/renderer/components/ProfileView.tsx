@@ -154,7 +154,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     }
 
     const { user, tracks, playlists, likes, reposts } = profile;
-    const avatar = getHighResArtwork(user.avatar_url);
+    const avatar = getHighResArtwork(user.avatar_url, null, 300);
     const banner = (Array.isArray(user.visuals) ? user.visuals : user.visuals?.visuals)?.[0]?.visual_url;
     const location = [user.city, user.country_code].filter(Boolean).join(', ');
     const isVerified = Boolean(user.verified || user.badges?.verified);
@@ -383,7 +383,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               </div>
             ) : (
               playlists.map((pl) => {
-                const cover = getHighResArtwork(pl.artwork_url) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url);
+                const cover = getHighResArtwork(pl.artwork_url, null, 300) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url, null, 300);
                 return (
                   <button
                     key={pl.id}
@@ -509,7 +509,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {followers.items.map((follower) => {
-                    const fAvatar = getHighResArtwork(follower.avatar_url);
+                    const fAvatar = getHighResArtwork(follower.avatar_url, null, 300);
                     const fLocation = [follower.city, follower.country_code]
                       .filter(Boolean)
                       .join(', ');

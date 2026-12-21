@@ -1,0 +1,94 @@
+{
+  "category": {
+    "network": "Sieć lub DNS",
+    "proxy": "Proxy",
+    "session": "Sesja SoundCloud",
+    "throttle": "Limit zapytań SoundCloud",
+    "upstream": "Zmiany po stronie SoundCloud",
+    "unknown": "Nie wiadomo"
+  },
+  "verdict": {
+    "network": {
+      "headline": "Brak połączenia z SoundCloud",
+      "detail": "Nie udaje się połączyć z siecią — to najpewniej kwestia internetu lub DNS, a nie SoundCloud.",
+      "primaryLabel": "Ponów",
+      "hint1": "Sprawdź, czy internet działa: otwórz dowolną stronę w przeglądarce",
+      "hint2": "Sprawdź, czy w przeglądarce otwiera się soundcloud.com",
+      "hint3": "Jeśli używasz VPN lub filtrowanego połączenia — spróbuj na chwilę je wyłączyć",
+      "hint4": "Sprawdź, czy połączenia nie blokuje zapora albo antywirus"
+    },
+    "proxy": {
+      "headline": "Proxy nie odpowiada",
+      "detail": "SoundCloud nie wczytuje się przez wybrany proxy.",
+      "primaryLabel": "Sprawdź proxy",
+      "hint1": "Sprawdź, czy właściwy proxy jest włączony w „Ustawienia → Sieć i proxy”",
+      "hint2": "Upewnij się, że proxy działa i jego port odpowiada",
+      "hint3": "Spróbuj innego węzła z listy albo odśwież subskrypcję",
+      "hint4": "Otwórz SoundCloud w przeglądarce i sprawdź, czy strona się wczytuje"
+    },
+    "session": {
+      "headline": "Sesja SoundCloud wygasła",
+      "detail": "SoundCloud odrzucił zapisane logowanie — potrzebna jest ponowna autoryzacja.",
+      "primaryLabel": "Zaloguj ponownie",
+      "hint1": "Kliknij „Zaloguj ponownie” i autoryzuj się w otwartym oknie",
+      "hint2": "Sprawdź, czy SoundCloud otwiera się w przeglądarce",
+      "hint3": "Jeśli problem się powtarza, wyloguj się w ustawieniach i zaloguj ponownie"
+    },
+    "throttle": {
+      "headline": "SoundCloud ograniczył zapytania",
+      "detail": "Zadziałała tymczasowa ochrona lub limit — zwykle odpuszcza sam po kilku minutach.",
+      "primaryLabel": "Ponów",
+      "hint1": "Poczekaj kilka minut i ponów próbę",
+      "hint2": "Otwórz SoundCloud w przeglądarce: jeśli i tam pojawia się „weryfikacja”, poczekaj na jej zakończenie",
+      "hint3": "Spróbuj innego węzła proxy",
+      "hint4": "Nie spamuj przyciskami — limit liczy zapytania"
+    },
+    "upstream": {
+      "headline": "SoundCloud coś zmienił po swojej stronie",
+      "detail": "Klient nie może otrzymać odpowiedzi w oczekiwanym formacie — strona lub API mogły zostać zaktualizowane.",
+      "primaryLabel": "Ponów",
+      "hint1": "Poczekaj i spróbuj później — to może być stan przejściowy",
+      "hint2": "Otwórz SoundCloud w przeglądarce i sprawdź, czy strona się wczytuje",
+      "hint3": "Sprawdź, czy nie ma aktualizacji Driftune („Ustawienia → O aplikacji”)",
+      "hint4": "Jeśli się powtarza — zgłoś problem, raport pomoże"
+    }
+  },
+  "row": {
+    "internet": "Internet",
+    "proxy": "Proxy",
+    "session": "Sesja SoundCloud",
+    "soundcloudApi": "Dostęp do SoundCloud (API)"
+  },
+  "internetLatency": "odpowiedź po {ms} ms",
+  "internetOk": "soundcloud.com jest dostępny",
+  "internetUnavailable": "soundcloud.com jest niedostępny",
+  "notChecked": "nie sprawdzana",
+  "dnsResolves": "adres soundcloud.com jest rozwiązywany",
+  "dnsViaProxy": "sprawdzane przez proxy",
+  "dnsUnresolved": "adres soundcloud.com nie jest rozwiązywany",
+  "directConnection": "połączenie bezpośrednie",
+  "proxyPortOk": "lokalny port odpowiada",
+  "proxyPortDown": "lokalny port niedostępny",
+  "sessionNotSigned": "brak logowania",
+  "sessionOk": "zalogowano",
+  "sessionDemo": "tryb demo",
+  "sessionRejected": "sesja odrzucona — zaloguj ponownie",
+  "apiOk": "api-v2 odpowiada, client_id działa",
+  "apiClientIdInvalid": "client_id nie przeszedł weryfikacji",
+  "apiUnavailable": "api-v2 nie odpowiada",
+  "toastReportCopied": "Raport skopiowany do schowka — wklej go w wiadomości do wsparcia",
+  "toastReportUnavailable": "Diagnostykę można skopiować tylko w aplikacji desktopowej",
+  "toastReportFailed": "Nie udało się skopiować raportu",
+  "cardTitle": "Diagnostyka",
+  "allOk": "Wygląda na to, że wszystko jest w porządku",
+  "hasFail": "Są problemy",
+  "stateOk": "w porządku",
+  "stateFail": "problem",
+  "stateUnknown": "brak danych",
+  "lastCheckTitle": "Ostatnie sprawdzenie:",
+  "notCheckedYet": "jeszcze nie sprawdzane",
+  "recently": "ostatnio",
+  "checking": "Sprawdzam…",
+  "checkNow": "Sprawdź teraz",
+  "statusChecksAria": "Status kontroli"
+}

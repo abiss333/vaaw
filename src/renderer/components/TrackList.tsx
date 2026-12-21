@@ -4,7 +4,6 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   FolderPlus,
-  Heart,
   ListPlus,
   Music,
   MoreHorizontal,
@@ -16,6 +15,7 @@ import {
 import type { ScTrack } from '../../shared/types';
 import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { PopHeart } from './PopHeart';
 import { t } from '../../i18n';
 
 export interface TrackRowMeta {
@@ -92,7 +92,7 @@ const TrackRow = memo<TrackRowProps>(
     onContextMenuTrack,
   }) => {
     const { track, subtitleRight, badgeText } = row;
-    const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+    const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
     const compact = density === 'compact';
 
     const handleRowClick = () => {
@@ -271,9 +271,11 @@ const TrackRow = memo<TrackRowProps>(
               isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
-            <Heart
+            <PopHeart
+              size={14}
+              liked={isLiked}
+              likedFill={accentColor}
               className="w-3.5 h-3.5 shrink-0"
-              style={isLiked ? { fill: accentColor } : undefined}
             />
             {track.likes_count !== undefined && track.likes_count > 0 && (
               <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
@@ -358,7 +360,7 @@ export const TrackList: React.FC<TrackListProps> = memo(
 
     return (
       <>
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 wc-rows-stagger">
           {rows.map((row, idx) => {
             const isActive = row.track.id === currentTrackId;
             return (

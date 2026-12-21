@@ -1,0 +1,94 @@
+{
+  "category": {
+    "network": "Netzwerk oder DNS",
+    "proxy": "Proxy",
+    "session": "SoundCloud-Sitzung",
+    "throttle": "SoundCloud-Anfragelimit",
+    "upstream": "Änderungen auf der Seite von SoundCloud",
+    "unknown": "Unbekannt"
+  },
+  "verdict": {
+    "network": {
+      "headline": "Keine Verbindung zu SoundCloud",
+      "detail": "Es lässt sich keine Verbindung aufbauen — es liegt vermutlich an deiner Internet- oder DNS-Verbindung, nicht an SoundCloud.",
+      "primaryLabel": "Erneut versuchen",
+      "hint1": "Prüfe, ob das Internet an ist: Öffne eine beliebige Seite im Browser",
+      "hint2": "Prüfe, ob soundcloud.com im Browser geöffnet wird",
+      "hint3": "Falls du ein VPN oder gefiltertes Netz nutzt — versuche, es kurz auszuschalten",
+      "hint4": "Prüfe, ob eine Firewall oder Antivirensoftware die Verbindung blockiert"
+    },
+    "proxy": {
+      "headline": "Proxy antwortet nicht",
+      "detail": "SoundCloud lässt sich über den gewählten Proxy nicht erreichen.",
+      "primaryLabel": "Proxy prüfen",
+      "hint1": "Stelle sicher, dass der richtige Proxy in den Einstellungen → Netzwerk & Proxy aktiv ist",
+      "hint2": "Stelle sicher, dass der Proxy läuft und sein Port antwortet",
+      "hint3": "Versuche einen anderen Knoten aus der Liste oder aktualisiere das Abonnement",
+      "hint4": "Öffne SoundCloud im Browser und prüfe, ob die Seite lädt"
+    },
+    "session": {
+      "headline": "SoundCloud-Sitzung abgelaufen",
+      "detail": "SoundCloud hat die gespeicherte Anmeldung abgelehnt — eine erneute Autorisierung ist nötig.",
+      "primaryLabel": "Erneut anmelden",
+      "hint1": "Klicke auf „Erneut anmelden“ und melde dich in dem sich öffnenden Fenster an",
+      "hint2": "Prüfe, ob SoundCloud im Browser geöffnet wird",
+      "hint3": "Falls das Problem wiederholt auftritt, melde dich in den Einstellungen ab und wieder an"
+    },
+    "throttle": {
+      "headline": "SoundCloud drosselt Anfragen",
+      "detail": "Ein vorübergehender Anti-Bot-Schutz oder ein Limit ist aktiv geworden — er löst sich in der Regel nach ein paar Minuten von selbst.",
+      "primaryLabel": "Erneut versuchen",
+      "hint1": "Warte ein paar Minuten und versuche es erneut",
+      "hint2": "Öffne SoundCloud im Browser: Zeigt es auch dort eine Prüfung, warte, bis sie abgeschlossen ist",
+      "hint3": "Versuche einen anderen Proxy-Knoten",
+      "hint4": "Drücke nicht wiederholt auf Schaltflächen — das Limit zählt Anfragen"
+    },
+    "upstream": {
+      "headline": "Etwas hat sich auf der Seite von SoundCloud geändert",
+      "detail": "Der Client kann keine Antwort im erwarteten Format erhalten — die Seite oder die API wurde möglicherweise aktualisiert.",
+      "primaryLabel": "Erneut versuchen",
+      "hint1": "Warte und versuche es später noch einmal — das kann vorübergehend sein",
+      "hint2": "Öffne SoundCloud im Browser und prüfe, ob die Seite lädt",
+      "hint3": "Prüfe, ob es ein Driftune-Update gibt (Einstellungen → Über)",
+      "hint4": "Falls es wiederholt auftritt — melde das Problem, der Bericht hilft"
+    }
+  },
+  "row": {
+    "internet": "Internet",
+    "proxy": "Proxy",
+    "session": "SoundCloud-Sitzung",
+    "soundcloudApi": "Zugriff auf SoundCloud (API)"
+  },
+  "internetLatency": "Antwort in {ms} ms",
+  "internetOk": "soundcloud.com ist erreichbar",
+  "internetUnavailable": "soundcloud.com ist nicht erreichbar",
+  "notChecked": "nicht geprüft",
+  "dnsResolves": "soundcloud.com wird aufgelöst",
+  "dnsViaProxy": "wird über den Proxy geprüft",
+  "dnsUnresolved": "soundcloud.com wird nicht aufgelöst",
+  "directConnection": "direkte Verbindung",
+  "proxyPortOk": "lokaler Port antwortet",
+  "proxyPortDown": "lokaler Port nicht erreichbar",
+  "sessionNotSigned": "nicht angemeldet",
+  "sessionOk": "angemeldet",
+  "sessionDemo": "Demomodus",
+  "sessionRejected": "Sitzung abgelehnt — erneut anmelden",
+  "apiOk": "api-v2 antwortet, client_id funktioniert",
+  "apiClientIdInvalid": "client_id hat die Prüfung nicht bestanden",
+  "apiUnavailable": "api-v2 antwortet nicht",
+  "toastReportCopied": "Bericht in die Zwischenablage kopiert — füge ihn in deine Support-Nachricht ein",
+  "toastReportUnavailable": "Die Diagnostik kann nur in der Desktop-App kopiert werden",
+  "toastReportFailed": "Bericht konnte nicht kopiert werden",
+  "cardTitle": "Diagnose",
+  "allOk": "Sieht aus, als wäre alles in Ordnung",
+  "hasFail": "Es gibt Probleme",
+  "stateOk": "in Ordnung",
+  "stateFail": "Problem",
+  "stateUnknown": "keine Daten",
+  "lastCheckTitle": "Letzte Prüfung:",
+  "notCheckedYet": "noch nicht geprüft",
+  "recently": "vor Kurzem",
+  "checking": "Prüfe …",
+  "checkNow": "Jetzt prüfen",
+  "statusChecksAria": "Status der Prüfungen"
+}

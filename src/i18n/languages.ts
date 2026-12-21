@@ -19,6 +19,11 @@ export interface LanguageDefinition {
 export const LANGUAGE_DEFINITIONS: LanguageDefinition[] = [
   { code: 'ru', nativeName: 'Русский', intlLocale: 'ru-RU', isRtl: false },
   { code: 'en', nativeName: 'English', intlLocale: 'en-US', isRtl: false },
+  { code: 'de', nativeName: 'Deutsch', intlLocale: 'de-DE', isRtl: false },
+  { code: 'uk', nativeName: 'Українська', intlLocale: 'uk-UA', isRtl: false },
+  { code: 'pl', nativeName: 'Polski', intlLocale: 'pl-PL', isRtl: false },
+  { code: 'fr', nativeName: 'Français', intlLocale: 'fr-FR', isRtl: false },
+  { code: 'es', nativeName: 'Español', intlLocale: 'es-ES', isRtl: false },
 ];
 
 /** Полные определения, включая псевдоязык (только dev/test). */

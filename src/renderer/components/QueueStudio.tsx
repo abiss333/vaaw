@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { GripVertical, Heart, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
+import { GripVertical, MoreHorizontal, Music2, Pause, Play, ThumbsDown, Trash2, X } from 'lucide-react';
 import type { QueueDrawerProps } from './QueueDrawer';
 import { TrackActionMenu } from './TrackActionMenu';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { startTrackDrag } from '../utils/trackDrag';
 import { ArtworkImage } from './ArtworkImage';
+import { PopHeart } from './PopHeart';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { t } from '../../i18n';
 
@@ -68,17 +69,17 @@ export function QueueStudio(p: QueueDrawerProps) {
   const activeMenu = menu ? p.queue[menu.index] : null;
   const play = (index: number) => index === p.currentIndex ? p.onTogglePlay() : p.onSelectIndex(index);
   const row = (index: number) => {
-    const track = p.queue[index], liked = p.likedSet.has(track.id), art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+    const track = p.queue[index], liked = p.likedSet.has(track.id), art = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
     const open = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); setMenu({ index, x: e.clientX, y: e.clientY }); };
     return <div key={`${track.id}-${index}`} draggable onDragStart={event => { startTrackDrag(event, track); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(index)); }} onDragEnd={() => setDrop(null)}
       onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(index); } }}
       onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), index); setDrop(null); setMenu(null); }} onContextMenu={open}
       className={`studio-queue-row ${drop === index ? 'is-drop' : ''} ${kbIndex === index ? 'is-kb' : ''}`} data-queue-row={index}>
       <GripVertical size={14} className="studio-grip" aria-hidden="true" />
-      <button type="button" className="studio-row-cover" aria-label={t('main.queuePlayAria', { title: track.title })} onClick={() => play(index)}><ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" /><span><Play size={14} fill="currentColor" /></span></button>
+      <button type="button" className="studio-row-cover" aria-label={t('main.queuePlayAria', { title: track.title })} onClick={() => play(index)}><ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" /><span className="studio-cover-play"><Play size={14} fill="currentColor" /></span></button>
       <button type="button" className="studio-row-info" onClick={() => play(index)}><strong>{track.title}</strong><small>{track.user?.username || 'SoundCloud'}</small></button>
       <span className="studio-row-time">{formatDuration(track.duration)}</span>
-      <button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={liked} title={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')}><Heart size={16} fill={liked ? 'currentColor' : 'none'} /></button>
+      <button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={liked} title={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')}><PopHeart size={16} liked={liked} /></button>
       <button type="button" className="studio-icon studio-dislike" onClick={() => p.onDislike(track)} aria-label={t('main.queueWaveDislikeAria', { title: track.title })} title={t('main.queueWaveDislikeTitle')}><ThumbsDown size={16} /></button>
       <button type="button" className="studio-icon" onClick={open} aria-label={t('library.trackActionsAria', { title: track.title })} title={t('library.trackActionsTitle')}><MoreHorizontal size={18} /></button>
       {index !== p.currentIndex && <button type="button" className="studio-icon studio-remove" onClick={() => p.onRemoveIndex(index)} aria-label={t('main.queueRemoveAria', { title: track.title })} title={t('main.queueRemoveTitle')}><Trash2 size={16} /></button>}
@@ -93,9 +94,9 @@ export function QueueStudio(p: QueueDrawerProps) {
     <div className="studio-queue-scroll" ref={scrollRef}>
       {current && <section className="studio-queue-current-section"><div className="studio-queue-label"><span className="studio-live-dot" /> {t('main.queueNowPlaying')}</div>
         <div className={`studio-current-card ${drop === p.currentIndex ? 'is-drop' : ''} ${kbIndex === p.currentIndex ? 'is-kb' : ''}`} data-queue-row={p.currentIndex} onContextMenu={openCurrent} draggable onDragStart={event => { startTrackDrag(event, current); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(p.currentIndex)); }} onDragEnd={() => setDrop(null)} onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(p.currentIndex); } }} onDrop={event => { if (!event.dataTransfer.types.includes(QUEUE_DRAG)) return; event.preventDefault(); const from = event.dataTransfer.getData(QUEUE_DRAG); if (/^\d+$/.test(from)) p.onMove(Number(from), p.currentIndex); setDrop(null); setMenu(null); }}>
-          <button type="button" className="studio-current-art" onClick={() => play(p.currentIndex)} aria-label={`${p.isPlaying ? t('library.wavePause') : t('library.playTrack')}: ${current.title}`}><ArtworkImage src={art} alt="" fallbackText={current.title} className="w-full h-full" /><span>{p.isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</span></button>
+          <button type="button" className="studio-current-art" onClick={() => play(p.currentIndex)} aria-label={`${p.isPlaying ? t('library.wavePause') : t('library.playTrack')}: ${current.title}`}><ArtworkImage src={art} alt="" fallbackText={current.title} className="w-full h-full" /><span className="studio-cover-play">{p.isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</span></button>
           <div className="studio-current-info"><div className="studio-current-top"><div className="min-w-0"><strong>{current.title}</strong><small>{current.user?.username || 'SoundCloud'}</small></div><button type="button" className="studio-icon" onClick={openCurrent} aria-label={t('library.trackActionsAria', { title: current.title })} title={t('library.trackActionsTitle')}><MoreHorizontal size={18} /></button></div>
-            <div className="studio-current-actions"><button type="button" className={`studio-icon ${p.likedSet.has(current.id) ? 'is-liked' : ''}`} onClick={() => p.onLike(current)} aria-label={p.likedSet.has(current.id) ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={p.likedSet.has(current.id)}><Heart size={15} fill={p.likedSet.has(current.id) ? 'currentColor' : 'none'} /></button><button type="button" className="studio-icon" onClick={() => p.onDislike(current)} aria-label={t('main.queueWaveDislikeAria', { title: current.title })} title={t('main.queueWaveDislikeTitle')}><ThumbsDown size={15} /></button></div>
+            <div className="studio-current-actions"><button type="button" className={`studio-icon ${p.likedSet.has(current.id) ? 'is-liked' : ''}`} onClick={() => p.onLike(current)} aria-label={p.likedSet.has(current.id) ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={p.likedSet.has(current.id)}><PopHeart size={15} liked={p.likedSet.has(current.id)} /></button><button type="button" className="studio-icon" onClick={() => p.onDislike(current)} aria-label={t('main.queueWaveDislikeAria', { title: current.title })} title={t('main.queueWaveDislikeTitle')}><ThumbsDown size={15} /></button></div>
           </div>
         </div>
       </section>}

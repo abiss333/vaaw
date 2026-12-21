@@ -77,7 +77,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4">
+    <div className="app-backdrop fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4">
       <div className="app-dialog w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -104,7 +104,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08]">
                 <ArtworkImage
-                  src={getHighResArtwork(authState.user.avatar_url)}
+                  src={getHighResArtwork(authState.user.avatar_url, null, 300)}
                   alt=""
                   fallbackText={authState.user.username}
                   className="w-14 h-14 rounded-full border border-white/10"

@@ -17,7 +17,7 @@ export function RecentSearches({ recents, onSelect, onRemove, onClose }: Props) 
     <div
       role="listbox"
       aria-label={t('main.recentSearchesAria')}
-      className="absolute top-full mt-2 left-0 right-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl p-1.5 z-[80]"
+      className="wc-anim-menu absolute top-full mt-2 left-0 right-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl p-1.5 z-[80]"
       onKeyDown={(event) => { if (event.key === 'Escape') onClose(); }}
     >
       <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">{t('main.recentSearchesAria')}</p>

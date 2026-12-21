@@ -1,0 +1,345 @@
+{
+  "backButton": "Wstecz (boczny przycisk myszy lub Alt+←)",
+  "forwardButton": "Naprzód (boczny przycisk myszy lub Alt+→)",
+  "cycleSidebarMode": "Przełącz tryb panelu (zwykły / kompaktowy / ukryty)",
+  "panelModeExpandedHint": "Tryb panelu: zwykły. Kliknij — kompaktowy (same ikony)",
+  "panelModeCompactHint": "Tryb panelu: kompaktowy. Kliknij — ukryty (wysuwa się przyciskiem „Driftune”)",
+  "panelModeFloatingHint": "Tryb panelu: ukryty. Kliknij — zwykły",
+  "closeMediaLibrary": "Ukryj bibliotekę",
+  "openMediaLibrary": "Otwórz bibliotekę",
+  "driftuneHome": "Driftune — Moja Fala",
+  "mediaLibrary": "Biblioteka",
+  "mediaLibraryActions": "Akcje biblioteki",
+  "hidePanel": "Ukryj panel",
+  "customizationAndButtons": "Personalizacja i przyciski",
+  "notifications": "Powiadomienia",
+  "notificationsUnread": "Powiadomienia, nieprzeczytane: {count}",
+  "messagesSoundCloud": "Wiadomości SoundCloud",
+  "messagesUnread": "Wiadomości SoundCloud, nieprzeczytane: {count}",
+  "miniPlayer": "Miniodtwarzacz",
+  "closeApp": "Zamknij Driftune",
+  "subscriptionFeed": "Aktualności obserwowanych",
+  "history": "Historia",
+  "settings": "Ustawienia",
+  "myWave": "Moja Fala",
+  "wavePlaying": "Fala gra",
+  "myLikes": "Moje polubienia",
+  "playlists": "Playlisty",
+  "createPlaylist": "Utwórz playlistę",
+  "playlistsEmpty": "Tutaj pojawią się Twoje playlisty",
+  "tracksCount": {
+    "one": "{count} utwór",
+    "few": "{count} utwory",
+    "many": "{count} utworów"
+  },
+  "networkSettings": "Ustawienia sieci i proxy",
+  "proxyRuShort": "RU",
+  "proxyRfConnection": "Dostęp do RU przez proxy. Kliknij — przełącz na połączenie bezpośrednie",
+  "proxyRfConnectionNamed": "Dostęp do RU przez proxy: {name}. Kliknij — przełącz na połączenie bezpośrednie",
+  "directConnection": "Połączenie bezpośrednie. Kliknij — włącz zapisany proxy",
+  "switching": "Przełączam…",
+  "updating": "Aktualizuję…",
+  "searchPlaceholder": "Szukaj artystów, utworów, albumów, playlist…",
+  "viewAll": "Wszystkie →",
+  "loadingNotifications": "Wczytywanie powiadomień…",
+  "noNotifications": "Brak jeszcze nowych powiadomień",
+  "commented": "skomentował(a)",
+  "mentionedYou": "wspomniał(a) Cię",
+  "likedPlaylist": "polubił(a) playlistę",
+  "likedTrack": "polubił(a) utwór",
+  "repostedPlaylist": "udostępnił(a) playlistę",
+  "reposted": "udostępnił(a)",
+  "followed": "zaczął(ęła) Cię obserwować",
+  "updatedPlaylist": "zaktualizował(a) playlistę",
+  "publishedTrack": "opublikował(a) nowy utwór",
+  "demoMode": "Tryb demo",
+  "signInToSoundCloud": "Zaloguj się do SoundCloud",
+  "signIn": "Zaloguj",
+  "profileWithName": "Profil: {name}",
+  "signOut": "Wyloguj z konta",
+  "minimize": "Minimalizuj",
+  "maximize": "Maksymalizuj",
+  "closeWindow": "Zamknij",
+  "today": "Dzisiaj",
+  "yesterday": "Wczoraj",
+  "thisWeek": "W tym tygodniu",
+  "earlier": "Wcześniej",
+  "close": "Zamknij",
+  "toastUpdateAvailable": "Dostępna jest nowa wersja Driftune {version} — patrz „Ustawienia → Aktualizacja Driftune”",
+  "toastUpdateDownloading": "Pobieram aktualizację Driftune {version} w tle — muzyka się nie przerwie",
+  "toastMessagesLoadFailed": "Nie udało się wczytać rozmowy",
+  "toastMessageSendFailed": "Nie udało się wysłać wiadomości",
+  "toastLoadSoundCloudFailed": "Błąd wczytywania danych SoundCloud",
+  "toastLoadRecommendationsFailed": "Nie udało się wczytać polecanych",
+  "toastProfileLoadFailed": "Nie udało się wczytać profilu",
+  "toastFollowersLoadFailed": "Nie udało się wczytać obserwujących",
+  "toastFollowersLoadMoreFailed": "Nie udało się doładować obserwujących",
+  "toastPanelCompact": "Panel: kompaktowy (same ikony)",
+  "toastPanelHidden": "Panel ukryty; otworzysz go przyciskiem w nagłówku okna",
+  "toastPanelNormal": "Panel: zwykły",
+  "toastSignedInAs": "Zalogowano jako {name}",
+  "toastTokenConnected": "Token połączony: {name}",
+  "toastSignedOut": "Wylogowano z konta",
+  "toastDemoModeEnabled": "Tryb demo włączony",
+  "toastDemoModeDisabled": "Tryb demo wyłączony",
+  "soundCloudUserFallback": "użytkownik SoundCloud",
+  "soundCloud": "SoundCloud",
+  "errorBoundarySection": "Sekcja: {name}",
+  "whatsNewShort": "Co nowego",
+  "whatsNewTitle": "Co nowego w Driftune {version}",
+  "whatsNewNotesLabel": "Notatki o wersji",
+  "whatsNewGithubNote": "Notatki z GitHub — wygląd uproszczony: akapity, listy i pogrubienie.",
+  "whatsNewVersionInstalled": "Wersja {version} została zainstalowana.",
+  "whatsNewGithubDescription": "Pełny opis wydania znajduje się na stronie wydania na GitHub.",
+  "whatsNewOpenGithubDescription": "Otwórz opis na GitHub",
+  "whatsNewOpenReleasePage": "Otwórz stronę wydania",
+  "releaseDate": "Data wydania: {date}",
+  "updateInstalled": "Aktualizacja zainstalowana",
+  "gotIt": "Rozumiem",
+  "breadcrumbWave": "MOJA FALA",
+  "breadcrumbFeed": "AKTUALNOŚCI",
+  "breadcrumbDiscover": "POLECANE",
+  "breadcrumbLikes": "MOJE POLUBIENIA",
+  "breadcrumbHistory": "HISTORIA",
+  "breadcrumbMessages": "WIADOMOŚCI",
+  "breadcrumbNotifications": "POWIADOMIENIA",
+  "breadcrumbSearch": "SZUKAJ",
+  "breadcrumbProfile": "PROFIL",
+  "breadcrumbSettings": "USTAWIENIA",
+  "breadcrumbPlaylist": "PLAYLISTA",
+  "toastSignOutFailed": "Nie udało się wylogować",
+  "changelog": {
+    "0_26_0": {
+      "headline": "Kolejne pięć języków i żywe detale",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Aplikacja mówi teraz po niemiecku, ukraińsku, polsku, francusku i hiszpańsku — wybór języka w «Ustawienia → Wygląd»; cały interfejs jest przetłumaczony, łącznie z «Co nowego».",
+        "i1": "Okładki w kolejce znów są widoczne (naprawiono przezroczystość kafelków), a w gęstych listach obrazy ładują się kompaktowo — mniejsze zużycie pamięci i transferu.",
+        "i2": "Podpowiedzi nie nachodzą już na siebie i nie są przycinane krawędzią okna.",
+        "i3": "Aplikacja ożyła: miękkie przejścia między sekcjami, płynne pojawianie się menu, powiadomień i okien dialogowych oraz delikatny «pop» serca przy polubieniu. Uwzględnia systemowe ograniczenie ruchu.",
+        "i4": "Dodatkowo: bufor już odtworzonego dźwięku jest ograniczony (bufor HLS rósł wcześniej bez końca), a listy przejrzanych powiadomień i przesunięć tekstów mają ograniczony rozmiar."
+      }
+    },
+    "0_25_1": {
+      "headline": "Angielski doprowadzony do stanu gotowego",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Kontrola układu pod długie angielskie (i pseudo-) ciągi na wszystkich ekranach: brak poziomego przewijania i podpisów wystających poza elementy.",
+        "i1": "Tam, gdzie tekst jest ucięty wielokropkiem, pełna treść jest teraz widoczna po najechaniu.",
+        "i2": "Wygląd i „Co nowego” równie dopracowane po polsku i po angielsku."
+      }
+    },
+    "0_25_0": {
+      "headline": "Wybór urządzenia wyjściowego audio",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "W „Ustawienia → Odtwarzanie” dodano sekcję „Urządzenie wyjściowe audio”: „Domyślne (systemowe)” i znalezione urządzenia; przełączenie działa od razu, wybór zostaje zapamiętany.",
+        "i1": "Jeśli wybrane urządzenie zniknie, dźwięk wróci na systemowe domyślne, a w rogu pojawi się krótkie powiadomienie; aplikacja sama nie przełącza z powrotem.",
+        "i2": "Lista urządzeń odświeża się sama przy podłączaniu i odłączaniu. Dostęp do mikrofonu nie jest wymagany: bez uprawnień urządzenia pokazywane są po numerach."
+      }
+    },
+    "0_24_2": {
+      "headline": "Czystsze ustawienia, ładniejsze liczby",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Z „Ustawienia → Odtwarzanie” usunięto wiersze, które nic nie zmieniały: „Jakość dźwięku” i „Wyrównywanie głośności”",
+        "i1": "Liczby odtworzeń, udostępnień i polubień wyświetlają się w formacie Twojego języka",
+        "i2": "Ustawienia nie pokazują już niedziałających elementów: wszystko, co widzisz, można zmienić"
+      }
+    },
+    "0_24_1": {
+      "headline": "Bezpieczeństwo i prywatność",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Wzmocniono ochronę danych logowania",
+        "i1": "Poprawiono ochronę danych prywatnych",
+        "i2": "Wzmocniono ochronę samej aplikacji",
+        "i3": "Poprawiono ochronę danych prywatnych w raporcie „Zgłoś problem”"
+      }
+    },
+    "0_24_0": {
+      "headline": "Kontynuuj od miejsca przerwania, własne skróty i „Co nowego”",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Kolejka i pozycja są zapamiętywane: po restarcie dolny odtwarzacz otworzy się z bieżącym utworem na pauzie w tym samym miejscu — muzyka sama nie ruszy. „Odtwórz” kontynuuje z zapisanej pozycji. W „Ustawienia → Odtwarzanie” pojawiło się pole „Zapamiętuj kolejkę i pozycję” (domyślnie włączone); po wyłączeniu zapisany stan jest usuwany.",
+        "i1": "Zapisywane są: kolejka (do 200 utworów, okno wokół bieżącego), indeks utworu, pozycja, tryby powtarzania i losowania. Głośność jest zapisywana osobno. Linki do strumieni nie są zapisywane — są pobierane ponownie przy odtwarzaniu. Przy wylogowaniu zapisany stan jest czyszczony.",
+        "i2": "Niedostępny utwór przy przywracaniu jest pomijany automatycznie — odtwarzanie nie zatrzyma się na „martwym” wpisie. Okno „Co nowego” po aktualizacji pokazuje notatki bieżącej wersji: tytuł, data wydania (jeśli jest) i treść. Zamykane przez Esc i kliknięcie poza oknem.",
+        "i3": "„Skróty klawiszowe” w „Ustawienia → Odtwarzanie”: „Pauza / Odtwarzanie”, „Następny utwór”, „Poprzedni utwór”, „Stop”. Przy każdej akcji widać bieżący skrót, przycisk „Zmień” zapisuje nowy (nagranie następnego naciśnięcia), „Przywróć domyślne” zwraca pierwotny. Klawisze multimedialne są zawsze aktywne i nie da się ich osobno skonfigurować. Skrót musi zawierać Ctrl, Alt lub Shift (oprócz pojedynczych klawiszy F) i nie może pokrywać się z inną akcją; Esc anuluje nagrywanie. Jeśli skrót jest zajęty przez inny program, obok pojawia się ostrzeżenie.",
+        "i4": "„Co nowego” w „Ustawienia → O aplikacji” ponownie otwiera notatki bieżącej wersji. Jeśli notatek brak, pokazywana jest minimalna wersja z linkiem do strony wydania."
+      }
+    },
+    "0_23_0": {
+      "headline": "Autodiagnoza: „Coś nie działa?”",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Przy serii identycznych usterek u góry głównego obszaru pojawia się baner: krótka przyczyna i jeden główny przycisk — „Zaloguj ponownie” / „Sprawdź proxy” / „Ponów”. Pojedyncza awaria nie wywołuje alarmu.",
+        "i1": "Baner oferuje „Zgłoś problem”: kopia raportu trafia do schowka z kategorią usterki; dane osobowe w raporcie są ukryte. Nic nie jest nigdzie wysyłane automatycznie.",
+        "i2": "Kroki naprawcze dla każdej kategorii (sieć, proxy, sesja, limit SoundCloud, zmiany po stronie SoundCloud) — wewnątrz banera pod przyciskiem „Co zrobić”.",
+        "i3": "W „Ustawienia → O aplikacji” dodano sekcję „Diagnostyka”: internet, DNS, proxy, sesja i dostęp do SoundCloud, data ostatniego sprawdzenia i przycisk „Sprawdź teraz”.",
+        "i4": "Diagnostyka połączenia sprawdza teraz także DNS; sprawdzenie uruchamia się tym samym przyciskiem co dotąd i nadal jest dostępne w „Sieć i proxy”."
+      }
+    },
+    "0_22_1": {
+      "headline": "Wygląd: jedna karta i żywy mini-ekran",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "„Wygląd” w ustawieniach został przebudowany: jedna karta zamiast zagnieżdżonych, dwie kolumny — po lewej ustawienia, po prawej podgląd przypięty przy przewijaniu; w szerokim oknie treść wyśrodkowana.",
+        "i1": "Podgląd to mini-ekran aplikacji: pasek tytułu okna, pasek boczny, pięć wierszy „Moje polubienia” z jednym aktywnym, dolny odtwarzacz z żywą falą i poświatą. Odzwierciedla każde ustawienie: motyw, akcent, styl fali, skalę, gęstość, obrys wierszy, poświatę, matowe szkło i pływający panel.",
+        "i2": "Segmenty mają równą szerokość i przełączają się strzałkami; przełączniki to prawdziwe tumblery; kod hex akcentu i własny kolor na miejscu; kliknięcie presetu stosuje całą parę naraz.",
+        "i3": "Naprawiono: „Matowe szkło” wyłącza teraz rozmycie wszędzie — okna modalne, menu, pasek boczny, odtwarzacz.",
+        "i4": "Duży odtwarzacz: fala słucha się ustawienia „Styl fali” (wcześniej zawsze była lustrzana).",
+        "i5": "Motyw „Grafit” jest wyraźnie jaśniejszy od „Obsydianu” i OLED; tekst drugorzędny jest czytelny we wszystkich motywach.",
+        "i6": "„Biały obrys wierszy” przemianowano na „Obrys wierszy”; „Wyskakujące menu” doprecyzowano do „Pływający pasek boczny” — jest odsunięty od krawędzi okna i otwierany przyciskiem Driftune w nagłówku.",
+        "i7": "Zapisany wygląd jest wczytywany jak dotąd."
+      }
+    },
+    "0_22_0": {
+      "headline": "Przyciski jak w ustawieniach i żywy podgląd",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Przyciski w całej aplikacji w stylu ustawień: miękkie akcentowe podświetlenie po najechaniu zamiast szarego, nowe jednolite style dla chipów i przycisków ikonograficznych.",
+        "i1": "„Studio personalizacji”: podgląd stał się żywym demo-odtwarzaczem — play/pause włącza syntezowaną muzykę (bez sieci i plików), paski poruszają się w tempie dźwięku, czas płynie naprawdę, przyciski przełączają demo-utwory, powtarzanie i losowanie sterują przejściem, polubienie się przełącza.",
+        "i2": "Duży odtwarzacz: kółko zębate i przycisk Driftune w nagłówku nie otwierają już sekcji pod ekranem okładki — przejście go zamyka.",
+        "i3": "Logo koloruje się w kolor akcentu automatycznie; osobną sekcję „Akcent logo” usunięto."
+      }
+    },
+    "0_21_0": {
+      "headline": "Okładka utworu w statusie Discord",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Aktywność Discord „Słucha…” pokazuje teraz duży obraz — okładkę bieżącego utworu; po najechaniu — tytuł utworu.",
+        "i1": "Okładkę wczytuje sam Discord pod publicznym linkiem; demonstracyjne okładki nie są wysyłane (pokaże się ikona aplikacji).",
+        "i2": "Ustawienie „Pokazuj utwór w Discord” — bez zmian; przycisk „Słuchaj w SoundCloud” i pasek postępu działają jak dotąd.",
+        "i3": "Polityka prywatności doprecyzowana: okładkę pod publicznym linkiem wczytuje sam Discord; dane konta Discord nie są przekazywane aplikacji."
+      }
+    },
+    "0_20_1": {
+      "headline": "Łatka: logo w Twoim kolorze i ikony na miejscu",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Logo pod niebrandowym akcentem jest przekolorowywane automatycznie; kształt i poświata zachowują się.",
+        "i1": "Przyciski polubienia i udostępnienia nie spłaszczają ikony nawet przy długich licznikach (999.9K / 1.2M).",
+        "i2": "Tekst na przyciskach z akcentowym wypełnieniem ma kontrast: ciemny na jasnym akcencie, biały na ciemnym.",
+        "i3": "„Sieć i proxy”: pola „Nazwa połączenia” i „Port” mają powiązane etykiety dla czytników ekranu; drobne odznaki trybu połączenia stały się czytelne.",
+        "i4": "Stan pusty kolejki i etykiety kart „Charakter” w „Dostosuj falę” — kontrast wg AA."
+      }
+    },
+    "0_20_0": {
+      "headline": "Dostępność: AA za nami",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Drobny szary tekst w całej aplikacji doprowadzony do czytelnego kontrastu.",
+        "i1": "Wszystkie przyciski ikonograficzne mają etykiety dla czytników ekranu; odznaki nieprzeczytanych są przed nimi ukryte (liczba jest częścią nazw przycisków „Wiadomości” i „Powiadomienia”).",
+        "i2": "Escape zamyka: wyłącznik snu, menu akcji utworu, kolejkę („Kolejka”), okna „Logowanie”, „Sieć i proxy”, „Dodaj do playlisty”, „Co nowego” — wszędzie, gdzie jest „zamknij”.",
+        "i3": "Przy nawigacji klawiaturą fokus zawsze widoczny — na przyciskach, linkach, polach tekstowych, przełącznikach, kartach i pozycjach menu.",
+        "i5": "Naprawiono: ramka fokusu kafelków playlist nie jest już ucinana krawędzią paska bocznego; menu akcji utworu nie zamyka się samo; wiersz listy nie przejmuje kliku w „Słuchaj/Pauza” (okładka to osobny przycisk na klawiaturze)."
+      }
+    },
+    "0_19_0": {
+      "headline": "Tło tematyczne, odtwarzacz na środku",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "„Moja Fala”, pełnoekranowe sekcje („Ustawienia”, „Teraz gra”) i powłoka nie są już zalewane czystą czernią: tło i powierzchnie biorą się z wybranego tematu „Powierzchnie” (Obsydian/Północ/AMOLED/Grafit). AMOLED pozostaje czarny celowo.",
+        "i1": "Dialogi, karty, menu i pływający pasek boczny przeniesiono na jednolity temat wyglądu: temat stosuje się w całości, nie zostało „wysp” cudzych kolorów.",
+        "i2": "Odtwarzacz: prawy klaster doprowadzony do szerokości lewego — blok transportu z falą stoi równo na środku okna.",
+        "i3": "Hero „Moja Fala”: podkład jest teraz akcentowo-tematyczny i równie dobrze wygląda z dowolnym kolorem akcentu."
+      }
+    },
+    "0_18_0": {
+      "headline": "Ustawienia w jednym pliku, klawiatura w kolejce, odporność",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Eksport i import ustawień do jednego JSON („O aplikacji”): wygląd, profile proxy (w tym URI) i media-hotkeye. Konto, historia i polubienia nie trafiają do pliku.",
+        "i1": "Fala: przycisk 👎 poza falą usuwa utwór z przyszłych pozycji kolejki.",
+        "i2": "Kolejka: strzałki ↑/↓ — wybór, Enter — graj, Delete — usuń utwór (nie bieżący). Strzałkami można też po kafelkach playlist.",
+        "i3": "Stany puste „Aktualności”, „Polubienia”, „Historia” i pusta kolejka mają teraz przycisk „Słuchaj fali”.",
+        "i4": "Poprawiono ochronę zapisanych danych proxy.",
+        "i5": "Dopóki okładka się wczytuje, pokazywany jest pulsujący szkielet z inicjałami zamiast pustego kwadratu.",
+        "i6": "Sekcje aplikacji są odizolowane od awarii: awaria w jednej nie zamyka całego odtwarzacza — dostępne są „Kopiuj raport” i przeładowanie sekcji."
+      }
+    },
+    "0_17_4": {
+      "headline": "Logo „01” w aplikacji i ikonie",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Nagłówek i wszystkie punkty w aplikacji pokazują rastrowy art „01”: neon na granatowym kwadracie, przezroczyste narożniki.",
+        "i1": "Ikona .exe i instalatora przerenderowana z tego samego artu.",
+        "i2": "„Akcent logo” przekolorowuje neon (wektor), „Firmowy” przywraca firmowy granat."
+      },
+      "s1": {
+        "title": "Z 0.17.3 (wchodzi w to wydanie)",
+        "i0": "Logo firmowego granatu domyślnie i nowa sekcja „Akcent logo” w Wyglądzie."
+      }
+    },
+    "0_17_3": {
+      "headline": "Logo firmowego granatu",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Nowe główne logo — „01”: neonowa fala na granacie. Ikona aplikacji, nagłówek, miniodtwarzacz, „O aplikacji”, onboarding i okno logowania przeniesione na niego.",
+        "i1": "W Wyglądzie pojawiła się sekcja „Akcent logo”: neon fali można przekolorować (firmowy granat domyślnie) — niezależnie od akcentu interfejsu; przycisk „Firmowy” przywraca firmowy granat.",
+        "i2": "„Kolor akcentu” interfejsu nie zmienia już logo — to dwa niezależne wybory."
+      },
+      "s1": {
+        "title": "Z 0.17.2 (wchodzi w to wydanie)",
+        "i0": "Nowy znak wektorowy zamiast starej ikony (neonowa fala na granacie); w 0.17.2 podążał za akcentem interfejsu, w 0.17.3 stał się niezależnym ustawieniem firmowym."
+      }
+    },
+    "0_17_2": {
+      "headline": "Nowe logo firmowe Driftune",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Główne logo zastąpiono nowym (neonowa fala na granatowym kwadracie): okno aplikacji, miniodtwarzacz, „O aplikacji”, onboarding i okno logowania pokazują je na żywo.",
+        "i1": "Akcent logo podąża za kolorem interfejsu: zmień „Kolor akcentu” w Wyglądzie — logo przekoloruje się razem z całą aplikacją.",
+        "i2": "Ikona aplikacji (.exe, instalator, tray) przerenderowana pod nowe logo."
+      },
+      "s1": {
+        "title": "Z 0.17.1 (wchodzi w to wydanie)",
+        "i0": "„Co nowego” po aktualizacji pokazuje wbudowany artykuł zmian tego pakietu."
+      }
+    },
+    "0_17_1": {
+      "headline": "Artykuł zmian od razu przy otwarciu",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "„Co nowego” po aktualizacji pokazuje teraz wbudowany artykuł zmian tego pakietu zamiast krótkiego zastępnika.",
+        "i1": "Nic więcej się nie zmieniło — wszystkie aktualizacje 0.17.0 zachowane i opisane w jego artykule."
+      },
+      "s1": {
+        "title": "Z 0.17.0 (wchodzi w to wydanie)",
+        "i0": "Menu kontekstowe prawego przycisku na dowolnym utworze we wszystkich sekcjach (oprócz dolnego paska mediów).",
+        "i1": "Przebudowane studio personalizacji: działająca poświata od okładki, realna skala interfejsu, matowe szkło i tematy tła zaczęły działać; usunięto martwą sekcję „Przyciski multimedialne”.",
+        "i2": "Wygląd przetrwa aktualizacje aplikacji (osobny plik techniczny).",
+        "i3": "Miękka poświata celu upuszczenia przy przeciąganiu utworu do playlisty.",
+        "i4": "Wersję iOS usunięto z repozytorium (kompilacja Windows nietknięta)."
+      }
+    },
+    "0_17_0": {
+      "headline": "Prawy klik na utworach wszędzie",
+      "s0": {
+        "title": "Menu utworu (PPM)",
+        "i0": "Prawy klik na dowolnym utworze otwiera menu — we wszystkich sekcjach: aktualności, „Moja Fala”, polubienia, historia, wyszukiwarka i podpowiedzi, powiadomienia, wiadomości, playlisty, kolejka, „Teraz gra”.",
+        "i1": "Akcje: odtwórz/pauza, „Odtwórz jako następne”, „Na koniec kolejki”, polub/udostępnij, „Nie proponuj w mojej fali”, „Dodaj do playlisty”, „Komentarze”, „Tekst utworu”, „Kopiuj link”, „Otwórz w SoundCloud”, „Otwórz artystę”.",
+        "i2": "Dolny pasek mediów nadal bez menu kontekstowego."
+      },
+      "s1": {
+        "title": "Studio personalizacji przebudowane",
+        "i0": "„Poświata od okładki” działa: bierze się z palety bieżącego utworu, wyłącza się przełącznikiem.",
+        "i1": "„Skala tekstu” przemianowana na „Skala interfejsu” i realnie skaluje cały interfejs (0.92 / 1 / 1.1).",
+        "i2": "„Matowe szkło” naprawione: rozmycie paneli znów się stosuje.",
+        "i3": "„Temat tła” (Obsydian / Północ / OLED Czarny / Grafit) wpływa teraz na wszystkie powierzchnie.",
+        "i4": "Martwa sekcja „Przyciski multimedialne” usunięta; reszta działa jak dotąd."
+      },
+      "s2": {
+        "title": "Wygląd przeżywa aktualizacje",
+        "i0": "Motyw jest dublowany w osobnym pliku technicznym; przy utracie ustawień odzyskiwany automatycznie.",
+        "i1": "Zapis ustawień bez wyglądu nie resetuje już motywu do domyślnego."
+      },
+      "s3": {
+        "title": "Inne",
+        "i0": "Znak słowny DRIFTUNE jako okruszki.",
+        "i1": "Przeciąganie utworu do playlisty: miękka akcentowa poświata celu zamiast placka pomarańczowego wypełnienia i ostrej ramki.",
+        "i2": "Wersję iOS usunięto z repozytorium (kompilacja Windows nietknięta)."
+      }
+    }
+  }
+}

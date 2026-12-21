@@ -42,7 +42,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
     finally { setBusy(false); }
   };
   const inputClass = 'wc-field';
-  return <div className="fixed inset-0 z-[240] bg-black/70 wc-glass flex items-center justify-center p-4 sm:p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+  return <div className="app-backdrop fixed inset-0 z-[240] bg-black/70 wc-glass flex items-center justify-center p-4 sm:p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
     <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] overflow-auto text-sm text-white">
       <div className="wc-dialog-header">
         <div className="wc-dialog-title">

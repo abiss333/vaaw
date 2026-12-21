@@ -1,0 +1,94 @@
+{
+  "category": {
+    "network": "Red o DNS",
+    "proxy": "Proxy",
+    "session": "Sesión de SoundCloud",
+    "throttle": "Límite de solicitudes de SoundCloud",
+    "upstream": "Cambios en SoundCloud",
+    "unknown": "Desconocido"
+  },
+  "verdict": {
+    "network": {
+      "headline": "Sin conexión con SoundCloud",
+      "detail": "No se puede salir a la red — parece cosa de la conexión a Internet o del DNS, no de SoundCloud.",
+      "primaryLabel": "Reintentar",
+      "hint1": "Comprueba que Internet funciona: abre cualquier página en el navegador",
+      "hint2": "Comprueba que soundcloud.com se abre en el navegador",
+      "hint3": "Si usas una VPN o filtrado — prueba a desactivarlo un momento",
+      "hint4": "Comprueba que el firewall o el antivirus no bloquean la conexión"
+    },
+    "proxy": {
+      "headline": "El proxy no responde",
+      "detail": "SoundCloud no carga a través del proxy seleccionado.",
+      "primaryLabel": "Comprobar proxy",
+      "hint1": "Comprueba que el proxy correcto está activado en «Configuración → Red y proxy»",
+      "hint2": "Asegúrate de que el proxy está en marcha y su puerto responde",
+      "hint3": "Prueba otro nodo de la lista o actualiza la suscripción",
+      "hint4": "Abre SoundCloud en el navegador y comprueba que el sitio carga"
+    },
+    "session": {
+      "headline": "Tu sesión de SoundCloud ha caducado",
+      "detail": "SoundCloud rechazó el acceso guardado — hace falta volver a autorizarse.",
+      "primaryLabel": "Volver a entrar",
+      "hint1": "Pulsa «Volver a entrar» y autentícate en la ventana que se abra",
+      "hint2": "Comprueba que SoundCloud se abre en el navegador",
+      "hint3": "Si el problema se repite, sal de la cuenta en la configuración y entra de nuevo"
+    },
+    "throttle": {
+      "headline": "SoundCloud está limitando las solicitudes",
+      "detail": "Saltó una protección temporal o un límite — suele levantarse solo al cabo de un par de minutos.",
+      "primaryLabel": "Reintentar",
+      "hint1": "Espera un par de minutos y vuelve a intentarlo",
+      "hint2": "Abre SoundCloud en el navegador: si también sale «verificación», espera a que termine",
+      "hint3": "Prueba otro nodo de proxy",
+      "hint4": "No pulses botones seguidos — el límite cuenta las solicitudes"
+    },
+    "upstream": {
+      "headline": "SoundCloud cambió algo en su lado",
+      "detail": "El cliente no puede obtener una respuesta en el formato esperado — puede que el sitio o la API se hayan actualizado.",
+      "primaryLabel": "Reintentar",
+      "hint1": "Espera e inténtalo más tarde — puede ser temporal",
+      "hint2": "Abre SoundCloud en el navegador y comprueba que el sitio carga",
+      "hint3": "Comprueba si hay una actualización de Driftune («Configuración → Acerca de»)",
+      "hint4": "Si se repite — informa del problema; el informe ayuda"
+    }
+  },
+  "row": {
+    "internet": "Internet",
+    "proxy": "Proxy",
+    "session": "Sesión de SoundCloud",
+    "soundcloudApi": "Acceso a SoundCloud (API)"
+  },
+  "internetLatency": "respuesta en {ms} ms",
+  "internetOk": "soundcloud.com está accesible",
+  "internetUnavailable": "soundcloud.com no está accesible",
+  "notChecked": "sin comprobar",
+  "dnsResolves": "la dirección de soundcloud.com se resuelve",
+  "dnsViaProxy": "se comprueba a través del proxy",
+  "dnsUnresolved": "la dirección de soundcloud.com no se resuelve",
+  "directConnection": "conexión directa",
+  "proxyPortOk": "el puerto local responde",
+  "proxyPortDown": "el puerto local no está disponible",
+  "sessionNotSigned": "sin iniciar sesión",
+  "sessionOk": "con sesión iniciada",
+  "sessionDemo": "modo demo",
+  "sessionRejected": "sesión rechazada — entra de nuevo",
+  "apiOk": "api-v2 responde, client_id funciona",
+  "apiClientIdInvalid": "client_id no pasó la comprobación",
+  "apiUnavailable": "api-v2 no responde",
+  "toastReportCopied": "Informe copiado al portapapeles — pégalo en tu mensaje a soporte",
+  "toastReportUnavailable": "El diagnóstico solo se puede copiar en la aplicación de escritorio",
+  "toastReportFailed": "No se pudo copiar el informe",
+  "cardTitle": "Diagnóstico",
+  "allOk": "Todo parece estar bien",
+  "hasFail": "Hay problemas",
+  "stateOk": "bien",
+  "stateFail": "problema",
+  "stateUnknown": "sin datos",
+  "lastCheckTitle": "Última comprobación:",
+  "notCheckedYet": "aún sin comprobar",
+  "recently": "hace un momento",
+  "checking": "Comprobando…",
+  "checkNow": "Comprobar ahora",
+  "statusChecksAria": "Estado de las comprobaciones"
+}
