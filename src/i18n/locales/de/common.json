@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_4": {
+      "headline": "Sanfte Trackwechsel sind zurück",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die App bereitet den Stream des nächsten Titels vor, während der aktuelle spielt — weiche Übergänge und Crossfade funktionieren wieder, auch wenn Medien über den CDN-Relay laufen.",
+        "i1": "Ist die primäre Stream-Variante nicht direkt erreichbar, probiert die App zuerst alternative Formate (HLS / Progressive) direkt aus, bevor sie auf den Relay ausweicht."
+      }
+    },
     "0_26_3": {
       "headline": "«Neu» zeigt alles, was Sie verpasst haben",
       "s0": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { selectPreferredTranscoding } from '../src/main/soundcloud/api';
+import { selectPreferredTranscoding, selectPreferredTranscodings } from '../src/main/soundcloud/api';
 import { downsampleWaveform } from '../src/renderer/utils/waveform';
 import { formatCompactNumber, formatDuration, formatHistoryDate, getHighResArtwork } from '../src/renderer/utils/format';
 
@@ -42,6 +42,27 @@ describe('SoundCloud helpers', () => {
 
     const progPick = selectPreferredTranscoding(transcodings, 'progressive');
     expect(progPick?.format.protocol).toBe('progressive');
+  });
+
+  it('selectPreferredTranscodings возвращает несколько вариантов в приоритетном порядке, без дублей', () => {
+    const transcodings = [
+      { url: 'https://api-v2.soundcloud.com/media/1/stream/hls', preset: 'aac_160k', duration: 200000, snipped: false, format: { protocol: 'hls', mime_type: 'audio/mp4' } },
+      { url: 'https://api-v2.soundcloud.com/media/1/stream/progressive', preset: 'mp3_1_0', duration: 200000, snipped: false, format: { protocol: 'progressive', mime_type: 'audio/mpeg' } },
+      { url: 'https://api-v2.soundcloud.com/media/1/stream/hls-hi', preset: 'aac_320k', duration: 200000, snipped: false, format: { protocol: 'hls', mime_type: 'audio/mp4' } },
+    ];
+    const picked = selectPreferredTranscodings(transcodings, 'auto', false, 3);
+    expect(picked.length).toBe(3);
+    expect(new Set(picked.map((p) => p.url)).size).toBe(3); // без дублей
+    expect(picked[0].url).toBe(selectPreferredTranscoding(transcodings, 'auto', false)?.url);
+
+    // лимит соблюдается
+    expect(selectPreferredTranscodings(transcodings, 'auto', false, 2)).toHaveLength(2);
+
+    // progressive-приоритет: первым идёт progressive
+    expect(selectPreferredTranscodings(transcodings, 'progressive', false, 3)[0].format.protocol).toBe('progressive');
+
+    // пустой вход → пустой массив
+    expect(selectPreferredTranscodings([], 'auto', false, 3)).toEqual([]);
   });
 
   it('downsamples waveform amplitudes into requested bar count normalized [0.08, 1]', () => {

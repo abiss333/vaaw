@@ -110,6 +110,14 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_4": {
+      "headline": "Płynne przeskoki między utworami wróciły",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają, nawet gdy media idą przez CDN relay.",
+        "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na relay."
+      }
+    },
     "0_26_3": {
       "headline": "„Co nowego” pokazuje wszystko, co przegapiłeś",
       "s0": {

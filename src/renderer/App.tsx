@@ -58,6 +58,7 @@ import type { SleepTimerSetting } from '../shared/sleepTimer';
 import { version as appVersion } from '../../package.json';
 import { parseReleaseNotes, type NotesBlock } from '../shared/releaseNotes';
 import { WHATS_NEW_STORAGE_KEY, resolveWhatsNewView, type WhatsNewView } from './services/whatsNew';
+import { PREFETCH_WINDOW_MS, StreamPrefetchCache } from './services/streamPrefetch';
 import {
   buildPlayerState,
   clearPlayerState,
@@ -1874,6 +1875,7 @@ export const App: React.FC = () => {
       currentIndexRef.current = index;
       currentTrackRef.current = track;
       crossfadeStateRef.current = { trackId: null };
+      prefetchMarkRef.current = null; // разрешаем пре-резолв для нового трека заново
       streamRetryStageRef.current = { trackId: track.id, stage: 0 };
       recordedPlayTrackIdRef.current = null;
       waveSessionPlayedIdsRef.current.add(track.id);
@@ -1916,7 +1918,9 @@ export const App: React.FC = () => {
       }
 
       try {
-        const stream = await dataBridgeRef.current.resolveTrackStream(track);
+        // Если следующий поток уже пре-резолвлен (см. maybePrefetchNext) — используем его.
+        const prefetched = prefetchCacheRef.current?.take(track.id) ?? null;
+        const stream = prefetched ?? (await dataBridgeRef.current.resolveTrackStream(track));
         consecutiveAutoSkipsRef.current = 0;
         if (requestId !== playRequestRef.current) return;
         let badgeNote: string | null = null;
@@ -2229,6 +2233,40 @@ export const App: React.FC = () => {
   );
   const crossfadeCheckRef = useRef(crossfadeCheck);
   crossfadeCheckRef.current = crossfadeCheck;
+  // Пре-резолв следующего потока: прячем задержку резолва (особенно при обходе региона)
+  // за доигрывающим треком — иначе кроссфейд не стартует вовремя через ретранслятор.
+  const prefetchCacheRef = useRef<StreamPrefetchCache | null>(null);
+  if (!prefetchCacheRef.current) prefetchCacheRef.current = new StreamPrefetchCache();
+  const prefetchMarkRef = useRef<number | null>(null);
+  // Один раз на трек: когда до конца осталось ≤ PREFETCH_WINDOW_MS, начинаем резолв
+  // потока для следующего (детерминированный порядок; при shuffle следующий угадать нельзя).
+  const maybePrefetchNext = useCallback((curMs: number, durMs: number) => {
+    const track = currentTrackRef.current;
+    if (!track || track.demoSynth) return;
+    if (!Number.isFinite(durMs) || durMs <= 0 || !Number.isFinite(curMs)) return;
+    const remaining = durMs - curMs;
+    if (remaining <= 0 || remaining > PREFETCH_WINDOW_MS) return;
+    if (prefetchMarkRef.current === track.id) return;
+    const q = queueRef.current;
+    const idx = currentIndexRef.current;
+    if (idx < 0) return;
+    let next: ScTrack | null = null;
+    if (repeatRef.current === 'one') {
+      next = q[idx] ?? null;
+    } else if (shuffleRef.current) {
+      next = null;
+    } else if (q[idx + 1]) {
+      next = q[idx + 1];
+    } else if (repeatRef.current === 'all' && q.length > 0) {
+      next = q[0];
+    }
+    if (!next || next.demoSynth) return;
+    prefetchMarkRef.current = track.id;
+    const target = next;
+    prefetchCacheRef.current?.begin(target.id, () => dataBridgeRef.current.resolveTrackStream(target));
+  }, []);
+  const maybePrefetchNextRef = useRef(maybePrefetchNext);
+  maybePrefetchNextRef.current = maybePrefetchNext;
   const trackEndedRef = useRef(handleTrackEnded);
   trackEndedRef.current = handleTrackEnded;
 
@@ -2270,6 +2308,7 @@ export const App: React.FC = () => {
         setCurrentMs(cur);
         if (dur > 0) setDurationMs(dur);
         setBufferedRatio(buf);
+        maybePrefetchNextRef.current?.(cur, dur);
         crossfadeCheckRef.current(cur, dur);
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
