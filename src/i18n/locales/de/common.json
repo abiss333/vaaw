@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_1": {
+      "headline": "Ein stilles Update für den Bereichswechsel",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Beim Wechsel der Bereiche wird die Seite nicht mehr neu aufgebaut: Scrollposition, gefilterte Listen und aufgeklappte Bereiche bleiben erhalten — und das Einblenden ist sanfter."
+      }
+    },
     "0_26_0": {
       "headline": "Fünf weitere Sprachen und lebendige Details",
       "s0": {

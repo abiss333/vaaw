@@ -109,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLISTA",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_26_1": {
+      "headline": "Cicha poprawka przełączania sekcji",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Przełączanie sekcji nie przebudowuje już strony: pozycja przewijania, przefiltrowane listy i rozwinięte bloki są zachowane, a płynne pojawianie się jest delikatniejsze."
+      }
+    },
     "0_26_0": {
       "headline": "Kolejne pięć języków i żywe detale",
       "s0": {

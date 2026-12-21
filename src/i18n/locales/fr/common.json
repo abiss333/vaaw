@@ -108,6 +108,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_1": {
+      "headline": "Un correctif discret pour le changement de section",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Changer de section ne recrée plus la page : la position de défilement, les listes filtrées et les blocs dépliés sont conservés — et le fondu d'apparition est plus doux."
+      }
+    },
     "0_26_0": {
       "headline": "Cinq langues de plus et des détails vivants",
       "s0": {
