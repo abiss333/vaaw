@@ -35,14 +35,17 @@ describe('DRIFTUNE_CSP — политика основного окна', () => 
     expect(img).toContain('blob:');
     expect(img).toContain('https://*.sndcdn.com');
     expect(img).toContain('https://*.soundcloud.com');
+    expect(img).toContain('https://*.soundcloud.cloud');
   });
 
   it('звук: локальный ретранслятор 127.0.0.1, blob: (MSE), CDN SoundCloud; воркер hls.js — blob:', () => {
     expect(directive('media-src')).toContain('http://127.0.0.1:*');
     expect(directive('media-src')).toContain('blob:');
     expect(directive('media-src')).toContain('https://*.sndcdn.com');
+    expect(directive('media-src')).toContain('https://*.soundcloud.cloud');
     expect(directive('connect-src')).toContain('http://127.0.0.1:*');
     expect(directive('connect-src')).toContain('https://*.sndcdn.com');
+    expect(directive('connect-src')).toContain('https://*.soundcloud.cloud');
     expect(directive('worker-src')).toContain('blob:');
   });
 

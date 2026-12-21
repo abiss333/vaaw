@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_7": {
+      "headline": "Sound is back: SoundCloud moved to a new CDN",
+      "s0": {
+        "title": "In this update",
+        "i0": "SoundCloud now serves media from playback.media-streaming.soundcloud.cloud — the host was not allowed by the window security policy, so HLS failed with “manifestLoadError · HTTP 0” before any network request. The domain is now allowed (CSP) for manifests, segments, artwork and <audio> — through your proxy, as intended.",
+        "i1": "The same domain is covered by the CORS header rewrite — hls.js XHR gets Access-Control-Allow-Origin:*, and the relay stays a reserve only.",
+        "i2": "CDN diagnostics now probe both legacy sndcdn and soundcloud.cloud — one answering CDN is enough for a green status."
+      }
+    },
     "0_26_6": {
       "headline": "The reserve always kicks in; errors show the cause",
       "s0": {

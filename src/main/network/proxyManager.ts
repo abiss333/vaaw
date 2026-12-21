@@ -407,12 +407,23 @@ export class ProxyManager {
       }
 
       try {
-        const cdnRes = await httpRequest('https://i1.sndcdn.com/avatars-000000000000-000000-large.jpg', {
-          method: 'HEAD',
-          agent,
-          timeoutMs: 9000,
-        });
-        cdnReachable = cdnRes.status > 0 && cdnRes.status < 500;
+        // SoundCloud отдаёт медиа с нового CDN (*.soundcloud.cloud). Пробим sndcdn
+        // и новый CDN: достаточно, чтобы ответил хотя бы один (иначе диагностика
+        // начнёт краснеть после полного переезда SoundCloud).
+        const probeHead = (url: string) =>
+          httpRequest(url, { method: 'HEAD', agent, timeoutMs: 9000 })
+            .then((res) => res.status > 0 && res.status < 500)
+            .catch(() => false);
+        const [sndcdnOk, cloudOk] = await Promise.all([
+          probeHead('https://i1.sndcdn.com/avatars-000000000000-000000-large.jpg'),
+          probeHead('https://playback.media-streaming.soundcloud.cloud/'),
+        ]);
+        cdnReachable = sndcdnOk || cloudOk;
+        if (!cdnReachable) {
+          error = error ?? classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', {
+            status: 0,
+          });
+        }
       } catch (err) {
         if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }

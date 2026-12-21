@@ -181,6 +181,7 @@ function setupCdnCorsHeaders(): void {
       const isMediaOrSc =
         details.resourceType === 'media' ||
         u.includes('sndcdn.com') ||
+        u.includes('soundcloud.cloud') ||
         u.includes('soundcloud.com') ||
         u.includes('.m3u8') ||
         u.includes('.mp3') ||

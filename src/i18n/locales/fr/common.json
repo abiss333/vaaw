@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_7": {
+      "headline": "Le son revient : SoundCloud a changé de CDN",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "SoundCloud sert désormais les médias depuis playback.media-streaming.soundcloud.cloud — l’hôte n’était pas autorisé par la politique de sécurité de la fenêtre, d’où « manifestLoadError · HTTP 0 » avant même toute requête réseau. Le domaine est désormais autorisé (CSP) pour les manifestes, segments, pochettes et <audio> — via votre proxy, comme prévu.",
+        "i1": "Le même domaine est couvert par la réécriture des en-têtes CORS — le XHR de hls.js reçoit Access-Control-Allow-Origin:*, et le relais reste un simple secours.",
+        "i2": "Le diagnostic CDN sonde désormais sndcdn et soundcloud.cloud — un seul CDN qui répond suffit pour le statut vert."
+      }
+    },
     "0_26_6": {
       "headline": "Le secours fonctionne toujours ; l’erreur affiche la cause",
       "s0": {

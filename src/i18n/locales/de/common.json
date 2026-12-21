@@ -109,6 +109,15 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_7": {
+      "headline": "Der Ton läuft wieder: SoundCloud nutzt ein neues CDN",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "SoundCloud liefert Medien jetzt von playback.media-streaming.soundcloud.cloud — der Host war von der Fenster-Sicherheitsrichtlinie nicht freigegeben, daher schlug HLS mit „manifestLoadError · HTTP 0“ fehl, noch vor jeder Netzwerkanfrage. Die Domain ist jetzt (CSP) für Manifeste, Segmente, Cover und <audio> freigegeben — über Ihren Proxy, wie vorgesehen.",
+        "i1": "Dieselbe Domain ist von der CORS-Header-Umschreibung abgedeckt — hls.js-XHR erhält Access-Control-Allow-Origin:*, und der Relay bleibt nur Fallback.",
+        "i2": "CDN-Diagnose prüft jetzt sndcdn und soundcloud.cloud — ein erreichbarer CDN genügt für den grünen Status."
+      }
+    },
     "0_26_6": {
       "headline": "Der Fallback greift immer; Fehler zeigen die Ursache",
       "s0": {
