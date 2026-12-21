@@ -268,6 +268,12 @@ export interface SoundCloudBypassHooks {
   isAutoBypassEnabled?: () => boolean;
   ensureGeoBypassAgent?: () => Promise<Agent | undefined>;
   wrapRelayUrl?: (url: string, useGeoBypass: boolean) => Promise<string>;
+  /**
+   * Активен ли Electron session proxy (весь renderer идёт через профиль пользователя).
+   * Тогда медиа и так ходит через прокси — локальный CDN-ретранслятор не используется
+   * для основных путей (остаётся резервом на случай сбоя прокси / forceProxyRelay).
+   */
+  isSessionProxyActive?: () => boolean;
   getSessionCookieHeader?: () => Promise<string>;
   syncDatadomeSetCookie?: (setCookie: string | string[] | undefined) => Promise<void>;
 }
@@ -2015,9 +2021,13 @@ export class SoundCloudApi {
               agentOverride: geoAgent,
             });
             if (rawUrl) {
-              const relayedUrl = this.bypassHooks.wrapRelayUrl
-                ? await this.bypassHooks.wrapRelayUrl(rawUrl, true)
-                : rawUrl;
+              // Session proxy уже несёт медиа-трафик — локальный ретранслятор не нужен
+              // (открывает 127.0.0.1-чанки без прокси). Ретранслятор — только резерв.
+              const viaSessionProxy = Boolean(this.bypassHooks?.isSessionProxyActive?.());
+              const relayedUrl =
+                !viaSessionProxy && this.bypassHooks.wrapRelayUrl
+                  ? await this.bypassHooks.wrapRelayUrl(rawUrl, true)
+                  : rawUrl;
               return {
                 url: relayedUrl,
                 protocol: proxiedTrans.format.protocol === 'progressive' ? 'progressive' : 'hls',
@@ -2025,7 +2035,7 @@ export class SoundCloudApi {
                 preset: proxiedTrans.preset,
                 snipped: false,
                 bypassSource: 'geo-proxy-relay',
-                bypassNote: t('main.bypassReserveTunnelNote'),
+                bypassNote: viaSessionProxy ? t('main.bypassProxyNote') : t('main.bypassReserveTunnelNote'),
               };
             }
           }
@@ -2050,7 +2060,8 @@ export class SoundCloudApi {
             agentOverride: geoAgent,
           });
           if (mirrorUrl) {
-            const shouldRelay = Boolean(geoAgent || options?.forceProxyRelay);
+            const shouldRelay =
+              !this.bypassHooks?.isSessionProxyActive?.() && Boolean(geoAgent || options?.forceProxyRelay);
             const finalUrl =
               shouldRelay && this.bypassHooks?.wrapRelayUrl
                 ? await this.bypassHooks.wrapRelayUrl(mirrorUrl, Boolean(geoAgent))

@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_26_5": {
+      "headline": "Everything via your proxy; the relay is now a fallback",
+      "s0": {
+        "title": "In this update",
+        "i0": "When a proxy is connected, music, artwork and HLS manifests go through it directly — the local CDN relay is out of the path. This removes the “manifestLoadError” and the extra latency per segment.",
+        "i1": "The CDN relay stays as a reserve: it kicks in only when a stream fails (e.g., on the retry after a playback error) — the problem-solver, not the main route."
+      }
+    },
     "0_26_4": {
       "headline": "Smooth track changes are back",
       "s0": {

@@ -871,6 +871,7 @@ app.whenReady().then(async () => {
       isAutoBypassEnabled: () => store.getSettings().autoBypassGeoBlocked ?? true,
       ensureGeoBypassAgent: () => proxyManager.ensureGeoBypassAgent(store.getSettings()),
       wrapRelayUrl: (url, useGeoBypass) => mediaRelay.wrapUrl(url, useGeoBypass),
+      isSessionProxyActive: () => proxyManager.isSessionProxyActive(),
       getSessionCookieHeader: async () => {
         const cookies = await scSession.cookies.get({ domain: 'soundcloud.com' });
         const dd = cookies.find((c) => c.name === 'datadome' && c.value);

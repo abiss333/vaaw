@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_5": {
+      "headline": "Tout passe par votre proxy ; le relais est un secours",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Lorsqu’un proxy est connecté, la musique, les pochettes et les manifestes HLS passent directement par lui — sans relais CDN local. Cela élimine l’erreur « manifestLoadError » et la latence par segment.",
+        "i1": "Le relais CDN reste un secours : il n’intervient que si un flux échoue (p. ex. lors de la nouvelle tentative après une erreur de lecture) — le solutionneur, pas le chemin principal."
+      }
+    },
     "0_26_4": {
       "headline": "Les transitions en douceur sont de retour",
       "s0": {

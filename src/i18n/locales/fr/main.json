@@ -66,6 +66,7 @@
   "bypassRelayNote": "Relais CDN Driftune (contournement d’une erreur réseau)",
   "bypassRegionalNote": "Contournement d’une restriction régionale (indépendant de la région du compte)",
   "bypassReserveTunnelNote": "Contournement de la restriction RU/BY via un tunnel proxy de secours",
+  "bypassProxyNote": "Les médias passent par votre proxy",
   "bypassFullVersionNote": "Version complète SoundCloud disponible (contournement de la restriction RU/BY)",
   "snippedOnlyNote": "Seul un extrait de 30 s est disponible (Go+ / région). Ajoutez un proxy étranger dans les Paramètres pour la version complète.",
   "regionBlockedError": "Ce titre est indisponible dans votre région (BLOCK / SNIP en RU/BY). Activez un proxy étranger dans les paramètres réseau ou choisissez une autre version du titre.",

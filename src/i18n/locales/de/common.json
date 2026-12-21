@@ -109,6 +109,14 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_26_5": {
+      "headline": "Alles über Ihren Proxy; der Relay ist nur noch Fallback",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ist ein Proxy verbunden, laufen Musik, Covers und HLS-Manifeste direkt darüber — ohne den lokalen CDN-Relay. Das behebt den „manifestLoadError“ und die Extra-Latenz pro Segment.",
+        "i1": "Der CDN-Relay bleibt als Rückfallreserve: Er springt nur ein, wenn ein Stream scheitert (z. B. beim Wiederholversuch nach einem Abspielfehler) — die Problemlösung, nicht der Hauptweg."
+      }
+    },
     "0_26_4": {
       "headline": "Sanfte Trackwechsel sind zurück",
       "s0": {
