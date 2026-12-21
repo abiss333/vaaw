@@ -133,19 +133,19 @@ test('bugfix: всплывающие меню плеера не выходят �
   await expect(actionMenu).toBeHidden();
 });
 
-test('bugfix: подсказка появляется рядом со своей кнопкой (Режим мини-плеера)', async ({ page }) => {
+test('bugfix: подсказка мини-плеера целиком выше разделителя и прижата к своей кнопке', async ({ page }) => {
   const button = page.locator(MINI_PLAYER);
   await button.focus();
   const tooltip = page.getByRole('tooltip', { name: 'Режим мини-плеера' });
   await expect(tooltip).toBeVisible();
-  const [buttonBox, tooltipBox] = await Promise.all([button.boundingBox(), tooltip.boundingBox()]);
+  const [buttonBox, tooltipBox, dividerBox] = await Promise.all([button.boundingBox(), tooltip.boundingBox(), page.locator('.app-playerbar').boundingBox()]);
   expect(buttonBox).not.toBeNull();
   expect(tooltipBox).not.toBeNull();
+  expect(dividerBox).not.toBeNull();
   // Подсказка прижата к правому краю своей кнопки (align=end — чтобы не вылезти за окно у правого края)
   expect(Math.abs((tooltipBox!.x + tooltipBox!.width) - (buttonBox!.x + buttonBox!.width))).toBeLessThanOrEqual(2);
-  // Подсказка над кнопкой и в пределах 12px от неё
-  expect(tooltipBox!.y + tooltipBox!.height).toBeLessThanOrEqual(buttonBox!.y + 1);
-  expect(buttonBox!.y - (tooltipBox!.y + tooltipBox!.height)).toBeLessThanOrEqual(12);
+  // Подсказка ЦЕЛИКОМ выше линии-разделителя медиа-плеера (не «вполовину внутри» бара и не под линией)
+  expect(tooltipBox!.y + tooltipBox!.height).toBeLessThanOrEqual(dividerBox!.y + 1);
   // Подсказка целиком внутри окна
   const viewport = page.viewportSize();
   expect(tooltipBox!.x).toBeGreaterThanOrEqual(0);
