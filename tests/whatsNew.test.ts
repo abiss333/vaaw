@@ -154,3 +154,65 @@ describe('parseReleaseNotes — абзацы, списки, жирный', () =>
     }
   });
 });
+
+describe('resolveWhatsNewView — кумулятивный показ непросмотренных версий (since)', () => {
+  it('между lastSeen и текущей — все встроенные статьи, от новых к старым', () => {
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.23.0' });
+    expect(view.mode).toBe('entry'); // у 0.26.2 есть своя статья
+    expect(view.entry?.version).toBe('0.26.2');
+    expect(view.previousEntries.map((entry) => entry.version)).toEqual([
+      '0.26.1',
+      '0.26.0',
+      '0.25.1',
+      '0.25.0',
+      '0.24.2',
+      '0.24.1',
+      '0.24.0',
+    ]);
+  });
+
+  it('since равен предыдущей версии — она уже была видна, previousEntries пуст', () => {
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.26.1' });
+    expect(view.previousEntries).toEqual([]);
+  });
+
+  it('since = 0.26.0 — показывается статья 0.26.1', () => {
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.26.0' });
+    expect(view.previousEntries.map((entry) => entry.version)).toEqual(['0.26.1']);
+  });
+
+  it('since равен текущей версии — previousEntries пуст', () => {
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.26.2' });
+    expect(view.previousEntries).toEqual([]);
+  });
+
+  it('удалённые версии без статей пропускаются (дыры в нумерации не ломают логику)', () => {
+    // в CHANGELOG_SPEC нет статей для 0.26.3 и 0.26.4 — диапазон просто на них не отреагирует
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.22.0' });
+    const versions = view.previousEntries.map((entry) => entry.version);
+    expect(versions).toContain('0.23.0');
+    expect(versions[0]).toBe('0.26.1');
+    expect(versions.every((v, i) => i === 0 || versions[i - 1] > v)).toBe(true); // строго по убыванию
+  });
+
+  it('GitHub-заметки текущей версии не отменяют кумулятивный показ прошлых', () => {
+    const status = { releaseNotes: '- новый пункт', releaseUrl: null, releaseDate: null };
+    const view = resolveWhatsNewView('0.26.2', status, { since: '0.26.0' });
+    expect(view.mode).toBe('notes');
+    expect(view.previousEntries.map((entry) => entry.version)).toEqual(['0.26.1']);
+  });
+
+  it('since не передан (ручное открытие из «О приложении») — previousEntries пуст', () => {
+    const view = resolveWhatsNewView('0.26.2', null);
+    expect(view.previousEntries).toEqual([]);
+  });
+
+  it('каждой статьи в previousEntries — заголовок и хотя бы один пункт', () => {
+    const view = resolveWhatsNewView('0.26.2', null, { since: '0.25.1' });
+    expect(view.previousEntries.length).toBeGreaterThan(0);
+    for (const entry of view.previousEntries) {
+      expect(entry.headline.trim().length).toBeGreaterThan(0);
+      expect(entry.sections.flatMap((s) => s.items).length).toBeGreaterThan(0);
+    }
+  });
+});

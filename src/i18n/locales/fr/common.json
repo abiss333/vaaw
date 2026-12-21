@@ -92,6 +92,7 @@
   "whatsNewGithubDescription": "Le descriptif détaillé du release se trouve sur la page de release sur GitHub.",
   "whatsNewOpenGithubDescription": "Ouvrir le descriptif sur GitHub",
   "whatsNewOpenReleasePage": "Ouvrir la page de release",
+  "whatsNewEarlierReleases": "Aussi dans les versions manquées",
   "releaseDate": "Date de sortie : {date}",
   "updateInstalled": "Mise à jour installée",
   "gotIt": "Compris",
@@ -108,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_26_3": {
+      "headline": "« Nouveautés » affiche tout ce que vous avez manqué",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "La fenêtre « Nouveautés » après une mise à jour affiche désormais les articles de toutes les versions manquées, pas seulement la dernière."
+      }
+    },
     "0_26_2": {
       "headline": "Les info-bulles du lecteur restent au-dessus du séparateur",
       "s0": {

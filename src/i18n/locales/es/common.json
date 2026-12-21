@@ -92,6 +92,7 @@
   "whatsNewGithubDescription": "La descripción detallada del release está en la página del release en GitHub.",
   "whatsNewOpenGithubDescription": "Abrir la descripción en GitHub",
   "whatsNewOpenReleasePage": "Abrir la página del release",
+  "whatsNewEarlierReleases": "También en las versiones omitidas",
   "releaseDate": "Fecha de publicación: {date}",
   "updateInstalled": "Actualización instalada",
   "gotIt": "Entendido",
@@ -108,6 +109,13 @@
   "breadcrumbPlaylist": "PLAYLIST",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_26_3": {
+      "headline": "«Novedades» muestra todo lo que te perdiste",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La ventana «Novedades» tras una actualización ahora muestra los artículos de todas las versiones que te perdiste, no solo la última."
+      }
+    },
     "0_26_2": {
       "headline": "Los tooltips del reproductor, por encima del separador",
       "s0": {
