@@ -315,8 +315,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 
 .app-view-breadcrumb { visibility:visible; }
 
-.app-playerbar { overflow:hidden; }
-
 .app-dialog { background:color-mix(in srgb,var(--wc-accent) 10%,#121219); border:1px solid rgba(255,255,255,.1); border-radius:20px; box-shadow:0 34px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05); }
 .wc-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,.07); }
 .wc-dialog-title { display:flex; align-items:center; gap:12px; min-width:0; }

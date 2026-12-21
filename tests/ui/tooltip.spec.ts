@@ -48,3 +48,21 @@ test('queue tooltip stays inside the window (no right-edge clipping)', async ({ 
     expect(box.x + box.width, 'правый край подсказки не правее окна').toBeLessThanOrEqual(viewport.width);
   }
 });
+
+test('bottom-bar tooltip floats fully above the player divider', async ({ page }) => {
+  const queue = page.locator(QUEUE).first();
+  await queue.hover();
+  const queueTip = page.locator('[data-tooltip-root]:has(' + QUEUE + ') [role="tooltip"]');
+  await expect(queueTip).toHaveCSS('opacity', '1');
+  const divider = page.locator('.app-playerbar');
+  const dividerBox = await divider.boundingBox();
+  const tipBox = await queueTip.boundingBox();
+  expect(dividerBox, 'у плеера есть разделитель').not.toBeNull();
+  expect(tipBox, 'подсказка имеет размеры').not.toBeNull();
+  if (dividerBox && tipBox) {
+    expect(
+      tipBox.y + tipBox.height,
+      'нижний край подсказки целиком выше линии-разделителя медиа-плеера'
+    ).toBeLessThanOrEqual(dividerBox.y);
+  }
+});

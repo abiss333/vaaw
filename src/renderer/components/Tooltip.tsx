@@ -59,6 +59,10 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
   const [activeId, setActiveId] = useState<string | null>(activeTooltipId);
   const [shift, setShift] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  // Режим «привязка к верхней границе контейнера» (медиа-плеер): подсказка
+  // полностью над разделителем, а не «вполовину внутри» бара.
+  // Всё считается в координатах содержащего блока (absolute), поэтому работает и под CSS zoom.
+  const [anchorBottom, setAnchorBottom] = useState<number | null>(null);
   const visible = forceOpen || (open && activeId === id);
 
   useEffect(() => {
@@ -78,10 +82,16 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
     if (!visible) {
       setShift(0);
       setFlipped(false);
+      setAnchorBottom(null);
       return;
     }
     const tip = tipRef.current;
-    if (!tip) return;
+    const root = rootRef.current;
+    if (!tip || !root) return;
+    // Если кнопка живёт внутри контейнера с data-tooltip-anchor-top (например, медиа-плеер),
+    // крепим нижний край подсказки к верхней границе разделителя: +VIEWPORT_MARGIN выше него.
+    const anchorEl = root.closest('[data-tooltip-anchor-top]') as HTMLElement | null;
+    setAnchorBottom(anchorEl ? root.getBoundingClientRect().bottom - anchorEl.getBoundingClientRect().top + VIEWPORT_MARGIN : null);
     const rect = tip.getBoundingClientRect();
     let nextShift = 0;
     if (rect.left < VIEWPORT_MARGIN) {
@@ -90,7 +100,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
       nextShift = window.innerWidth - VIEWPORT_MARGIN - rect.right;
     }
     setShift((current) => (Math.abs(current - nextShift) > 0.5 ? nextShift : current));
-    if (!flipped) {
+    if (!flipped && !anchorEl) {
       if (side === 'top' && rect.top < VIEWPORT_MARGIN) setFlipped(true);
       else if (side === 'bottom' && rect.bottom > window.innerHeight - VIEWPORT_MARGIN) setFlipped(true);
     }
@@ -146,8 +156,8 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
         id={id}
         aria-hidden={!visible}
         ref={tipRef}
-        style={{ ...alignStyle, maxWidth: MAX_WIDTH }}
-        className={`pointer-events-none absolute z-[80] w-max whitespace-normal break-words rounded-lg border border-white/12 bg-[#15151d] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${sideClass[effectiveSide]} ${visible ? 'opacity-100' : 'opacity-0'}`}
+        style={{ ...alignStyle, ...(anchorBottom !== null ? { bottom: anchorBottom, top: 'auto' } : {}), maxWidth: MAX_WIDTH }}
+        className={`pointer-events-none absolute z-[80] w-max whitespace-normal break-words rounded-lg border border-white/12 bg-[#15151d] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${anchorBottom !== null ? '' : sideClass[effectiveSide]} ${visible ? 'opacity-100' : 'opacity-0'}`}
       >
         {label}
       </span>
