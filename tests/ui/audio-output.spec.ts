@@ -142,5 +142,5 @@ test('без разрешения на названия: «Устройство 
   const group = page.getByRole('radiogroup', { name: 'Устройство вывода звука' });
   await expect(group.getByRole('radio', { name: 'Устройство 1' })).toBeVisible();
   await expect(group.getByRole('radio', { name: 'Устройство 2' })).toBeVisible();
-  await expect(page.getByText(/не запрашивает доступ к микрофону/)).toBeVisible();
+  await expect(page.getByText(/аудио-доступ/)).toBeVisible();
 });
