@@ -309,7 +309,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 <SkipForward className="w-4 h-4 fill-current" />
               </button></Tooltip>
 
-              <Tooltip label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}><button
+              <Tooltip label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}><button aria-label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}
                 type="button"
                 onClick={onCycleRepeat}
                

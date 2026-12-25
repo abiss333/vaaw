@@ -13,7 +13,8 @@ test('profile: blocks layout, no horizontal overflow', async ({ page }) => {
   await page.click('[data-nav="wave"]');
   await page.waitForTimeout(700);
   // Кнопка артиста в первой строке трека (название там — не кнопка)
-  const artist = page.locator('.track-row-info button').first();
+  // Первая кнопка в строке — название трека (открывает страницу трека) — артиста берём от противного
+  const artist = page.locator('.track-row-info button:not([data-track-title])').first();
   await expect(artist).toBeVisible({ timeout: 15_000 });
   await artist.click();
   await expect(page.locator('.profile-surface')).toBeVisible({ timeout: 15_000 });

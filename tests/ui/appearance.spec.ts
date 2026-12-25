@@ -112,7 +112,7 @@ test('свечение от обложки: тумблер управляет с
 test('матовое стекло: тумблер управляет размытием плеера и панелей', async ({ page }) => {
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
-  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(24px)');
+  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(16px)');
   await page.getByRole('switch', { name: 'Матовое стекло' }).click();
   expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(0px)');
   expect(await readStoredUi(page)).toMatchObject({ glassBlur: false });
