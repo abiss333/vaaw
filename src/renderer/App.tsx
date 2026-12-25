@@ -2439,7 +2439,7 @@ export const App: React.FC = () => {
   // вызов троттла, чтобы старый тик не откатывал ползунок после перемотки.
   function setCurrentMsNow(ms: number) {
     throttledTimeStateRef.current.cancel();
-    setCurrentMsNow(ms);
+    setCurrentMs(ms);
   }
 
   const handleTrackEnded = useCallback(() => {

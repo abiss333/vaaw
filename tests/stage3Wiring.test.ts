@@ -40,6 +40,17 @@ describe('пункт 12: onTimeUpdate не перерисовывает App на
     expect(src).toContain('function setCurrentMsNow(ms: number)');
     expect(src).toContain('throttledTimeStateRef.current.cancel();');
   });
+
+  it('setCurrentMsNow коммитит в setCurrentMs и не вызывает сам себя (регрессия: бесконечная рекурсия)', () => {
+    const src = app();
+    const start = src.indexOf('function setCurrentMsNow(ms: number)');
+    expect(start).toBeGreaterThan(-1);
+    const body = src.slice(start, src.indexOf('\n  }', start) + 5);
+    expect(body).toContain('setCurrentMs(ms);');
+    const declaration = body.slice(0, body.indexOf('{') + 1);
+    const inner = body.slice(declaration.length);
+    expect(inner).not.toContain('setCurrentMsNow(');
+  });
 });
 
 describe('пункт 13: редкие экраны и окна — в ленивых чанках', () => {
