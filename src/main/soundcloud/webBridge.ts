@@ -106,6 +106,24 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 }
 
 const MAX_REDIRECT_HOPS = 5;
+/** Тайм-аут одного HTTP-запроса моста (ses.fetch): зависший запрос не блокирует пул. */
+export const WEB_BRIDGE_HTTP_TIMEOUT_MS = 15_000;
+/** Пауза перед повтором при 429 без заголовка retry-after. */
+export const WEB_BRIDGE_429_DEFAULT_WAIT_MS = 5_000;
+/** Верхняя граница паузы по retry-after, чтобы не занимать слот пула надолго. */
+export const WEB_BRIDGE_429_MAX_WAIT_MS = 15_000;
+/** Максимум параллельных запросов через мост (раньше — 1, получи весь пул). */
+export const WEB_BRIDGE_MAX_CONCURRENT = 4;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Пауза по 429: retry-after (сек), иначе 5 с; потолок 15 с. */
+function retryAfterWaitMs(res: Response): number {
+  const raw = res.headers.get('retry-after');
+  const sec = raw === null ? Number.NaN : Number(raw);
+  if (Number.isFinite(sec) && sec >= 0) return Math.min(sec * 1000, WEB_BRIDGE_429_MAX_WAIT_MS);
+  return WEB_BRIDGE_429_DEFAULT_WAIT_MS;
+}
 
 /** Есть ли в явных заголовках секрет (Authorization / Cookie / Proxy-Authorization). Экспорт для тестов. */
 export function carriesSecretHeaders(headers?: Record<string, string>): boolean {
@@ -120,21 +138,33 @@ export function carriesSecretHeaders(headers?: Record<string, string>): boolean 
 export async function sessionFetchWithRedirects(
   ses: Electron.Session,
   url: string,
-  init: WebBridgeFetchInit
+  init: WebBridgeFetchInit,
+  options?: { is429Retry?: boolean }
 ): Promise<Response> {
   let currentUrl = url;
   let headers = { ...(init.headers ?? {}) };
   let method: WebBridgeFetchInit['method'] = init.method;
   let body: string | undefined = init.body;
   for (let hop = 0; ; hop += 1) {
-    const res = await ses.fetch(currentUrl, {
-      method,
-      headers,
-      body: method === 'GET' ? undefined : body,
-      redirect: 'manual',
-    });
+    const res = await withTimeout(
+      ses.fetch(currentUrl, {
+        method,
+        headers,
+        body: method === 'GET' ? undefined : body,
+        redirect: 'manual',
+      }),
+      WEB_BRIDGE_HTTP_TIMEOUT_MS,
+      t('main.webBridgeLoadTimeout')
+    );
     const location = res.headers.get('location');
     if (!location || ![301, 302, 303, 307, 308].includes(res.status) || hop >= MAX_REDIRECT_HOPS) {
+      if (res.status === 429 && !options?.is429Retry) {
+        // SoundCloud ограничил частоту: дожидаемся retry-after — и повторяем один раз.
+        const waitMs = retryAfterWaitMs(res);
+        await res.text().catch(() => '');
+        await sleep(waitMs);
+        return sessionFetchWithRedirects(ses, url, init, { is429Retry: true });
+      }
       return res;
     }
     // Тело редирект-ответа вычитываем и выбрасываем — иначе сокет может остаться висеть.
@@ -155,7 +185,8 @@ export class SoundCloudWebBridge {
   private win: BrowserWindow | null = null;
   private ready = false;
   private initPromise: Promise<void> | null = null;
-  private queue: Promise<unknown> = Promise.resolve();
+  private runningFetches = 0;
+  private fetchWaiters: Array<() => void> = [];
   private awaitingUserCaptcha = false;
   private cancelActiveCaptcha: (() => void) | null = null;
   private idleDisposeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -199,7 +230,32 @@ export class SoundCloudWebBridge {
   }
 
   async fetch(url: string, init: WebBridgeFetchInit): Promise<WebBridgeFetchResult> {
-    return this.enqueue(async () => {
+    await this.acquireFetchSlot();
+    try {
+      return await this.doFetch(url, init);
+    } finally {
+      this.releaseFetchSlot();
+    }
+  }
+
+  private acquireFetchSlot(): Promise<void> {
+    if (this.runningFetches < WEB_BRIDGE_MAX_CONCURRENT) {
+      this.runningFetches += 1;
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => this.fetchWaiters.push(resolve));
+  }
+
+  private releaseFetchSlot(): void {
+    const next = this.fetchWaiters.shift();
+    if (next) {
+      next(); // слот передаётся ожидающему; runningFetches не уменьшаем
+      return;
+    }
+    this.runningFetches -= 1;
+  }
+
+  private async doFetch(url: string, init: WebBridgeFetchInit): Promise<WebBridgeFetchResult> {
       this.clearIdleDisposeTimer();
       try {
         // Секретные заголовки недоверенному адресу не отправляем вообще.
@@ -225,7 +281,12 @@ export class SoundCloudWebBridge {
         await this.ensurePageReady();
         await this.syncAuthCookie();
 
-        const first = await this.runPageFetch(url, init);
+        let first = await this.runPageFetch(url, init);
+        if (first.status === 429) {
+          // Ещё не капча: короткая пауза и один повтор (заголовки через window.fetch не видны).
+          await sleep(WEB_BRIDGE_429_DEFAULT_WAIT_MS);
+          first = await this.runPageFetch(url, init);
+        }
         if (first.blockedRedirect) {
           throw blockedRedirectError(url);
         }
@@ -245,13 +306,6 @@ export class SoundCloudWebBridge {
       } finally {
         this.scheduleIdleDispose();
       }
-    });
-  }
-
-  private enqueue<T>(task: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(task, task);
-    this.queue = next.catch(() => undefined);
-    return next;
   }
 
   private execJs<T>(win: BrowserWindow, code: string, timeoutMs = 15000): Promise<T> {

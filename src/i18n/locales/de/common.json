@@ -1,4 +1,5 @@
 {
+  "loading": "Wird geladen…",
   "backButton": "Zurück (Seitentaste der Maus oder Alt+←)",
   "forwardButton": "Vor (Seitentaste der Maus oder Alt+→)",
   "cycleSidebarMode": "Panel-Modus umschalten (normal / kompakt / ausgeblendet)",

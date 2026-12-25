@@ -2,11 +2,9 @@ import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, remove
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
 import { enumerateAudioOutputs, isSelectionMissing } from './services/audioOutput';
 import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
-import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
-import { ProfileImageEditor } from './components/ProfileImageEditor';
 import { CommentsModal, openTrackComments } from './components/CommentsModal';
-import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Clock,
   Disc3,
@@ -89,29 +87,19 @@ import type {
   SearchResultBundle,
   TrackLyricsResult,
 } from '../shared/types';
-import { AuthModal } from './components/AuthModal';
-import { OnboardingWizard } from './components/OnboardingWizard';
-import { CustomizationModal } from './components/CustomizationModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
 import { LoadErrorBanner } from './components/LoadErrorBanner';
 import { mergeConversations, fetchAllConversations } from './utils/conversations';
 import { mergeFirstPage, keepPagedCursor, appendUniqueItems, appendProfileSection } from './utils/refreshMerge';
-import { LyricsModal } from './components/LyricsModal';
+import { createTimeThrottle } from './utils/timeThrottle';
 import { MessagesView } from './components/MessagesView';
-import { MiniPlayerView } from './components/MiniPlayerView';
 import { ImmersiveWave } from './components/ImmersiveWave';
-import { ImmersiveNowPlaying } from './components/ImmersiveNowPlaying';
-import { ImmersiveSettings } from './components/ImmersiveSettings';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
-import { PlaylistPickerModal } from './components/PlaylistPickerModal';
-import { SendTrackModal } from './components/SendTrackModal';
 import { attachmentFromTrack, normalizeTrackPermalink, parseMessageTrackAttachment } from '../shared/messageTrack';
 import { mergeLatestMessages, shouldPollMessages } from '../shared/messageMerge';
 import { ProfileView } from './components/ProfileView';
-import { TrackPage } from './components/TrackPage';
 import { QueueDrawer } from './components/QueueDrawer';
 import { useEscapeKey } from './hooks/useEscapeKey';
 import { Sidebar, type NavSection } from './components/Sidebar';
@@ -147,6 +135,25 @@ import {
   type NavHistoryState,
 } from './utils/playbackHistory';
 import { Tooltip } from './components/Tooltip';
+import { TrackPage } from './components/TrackPage';
+import { ImmersiveSettings } from './components/ImmersiveSettings';
+
+// Редкие экраны и окна вынесены в отдельные чанки (Этап 3, п. 13): скачиваются при первом открытии.
+const ProfileTextEditor = lazy(() => import('./components/ProfileTextEditor').then((m) => ({ default: m.ProfileTextEditor })));
+const ProfileImageEditor = lazy(() => import('./components/ProfileImageEditor').then((m) => ({ default: m.ProfileImageEditor })));
+const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
+const OnboardingWizard = lazy(() => import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
+const CustomizationModal = lazy(() => import('./components/CustomizationModal').then((m) => ({ default: m.CustomizationModal })));
+const LyricsModal = lazy(() => import('./components/LyricsModal').then((m) => ({ default: m.LyricsModal })));
+const MiniPlayerView = lazy(() => import('./components/MiniPlayerView').then((m) => ({ default: m.MiniPlayerView })));
+const ImmersiveNowPlaying = lazy(() => import('./components/ImmersiveNowPlaying').then((m) => ({ default: m.ImmersiveNowPlaying })));
+const NetworkModal = lazy(() => import('./components/NetworkModal').then((m) => ({ default: m.NetworkModal })));
+const PlaylistPickerModal = lazy(() => import('./components/PlaylistPickerModal').then((m) => ({ default: m.PlaylistPickerModal })));
+const SendTrackModal = lazy(() => import('./components/SendTrackModal').then((m) => ({ default: m.SendTrackModal })));
+
+const LAZY_SCREEN_FALLBACK = (
+  <div className="py-16 text-center text-xs text-[color:var(--text-muted)]">{t('common.loading')}</div>
+);
 
 const VOLUME_BACKUP_KEY = 'driftune_volume_v1';
 const SEEN_NOTIFS_KEY = 'driftune_seen_notifs_v1';
@@ -555,27 +562,6 @@ export const App: React.FC = () => {
   );
 
 
-  // Реальная позиция воспроизведения, а не редкий таймер: подсветка текста и прогресс
-  // читают медиаэлемент/демо напрямую с дросселяцией ~10 Гц. Пауза и перемотка
-  // подхватываются сразу, без накопления сдвига.
-  useEffect(() => {
-    if (!isPlaying) return;
-    let raf = 0;
-    let last = 0;
-    const tick = (t: number) => {
-      if (t - last >= 100) {
-        last = t;
-        const pos = audioRef.current?.getPositionMs();
-        if (typeof pos === 'number' && Number.isFinite(pos)) {
-          // Прогресс-тик — не срочный: отдаём приоритет нажатиям кнопок (React 18).
-          startTransition(() => setCurrentMs(pos));
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [isPlaying]);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mainScrollRef = useRef<HTMLElement>(null);
   const audioRef = useRef<AudioEngine | null>(null);
@@ -905,7 +891,7 @@ export const App: React.FC = () => {
             const restoredTrack = restoredTracks[restoredIdx] ?? null;
             setQueue(restoredTracks);
             setCurrentIndex(restoredIdx);
-            setCurrentMs(restored.positionMs);
+            setCurrentMsNow(restored.positionMs);
             setDurationMs(restoredTrack?.duration ?? 0);
             setBufferedRatio(0);
             setWaveform(null);
@@ -2158,7 +2144,7 @@ export const App: React.FC = () => {
       const applyTrackUi = () => {
         setQueue(targetQueue);
         setCurrentIndex(index);
-        setCurrentMs(0);
+        setCurrentMsNow(0);
         setDurationMs(track.duration || 0);
         setBufferedRatio(0);
         setWaveform(null);
@@ -2231,7 +2217,7 @@ export const App: React.FC = () => {
                     );
               if (resumeMs !== null) {
                 audioRef.current?.seek(resumeMs);
-                setCurrentMs(resumeMs);
+                setCurrentMsNow(resumeMs);
                 showToast(t('player.resumeFrom', { when: formatDuration(resumeMs) }));
               }
             } catch {
@@ -2331,7 +2317,7 @@ export const App: React.FC = () => {
 
     if (currentMsRef.current > 4000) {
       audioRef.current?.seek(0);
-      setCurrentMs(0);
+      setCurrentMsNow(0);
       return;
     }
 
@@ -2429,7 +2415,7 @@ export const App: React.FC = () => {
   const handleStopPlayback = useCallback(() => {
     if (!audioRef.current) return;
     audioRef.current.stop();
-    setCurrentMs(0);
+    setCurrentMsNow(0);
     setIsPlaying(false);
   }, []);
 
@@ -2439,14 +2425,28 @@ export const App: React.FC = () => {
     const dur = durationMsRef.current || 0;
     const nextMs = Math.max(0, Math.min(dur > 0 ? dur : Infinity, currentMsRef.current + deltaMs));
     audio.seek(nextMs);
-    setCurrentMs(nextMs);
+    setCurrentMsNow(nextMs);
   }, []);
+
+  // onTimeUpdate бьёт 4–7 раз в секунду; React-state на весь App коммитим не чаще 4 раз в секунду.
+  const throttledTimeStateRef = useRef(
+    createTimeThrottle((cur: number, buf: number) => {
+      setCurrentMs(cur);
+      setBufferedRatio(buf);
+    }, 250)
+  );
+  // Мгновенная установка позиции (seek/stop/конец трека): гасим отложенный хвостовой
+  // вызов троттла, чтобы старый тик не откатывал ползунок после перемотки.
+  function setCurrentMsNow(ms: number) {
+    throttledTimeStateRef.current.cancel();
+    setCurrentMs(ms);
+  }
 
   const handleTrackEnded = useCallback(() => {
     if (sleepSettingRef.current === 'track') {
       setSleepSetting(null);
       audioRef.current?.pause();
-      setCurrentMs(0);
+      setCurrentMsNow(0);
       setIsPlaying(false);
       showToast(t('player.sleepTimerStopped'));
       return;
@@ -2560,9 +2560,8 @@ export const App: React.FC = () => {
   useEffect(() => {
     const engine = new AudioEngine({
       onTimeUpdate: (cur, dur, buf) => {
-        setCurrentMs(cur);
+        throttledTimeStateRef.current(cur, buf);
         if (dur > 0) setDurationMs(dur);
-        setBufferedRatio(buf);
         maybePrefetchNextRef.current?.(cur, dur);
         crossfadeCheckRef.current(cur, dur);
       },
@@ -2615,7 +2614,7 @@ export const App: React.FC = () => {
       onSeekBy: (deltaMs) => seekByRef.current(deltaMs),
       onSeekTo: (targetMs) => {
         engine.seek(targetMs);
-        setCurrentMs(targetMs);
+        setCurrentMsNow(targetMs);
       },
     });
 
@@ -3795,6 +3794,7 @@ export const App: React.FC = () => {
 
   if (miniPlayer) {
     return (
+      <Suspense fallback={LAZY_SCREEN_FALLBACK}>
       <MiniPlayerView
         track={currentTrack}
         isPlaying={isPlaying}
@@ -3827,7 +3827,7 @@ export const App: React.FC = () => {
         onSeek={(sec) => {
           const ms = sec * 1000;
           audioRef.current?.seek(ms);
-          setCurrentMs(ms);
+          setCurrentMsNow(ms);
         }}
         onVolumeChange={handleVolumeChange}
         onToggleMute={() => handleToggleMute(volume)}
@@ -3836,6 +3836,7 @@ export const App: React.FC = () => {
         onResizeMiniWindow={(bounds) => realBridge.resizeMiniWindow(bounds)}
         isElectron={realBridge.isElectron}
       />
+      </Suspense>
     );
   }
 
@@ -5136,7 +5137,7 @@ export const App: React.FC = () => {
         onPrev={handlePrev}
         onSeek={(ms) => {
           audioRef.current?.seek(ms);
-          setCurrentMs(ms);
+          setCurrentMsNow(ms);
         }}
         onVolumeChange={handleVolumeChange}
         onToggleMute={() => handleToggleMute(volume)}
@@ -5163,6 +5164,7 @@ export const App: React.FC = () => {
       {/* Fullscreen Now Playing Overlay */}
       {nowPlayingOpen && currentTrack && (
         <ErrorBoundary label={t('player.fullscreenPlayerErrorBoundary')}>
+<Suspense fallback={LAZY_SCREEN_FALLBACK}>
 <ImmersiveNowPlaying
           track={currentTrack}
           waveform={waveform}
@@ -5186,7 +5188,7 @@ export const App: React.FC = () => {
           onPrev={handlePrev}
           onSeek={(ms) => {
             audioRef.current?.seek(ms);
-            setCurrentMs(ms);
+            setCurrentMsNow(ms);
           }}
           onVolumeChange={handleVolumeChange}
           onToggleShuffle={() => setShuffle((s) => !s)}
@@ -5200,10 +5202,13 @@ export const App: React.FC = () => {
           onAddToQueue={() => handleAddToQueue(currentTrack)}
           onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
         />
+</Suspense>
         </ErrorBoundary>
       )}
 
       {/* Lyrics / Track Description Modal */}
+      {lyricsModalOpen && (
+      <Suspense fallback={null}>
       <LyricsModal
         open={lyricsModalOpen}
         track={lyricsTrack}
@@ -5214,22 +5219,29 @@ export const App: React.FC = () => {
         accentColor={effectiveAccent}
         onSeek={(ms) => {
           audioRef.current?.seek(ms);
-          setCurrentMs(ms);
+          setCurrentMsNow(ms);
         }}
         onClose={() => setLyricsModalOpen(false)}
       />
+      </Suspense>
+      )}
 
       <CommentsModal bridge={dataBridge} />
       {/* UI Customization Modal */}
+      {customizationOpen && (
+      <Suspense fallback={null}>
       <CustomizationModal
         open={customizationOpen}
         value={uiCustomization}
         onChange={handleUiCustomizationChange}
         onClose={() => setCustomizationOpen(false)}
       />
+      </Suspense>
+      )}
 
       {/* «Отправить трек в личные сообщения» */}
       {trackToSend && (
+        <Suspense fallback={null}>
         <SendTrackModal
           track={trackToSend}
           conversations={conversations}
@@ -5240,9 +5252,12 @@ export const App: React.FC = () => {
           onSend={handleSendTrackToMessage}
           onSearchUsers={handleSearchUsersForMessenger}
         />
+        </Suspense>
       )}
 
       {/* Playlist Picker Modal */}
+      {playlistPickerOpen && (
+      <Suspense fallback={null}>
       <PlaylistPickerModal
         open={playlistPickerOpen}
         track={playlistPickerTrack}
@@ -5253,9 +5268,12 @@ export const App: React.FC = () => {
         onRemoveTrack={handleRemoveTrackFromPlaylist}
         onCreatePlaylist={handleCreatePlaylist}
       />
+      </Suspense>
+      )}
 
       {/* Quick Network Modal */}
-      {settings && (
+      {settings && networkModalOpen && (
+        <Suspense fallback={null}>
         <NetworkModal
           open={networkModalOpen}
           settings={settings}
@@ -5265,9 +5283,10 @@ export const App: React.FC = () => {
           onRunDiagnostics={runDiagnostics}
           onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
         />
+        </Suspense>
       )}
 
-      {profileTextEditorUser && <ProfileTextEditor
+      {profileTextEditorUser && <Suspense fallback={null}><ProfileTextEditor
         user={profileTextEditorUser}
         onClose={() => setProfileTextEditorUser(null)}
         onSave={async (userId, fields) => {
@@ -5277,9 +5296,9 @@ export const App: React.FC = () => {
           setProfileData(prev => prev?.user.id === user.id ? { ...prev, user: { ...prev.user, ...user } } : prev);
           showToast(t('profile.toastProfileChangesConfirmed'));
         }}
-      />}
+      /></Suspense>}
 
-      {profileImageEditorOpen && <ProfileImageEditor
+      {profileImageEditorOpen && <Suspense fallback={null}><ProfileImageEditor
         accountName={authState.user ? `@${authState.user.permalink || authState.user.username} · ID ${authState.user.id}` : ''}
         onClose={() => setProfileImageEditorOpen(false)}
         onUpload={async (kind, dataUrl) => {
@@ -5289,7 +5308,7 @@ export const App: React.FC = () => {
           await loadProfile(user.id, true);
           showToast(t('profile.toastProfileImageConfirmed'));
         }}
-      />}
+      /></Suspense>}
 
       {/* «Что нового» один раз после обновления */}
       {whatsNewOpen && (() => {
@@ -5409,6 +5428,8 @@ export const App: React.FC = () => {
       })()}
 
       {/* First-launch onboarding (3 шага) */}
+      {onboardingOpen && (
+      <Suspense fallback={null}>
       <OnboardingWizard
         open={onboardingOpen}
         isElectron={realBridge.isElectron}
@@ -5426,8 +5447,12 @@ export const App: React.FC = () => {
         onApplyProxyProfiles={applyOnboardingProxyProfiles}
         onFinish={completeOnboarding}
       />
+      </Suspense>
+      )}
 
       {/* Auth Modal */}
+      {authModalOpen && (
+      <Suspense fallback={null}>
       <AuthModal
         open={authModalOpen}
         isElectron={realBridge.isElectron}
@@ -5463,6 +5488,8 @@ export const App: React.FC = () => {
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
       />
+      </Suspense>
+      )}
 
       {/* Toast Notification */}
       {toast && (
