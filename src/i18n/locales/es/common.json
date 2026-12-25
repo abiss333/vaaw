@@ -112,6 +112,17 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_27_0": {
+      "headline": "Perfil por bloques y pistas en mensajes",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Al hacer clic en el título de una pista en cualquier parte se abre su página: portada, onda, acciones y comentarios — lee y publica los tuyos.",
+        "i1": "Puedes enviar pistas en mensajes directos: aparecen en la conversación como una tarjeta con portada y botón de reproducción.",
+        "i2": "La Onda estrena fondo de héroe — «Aurora» (predeterminado) y «Cosmos»; se cambia en Ajustes → Apariencia → Fondo de la onda.",
+        "i3": "El perfil ahora está hecho de bloques: banner y avatar, celdas de estadísticas que saltan a las pestañas, «Acerca de», «Top pistas» por reproducciones y «Recientes» por fecha de lanzamiento.",
+        "i4": "Las ayudas emergentes de toda la aplicación ahora son uniformes; se eliminó el ajuste manual del desfase de la letra."
+      }
+    },
     "0_26_10": {
       "headline": "Los procesos son solo Driftune",
       "s0": {

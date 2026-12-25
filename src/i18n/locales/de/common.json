@@ -112,6 +112,17 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profil in Blöcken und Tracks in Nachrichten",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ein Klick auf einen Track-Titel öffnet überall dessen Track-Seite: Cover, Wellenform, Aktionen und Kommentare — lesen und selbst schreiben.",
+        "i1": "Tracks lassen sich in Direktnachrichten senden: Im Chat erscheinen sie als Karte mit Cover und Abspielen-Taste.",
+        "i2": "Die Welle hat einen neuen Hero-Hintergrund — „Aurora“ (Standard) und „Kosmos“; umschaltbar unter Einstellungen → Darstellung → Wellen-Hintergrund.",
+        "i3": "Das Profil besteht jetzt aus Blöcken: Banner und Avatar, Statistikzellen mit Sprung in die Tabs, „Über mich“, „Top-Tracks“ nach Abspielungen und „Zuletzt“ nach Veröffentlichungsdatum.",
+        "i4": "Tooltips in der ganzen App sind jetzt einheitlich; die manuelle Korrektur des Lyrics-Versatzes wurde entfernt."
+      }
+    },
     "0_26_10": {
       "headline": "Prozesse heißen schlicht Driftune",
       "s0": {

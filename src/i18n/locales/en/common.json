@@ -112,6 +112,17 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profile in blocks and tracks in messages",
+      "s0": {
+        "title": "In this update",
+        "i0": "Clicking a track title anywhere now opens its track page: artwork, waveform, actions and comments — read and post your own.",
+        "i1": "You can send tracks in direct messages: they appear in the conversation as a card with artwork and a play button.",
+        "i2": "The Wave home got a new hero background — “Aurora” (default) and “Cosmos”; switch it in Settings → Appearance → Wave background.",
+        "i3": "The profile is now built from blocks: banner and avatar, stat cells that jump to tabs, “About”, “Top tracks” by plays and “Recent” by release date.",
+        "i4": "Tooltips across the app are now unified; the manual lyrics offset tweak is gone."
+      }
+    },
     "0_26_10": {
       "headline": "Processes are plain Driftune",
       "s0": {

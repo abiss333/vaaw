@@ -112,6 +112,17 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profil en blocs et morceaux dans les messages",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Un clic sur le titre d’un morceau ouvre désormais sa page partout : pochette, onde, actions et commentaires — lisez et publiez les vôtres.",
+        "i1": "Vous pouvez envoyer des morceaux en messagerie privée : ils apparaissent dans la conversation sous forme de carte avec pochette et bouton de lecture.",
+        "i2": "La Vague dispose d’un nouveau fond de héros — « Aurora » (par défaut) et « Cosmos » ; réglable dans Réglages → Apparence → Fond de la vague.",
+        "i3": "Le profil est désormais composé de blocs : bannière et avatar, cellules de statistiques menant aux onglets, « À propos », « Top morceaux » par écoutes et « Récents » par date de sortie.",
+        "i4": "Les infobulles de toute l’application sont désormais unifiées ; le réglage manuel du décalage des paroles a été retiré."
+      }
+    },
     "0_26_10": {
       "headline": "Les processus, c’est juste Driftune",
       "s0": {
