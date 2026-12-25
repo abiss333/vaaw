@@ -115,6 +115,17 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_27_1": {
+      "headline": "Fehlerbehebungen: Fehler, Listen, Reaktionszeit",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ladefehler sehen nicht mehr wie leere Listen aus: statt einer leeren Fläche sehen Sie eine verständliche Meldung und eine Schaltfläche zum Wiederholen.",
+        "i1": "Hintergrundaktualisierungen überschreiben nicht mehr, was Sie gerade lesen, und springen nicht in der Liste — die Liste bleibt an Ort und Stelle.",
+        "i2": "Die App startet und reagiert schneller: weniger unnötige Arbeit bei jedem Abspiel-Tick und beim Öffnen selten genutzter Fenster.",
+        "i3": "Netzwerk ist robuster: hängende Anfragen werden mit einem Zeitlimit abgebrochen, und bei vorübergehenden Limits seitens des Dienstes pausiert die App und wiederholt die Anfrage selbst.",
+        "i4": "Überflüssige Tooltips in der Seitenleiste wurden entfernt — es bleiben nur die, die wirklich helfen."
+      }
+    },
     "0_27_0": {
       "headline": "Profil in Blöcken und Tracks in Nachrichten",
       "s0": {
