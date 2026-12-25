@@ -54,6 +54,7 @@ const bridge: DriftuneBridge = {
     ipcRenderer.on('network:statusChanged', handler);
     return () => ipcRenderer.removeListener('network:statusChanged', handler);
   },
+  reportOsNetworkChange: (online: boolean) => ipcRenderer.send('network:osNetworkChange', Boolean(online)),
 
   getChromeBridgeStatus: () => ipcRenderer.invoke('chrome:status'),
   installChromeBridge: () => ipcRenderer.invoke('chrome:install'),

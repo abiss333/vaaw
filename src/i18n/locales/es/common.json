@@ -32,6 +32,38 @@
     "one": "{count} pista",
     "other": "{count} pistas"
   },
+  "wordsFollowers": {
+    "one": "seguidor",
+    "other": "seguidores"
+  },
+  "wordsFollowings": {
+    "one": "suscripción",
+    "other": "suscripciones"
+  },
+  "wordsTracks": {
+    "one": "pista",
+    "other": "pistas"
+  },
+  "wordsLikes": {
+    "one": "like",
+    "other": "likes"
+  },
+  "wordsPlaylists": {
+    "one": "lista",
+    "other": "listas"
+  },
+  "wordsReposts": {
+    "one": "repost",
+    "other": "reposts"
+  },
+  "wordsListens": {
+    "one": "reproducción",
+    "other": "reproducciones"
+  },
+  "wordsComments": {
+    "one": "comentario",
+    "other": "comentarios"
+  },
   "networkSettings": "Configuración de red y proxy",
   "proxyRuShort": "RF",
   "proxyRfConnection": "Acceso RF mediante proxy. Pulsa — cambiar a conexión directa",
@@ -449,6 +481,17 @@
         "i0": "La marca DRIFTUNE se presenta como migas de pan.",
         "i1": "Arrastrar una pista a una playlist: resplandor de acento suave en el objetivo en vez del relleno naranja macizo y el marco duro.",
         "i2": "La versión iOS se eliminó del repositorio (la versión de Windows no se toca)."
+      }
+    },
+    "0_27_2": {
+      "headline": "Contadores honestos, red resiliente",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los contadores del perfil ahora se pluralizan correctamente y se compactan a partir de 1000, por ejemplo «1,4 mil seguidores». El contador de «Mis me gusta» de la barra lateral también es compacto.",
+        "i1": "La rejilla de seis celdas ya no encoge los textos a puntos suspensivos. En ventanas medianas hay un diseño 3x2 con palabras completas y celdas de igual altura.",
+        "i2": "La lista «Últimos» ordena siempre por una única fecha. Gana la fecha de lanzamiento; si no existe, se usa la fecha de subida, y cada fila muestra su etiqueta de origen.",
+        "i3": "El encabezado del perfil muestra ciudad y país, además de la fecha de registro si SoundCloud la proporciona. La tarjeta «Sobre mí» vacía ya no se dibuja.",
+        "i4": "El cambio de red es más robusto. Las conexiones antiguas y el DNS se reinician en cada aplicación de ajustes y cuando cambia la red del sistema. El túnel se comprueba con una conexión nueva, un límite de 4,5 s y hasta tres intentos. Mientras la red cambia verá «La red aún está cambiando, intento 2 de 3». Si conecta en el segundo o tercer intento, verá «Conectado tras reintento»."
       }
     }
   },

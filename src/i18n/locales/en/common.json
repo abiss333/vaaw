@@ -32,6 +32,38 @@
     "one": "{count} track",
     "other": "{count} tracks"
   },
+  "wordsFollowers": {
+    "one": "follower",
+    "other": "followers"
+  },
+  "wordsFollowings": {
+    "one": "subscription",
+    "other": "subscriptions"
+  },
+  "wordsTracks": {
+    "one": "track",
+    "other": "tracks"
+  },
+  "wordsLikes": {
+    "one": "like",
+    "other": "likes"
+  },
+  "wordsPlaylists": {
+    "one": "playlist",
+    "other": "playlists"
+  },
+  "wordsReposts": {
+    "one": "repost",
+    "other": "reposts"
+  },
+  "wordsListens": {
+    "one": "play",
+    "other": "plays"
+  },
+  "wordsComments": {
+    "one": "comment",
+    "other": "comments"
+  },
   "networkSettings": "Network & proxy settings",
   "proxyRuShort": "RU",
   "proxyRfConnection": "RU access via proxy. Click — switch to a direct connection",
@@ -449,6 +481,17 @@
         "i0": "The DRIFTUNE wordmark is styled as a breadcrumb.",
         "i1": "Dragging a track into a playlist: a soft accent glow on the target instead of a solid orange fill and a hard outline.",
         "i2": "The iOS version was removed from the repo (the Windows build is unaffected)."
+      }
+    },
+    "0_27_2": {
+      "headline": "Honest counters, resilient network",
+      "s0": {
+        "title": "In this update",
+        "i0": "Profile counters pluralize correctly now, and stay compact from 1,000 up, like \"1.4K followers\". The likes counter in the sidebar is compact too.",
+        "i1": "The six-cell stats grid no longer squeezes captions into ellipses. Medium windows get a 3x2 layout with full words and equal-height cells.",
+        "i2": "The \"Latest\" list always sorts by one date. The release date wins, the upload date is used when there is no release date, and each row shows its source label.",
+        "i3": "The profile header shows city and country, plus the registration date when SoundCloud provides it. An empty \"About\" card is not rendered anymore.",
+        "i4": "Network switching is more resilient. Stale connections and DNS are reset on every apply and on OS network changes. The tunnel is checked with a fresh connection, a 4.5 second timeout and up to three attempts. While the network is switching you will see \"Network is still switching, retry 2 of 3\". If it connects on the second or third attempt, you will see \"Connected after a retry\"."
       }
     }
   },

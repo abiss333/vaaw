@@ -144,5 +144,12 @@
   "geoBypassLabel": "Автообхід BLOCK/SNIP в РФ і РБ",
   "ipSniDomainParam": "sni=<домен>",
   "defaultProviderLinkName": "Посилання провайдера",
-  "localSocksProfileName": "Локальний SOCKS5 (Nekoray / v2rayN)"
+  "localSocksProfileName": "Локальний SOCKS5 (Nekoray / v2rayN)",
+  "phase": {
+    "checking": "Перевіряю тунель…",
+    "switching": "Мережа ще перемикається, повтор {attempt} з 3",
+    "retrying": "Тунель не відповідає, повтор {attempt} з 3",
+    "applying": "Перемикаю мережу…"
+  },
+  "connectedAfterRetry": "Підключено після повтору"
 }

@@ -183,6 +183,10 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     }, [notifMenuOpen]);
 
     const isConnected = connectionStatus?.state === 'connected';
+    const isConnecting = connectionStatus?.state === 'connecting';
+    const connectedAfterRetry = isConnected && (connectionStatus?.attempt ?? 1) > 1;
+    // Фаза подключения из main (локализована там): «Сеть ещё переключается, повтор 2 из 3» и т.п.
+    const phaseText = isConnecting && connectionStatus?.phase ? connectionStatus.phase : null;
 
     return (
       <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
@@ -338,7 +342,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   className={`w-3.5 h-3.5 ${proxyEnabled ? 'text-amber-400' : 'text-zinc-400'}`}
                 />
               )}
-              <span className="hidden sm:inline">{proxySwitching ? t('common.switching') : t('common.proxyRuShort')}</span>
+              <span className="hidden sm:inline tabular-nums">{phaseText ?? (proxySwitching ? t('common.switching') : t('common.proxyRuShort'))}</span>
               <span
                 style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
                 className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${
@@ -351,6 +355,17 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 />
               </span>
             </button></Tooltip>
+            {connectedAfterRetry && (
+              <Tooltip label={t('network.connectedAfterRetry')}>
+                <span
+                  role="status"
+                  className="hidden md:inline-flex items-center gap-1 h-6 pl-1.5 pr-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-[10px] font-medium text-emerald-300 whitespace-nowrap"
+                >
+                  <ShieldCheck className="w-3 h-3" />
+                  {t('network.connectedAfterRetry')}
+                </span>
+              </Tooltip>
+            )}
             <Tooltip label={t('common.networkSettings')}><button
               type="button"
               onClick={onOpenNetworkSettings}

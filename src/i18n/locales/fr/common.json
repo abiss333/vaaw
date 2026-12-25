@@ -32,6 +32,38 @@
     "one": "{count} titre",
     "other": "{count} titres"
   },
+  "wordsFollowers": {
+    "one": "abonné",
+    "other": "abonnés"
+  },
+  "wordsFollowings": {
+    "one": "abonnement",
+    "other": "abonnements"
+  },
+  "wordsTracks": {
+    "one": "morceau",
+    "other": "morceaux"
+  },
+  "wordsLikes": {
+    "one": "like",
+    "other": "likes"
+  },
+  "wordsPlaylists": {
+    "one": "playlist",
+    "other": "playlists"
+  },
+  "wordsReposts": {
+    "one": "repost",
+    "other": "reposts"
+  },
+  "wordsListens": {
+    "one": "écoute",
+    "other": "écoutes"
+  },
+  "wordsComments": {
+    "one": "commentaire",
+    "other": "commentaires"
+  },
   "networkSettings": "Paramètres réseau et proxy",
   "proxyRuShort": "RF",
   "proxyRfConnection": "Accès RF via proxy. Appuyez — basculer en connexion directe",
@@ -449,6 +481,17 @@
         "i0": "Le wordmark DRIFTUNE est traité en fil d’Ariane.",
         "i1": "Glisser un titre dans une playlist : halo d’accent doux sur la cible au lieu d’un remplissage orange plein et d’un cadre dur.",
         "i2": "Version iOS supprimée du dépôt (build Windows intacte)."
+      }
+    },
+    "0_27_2": {
+      "headline": "Compteurs honnêtes, réseau résilient",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les compteurs du profil sont désormais correctement accordés et compactés à partir de 1000, par exemple « 1,4 k abonnés ». Le compteur « Mes likes » de la barre latérale est aussi compact.",
+        "i1": "La grille de six cellules n’écrase plus les libellés en points de suspension. En fenêtre moyenne, la mise en page 3x2 affiche des mots entiers, avec des cellules de même hauteur.",
+        "i2": "La liste « Derniers » trie toujours selon une seule date. C’est la date de sortie qui prime, sinon la date d’envoi, et chaque ligne affiche son étiquette de source.",
+        "i3": "L’en-tête du profil affiche la ville et le pays, ainsi que la date d’inscription si SoundCloud la fournit. Le bloc « À propos » vide n’est plus affiché.",
+        "i4": "Le basculement réseau est plus robuste. Les anciennes connexions et le DNS sont réinitialisés à chaque application des réglages et lorsque le réseau du système change. Le tunnel est vérifié avec une connexion neuve, 4,5 s d’attente maximum et jusqu’à trois tentatives. Pendant la bascule, vous verrez « Le réseau bascule encore, tentative 2 sur 3 ». Si la connexion réussit à la deuxième ou troisième tentative, vous verrez « Connecté après une nouvelle tentative »."
       }
     }
   },

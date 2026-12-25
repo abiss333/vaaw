@@ -713,6 +713,18 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             </div>
           )}
 
+          {connectionStatus?.state === 'connecting' && connectionStatus.phase && (
+            <div role="status" className="flex items-center gap-2 text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+              <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin" />
+              <span className="tabular-nums">{connectionStatus.phase}</span>
+            </div>
+          )}
+          {connectionStatus?.state === 'connected' && (connectionStatus.attempt ?? 1) > 1 && (
+            <div role="status" className="flex items-center gap-2 text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('network.connectedAfterRetry')}</span>
+            </div>
+          )}
           {(connectionStatus?.lastError || diagResult?.error) && (
             <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">
               {diagResult?.error || connectionStatus?.lastError}

@@ -14,7 +14,8 @@ export interface NetworkProbeFailure {
   timedOut?: boolean;
 }
 
-const codeOf = (error: unknown): string => {
+/** Код операционной ошибки сети (включая вложенный cause): ENETUNREACH, ENOTFOUND… */
+export const networkErrorCode = (error: unknown): string => {
   const code = (error as { code?: unknown } | null)?.code;
   if (typeof code === 'string') return code;
   const cause = (error as { cause?: unknown } | null)?.cause;
@@ -22,8 +23,31 @@ const codeOf = (error: unknown): string => {
     const nested = (cause as { code?: unknown }).code;
     if (typeof nested === 'string') return nested;
   }
-  return '';
+  // https-proxy-agent/socks-proxy-agent иногда кладут код в message — вытаскиваем из текста.
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+  const match = msg.match(/\b(ENETUNREACH|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EHOSTUNREACH|EPIPE)\b/i);
+  return match ? match[1].toUpperCase() : '';
 };
+const codeOf = networkErrorCode;
+
+/**
+ * «Переходные» ошибки переключения сети: ОС ещё применяет новый маршрут/DNS,
+ * старые сокеты умирают. В первые секунды после apply это норма — не повод для ошибки.
+ */
+export const TRANSITIONAL_NETWORK_CODES: ReadonlySet<string> = new Set([
+  'ENETUNREACH',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ECONNRESET',
+]);
+
+export const isTransitionalNetworkError = (error: unknown): boolean => {
+  const code = networkErrorCode(error).toUpperCase();
+  return TRANSITIONAL_NETWORK_CODES.has(code);
+};
+
+export const isTransitionalNetworkCode = (code: string | undefined | null): boolean =>
+  Boolean(code) && TRANSITIONAL_NETWORK_CODES.has(String(code).toUpperCase());
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message.toLowerCase() : String(error ?? '').toLowerCase();
 

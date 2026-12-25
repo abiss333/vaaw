@@ -17,7 +17,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { ScTrack, ScWaveformData, TrackLyricsResult } from '../../shared/types';
-import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils/format';
+import { formatDuration, formatStatCount, getHighResArtwork } from '../utils/format';
 import type { RepeatMode } from './PlayerBar';
 import type { WaveformStyle } from '../../shared/customization';
 import { WaveformBar } from './WaveformBar';
@@ -206,9 +206,11 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
               )}
             </div>
             <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
-              {track.playback_count !== undefined && `${formatCompactNumber(track.playback_count)} ${t('player.nowPlayingListensWord')}`}
-              {track.likes_count !== undefined && ` · ${formatCompactNumber(track.likes_count)} ${t('player.nowPlayingLikesWord')}`}
-              {track.reposts_count !== undefined && ` · ${formatCompactNumber(track.reposts_count)} ${t('player.nowPlayingRepostsWord')}`}
+              {[
+                track.playback_count !== undefined ? formatStatCount(track.playback_count, 'common.wordsListens') : null,
+                track.likes_count !== undefined ? formatStatCount(track.likes_count, 'common.wordsLikes') : null,
+                track.reposts_count !== undefined ? formatStatCount(track.reposts_count, 'common.wordsReposts') : null,
+              ].filter(Boolean).join(' · ')}
             </p>
           </div>
         </div>

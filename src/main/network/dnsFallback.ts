@@ -5,6 +5,8 @@ export function setCloudflareDnsEnabled(value: boolean) { enabled = value; }
 const resolver = new Resolver({ timeout: 2000, tries: 1 });
 resolver.setServers(['1.1.1.1', '1.0.0.1']);
 const cache = new Map<string, { address: string; expires: number }>();
+/** Сброс кэша DNS-fallback (вызывается при каждом применении сетевых настроек и при переключении сети ОС). */
+export function clearDnsFallbackCache(): void { cache.clear(); }
 /** DNS fallback only for direct requests and only after the system resolver fails. */
 export const directLookup: typeof dns.lookup = ((hostname: string, options: dns.LookupOptions, callback: (...args: any[]) => void) => {
   dns.lookup(hostname, options, (error, address, family) => {

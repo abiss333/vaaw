@@ -75,6 +75,7 @@ export const DEMO_USER: ScUser = {
   permalink_url: 'https://soundcloud.com',
   city: 'Moscow',
   country_code: 'RU',
+  created_at: '2019-03-12T00:00:00Z',
   followers_count: 142,
   followings_count: 68,
   likes_count: 248,

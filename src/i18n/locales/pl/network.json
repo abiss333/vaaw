@@ -144,5 +144,12 @@
   "geoBypassLabel": "Auto-omijanie BLOCK/SNIP w RU i BY",
   "ipSniDomainParam": "sni=<domena>",
   "defaultProviderLinkName": "Link dostawcy",
-  "localSocksProfileName": "Lokalny SOCKS5 (Nekoray / v2rayN)"
+  "localSocksProfileName": "Lokalny SOCKS5 (Nekoray / v2rayN)",
+  "phase": {
+    "checking": "Sprawdzam tunel…",
+    "switching": "Sieć wciąż się przełącza, próba {attempt} z 3",
+    "retrying": "Tunel nie odpowiada, próba {attempt} z 3",
+    "applying": "Przełączam sieć…"
+  },
+  "connectedAfterRetry": "Połączono po ponowieniu"
 }

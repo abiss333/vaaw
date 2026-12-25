@@ -2,7 +2,7 @@ import type { Agent } from 'node:http';
 import { promises as dnsPromises } from 'node:dns';
 import { app, session } from 'electron';
 import { HttpsProxyAgent } from 'https-proxy-agent';
-import { classifyNetworkProbeFailure, type NetworkProbeSubject } from '../../shared/networkProbe';
+import { classifyNetworkProbeFailure, isTransitionalNetworkCode, networkErrorCode, type NetworkProbeSubject } from '../../shared/networkProbe';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import type {
   AppSettings,
@@ -11,8 +11,35 @@ import type {
   ProxyProfile,
 } from '../../shared/types';
 import { httpRequest } from './httpClient';
+import { clearDnsFallbackCache } from './dnsFallback';
 import { findSingBoxBinary, SingBoxManager, waitForTcpPort } from './singboxManager';
+import { logStartup } from '../startupLog';
 import { t } from '../../i18n';
+
+/** Проверка туннеля после apply: свежий (не keepAlive) агент, короткий таймаут 4.5 с. */
+export const TUNNEL_CHECK_TIMEOUT_MS = 4500;
+/** Полная диагностика (настройки сети) — как раньше, 9 с с keepAlive-агентом. */
+export const DIAGNOSTICS_CHECK_TIMEOUT_MS = 9000;
+export const TUNNEL_CHECK_ATTEMPTS = 3;
+/** Backoff между попытками проверки: 400 / 800 / 1600 мс (cap). */
+export const TUNNEL_CHECK_RETRY_DELAYS_MS = [400, 800, 1600] as const;
+/** В первые 3 с после apply переходные ошибки сети считаем переключением, а не сбоем. */
+export const TRANSITIONAL_WINDOW_MS = 3000;
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+/** Задержка перед повтором: attempt — номер только что проваленной попытки (1-based). */
+export function tunnelRetryDelayMs(attempt: number): number {
+  const index = Math.min(Math.max(attempt - 1, 0), TUNNEL_CHECK_RETRY_DELAYS_MS.length - 1);
+  return TUNNEL_CHECK_RETRY_DELAYS_MS[index];
+}
+
+class TunnelCheckError extends Error {
+  readonly code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'TunnelCheckError';
+    this.code = code;
+  }
+}
 
 export function explainProxyError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
@@ -41,6 +68,10 @@ export class ProxyManager {
   private activeCredentials: { username: string; password: string } | null = null;
   private status: ConnectionStatus;
   private listeners = new Set<(status: ConnectionStatus) => void>();
+  /** Когда начался текущий applySettings — окно переходных ошибок (первые 3 с). */
+  private applyStartedAt = 0;
+  /** Мутекс применений: apply сериализуются, чтобы watchdog/тумблер/resume не гоняли stop/start sing-box одновременно. */
+  private applyChain: Promise<unknown> = Promise.resolve();
 
   constructor() {
     const bin = findSingBoxBinary();
@@ -99,6 +130,47 @@ export class ProxyManager {
   getAgent(): Agent | undefined {
     if (!this.activeProxyEndpoint) return undefined;
     return this.agentFor(this.activeProxyEndpoint);
+  }
+
+  private destroyAgents(): void {
+    for (const agent of this.agentCache.values()) {
+      try {
+        agent.destroy();
+      } catch {
+        // разрушенный агент не должен ронять apply
+      }
+    }
+    this.agentCache.clear();
+  }
+
+  private async clearHostResolverCaches(): Promise<void> {
+    const sessions: Array<Electron.Session | undefined> = [session.defaultSession];
+    try {
+      sessions.push(session.fromPartition('persist:soundcloud'));
+    } catch {
+      sessions.push(undefined);
+    }
+    await Promise.all(
+      sessions.map(async (ses) => {
+        try {
+          await ses?.clearHostResolverCache();
+        } catch {
+          // best-effort сброс кэша резолвера: сбой очистки не должен ломать apply
+        }
+      })
+    );
+  }
+
+  /** Полный сброс сетевых кэшей: агенты, DNS-fallback, кэш host-резолвера обеих сессий. */
+  async resetNetworkCaches(): Promise<void> {
+    this.destroyAgents();
+    clearDnsFallbackCache();
+    await this.clearHostResolverCaches();
+  }
+
+  /** Активный endpoint (для watchdog'а переключения сети ОС). */
+  getActiveEndpoint(): string | null {
+    return this.activeProxyEndpoint;
   }
 
   getGeoBypassAgentSync(): Agent | undefined {
@@ -207,27 +279,109 @@ export class ProxyManager {
     );
   }
 
-  private async checkTunnel(subject: NetworkProbeSubject = 'proxy'): Promise<void> {
+  private async checkTunnel(
+    subject: NetworkProbeSubject = 'proxy',
+    timeoutMs: number = TUNNEL_CHECK_TIMEOUT_MS,
+  ): Promise<void> {
     // An open local SOCKS port is not proof that its upstream works.
+    // Свежий не-keepAlive агент: пул переживающих сокеты keepAlive-агента не маскирует мёртвый туннель.
+    const endpoint = this.activeProxyEndpoint;
+    const probeAgent = endpoint
+      ? endpoint.startsWith('socks')
+        ? new SocksProxyAgent(endpoint, { keepAlive: false })
+        : new HttpsProxyAgent(endpoint, { keepAlive: false })
+      : undefined;
     let response: { status: number } | undefined;
     try {
       response = await httpRequest('https://soundcloud.com/imprint', {
-        agent: this.getAgent(), timeoutMs: 9000,
+        agent: probeAgent,
+        timeoutMs,
       });
     } catch (error) {
-      throw new Error(classifyNetworkProbeFailure(subject, { error }));
+      throw new TunnelCheckError(classifyNetworkProbeFailure(subject, { error }), networkErrorCode(error));
+    } finally {
+      try {
+        probeAgent?.destroy();
+      } catch {
+        // агент одноразовый — разрушение недошедшей проверки не должно маскировать исход
+      }
     }
     if (response.status >= 400 && response.status !== 404) {
       // 404 считаем успехом: /imprint не критичен, важно, что SoundCloud отвечает; 401/403/5xx — проблема.
-      throw new Error(classifyNetworkProbeFailure(subject, { status: response.status }));
+      throw new TunnelCheckError(classifyNetworkProbeFailure(subject, { status: response.status }));
     }
   }
 
-  async applySettings(settings: AppSettings): Promise<ConnectionStatus> {
+  /**
+   * Проверка туннеля с ретраями: 3 попытки с backoff 400/800/1600 мс,
+   * повторяем ТОЛЬКО проверку (не пересоздаём sing-box). Перезапуск возможен, только
+   * если beforeAttempt-слой видит, что процесс мёртв или порт пропал.
+   * Возвращает номер попытки, которой удалось подключиться.
+   */
+  private async checkTunnelWithRetry(
+    subject: NetworkProbeSubject,
+    beforeAttempt?: (attempt: number) => Promise<void>,
+  ): Promise<number> {
+    let lastError: Error | undefined;
+    let lastCode: string | undefined;
+    for (let attempt = 1; attempt <= TUNNEL_CHECK_ATTEMPTS; attempt += 1) {
+      if (attempt > 1) {
+        await sleep(tunnelRetryDelayMs(attempt - 1));
+        if (beforeAttempt) {
+          try {
+            await beforeAttempt(attempt);
+          } catch (error) {
+            lastError = error instanceof Error ? error : new Error(String(error));
+            lastCode = networkErrorCode(error);
+          }
+        }
+      }
+      const transitional =
+        isTransitionalNetworkCode(lastCode) &&
+        Date.now() - this.applyStartedAt < TRANSITIONAL_WINDOW_MS;
+      this.status = {
+        ...this.status,
+        state: 'connecting',
+        attempt,
+        phase:
+          attempt === 1
+            ? t('network.phase.checking')
+            : transitional
+              ? t('network.phase.switching', { attempt })
+              : t('network.phase.retrying', { attempt }),
+      };
+      this.emitStatus();
+      try {
+        await this.checkTunnel(subject, TUNNEL_CHECK_TIMEOUT_MS);
+        if (attempt > 1) {
+          logStartup(`Network tunnel connected after retry (attempt ${attempt} of ${TUNNEL_CHECK_ATTEMPTS})`);
+        }
+        return attempt;
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+        lastCode =
+          error && typeof error === 'object' && 'code' in error
+            ? String((error as { code?: unknown }).code ?? '')
+            : networkErrorCode(error);
+        if (attempt === TUNNEL_CHECK_ATTEMPTS) break;
+      }
+    }
+    throw lastError ?? new Error('Tunnel check failed');
+  }
+
+  applySettings(settings: AppSettings): Promise<ConnectionStatus> {
+    const run = this.applyChain.then(() => this.applySettingsInternal(settings));
+    // Цепочка не должна разрываться из-за отвержения одного apply.
+    this.applyChain = run.catch(() => undefined);
+    return run;
+  }
+
+  private async applySettingsInternal(settings: AppSettings): Promise<ConnectionStatus> {
     const profile: ProxyProfile | undefined =
       settings.profiles.find((p) => p.id === settings.activeProfileId) || settings.profiles[0];
 
     const bin = findSingBoxBinary();
+    this.applyStartedAt = Date.now();
     this.status = {
       ...this.status,
       state: 'connecting',
@@ -237,8 +391,15 @@ export class ProxyManager {
       singBoxPath: bin.path,
       singBoxVersion: bin.version,
       lastError: undefined,
+      phase: t('network.phase.applying'),
+      attempt: undefined,
     };
     this.emitStatus();
+
+    // (1) Каждый apply начинается с чистых соединений: агенты, DNS-fallback, кэш резолвера обеих сессий.
+    this.destroyAgents();
+    clearDnsFallbackCache();
+    await this.clearHostResolverCaches();
 
     try {
       await this.singBox.stop();
@@ -256,6 +417,8 @@ export class ProxyManager {
           activeMode: 'direct',
           localEndpoint: undefined,
           lastError: undefined,
+          phase: undefined,
+          attempt: undefined,
         };
         this.emitStatus();
         return this.getStatus();
@@ -273,13 +436,15 @@ export class ProxyManager {
         const endpoint = parsed.toString();
         this.activeProxyEndpoint = endpoint;
         await this.applyElectronSessionProxy(endpoint);
-        await this.checkTunnel('proxy');
+        const attemptUsed = await this.checkTunnelWithRetry('proxy');
         this.status = {
           ...this.status,
           state: 'connected',
           activeMode: 'proxy',
           localEndpoint: `${parsed.protocol.replace(':', '')}://${parsed.hostname}:${parsed.port}`,
           lastError: undefined,
+          phase: undefined,
+          attempt: attemptUsed > 1 ? attemptUsed : undefined,
         };
         this.emitStatus();
         return this.getStatus();
@@ -290,23 +455,20 @@ export class ProxyManager {
         throw new Error(t('network.error.pasteProviderLinkSettings'));
       }
 
-      let started = await this.singBox.start(profile.uri, profile.localPort || 17890);
+      const started = await this.singBox.start(profile.uri, profile.localPort || 17890);
       this.activeProxyEndpoint = started.endpoint;
       await this.applyElectronSessionProxy(started.endpoint);
-      try {
-        await this.checkTunnel('proxy');
-      } catch (firstError) {
-        // Retry only the selected managed tunnel once, never switch to direct traffic.
-        started = await this.singBox.start(profile.uri, profile.localPort || 17890);
-        this.activeProxyEndpoint = started.endpoint;
-        await this.applyElectronSessionProxy(started.endpoint);
-        try {
-          await this.checkTunnel('proxy');
-        } catch {
-          // Сохраняем уже классифицированную причину из первой попытки.
-          throw firstError;
+      // (3) Ретраим ТОЛЬКО проверку туннеля; полный перезапуск sing-box — если процесс мёртв или порт пропал.
+      const attemptUsed = await this.checkTunnelWithRetry('proxy', async () => {
+        if (this.singBox.getActivePort() === null) {
+          const restarted = await this.singBox.start(profile.uri, profile.localPort || 17890);
+          this.activeProxyEndpoint = restarted.endpoint;
+          await this.applyElectronSessionProxy(restarted.endpoint);
+          logStartup('sing-box restarted during tunnel retry: process exited or local port is gone');
+          return;
         }
-      }
+        logStartup('Tunnel check retry without sing-box restart: process and local port are alive');
+      });
       this.status = {
         ...this.status,
         state: 'connected',
@@ -316,6 +478,8 @@ export class ProxyManager {
         singBoxPath: started.binaryPath,
         singBoxVersion: started.version,
         lastError: undefined,
+        phase: undefined,
+        attempt: attemptUsed > 1 ? attemptUsed : undefined,
       };
       this.emitStatus();
       return this.getStatus();
@@ -327,6 +491,8 @@ export class ProxyManager {
         ...this.status,
         state: 'error',
         lastError: explainProxyError(err),
+        phase: undefined,
+        attempt: undefined,
       };
       this.emitStatus();
       return this.getStatus();

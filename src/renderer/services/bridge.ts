@@ -271,6 +271,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       statusListeners.add(cb);
       return () => statusListeners.delete(cb);
     },
+    reportOsNetworkChange: () => undefined,
 
     getChromeBridgeStatus: async () => ({ installed: false, paired: false, extensionId: '', extensionPath: '', lastSync: null, message: t('main.bridgeDesktopOnly'), experimentalRenewalEnabled: false }),
     installChromeBridge: async () => { throw new Error(t('main.bridgeDesktopOnly')); },

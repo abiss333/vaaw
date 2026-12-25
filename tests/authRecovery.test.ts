@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), setProxy: vi.fn(), stop: vi.fn(), start: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), setProxy: vi.fn(), stop: vi.fn(), start: vi.fn(), getActivePort: vi.fn(() => 17890 as number | null) }));
 vi.mock('electron', () => ({
   app: { on: vi.fn() },
   session: { defaultSession: { setProxy: mocks.setProxy }, fromPartition: () => ({
@@ -8,7 +8,7 @@ vi.mock('electron', () => ({
 }));
 vi.mock('../src/main/network/singboxManager', () => ({
   findSingBoxBinary: () => ({ found: true }), waitForTcpPort: async () => true,
-  SingBoxManager: class { stop = mocks.stop; start = mocks.start; getLogs() { return []; } },
+  SingBoxManager: class { stop = mocks.stop; start = mocks.start; getLogs() { return []; } getActivePort() { return mocks.getActivePort(); } isRunning() { return true; } },
 }));
 import { SoundCloudAuth } from '../src/main/soundcloud/auth';
 import { ProxyManager } from '../src/main/network/proxyManager';
@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.get.mockResolvedValue([]); mocks.set.mockResolvedValue(undefined);
   mocks.setProxy.mockResolvedValue(undefined); mocks.stop.mockResolvedValue(undefined);
+  mocks.getActivePort.mockReturnValue(17890);
   mocks.start.mockResolvedValue({ endpoint: 'socks5h://127.0.0.1:17890' });
 });
 function authFixture() {
@@ -208,17 +209,29 @@ describe('proxy connection health', () => {
     expect(manager.getAgent()).toBeDefined();
     expect(mocks.setProxy.mock.calls.every(([config]) => config.mode === 'fixed_servers')).toBe(true);
   });
-  it('restarts the selected managed tunnel exactly once after an upstream failure', async () => {
+  it('повторяет только проверку туннеля (живой процесс), не перезапуская sing-box', async () => {
     vi.spyOn(http, 'httpRequest').mockRejectedValueOnce(new Error('SOCKS Failure'))
       .mockResolvedValueOnce({ status: 200, headers: {}, body: '', json: () => ({}) } as http.HttpResponse);
     const manager = new ProxyManager();
     expect((await manager.applySettings(settings('singbox-uri'))).state).toBe('connected');
-    expect(mocks.start).toHaveBeenCalledTimes(2);
+    // единственный запуск: проверка ретраилась без рестарта процесса
+    expect(mocks.start).toHaveBeenCalledTimes(1);
   });
-  it('stops after the bounded tunnel retry and keeps proxy routing', async () => {
+  it('останавливается после ограниченного повтора проверки и сохраняет маршрут', async () => {
     vi.spyOn(http, 'httpRequest').mockRejectedValue(new Error('SOCKS Failure'));
     const manager = new ProxyManager();
     expect((await manager.applySettings(settings('singbox-uri'))).state).toBe('error');
-    expect(mocks.start).toHaveBeenCalledTimes(2); expect(manager.getAgent()).toBeDefined();
+    // три попытки проверки, процесс жив — рестартов нет
+    expect(vi.mocked(http.httpRequest)).toHaveBeenCalledTimes(3);
+    expect(mocks.start).toHaveBeenCalledTimes(1);
+    expect(manager.getAgent()).toBeDefined();
+  });
+  it('перезапускает sing-box перед повтором, только если процесс мёртв', async () => {
+    mocks.getActivePort.mockReturnValue(null);
+    vi.spyOn(http, 'httpRequest').mockRejectedValue(new Error('SOCKS Failure'));
+    const manager = new ProxyManager();
+    expect((await manager.applySettings(settings('singbox-uri'))).state).toBe('error');
+    // старт + перезапуск перед 2-й и 3-й попытками — процесс мёртв на каждом шаге
+    expect(mocks.start).toHaveBeenCalledTimes(3);
   });
 });

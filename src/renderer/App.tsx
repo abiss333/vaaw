@@ -123,6 +123,7 @@ import {
   formatCompactNumber,
   formatDuration,
   formatHistoryDate,
+  formatStatCount,
   getHighResArtwork,
   getHistoryGroupLabel,
 } from './utils/format';
@@ -964,10 +965,18 @@ export const App: React.FC = () => {
       handleNavStep(dir);
     });
 
+    // Сигналы online/offline ОС — best-effort уведомление для watchdog'а сети (main).
+    const reportOnline = () => realBridge.reportOsNetworkChange?.(true);
+    const reportOffline = () => realBridge.reportOsNetworkChange?.(false);
+    window.addEventListener('online', reportOnline);
+    window.addEventListener('offline', reportOffline);
+
     return () => {
       mounted = false;
       unsubscribeAuth();
       window.removeEventListener('beforeunload', flushVolumeOnExit);
+      window.removeEventListener('online', reportOnline);
+      window.removeEventListener('offline', reportOffline);
       unsubStatus();
       unsubMax();
       unsubNav();
@@ -1990,6 +1999,7 @@ export const App: React.FC = () => {
       if (!settings || proxySwitching) return;
       const previousSettings = settings;
       const previousUi = uiCustomization;
+      let pendingCandidateName: string | null = null;
       setProxySwitching(true);
       try {
       if (enable) {
@@ -2006,7 +2016,7 @@ export const App: React.FC = () => {
           activeProfileId: candidate.id,
         });
         setSettings(saved);
-        showToast(t('network.toastProxyConnected', { name: candidate.name }));
+        pendingCandidateName = candidate.name;
       } else {
         const existingDirect = settings.profiles.find((p) => p.mode === 'direct');
         const directProfile = existingDirect || {
@@ -2035,11 +2045,14 @@ export const App: React.FC = () => {
           ui: nextUi,
         });
         setSettings(saved);
-        showToast(t('network.toastProxyDisabled'));
       }
+      // saveSettings в main блокируется до финального результата applySettings,
+      // поэтому прочитанный здесь статус — окончательный (после всех повторов).
       const status = await realBridge.getConnectionStatus(); setConnectionStatus(status);
       if (status.state === 'error') {
-        // Откатываем тумблер к прежнему подключению и показываем причину.
+        // Откат и error-тост — только по финальной ошибке, не по промежуточным повторам.
+        // saveSettings(previousSettings) не вызывает повторный full apply,
+        // потому что сетевые настройки идентичны предыдущим (networkChanged=false в main).
         try {
           const rolledBack = await realBridge.saveSettings(previousSettings);
           setSettings(rolledBack);
@@ -2048,6 +2061,10 @@ export const App: React.FC = () => {
           setConnectionStatus(restored);
         } catch { /* откат не удался — оставляем как есть */ }
         showToast(status.lastError || t('network.toastProfileConnectFailed'), 'error');
+      } else if (enable && status.state === 'connected' && pendingCandidateName) {
+        showToast(t('network.toastProxyConnected', { name: pendingCandidateName }));
+      } else if (!enable && status.state === 'connected') {
+        showToast(t('network.toastProxyDisabled'));
       }
       } catch (error) { showToast(error instanceof Error ? error.message : t('network.toastProxySwitchFailed'), 'error'); }
       finally { setProxySwitching(false); }
@@ -3972,7 +3989,7 @@ export const App: React.FC = () => {
         <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
-        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
+        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 pt-5 pb-[112px]'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack') } as const)[activeNav.type]}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
@@ -4346,7 +4363,7 @@ export const App: React.FC = () => {
                                   </div></Tooltip>
                                   <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                     {card.subtitle || t('library.mixFallback')}
-                                    {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
+                                    {card.track_count ? ` · ${formatStatCount(card.track_count ?? 0, 'common.wordsTracks')}` : ''}
                                   </div>
                                 </button>
                               );
@@ -4401,7 +4418,7 @@ export const App: React.FC = () => {
                               </div></Tooltip>
                               <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                 {card.subtitle || t('library.albumFallback')}
-                                {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
+                                {card.track_count ? ` · ${formatStatCount(card.track_count ?? 0, 'common.wordsTracks')}` : ''}
                               </div>
                             </button>
                           );
@@ -4489,7 +4506,7 @@ export const App: React.FC = () => {
                       <div>
                         <h1 className="text-2xl font-bold text-white">{t('library.myLikesTitle')}</h1>
                         <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
-                          {t('library.tracksCountSuffix', { count: displayLikesCount })} ·{' '}
+                          {formatStatCount(displayLikesCount, 'common.wordsTracks')} ·{' '}
                           {formatDuration(
                             likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0)
                           )}
@@ -4826,7 +4843,7 @@ export const App: React.FC = () => {
                               {selectedPlaylist.title}
                             </h1></Tooltip>
                             <p className="text-xs text-zinc-400 mt-1 tabular-nums">
-                              {t('library.tracksCountSuffix', { count: selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0 })} ·{' '}
+                              {formatStatCount(selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0, 'common.wordsTracks')} ·{' '}
                               {formatDuration(selectedPlaylist.duration)}
                             </p>
                           </div>
