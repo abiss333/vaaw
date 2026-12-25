@@ -71,6 +71,7 @@
   "toastMessagesLoadFailed": "Nie udało się wczytać rozmowy",
   "toastMessageSendFailed": "Nie udało się wysłać wiadomości",
   "toastLoadSoundCloudFailed": "Błąd wczytywania danych SoundCloud",
+  "toastTrackLoadFailed": "Nie udało się odświeżyć strony utworu",
   "toastLoadRecommendationsFailed": "Nie udało się wczytać polecanych",
   "toastProfileLoadFailed": "Nie udało się wczytać profilu",
   "toastFollowersLoadFailed": "Nie udało się wczytać obserwujących",

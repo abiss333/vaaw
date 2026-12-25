@@ -71,6 +71,7 @@
   "toastMessagesLoadFailed": "Не вдалося завантажити листування",
   "toastMessageSendFailed": "Не вдалося надіслати повідомлення",
   "toastLoadSoundCloudFailed": "Помилка завантаження даних SoundCloud",
+  "toastTrackLoadFailed": "Не вдалося оновити сторінку треку",
   "toastLoadRecommendationsFailed": "Не вдалося завантажити рекомендації",
   "toastProfileLoadFailed": "Не вдалося завантажити профіль",
   "toastFollowersLoadFailed": "Не вдалося завантажити підписників",

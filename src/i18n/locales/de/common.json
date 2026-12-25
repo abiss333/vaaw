@@ -70,6 +70,7 @@
   "toastMessagesLoadFailed": "Konversation konnte nicht geladen werden",
   "toastMessageSendFailed": "Nachricht konnte nicht gesendet werden",
   "toastLoadSoundCloudFailed": "SoundCloud-Daten konnten nicht geladen werden",
+  "toastTrackLoadFailed": "Titel-Seite konnte nicht aktualisiert werden",
   "toastLoadRecommendationsFailed": "Empfehlungen konnten nicht geladen werden",
   "toastProfileLoadFailed": "Profil konnte nicht geladen werden",
   "toastFollowersLoadFailed": "Follower konnten nicht geladen werden",
