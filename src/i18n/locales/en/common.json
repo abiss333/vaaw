@@ -115,6 +115,17 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_27_1": {
+      "headline": "Fixes: errors, lists, responsiveness",
+      "s0": {
+        "title": "In this update",
+        "i0": "Load failures no longer look like empty lists: you get a clear message and a retry button instead of a blank screen.",
+        "i1": "Background refreshes no longer overwrite what you are reading and don’t jump your scroll — lists stay in place.",
+        "i2": "The app starts and responds faster: less wasted work on every playback tick and when opening less-used windows.",
+        "i3": "Networking is more resilient: long requests are cut off by a timeout, and when the service rate-limits you the app pauses and retries on its own.",
+        "i4": "Sidebar tooltips no longer duplicate text sitting right next to them — only the ones that help remain."
+      }
+    },
     "0_27_0": {
       "headline": "Profile in blocks and tracks in messages",
       "s0": {

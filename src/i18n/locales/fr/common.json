@@ -115,6 +115,17 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_27_1": {
+      "headline": "Correctifs : erreurs, listes, réactivité",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les échecs de chargement ne ressemblent plus à des listes vides : au lieu d’un écran vierge, vous voyez un message clair et un bouton pour réessayer.",
+        "i1": "Les actualisations en arrière-plan n’écrasent plus ce que vous lisez et ne sautent pas le défilement : les listes restent en place.",
+        "i2": "L’app démarre et répond plus vite : moins de travail inutile à chaque tick de lecture et à l’ouverture des fenêtres peu utilisées.",
+        "i3": "Le réseau est plus robuste : les requêtes longues sont coupées par un délai d’attente, et lorsque le service limite temporairement, l’app fait une pause et réessaie toute seule.",
+        "i4": "Les infobulles redondantes de la barre latérale ont été supprimées — il ne reste que celles qui aident vraiment."
+      }
+    },
     "0_27_0": {
       "headline": "Profil en blocs et morceaux dans les messages",
       "s0": {

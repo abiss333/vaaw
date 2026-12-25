@@ -116,6 +116,17 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_27_1": {
+      "headline": "Poprawki: błędy, listy, szybkość",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Błędy ładowania nie wyglądają już jak puste listy: zamiast pustego ekranu zobaczysz zrozumiały komunikat i przycisk ponowienia.",
+        "i1": "Odświeżanie w tle nie nadpisuje już tego, co czytasz, i nie skacze po liście — listy zostają na miejscu.",
+        "i2": "Aplikacja uruchamia się i odpowiada szybciej: mniej zbędnej pracy przy każdym tiku odtwarzania i przy otwieraniu rzadziej używanych okien.",
+        "i3": "Sieć jest stabilniejsza: długie żądania są przerywane limitem czasu, a przy chwilowych ograniczeniach ze strony serwisu aplikacja sama robi pauzę i ponawia żądanie.",
+        "i4": "Usunięto zbędne podpowiedzi w pasku bocznym — zostały tylko te, które naprawdę pomagają."
+      }
+    },
     "0_27_0": {
       "headline": "Profil w blokach i utwory w wiadomościach",
       "s0": {
