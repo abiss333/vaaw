@@ -192,8 +192,14 @@ export class SoundCloudAuth {
     }
     if (this.sessionEpoch !== epoch || this.store.getOAuthToken() !== initialToken || this.store.getUserProfile()?.id !== previousUser?.id) return this.getCachedAuthState();
     this.lastError = error instanceof Error ? error.message : t('main.authConfirmFailed');
-    if (/HTTP 401\b/.test(this.lastError)) this.rejectedToken = initialToken;
-    this.lastValidation = Date.now();
+    // Кэшируем только отказ 401 (счётчики/диагностика остаются). Сетевой сбой —
+    // не повод блокировать защищённые запросы на 60 секунд: следующий дойдёт до /me заново.
+    if (/HTTP 401\b/.test(this.lastError)) {
+      this.rejectedToken = initialToken;
+      this.lastValidation = Date.now();
+    } else {
+      this.lastValidation = 0;
+    }
     const state = this.getCachedAuthState(); this.onStateChange?.(state);
     return state;
   }

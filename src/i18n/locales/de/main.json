@@ -168,6 +168,7 @@
   "notificationsLoading": "Benachrichtigungen werden geladen…",
   "notificationsEmptyTitle": "Noch keine Benachrichtigungen",
   "notificationsEmptyHint": "Hier erscheinen neue Releases von deinen Abos, Likes, Reposts, Kommentare und neue Follower.",
+  "loadErrorSubtitle": "Prüfen Sie die Verbindung und versuchen Sie es erneut.",
   "notificationsLikedPlaylist": "hat eine Playlist geliked",
   "notificationsLikedTrack": "hat einen Track geliked",
   "notificationsRepostedPlaylist": "hat eine Playlist repostet",

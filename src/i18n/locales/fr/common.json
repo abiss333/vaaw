@@ -38,6 +38,7 @@
   "directConnection": "Connexion directe. Appuyez — activer le proxy enregistré",
   "switching": "Bascule…",
   "updating": "Actualisation…",
+  "retry": "Réessayer",
   "searchPlaceholder": "Rechercher artistes, titres, albums, playlists…",
   "viewAll": "Tout →",
   "loadingNotifications": "Chargement des notifications…",

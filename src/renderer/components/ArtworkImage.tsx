@@ -36,19 +36,43 @@ const ARTWORK_LOAD_TIMEOUT_MS = 10_000;
 export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackText, className, loading = 'lazy' }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Ленивая картинка вне экрана ещё не грузится — таймаут запускаем только рядом с экраном
+  // (иначе «медленный» интерент заменял обложки на инициалы навсегда).
+  const [inView, setInView] = useState(loading === 'eager');
   const loadedRef = useRef(false);
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    setInView(loading === 'eager');
+    if (loading === 'eager') return undefined;
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src, loading]);
   useEffect(() => {
     setFailed(false);
     setLoaded(false);
     loadedRef.current = false;
-    if (!src || src.startsWith('data:')) return undefined;
+    if (!src || src.startsWith('data:') || !inView) return undefined;
     // Страховка от «зависшего» <img> (прокси/VPN не отвечает и не шлёт error):
     // по таймауту уходим в заглушку с инициалами, а не оставляем плитку пустой навсегда.
     const timer = window.setTimeout(() => {
       if (!loadedRef.current) setFailed(true);
     }, ARTWORK_LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [src]);
+  }, [src, inView]);
 
   const text = (fallbackText || '?').trim() || '?';
   const hue = hashString(text) % 360;
@@ -93,7 +117,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
 
   // Пока картинка грузится — пульсирующая плитка-скелет с теми же инициалами: вместо пустого чёрного квадрата и скачка вёрстки
   return (
-    <span className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
+    <span ref={wrapRef} className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
       {!loaded && (
         <span
           aria-hidden="true"

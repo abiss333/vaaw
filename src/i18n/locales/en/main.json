@@ -168,6 +168,7 @@
   "notificationsLoading": "Loading notifications…",
   "notificationsEmptyTitle": "No notifications yet",
   "notificationsEmptyHint": "Here new releases from your subscriptions, likes, reposts, comments and new followers appear.",
+  "loadErrorSubtitle": "Check your connection and try again.",
   "notificationsLikedPlaylist": "liked a playlist",
   "notificationsLikedTrack": "liked a track",
   "notificationsRepostedPlaylist": "reposted a playlist",

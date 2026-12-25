@@ -168,6 +168,7 @@
   "notificationsLoading": "Chargement des notifications…",
   "notificationsEmptyTitle": "Pas encore de notifications",
   "notificationsEmptyHint": "Les nouvelles sorties des abonnements, les likes, les reposts, les commentaires et les nouveaux abonnés s’affichent ici.",
+  "loadErrorSubtitle": "Vérifiez la connexion et réessayez.",
   "notificationsLikedPlaylist": "a aimé la playlist",
   "notificationsLikedTrack": "a aimé le titre",
   "notificationsRepostedPlaylist": "a reposté la playlist",
