@@ -193,7 +193,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   ))}
                 </span>
                 <b>{bundle.name}</b>
-                <Tooltip label={bundle.description} className="w-full min-w-0"><small className="block">{bundle.description}</small></Tooltip>
+                <small className="block" title={bundle.description}>{bundle.description}</small>
               </button>
             );
           })}
