@@ -135,6 +135,8 @@ import {
   type NavHistoryState,
 } from './utils/playbackHistory';
 import { Tooltip } from './components/Tooltip';
+import { TrackPage } from './components/TrackPage';
+import { ImmersiveSettings } from './components/ImmersiveSettings';
 
 // Редкие экраны и окна вынесены в отдельные чанки (Этап 3, п. 13): скачиваются при первом открытии.
 const ProfileTextEditor = lazy(() => import('./components/ProfileTextEditor').then((m) => ({ default: m.ProfileTextEditor })));
@@ -145,11 +147,9 @@ const CustomizationModal = lazy(() => import('./components/CustomizationModal').
 const LyricsModal = lazy(() => import('./components/LyricsModal').then((m) => ({ default: m.LyricsModal })));
 const MiniPlayerView = lazy(() => import('./components/MiniPlayerView').then((m) => ({ default: m.MiniPlayerView })));
 const ImmersiveNowPlaying = lazy(() => import('./components/ImmersiveNowPlaying').then((m) => ({ default: m.ImmersiveNowPlaying })));
-const ImmersiveSettings = lazy(() => import('./components/ImmersiveSettings').then((m) => ({ default: m.ImmersiveSettings })));
 const NetworkModal = lazy(() => import('./components/NetworkModal').then((m) => ({ default: m.NetworkModal })));
 const PlaylistPickerModal = lazy(() => import('./components/PlaylistPickerModal').then((m) => ({ default: m.PlaylistPickerModal })));
 const SendTrackModal = lazy(() => import('./components/SendTrackModal').then((m) => ({ default: m.SendTrackModal })));
-const TrackPage = lazy(() => import('./components/TrackPage').then((m) => ({ default: m.TrackPage })));
 
 const LAZY_SCREEN_FALLBACK = (
   <div className="py-16 text-center text-xs text-[color:var(--text-muted)]">{t('common.loading')}</div>
@@ -3983,7 +3983,6 @@ export const App: React.FC = () => {
             />
           )}
           {activeNav.type === 'settings' && settings ? (
-            <Suspense fallback={LAZY_SCREEN_FALLBACK}>
             <ImmersiveSettings
               settings={settings}
               connectionStatus={connectionStatus}
@@ -4010,7 +4009,6 @@ export const App: React.FC = () => {
                 try { localStorage.setItem('driftune-show-lyrics-panel', v ? '1' : '0'); } catch { /* ignore */ }
               }}
             />
-            </Suspense>
           ) : !canRenderAccountView ? (
             <div className="max-w-2xl mx-auto my-8 p-8 rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/90 wc-glass shadow-2xl space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full wc-accent-pill border text-xs font-medium">
@@ -4765,7 +4763,6 @@ export const App: React.FC = () => {
 
               {/* VIEW: TRACK PAGE */}
               {activeNav.type === 'track' && (
-                <Suspense fallback={LAZY_SCREEN_FALLBACK}>
                 <TrackPage
                   track={trackPageData}
                   loading={trackPageLoading}
@@ -4783,7 +4780,6 @@ export const App: React.FC = () => {
                   onOpenArtist={openArtistProfile}
                   onBack={() => handleNavStep('back')}
                 />
-                </Suspense>
               )}
 
               {/* VIEW: PLAYLIST */}

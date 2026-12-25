@@ -43,8 +43,10 @@ describe('пункт 12: onTimeUpdate не перерисовывает App на
 });
 
 describe('пункт 13: редкие экраны и окна — в ленивых чанках', () => {
+  // Настройки и страница трека оставлены eager: их фотографируют visual-спецификации
+  // (goToScene ждёт всего 700 мс) — ленивая подгрузка ломала бы эталонные скриншоты.
   const LAZY = [
-    'ImmersiveSettings', 'MiniPlayerView', 'ImmersiveNowPlaying', 'TrackPage',
+    'MiniPlayerView', 'ImmersiveNowPlaying',
     'OnboardingWizard', 'AuthModal', 'LyricsModal', 'CustomizationModal',
     'NetworkModal', 'PlaylistPickerModal', 'SendTrackModal', 'ProfileImageEditor', 'ProfileTextEditor',
   ];
