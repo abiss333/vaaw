@@ -774,9 +774,16 @@ export function dedupeAndRankWaveTracks(
       const ageDays = t.created_at
         ? Math.max(0, (Date.now() - new Date(t.created_at).getTime()) / 86_400_000)
         : 365;
-      if (ageDays <= 60) score += 16;
-      else if (ageDays <= 180) score += 8;
-      if (!likedSet.has(t.id) && !historySet.has(t.id)) score += 10;
+      const fromTasteArtist = artistId !== 0 && (likedArtistSet.has(artistId) || followingSet.has(artistId));
+      // Ядро «Новинок» — свежий релиз артиста по вкусу (недавний трек того, кого слушаешь).
+      if (fromTasteArtist && ageDays <= 90) score += 48;
+      else if (fromTasteArtist && ageDays <= 180) score += 22;
+      // Фолбэк, когда новинок нет: недавно вышедшие популярные треки, похожие по вкусу.
+      else if (entry.sourceReason === 'recent-fallback' && ageDays <= 180) score += 34;
+      else if (!fromTasteArtist && ageDays <= 30) score += 8;
+      else if (!fromTasteArtist && ageDays <= 90) score += 5;
+      else score -= 12;
+      if (!likedSet.has(t.id) && !historySet.has(t.id)) score += 6;
     }
 
     const plays = t.playback_count || 0;

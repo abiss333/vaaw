@@ -16,6 +16,7 @@ import { AppLogo } from './AppLogo';
 import type { ImportProxyUrlResult, ScAuthState } from '../../shared/types';
 import type { LoginProvider } from '../../shared/auth';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface OnboardingWizardProps {
   open: boolean;
@@ -194,15 +195,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <p className="text-[11px] text-zinc-400">{t('onboarding.wizardWelcomeSub')}</p>
             </div>
           </div>
-          <button
+          <Tooltip label={t('onboarding.skipAll')}><button
             type="button"
             onClick={() => void finish(null)}
             aria-label={t('onboarding.skipAll')}
-            title={t('onboarding.skipAll')}
+           
             className="p-2 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/5 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
-          </button>
+          </button></Tooltip>
         </div>
 
         {/* Step dots */}

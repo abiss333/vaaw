@@ -64,6 +64,29 @@ export function parseLrcLyrics(lrc: string | null | undefined): TrackLyricsLine[
   return lines.sort((a, b) => a.timeMs - b.timeMs);
 }
 
+/**
+ * Текст песни с реальными таймкодами из описания трека (SoundCloud-описания часто
+ * содержат LRC: «[00:12.50] строка»). Возвращает только строки с метками —
+ * художественный текст без таймкодов вкладывается отдельно, без фейковой синхронизации.
+ */
+export function extractTimedLrcFromDescription(rawDescription?: string | null): {
+  lines: TrackLyricsLine[];
+  plainText: string;
+} | null {
+  const raw = (rawDescription || '').replace(/\r\n/g, '\n');
+  if (!raw.trim()) return null;
+  const timedLines: string[] = [];
+  for (const line of raw.split('\n')) {
+    LRC_TIME_RE.lastIndex = 0;
+    if (LRC_TIME_RE.test(line)) timedLines.push(line.trim());
+  }
+  LRC_TIME_RE.lastIndex = 0;
+  if (timedLines.length < 2) return null;
+  const lines = parseLrcLyrics(timedLines.join('\n'));
+  if (lines.length < 2) return null;
+  return { lines, plainText: lines.map((l) => l.text).join('\n') };
+}
+
 export function cleanTrackQueryForLyrics(
   rawTitle: string,
   rawArtist?: string
@@ -300,43 +323,12 @@ export function pickBestLrclibHit<T extends LrclibHitLike>(
     const { score, titleMatch, artistMatch, durationClose } = scoreLrclibHit(hit, target);
     // Без подтверждения хотя бы одного из: точного названия, совпавшего исполнителя,
     // совпавшей длительности — фича часто промахивается мимо официальных релизов.
-    const confirmed = titleMatch || artistMatch || durationClose;
+    // Строже прежнего: нужен совпавший исполнитель ИЛИ (точное название + близкая длительность).
+    // Иначе одноимённые треки на других языках забивают официальные релизы.
+    const confirmed = artistMatch || (titleMatch && durationClose);
     if (!confirmed) continue;
     if (score < 42) continue;
     if (!best || score > best.score) best = { hit, score };
   }
   return best?.hit ?? null;
-}
-
-const SECTION_MARKER_RE =
-  /^(?:\[(?:verse|chorus|pre-chorus|post-chorus|intro|outro|bridge|hook|\u043a\u0443\u043f\u043b\u0435\u0442|\u043f\u0440\u0438\u043f\u0435\u0432|\u0438\u043d\u0442\u0440\u043e|\u0430\u0443\u0442\u0440\u043e|\u0431\u0440\u0438\u0434\u0436|\u043f\u0440\u0435-\u043f\u0440\u0438\u043f\u0435\u0432|\u0445\u0443\u043a)[^\]]*\]|(?:verse|chorus|intro|outro|bridge|\u043a\u0443\u043f\u043b\u0435\u0442|\u043f\u0440\u0438\u043f\u0435\u0432)\s*\d*)$/i;
-
-/**
- * Когда LRC-таймкодов нет (например, текст только в описании трека), строим
- * оценочную синхронизацию: длительность трека распределяется по строкам
- * пропорционально их длине (кириллица/латиница одинаково считаются по символам).
- * Это НЕ настоящий forced alignment — до ± нескольких секунд на входе, но
- * подсветка и клик-по-строке становятся осмысленными; ручной offset тот же.
- */
-export function estimateSyncedLines(text: string | null | undefined, durationMs: number): TrackLyricsLine[] {
-  if (!text || !Number.isFinite(durationMs) || durationMs <= 30_000) return [];
-  const items: Array<{ text: string; weight: number }> = [];
-  for (const raw of text.split('\n')) {
-    const t = raw.trim();
-    if (!t) continue;
-    if (SECTION_MARKER_RE.test(t)) {
-      items.push({ text: t, weight: 2 });
-    } else {
-      items.push({ text: t, weight: Math.max(4, t.replace(/\s/g, '').length) });
-    }
-  }
-  if (items.length < 4) return [];
-  const total = items.reduce((acc, item) => acc + item.weight, 0);
-  if (total <= 0) return [];
-  let acc = 0;
-  return items.map(({ text: lineText, weight }) => {
-    const timeMs = Math.round((acc / total) * durationMs);
-    acc += weight;
-    return { timeMs, text: lineText };
-  });
 }

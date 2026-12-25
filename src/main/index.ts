@@ -41,8 +41,9 @@ import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
+import { initialUpdateStatus } from '../shared/update';
 import { copySupportReportToClipboard } from './supportReport';
-import { checkForUpdatesInteractive, initAutoUpdater, installDownloadedUpdateNow, postponeDownloadedUpdate } from './autoUpdater';
+import { initAutoUpdater, startDownloadAvailableUpdate } from './autoUpdater';
 import { isAppOwnUrl, isPermissionAllowedWithDetails, isSafeExternalUrl, type AppUrlOptions } from '../shared/externalUrl';
 import { safeOpenExternal } from './openExternal';
 import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
@@ -562,10 +563,8 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
-  handle('update:check', () => {
-    void checkForUpdatesInteractive();
-    return checkForUpdates({ manual: true });
-  });
+  handle('update:check', () => checkForUpdates({ manual: true }));
+  handle('update:download', () => startDownloadAvailableUpdate());
   handle('support:copyReport', (_event, failureCategory?: unknown) =>
     copySupportReportToClipboard(
       { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
@@ -574,8 +573,6 @@ function registerIpcHandlers(): void {
   );
   handle('update:getStatus', () => getUpdateStatus());
   handle('update:openPage', () => openUpdatePage());
-  handle('update:install', () => installDownloadedUpdateNow());
-  handle('update:installLater', () => postponeDownloadedUpdate());
 
   handle('network:status', () => proxyManager.getStatus());
 
@@ -758,6 +755,9 @@ function registerIpcHandlers(): void {
   handleNetwork('sc:userFollowers', (_e, userId: number, cursor?: string | null, limit?: number) =>
     api.getUserFollowers(userId, cursor, limit)
   );
+  handleNetwork('sc:userFollowings', (_e, userId: number, cursor?: string | null, limit?: number) =>
+    api.getUserFollowings(userId, cursor, limit)
+  );
   handleNetwork(
     'sc:notifications',
     (_e, cursor?: string | null, filter?: ScNotificationFilter) =>
@@ -783,9 +783,17 @@ function registerIpcHandlers(): void {
       return api.getConversationMessages(myId, otherUserId, cursor);
     }
   );
-  handleNetwork('sc:sendMessage', async (_e, otherUserId: number, contents: string) => {
+  handleNetwork('sc:sendMessage', async (_e, otherUserId: number, contents: string, track?: ScTrack | null) => {
     const myId = await getMyUserId();
-    return api.sendMessage(myId, otherUserId, contents);
+    return api.sendMessage(myId, otherUserId, contents, track ?? null);
+  });
+  handleNetwork('sc:trackDetails', async (_e, trackId: number) => {
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) return null;
+    return api.getTrackDetails(trackId);
+  });
+  handleNetwork('sc:resolveTrack', async (_e, url: string) => {
+    if (typeof url !== 'string') return null;
+    return api.resolveTrackPermalink(url);
   });
   handleNetwork(
     'sc:markConversationRead',
@@ -957,6 +965,16 @@ app.whenReady().then(async () => {
         mainWindow.webContents.send('update:available', status);
       }
     },
+    notifyAvailable: (version) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:available', {
+          ...initialUpdateStatus(app.getVersion()),
+          latestVersion: version,
+          updateAvailable: true,
+          checkedAt: new Date().toISOString(),
+        });
+      }
+    },
     notifyDownloading: (version) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('update:downloading', { version });
@@ -965,11 +983,6 @@ app.whenReady().then(async () => {
     notifyProgress: (version, percent) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('update:progress', { version, percent });
-      }
-    },
-    notifyDownloaded: (version) => {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('update:downloaded', { version });
       }
     },
   });

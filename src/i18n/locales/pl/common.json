@@ -73,7 +73,9 @@
   "toastLoadRecommendationsFailed": "Nie udało się wczytać polecanych",
   "toastProfileLoadFailed": "Nie udało się wczytać profilu",
   "toastFollowersLoadFailed": "Nie udało się wczytać obserwujących",
+  "toastFollowingsLoadFailed": "Nie udało się załadować obserwowanych",
   "toastFollowersLoadMoreFailed": "Nie udało się doładować obserwujących",
+  "toastFollowingsLoadMoreFailed": "Nie udało się załadować więcej obserwowanych",
   "toastPanelCompact": "Panel: kompaktowy (same ikony)",
   "toastPanelHidden": "Panel ukryty; otworzysz go przyciskiem w nagłówku okna",
   "toastPanelNormal": "Panel: zwykły",
@@ -108,8 +110,20 @@
   "breadcrumbProfile": "PROFIL",
   "breadcrumbSettings": "USTAWIENIA",
   "breadcrumbPlaylist": "PLAYLISTA",
+  "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profil w blokach i utwory w wiadomościach",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Kliknięcie tytułu utworu w dowolnym miejscu otwiera jego stronę: okładka, fala, działania i komentarze — czytaj i dodawaj własne.",
+        "i1": "Utwory można wysyłać w wiadomościach prywatnych: w rozmowie pojawiają się jako karta z okładką i przyciskiem odtwarzania.",
+        "i2": "Fala ma nowe tło hero — „Aurora” (domyślnie) i „Kosmos”; przełączane w Ustawienia → Wygląd → Tło fali.",
+        "i3": "Profil składa się teraz z bloków: baner i awatar, kafelki statystyk prowadzące do kart, „O mnie”, „Top utwory” według odtworzeń i „Najnowsze” według daty wydania.",
+        "i4": "Podpowiedzi w całej aplikacji są teraz ujednolicone; ręczne ustawianie przesunięcia tekstu piosenki zostało usunięte."
+      }
+    },
     "0_26_10": {
       "headline": "Procesy to po prostu Driftune",
       "s0": {
@@ -142,7 +156,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "SoundCloud serwuje teraz media z playback.media-streaming.soundcloud.cloud — host nie był dozwolony przez politykę bezpieczeństwa okna, więc HLS padał z „manifestLoadError · HTTP 0” jeszcze przed jakimkolwiek żądaniem sieci. Domena jest teraz dozwolona (CSP) dla manifestów, segmentów, okładek i <audio> — przez Twój proxy, jak powinno być.",
-        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS — XHR hls.js dostaje Access-Control-Allow-Origin:*, a relay pozostaje tylko zasobem zapasowym.",
+        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS — XHR hls.js dostaje Access-Control-Allow-Origin:*.",
         "i2": "Diagnostyka CDN sprawdza teraz sndcdn i soundcloud.cloud — jeden odpowiadający CDN wystarczy do zielonego statusu."
       }
     },
@@ -156,19 +170,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Wszystko przez Twój proxy; relay jest tylko zapasowy",
+      "headline": "Wszystko przez Twój proxy",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie — bez lokalnego CDN relay. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
-        "i1": "CDN relay pozostaje zapasowy: włącza się tylko, gdy strumień się nie uda (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
+        "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
+        "i1": "Gdy strumień się nie uda, aplikacja automatycznie ponawia próbę odtwarzania (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
       }
     },
     "0_26_4": {
       "headline": "Płynne przeskoki między utworami wróciły",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają, nawet gdy media idą przez CDN relay.",
-        "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na relay."
+        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają.",
+        "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na inne drogi."
       }
     },
     "0_26_3": {
@@ -424,5 +438,6 @@
         "i2": "Wersję iOS usunięto z repozytorium (kompilacja Windows nietknięta)."
       }
     }
-  }
+  },
+  "cancel": "Anuluj"
 }

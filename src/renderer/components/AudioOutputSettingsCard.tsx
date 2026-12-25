@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Speaker, Tag } from 'lucide-react';
 import { t } from '../../i18n';
 import { enumerateAudioOutputs, type AudioOutputDevice } from '../services/audioOutput';
+import { Tooltip } from './Tooltip';
 
 export interface AudioOutputSettingsCardProps {
   /** Текущее значение настройки (deviceId); undefined — «По умолчанию (системное)». */
@@ -98,7 +99,7 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
             <Speaker className="w-4 h-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={t('settings.audioOutputTitle')}>{t('settings.audioOutputTitle')}</h2>
+            <Tooltip label={t('settings.audioOutputTitle')} className="w-full min-w-0"><h2 className="text-[15px] font-bold text-zinc-100 truncate">{t('settings.audioOutputTitle')}</h2></Tooltip>
             <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('settings.audioOutputSub')}</p>
           </div>
         </div>
@@ -138,7 +139,7 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
                       : { borderColor: 'rgba(255,255,255,0.06)', color: '#a1a1aa', background: 'transparent', cursor: unavailable ? 'not-allowed' : 'pointer' }
                   }
                 >
-                  <span className="truncate" title={unavailable ? reason : label}>{label}</span>
+                  <Tooltip label={unavailable ? reason : label} className="w-full min-w-0"><span className="truncate">{label}</span></Tooltip>
                   {active && <Check className="w-4 h-4 shrink-0" style={{ color: accent }} aria-hidden="true" />}
                 </button>
               );

@@ -51,6 +51,7 @@ import { hasWhatsNewContent } from '../services/whatsNew';
 import { LanguageCard } from '../i18n/LanguageCard';
 import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
 import { t, type TranslationKey } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export type ImmersiveSettingsSection = 'account' | 'playback' | 'appearance' | 'network' | 'about';
 export type ImmersiveNavTarget = 'wave' | 'feed' | 'likes' | 'history' | 'settings';
@@ -77,7 +78,6 @@ export interface ImmersiveSettingsProps {
   uiSaving?: boolean;
   onNavigate: (target: ImmersiveNavTarget) => void;
   updateInstall?: UpdateInstallState | null;
-  onInstallUpdate?: () => void;
   /** Текст песни рядом с большим плеером (управляется снаружи, когда передано). */
   lyricsPanelEnabled?: boolean;
   onToggleLyricsPanel?: (v: boolean) => void;
@@ -136,7 +136,7 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
         >
           <Icon className="w-4 h-4" />
         </span>
-        <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={title}>{title}</h2>
+        <Tooltip label={title} className="w-full min-w-0"><h2 className="text-[15px] font-bold text-zinc-100 truncate">{title}</h2></Tooltip>
       </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}
     </div>
@@ -175,7 +175,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   uiSaving = false,
   onNavigate,
   updateInstall,
-  onInstallUpdate,
   lyricsPanelEnabled,
   onToggleLyricsPanel,
   onRerunOnboarding,
@@ -294,12 +293,36 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   const dirty = uiSaving || formDirty;
   const crossfade = Math.max(0, Math.min(12, Math.round(draft.crossfadeSec ?? 0)));
 
+  const [confirmDownload, setConfirmDownload] = useState<string | null>(null);
+  const [startingDownload, setStartingDownload] = useState(false);
+
   const handleCheckUpdates = async () => {
     setCheckingUpdate(true);
+    setConfirmDownload(null);
     try {
-      setUpdateStatus(await getBridge().checkForUpdates());
+      const status = await getBridge().checkForUpdates();
+      setUpdateStatus(status);
+      // Найдено обновление — сначала спрашиваем, а не скачиваем молча.
+      if (status.updateAvailable && status.latestVersion) {
+        setConfirmDownload(status.latestVersion);
+      }
     } finally {
       setCheckingUpdate(false);
+    }
+  };
+
+  const handleConfirmDownload = async () => {
+    setStartingDownload(true);
+    try {
+      const result = await getBridge().downloadUpdate();
+      setConfirmDownload(null);
+      if (result !== 'started') {
+        // Нативное обновление недоступно (например, запуск из dev-сборки) —
+        // открываем страницу релиза для ручного скачивания.
+        void getBridge().openUpdatePage();
+      }
+    } finally {
+      setStartingDownload(false);
     }
   };
 
@@ -430,11 +453,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   const railButton = (id: ImmersiveNavTarget, label: string, Icon: React.ComponentType<{ className?: string }>) => {
     const active = id === 'settings';
     return (
-      <button
+      <Tooltip label={label}><button
         key={id}
         type="button"
         onClick={() => onNavigate(id)}
-        title={label}
+       
         aria-label={label}
         aria-current={active ? 'page' : undefined}
         className="w-10 h-10 rounded-xl flex items-center justify-center transition cursor-pointer"
@@ -445,7 +468,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
         }
       >
         <Icon className="w-5 h-5" />
-      </button>
+      </button></Tooltip>
     );
   };
 
@@ -752,8 +775,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             >
               <Row
                 title={
-                  updateInstall?.phase === 'ready'
-                    ? t('settings.updateReadyVersion', { version: updateInstall.version })
+                  confirmDownload
+                    ? t('settings.confirmDownloadTitle', { version: confirmDownload })
                     : updateInstall?.phase === 'downloading'
                       ? t('settings.updateDownloadingVersion', { version: updateInstall.version, percent: updateInstall.percent })
                       : checkingUpdate
@@ -767,29 +790,44 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                               : t('settings.notCheckedYet')
                 }
                 sub={
-                  updateInstall?.phase === 'ready'
-                    ? t('settings.installOnExitNote')
+                  confirmDownload
+                    ? t('settings.confirmDownloadSub', { version: confirmDownload })
                     : updateInstall?.phase === 'downloading'
                       ? t('settings.wontInterrupt')
                       : t('settings.checkedOnLaunchNote')
                 }
               >
-                {updateInstall?.phase === 'ready' ? (
-                  <button type="button" onClick={() => onInstallUpdate?.()} className="h-9 px-4 rounded-xl text-[12px] font-bold text-[#1a0d00] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2" style={{ background: accent }}>
-                    <RefreshCw className="w-4 h-4" />
-                    {t('settings.restartAndUpdate')}
-                  </button>
+                {confirmDownload ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleConfirmDownload()}
+                      disabled={startingDownload}
+                      className="h-9 px-4 rounded-xl text-[12px] font-bold text-[#1a0d00] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-default"
+                      style={{ background: accent }}
+                    >
+                      <Download className="w-4 h-4" />
+                      {t('settings.confirmDownloadButton')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDownload(null)}
+                      className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
                 ) : (
                   <>
                   {!updateInstall && updateStatus?.updateAvailable && (
-                    <button aria-label={t('settings.manualDownloadTitle')}
+                    <Tooltip label={t('settings.manualDownloadTitle')}><button aria-label={t('settings.manualDownloadTitle')}
                       type="button"
                       onClick={() => void getBridge().openUpdatePage()}
-                      title={t('settings.manualDownloadTitle')}
+                     
                       className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer"
                     >
                       {t('settings.downloadManually')}
-                    </button>
+                    </button></Tooltip>
                   )}
                   <button
                     type="button"
@@ -811,7 +849,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               )}
               <div className="px-5 py-3.5 text-[12px] text-[color:var(--text-muted)]">
                 {t('settings.installedVersionNow', { version: appVersion })}
-                {updateInstall?.phase === 'ready' ? t('settings.readySuffix') : ''}
                 {updateInstall?.phase === 'downloading' ? t('settings.downloadingSuffix') : ''}
               </div>
             </Card>

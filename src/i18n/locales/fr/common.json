@@ -72,7 +72,9 @@
   "toastLoadRecommendationsFailed": "Impossible de charger les recommandations",
   "toastProfileLoadFailed": "Impossible de charger le profil",
   "toastFollowersLoadFailed": "Impossible de charger les abonnés",
+  "toastFollowingsLoadFailed": "Impossible de charger les abonnements",
   "toastFollowersLoadMoreFailed": "Impossible de charger plus d’abonnés",
+  "toastFollowingsLoadMoreFailed": "Impossible de charger plus d'abonnements",
   "toastPanelCompact": "Panneau : compact (icônes uniquement)",
   "toastPanelHidden": "Panneau masqué ; rouvrez-le avec le bouton dans l’en-tête de la fenêtre",
   "toastPanelNormal": "Panneau : normal",
@@ -107,8 +109,20 @@
   "breadcrumbProfile": "PROFIL",
   "breadcrumbSettings": "PARAMÈTRES",
   "breadcrumbPlaylist": "PLAYLIST",
+  "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profil en blocs et morceaux dans les messages",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Un clic sur le titre d’un morceau ouvre désormais sa page partout : pochette, onde, actions et commentaires — lisez et publiez les vôtres.",
+        "i1": "Vous pouvez envoyer des morceaux en messagerie privée : ils apparaissent dans la conversation sous forme de carte avec pochette et bouton de lecture.",
+        "i2": "La Vague dispose d’un nouveau fond de héros — « Aurora » (par défaut) et « Cosmos » ; réglable dans Réglages → Apparence → Fond de la vague.",
+        "i3": "Le profil est désormais composé de blocs : bannière et avatar, cellules de statistiques menant aux onglets, « À propos », « Top morceaux » par écoutes et « Récents » par date de sortie.",
+        "i4": "Les infobulles de toute l’application sont désormais unifiées ; le réglage manuel du décalage des paroles a été retiré."
+      }
+    },
     "0_26_10": {
       "headline": "Les processus, c’est juste Driftune",
       "s0": {
@@ -141,7 +155,7 @@
       "s0": {
         "title": "Dans cette mise à jour",
         "i0": "SoundCloud sert désormais les médias depuis playback.media-streaming.soundcloud.cloud — l’hôte n’était pas autorisé par la politique de sécurité de la fenêtre, d’où « manifestLoadError · HTTP 0 » avant même toute requête réseau. Le domaine est désormais autorisé (CSP) pour les manifestes, segments, pochettes et <audio> — via votre proxy, comme prévu.",
-        "i1": "Le même domaine est couvert par la réécriture des en-têtes CORS — le XHR de hls.js reçoit Access-Control-Allow-Origin:*, et le relais reste un simple secours.",
+        "i1": "Le même domaine est couvert par la réécriture des en-têtes CORS — le XHR de hls.js reçoit Access-Control-Allow-Origin:*.",
         "i2": "Le diagnostic CDN sonde désormais sndcdn et soundcloud.cloud — un seul CDN qui répond suffit pour le statut vert."
       }
     },
@@ -155,19 +169,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Tout passe par votre proxy ; le relais est un secours",
+      "headline": "Tout passe par votre proxy",
       "s0": {
         "title": "Dans cette mise à jour",
-        "i0": "Lorsqu’un proxy est connecté, la musique, les pochettes et les manifestes HLS passent directement par lui — sans relais CDN local. Cela élimine l’erreur « manifestLoadError » et la latence par segment.",
-        "i1": "Le relais CDN reste un secours : il n’intervient que si un flux échoue (p. ex. lors de la nouvelle tentative après une erreur de lecture) — le solutionneur, pas le chemin principal."
+        "i0": "Lorsqu’un proxy est connecté, la musique, les pochettes et les manifestes HLS passent directement par lui. Cela élimine l’erreur « manifestLoadError » et la latence par segment.",
+        "i1": "Si un flux échoue à la lecture, l’app retente la lecture automatiquement (p. ex. lors de la nouvelle tentative après une erreur de lecture) — le solutionneur, pas le chemin principal."
       }
     },
     "0_26_4": {
       "headline": "Les transitions en douceur sont de retour",
       "s0": {
         "title": "Dans cette mise à jour",
-        "i0": "L’app prépare désormais le flux du prochain titre pendant la lecture du titre en cours — les transitions fluides et le fondu enchaîné fonctionnent à nouveau, même via le relais CDN.",
-        "i1": "Si la variante principale du flux est injoignable en direct, l’app essaie d’abord les formats alternatifs (HLS / progressive) en direct avant de basculer sur le relais."
+        "i0": "L’app prépare désormais le flux du prochain titre pendant la lecture du titre en cours — les transitions fluides et le fondu enchaîné fonctionnent à nouveau.",
+        "i1": "Si la variante principale du flux est injoignable en direct, l’app essaie d’abord les formats alternatifs (HLS / progressive) en direct avant de basculer sur d’autres chemins."
       }
     },
     "0_26_3": {
@@ -423,5 +437,6 @@
         "i2": "Version iOS supprimée du dépôt (build Windows intacte)."
       }
     }
-  }
+  },
+  "cancel": "Annuler"
 }

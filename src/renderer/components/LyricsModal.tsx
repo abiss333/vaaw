@@ -13,11 +13,10 @@ import {
 import type { ScTrack, TrackLyricsResult } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
-import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
-import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface LyricsModalProps {
   open: boolean;
@@ -46,17 +45,6 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [showRawDescription, setShowRawDescription] = useState(false);
   const activeLineRef = useRef<HTMLButtonElement | null>(null);
-  const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track?.id));
-
-  useEffect(() => {
-    setLyricsOffsetMs(loadLyricsOffsetMs(track?.id));
-  }, [track?.id, open]);
-
-  const handleLyricsOffsetChange = (nextMs: number) => {
-    const clamped = clampLyricsOffsetMs(nextMs);
-    setLyricsOffsetMs(clamped);
-    saveLyricsOffsetMs(track?.id, clamped);
-  };
 
   useEffect(() => {
     setShowRawDescription(false);
@@ -73,7 +61,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   }, [open, onClose]);
 
   const syncedLines = lyrics?.syncedLines;
-  const playbackMs = currentMs + lyricsOffsetMs;
+  const playbackMs = currentMs;
   const activeSyncIndex = useMemo(() => {
     if (!isCurrentTrack || !syncedLines || syncedLines.length === 0) return -1;
     return findActiveLyricsLineIndex(syncedLines, playbackMs);
@@ -99,8 +87,8 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   const sourceBadge =
     lyrics?.source === 'description'
-      ? lyrics.estimatedSync
-        ? t('player.lyricsModalEstimated')
+      ? syncedLines && syncedLines.length > 0
+        ? t('player.lyricsModalFromDescriptionSynced')
         : t('player.lyricsModalFromDescription')
       : lyrics?.source === 'lrclib'
         ? syncedLines && syncedLines.length > 0
@@ -121,7 +109,6 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
         <div
           className="relative px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3"
           onContextMenu={trackMenu && track ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
-          title={t('player.lyricsModalContextHint')}
         >
           <div
             className="pointer-events-none absolute inset-0 opacity-25"
@@ -142,7 +129,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Quote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
-                <h2 className="text-sm font-bold text-white truncate" title={track.title}>{track.title}</h2>
+                <Tooltip label={track.title} className="min-w-0"><h2 className="text-sm font-bold text-white truncate">{track.title}</h2></Tooltip>
               </div>
               <div className="text-xs text-zinc-400 truncate mt-0.5">
                 {track.user?.username} ·{' '}
@@ -153,24 +140,24 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
           <div className="relative flex items-center gap-1.5 shrink-0">
             {textToCopy && (
-              <button aria-label={t('player.lyricsModalCopy')}
+              <Tooltip label={t('player.lyricsModalCopy')}><button
+                aria-label={t('player.lyricsModalCopy')}
                 type="button"
                 onClick={handleCopy}
-                title={t('player.lyricsModalCopy')}
                 className="h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? t('player.lyricsModalCopied') : t('player.lyricsModalCopyAction')}
-              </button>
+              </button></Tooltip>
             )}
-            <button
+            <Tooltip label={t('common.close')}><button
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
               className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
-            </button>
+            </button></Tooltip>
           </div>
         </div>
 
@@ -183,9 +170,6 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             </div>
           ) : syncedLines && syncedLines.length > 0 && !showRawDescription ? (
             <div className="space-y-2 py-2">
-              <div className="flex items-center justify-end pb-1">
-                <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
-              </div>
               {syncedLines.map((line, i) => {
                 const isActive = i === activeSyncIndex;
                 const isPast = activeSyncIndex >= 0 && i < activeSyncIndex;
@@ -194,7 +178,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
                     key={`${line.timeMs}-${i}`}
                     ref={isActive ? activeLineRef : undefined}
                     type="button"
-                    onClick={() => isCurrentTrack && onSeek?.(Math.max(0, line.timeMs - lyricsOffsetMs))}
+                    onClick={() => isCurrentTrack && onSeek?.(Math.max(0, line.timeMs))}
                     disabled={!isCurrentTrack || !onSeek}
                     style={
                       isActive

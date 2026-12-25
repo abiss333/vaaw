@@ -171,7 +171,7 @@ test('регрессия: иконки heart/repost/play ≥14px, счётчик
       const issues: string[] = [];
       const BUTTONS: Array<{ name: string; selector: string; container: 'actions' | 'art' }> = [
         { name: 'heart', selector: 'button[data-track-like]', container: 'actions' },
-        { name: 'repost', selector: 'button[title="Сделать репост"], button[title="Убрать репост"]', container: 'actions' },
+        { name: 'repost', selector: 'button[aria-label^="Сделать репост"], button[aria-label^="Убрать репост"]', container: 'actions' },
         { name: 'play', selector: 'button[aria-label^="Слушать:"], button[aria-label^="Пауза:"]', container: 'art' },
       ];
       rowEls.forEach((row, index) => {

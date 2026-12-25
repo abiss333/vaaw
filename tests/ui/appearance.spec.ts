@@ -112,7 +112,7 @@ test('свечение от обложки: тумблер управляет с
 test('матовое стекло: тумблер управляет размытием плеера и панелей', async ({ page }) => {
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
-  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(24px)');
+  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(16px)');
   await page.getByRole('switch', { name: 'Матовое стекло' }).click();
   expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(0px)');
   expect(await readStoredUi(page)).toMatchObject({ glassBlur: false });
@@ -227,7 +227,7 @@ test('клавиатура: стрелки двигают сегмент, вид
   await page.keyboard.press('Escape'); // в inline-режиме Esc ничего не делает
   await expect(page.locator('.appearance-card')).toBeVisible();
   await railTo(page, 'Моя волна');
-  await page.locator('button[title="Действия медиатеки"]').click();
+  await page.locator('button[aria-label="Действия медиатеки"]').click();
   await page.getByRole('button', { name: 'Кастомизация и кнопки' }).click();
   const dialog = page.getByRole('dialog', { name: 'Студия кастомизации' });
   await expect(dialog).toBeVisible();

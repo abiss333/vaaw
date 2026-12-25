@@ -11,10 +11,12 @@ import {
   type SurfaceThemeId,
   type UiCustomizationSettings,
   type UiDensity,
+  type WaveBackground,
   type WaveformStyle,
 } from '../../shared/customization';
 import { StudioPreview } from './StudioPreview';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface CustomizationModalProps {
   inline?: boolean;
@@ -191,7 +193,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                   ))}
                 </span>
                 <b>{bundle.name}</b>
-                <small title={bundle.description}>{bundle.description}</small>
+                <small className="block" title={bundle.description}>{bundle.description}</small>
               </button>
             );
           })}
@@ -228,32 +230,32 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
           <span>{t('settings.accentColorTitle')}</span>
           <span className="flex items-center gap-2">
             <span className="appearance-cap-mono">{value.accentColor.toUpperCase()}</span>
-            <input
+            <Tooltip label={t('settings.customAccentColor')}><input
               type="color"
               value={value.accentColor}
               onChange={(e) => update({ accentColor: e.target.value })}
               className="appearance-color-input"
               aria-label={t('settings.customAccentColor')}
-              title={t('settings.customAccentColor')}
-            />
+             
+            /></Tooltip>
           </span>
         </div>
         <div className="appearance-accents">
           {ACCENT_PRESETS.map((preset) => {
             const selected = value.accentColor.toLowerCase() === preset.color.toLowerCase();
             return (
-              <button
+              <Tooltip label={preset.name}><button
                 key={preset.id}
                 type="button"
                 aria-pressed={selected}
-                title={preset.name}
+               
                 aria-label={preset.name}
                 onClick={() => update({ accentColor: preset.color })}
                 className="appearance-swatch"
                 style={{ color: preset.color }}
               >
                 <i style={{ background: preset.color }} />
-              </button>
+              </button></Tooltip>
             );
           })}
         </div>
@@ -269,6 +271,15 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
             { value: 'mirrored', label: t('settings.waveMirrored') },
             { value: 'classic', label: t('settings.waveClassic') },
             { value: 'minimal', label: t('settings.waveMinimal') },
+          ]}
+        />
+        <SegGroup<WaveBackground>
+          label={t('settings.waveBackground')}
+          value={value.waveBackground}
+          onChange={(waveBackground) => update({ waveBackground })}
+          options={[
+            { value: 'aurora', label: t('settings.waveBackgroundAurora') },
+            { value: 'cosmos', label: t('settings.waveBackgroundCosmos') },
           ]}
         />
         <SegGroup<FontScale>
@@ -335,7 +346,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
   const foot = (
     <div className="appearance-foot">
       <span className="appearance-foot-note">{t('settings.customizationFootnote')}</span>
-      <button
+      <Tooltip label={resetArmed ? t('settings.resetArmedTitle') : t('settings.resetAria')}><button
         type="button"
         className="appearance-reset"
         style={resetArmed ? { borderColor: 'color-mix(in srgb, #f43f5e 45%, transparent)', color: '#fda4af' } : undefined}
@@ -346,11 +357,11 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
         }}
         onBlur={() => setResetArmed(false)}
         aria-label={resetArmed ? t('settings.resetConfirmAria') : t('settings.resetAria')}
-        title={resetArmed ? t('settings.resetArmedTitle') : t('settings.resetAria')}
+       
       >
         <RotateCcw className="w-3.5 h-3.5" />
         {resetArmed ? t('settings.resetConfirmButton') : t('settings.resetButton')}
-      </button>
+      </button></Tooltip>
     </div>
   );
 
@@ -383,15 +394,15 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
                 <p className="text-[11px] text-zinc-400 leading-snug">{t('settings.studioSub')}</p>
               </div>
             </div>
-            <button
+            <Tooltip label={t('common.close')}><button
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              title={t('common.close')}
+             
               className="w-8 h-8 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] flex items-center justify-center text-zinc-300 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
-            </button>
+            </button></Tooltip>
           </div>
           <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
             <StudioPreview value={value} />

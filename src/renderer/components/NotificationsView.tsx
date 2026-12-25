@@ -19,6 +19,7 @@ import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface NotificationsViewProps {
   items: ScNotificationItem[];
@@ -195,10 +196,10 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {isUnseen && (
-                      <span
+                      <Tooltip label={t('main.notificationsNewBadgeTitle')}><span
                         className="w-1.5 h-1.5 rounded-full wc-accent-bg shrink-0"
-                        title={t('main.notificationsNewBadgeTitle')}
-                      />
+                       
+                      /></Tooltip>
                     )}
                     {item.user ? (
                       <button
@@ -229,7 +230,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   )}
 
                   {item.track && (
-                    <button aria-label={t('main.notificationsOpenTrackAria')}
+                    <Tooltip label={t('main.notificationsOpenTrackAria')} className="w-full min-w-0"><button aria-label={t('main.notificationsOpenTrackAria')}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -237,16 +238,16 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                         if (url) window.open(url, '_blank');
                         else if (item.track) onPlayTrack(item.track, playableTracks);
                       }}
-                      title={t('main.notificationsOpenTrackAria')}
+                     
                       className="notif-track-link text-xs font-medium truncate mt-0.5 block max-w-full text-left cursor-pointer"
                     >
                       {item.track.title}
-                    </button>
+                    </button></Tooltip>
                   )}
                   {!item.track && item.playlist && (
-                    <div className="text-xs font-medium text-sky-300 truncate mt-0.5" title={item.playlist.title}>
+                    <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-xs font-medium text-sky-300 truncate mt-0.5">
                       {item.playlist.title}
-                    </div>
+                    </div></Tooltip>
                   )}
                   <div className="text-[11px] text-[color:var(--text-muted)] mt-0.5">
                     {formatHistoryDate(item.created_at)}

@@ -38,6 +38,10 @@ export function getHighResArtwork(url?: string | null, fallbackAvatar?: string |
   const src = url || fallbackAvatar || '';
   if (!src) return '';
   if (src.startsWith('data:')) return src;
+  // Аватары отдаём как есть: SoundCloud стабильнее всего отдаёт тот размер,
+  // который сам вернул в API (обычно t500x500 или large). Переписывание на
+  // другой размер может дать 404/зависание CDN — и аватар «не прогружается».
+  if (/\/avatars-[^/?#]+/i.test(src)) return src;
   return src
     .replace(/-t\d+x\d+(\.(jpe?g|png|webp))/i, `-t${targetSize}x${targetSize}$1`)
     .replace(/-large(\.)/i, `-t${targetSize}x${targetSize}$1`);

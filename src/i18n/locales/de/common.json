@@ -72,7 +72,9 @@
   "toastLoadRecommendationsFailed": "Empfehlungen konnten nicht geladen werden",
   "toastProfileLoadFailed": "Profil konnte nicht geladen werden",
   "toastFollowersLoadFailed": "Follower konnten nicht geladen werden",
+  "toastFollowingsLoadFailed": "Abonnements konnten nicht geladen werden",
   "toastFollowersLoadMoreFailed": "Weitere Follower konnten nicht geladen werden",
+  "toastFollowingsLoadMoreFailed": "Weitere Abonnements konnten nicht geladen werden",
   "toastPanelCompact": "Panel: kompakt (nur Icons)",
   "toastPanelHidden": "Panel ausgeblendet; Öffnen über die Schaltfläche in der Titelleiste",
   "toastPanelNormal": "Panel: normal",
@@ -107,8 +109,20 @@
   "breadcrumbProfile": "PROFIL",
   "breadcrumbSettings": "EINSTELLUNGEN",
   "breadcrumbPlaylist": "PLAYLIST",
+  "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profil in Blöcken und Tracks in Nachrichten",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ein Klick auf einen Track-Titel öffnet überall dessen Track-Seite: Cover, Wellenform, Aktionen und Kommentare — lesen und selbst schreiben.",
+        "i1": "Tracks lassen sich in Direktnachrichten senden: Im Chat erscheinen sie als Karte mit Cover und Abspielen-Taste.",
+        "i2": "Die Welle hat einen neuen Hero-Hintergrund — „Aurora“ (Standard) und „Kosmos“; umschaltbar unter Einstellungen → Darstellung → Wellen-Hintergrund.",
+        "i3": "Das Profil besteht jetzt aus Blöcken: Banner und Avatar, Statistikzellen mit Sprung in die Tabs, „Über mich“, „Top-Tracks“ nach Abspielungen und „Zuletzt“ nach Veröffentlichungsdatum.",
+        "i4": "Tooltips in der ganzen App sind jetzt einheitlich; die manuelle Korrektur des Lyrics-Versatzes wurde entfernt."
+      }
+    },
     "0_26_10": {
       "headline": "Prozesse heißen schlicht Driftune",
       "s0": {
@@ -141,7 +155,7 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "SoundCloud liefert Medien jetzt von playback.media-streaming.soundcloud.cloud — der Host war von der Fenster-Sicherheitsrichtlinie nicht freigegeben, daher schlug HLS mit „manifestLoadError · HTTP 0“ fehl, noch vor jeder Netzwerkanfrage. Die Domain ist jetzt (CSP) für Manifeste, Segmente, Cover und <audio> freigegeben — über Ihren Proxy, wie vorgesehen.",
-        "i1": "Dieselbe Domain ist von der CORS-Header-Umschreibung abgedeckt — hls.js-XHR erhält Access-Control-Allow-Origin:*, und der Relay bleibt nur Fallback.",
+        "i1": "Dieselbe Domain ist von der CORS-Header-Umschreibung abgedeckt — hls.js-XHR erhält Access-Control-Allow-Origin:*.",
         "i2": "CDN-Diagnose prüft jetzt sndcdn und soundcloud.cloud — ein erreichbarer CDN genügt für den grünen Status."
       }
     },
@@ -155,19 +169,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Alles über Ihren Proxy; der Relay ist nur noch Fallback",
+      "headline": "Alles über Ihren Proxy",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Ist ein Proxy verbunden, laufen Musik, Covers und HLS-Manifeste direkt darüber — ohne den lokalen CDN-Relay. Das behebt den „manifestLoadError“ und die Extra-Latenz pro Segment.",
-        "i1": "Der CDN-Relay bleibt als Rückfallreserve: Er springt nur ein, wenn ein Stream scheitert (z. B. beim Wiederholversuch nach einem Abspielfehler) — die Problemlösung, nicht der Hauptweg."
+        "i0": "Ist ein Proxy verbunden, laufen Musik, Covers und HLS-Manifeste direkt darüber. Das behebt den „manifestLoadError“ und die Extra-Latenz pro Segment.",
+        "i1": "Spielt ein Stream nicht ab, versucht die App die Wiedergabe automatisch erneut (z. B. beim Wiederholversuch nach einem Abspielfehler) — die Problemlösung, nicht der Hauptweg."
       }
     },
     "0_26_4": {
       "headline": "Sanfte Trackwechsel sind zurück",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Die App bereitet den Stream des nächsten Titels vor, während der aktuelle spielt — weiche Übergänge und Crossfade funktionieren wieder, auch wenn Medien über den CDN-Relay laufen.",
-        "i1": "Ist die primäre Stream-Variante nicht direkt erreichbar, probiert die App zuerst alternative Formate (HLS / Progressive) direkt aus, bevor sie auf den Relay ausweicht."
+        "i0": "Die App bereitet den Stream des nächsten Titels vor, während der aktuelle spielt — weiche Übergänge und Crossfade funktionieren wieder.",
+        "i1": "Ist die primäre Stream-Variante nicht direkt erreichbar, probiert die App zuerst alternative Formate (HLS / Progressive) direkt aus, bevor sie auf Ausweichwege umschaltet."
       }
     },
     "0_26_3": {
@@ -423,5 +437,6 @@
         "i2": "Die iOS-Version wurde aus dem Repository entfernt (der Windows-Build ist nicht betroffen)."
       }
     }
-  }
+  },
+  "cancel": "Abbrechen"
 }

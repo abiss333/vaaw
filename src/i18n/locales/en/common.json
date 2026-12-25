@@ -72,7 +72,9 @@
   "toastLoadRecommendationsFailed": "Couldn’t load recommendations",
   "toastProfileLoadFailed": "Couldn’t load the profile",
   "toastFollowersLoadFailed": "Couldn’t load followers",
+  "toastFollowingsLoadFailed": "Couldn't load following",
   "toastFollowersLoadMoreFailed": "Couldn’t load more followers",
+  "toastFollowingsLoadMoreFailed": "Couldn't load more following",
   "toastPanelCompact": "Sidebar: compact (icons only)",
   "toastPanelHidden": "Sidebar hidden; reopen it with the button in the window title bar",
   "toastPanelNormal": "Sidebar: normal",
@@ -107,8 +109,20 @@
   "breadcrumbProfile": "PROFILE",
   "breadcrumbSettings": "SETTINGS",
   "breadcrumbPlaylist": "PLAYLIST",
+  "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_27_0": {
+      "headline": "Profile in blocks and tracks in messages",
+      "s0": {
+        "title": "In this update",
+        "i0": "Clicking a track title anywhere now opens its track page: artwork, waveform, actions and comments — read and post your own.",
+        "i1": "You can send tracks in direct messages: they appear in the conversation as a card with artwork and a play button.",
+        "i2": "The Wave home got a new hero background — “Aurora” (default) and “Cosmos”; switch it in Settings → Appearance → Wave background.",
+        "i3": "The profile is now built from blocks: banner and avatar, stat cells that jump to tabs, “About”, “Top tracks” by plays and “Recent” by release date.",
+        "i4": "Tooltips across the app are now unified; the manual lyrics offset tweak is gone."
+      }
+    },
     "0_26_10": {
       "headline": "Processes are plain Driftune",
       "s0": {
@@ -141,7 +155,7 @@
       "s0": {
         "title": "In this update",
         "i0": "SoundCloud now serves media from playback.media-streaming.soundcloud.cloud — the host was not allowed by the window security policy, so HLS failed with “manifestLoadError · HTTP 0” before any network request. The domain is now allowed (CSP) for manifests, segments, artwork and <audio> — through your proxy, as intended.",
-        "i1": "The same domain is covered by the CORS header rewrite — hls.js XHR gets Access-Control-Allow-Origin:*, and the relay stays a reserve only.",
+        "i1": "The same domain is covered by the CORS header rewrite — hls.js XHR gets Access-Control-Allow-Origin:*.",
         "i2": "CDN diagnostics now probe both legacy sndcdn and soundcloud.cloud — one answering CDN is enough for a green status."
       }
     },
@@ -155,19 +169,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Everything via your proxy; the relay is now a fallback",
+      "headline": "Everything via your proxy",
       "s0": {
         "title": "In this update",
-        "i0": "When a proxy is connected, music, artwork and HLS manifests go through it directly — the local CDN relay is out of the path. This removes the “manifestLoadError” and the extra latency per segment.",
-        "i1": "The CDN relay stays as a reserve: it kicks in only when a stream fails (e.g., on the retry after a playback error) — the problem-solver, not the main route."
+        "i0": "When a proxy is connected, music, artwork and HLS manifests go through it directly. This removes the “manifestLoadError” and the extra latency per segment.",
+        "i1": "If a stream fails to play, the app retries playback automatically (e.g., on the retry after a playback error) — the problem-solver, not the main route."
       }
     },
     "0_26_4": {
       "headline": "Smooth track changes are back",
       "s0": {
         "title": "In this update",
-        "i0": "The app now prepares the next track’s stream while the current one is playing — smooth transitions and crossfade work again, even when media goes through the CDN relay.",
-        "i1": "If the primary stream variant is unreachable directly, the app tries alternative formats (HLS / progressive) directly before falling back to the relay."
+        "i0": "The app now prepares the next track’s stream while the current one is playing — smooth transitions and crossfade work again.",
+        "i1": "If the primary stream variant is unreachable directly, the app tries alternative formats (HLS / progressive) directly before falling back to other routes."
       }
     },
     "0_26_3": {
@@ -423,5 +437,6 @@
         "i2": "The iOS version was removed from the repo (the Windows build is unaffected)."
       }
     }
-  }
+  },
+  "cancel": "Cancel"
 }

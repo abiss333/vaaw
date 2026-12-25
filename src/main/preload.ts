@@ -105,6 +105,8 @@ const bridge: DriftuneBridge = {
     ipcRenderer.invoke('sc:userReposts', userId, cursor),
   getUserFollowers: (userId: number, cursor?: string | null, limit?: number) =>
     ipcRenderer.invoke('sc:userFollowers', userId, cursor, limit),
+  getUserFollowings: (userId: number, cursor?: string | null, limit?: number) =>
+    ipcRenderer.invoke('sc:userFollowings', userId, cursor, limit),
   getNotifications: (cursor?: string | null, filter?: ScNotificationFilter) =>
     ipcRenderer.invoke('sc:notifications', cursor, filter),
 
@@ -112,8 +114,12 @@ const bridge: DriftuneBridge = {
   getUnreadConversationsCount: () => ipcRenderer.invoke('sc:unreadConversations'),
   getConversationMessages: (otherUserId: number, cursor?: string | null) =>
     ipcRenderer.invoke('sc:conversationMessages', otherUserId, cursor),
-  sendMessage: (otherUserId: number, contents: string) =>
-    ipcRenderer.invoke('sc:sendMessage', otherUserId, contents),
+  sendMessage: (otherUserId: number, contents: string, track?: ScTrack | null) =>
+    ipcRenderer.invoke('sc:sendMessage', otherUserId, contents, track ?? null),
+  getTrackDetails: (trackId: number) =>
+    ipcRenderer.invoke('sc:trackDetails', trackId),
+  resolveTrackPermalink: (url: string) =>
+    ipcRenderer.invoke('sc:resolveTrack', url) as Promise<ScTrack | null>,
   markConversationRead: (otherUserId: number, read = true) =>
     ipcRenderer.invoke('sc:markConversationRead', otherUserId, read),
 
@@ -147,14 +153,7 @@ const bridge: DriftuneBridge = {
     ipcRenderer.on('update:progress', handler);
     return () => ipcRenderer.removeListener('update:progress', handler);
   },
-  onUpdateDownloaded: (cb) => {
-    const handler = (_event: Electron.IpcRendererEvent, payload: { version: string }) =>
-      cb({ version: payload?.version ?? '' });
-    ipcRenderer.on('update:downloaded', handler);
-    return () => ipcRenderer.removeListener('update:downloaded', handler);
-  },
-  installUpdateNow: () => ipcRenderer.invoke('update:install'),
-  installUpdateLater: () => ipcRenderer.invoke('update:installLater'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
 };
 
 contextBridge.exposeInMainWorld('driftune', bridge);

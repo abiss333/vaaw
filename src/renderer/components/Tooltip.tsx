@@ -11,6 +11,8 @@ export interface TooltipProps {
   align?: 'start' | 'center' | 'end';
   /** Принудительно показать подсказку (для галереи компонентов и скриншотов без мыши). */
   forceOpen?: boolean;
+  /** Классы внешней обёртки (span.relative). Для обрезанного текста — «w-full min-w-0» и т.п. */
+  className?: string;
 }
 
 const sideClass = { top: 'bottom-full mb-2', bottom: 'top-full mt-2' } as const;
@@ -51,7 +53,7 @@ interface DescribedChildProps {
  * Длинные строки переносятся (max-width), горизонтальное положение отступается так,
  * чтобы подсказка не выходила за края окна; если с выбранной стороны не помещается — переворачивается.
  */
-export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top', align = 'center', forceOpen = false }) => {
+export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top', align = 'center', forceOpen = false, className }) => {
   const id = useId();
   const rootRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -149,7 +151,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
   });
 
   return (
-    <span className="relative inline-flex" data-tooltip-root="" ref={rootRef}>
+    <span className={`relative inline-flex ${className ?? ''}`} data-tooltip-root="" ref={rootRef}>
       {child}
       <span
         role="tooltip"

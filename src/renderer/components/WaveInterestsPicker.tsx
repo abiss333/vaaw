@@ -9,6 +9,7 @@ import {
   findWaveGenreOption,
 } from '../../shared/wave';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export interface WaveInterestsValue {
   genres: string[];
@@ -108,7 +109,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                   const active = genres.includes(g.id);
                   const disabled = !active && genres.length >= WAVE_MAX_GENRES;
                   return (
-                    <button
+                    <Tooltip label={disabled ? t('library.waveMaxGenres', { max: WAVE_MAX_GENRES }) : g.label}><button
                       key={g.id}
                       type="button"
                       aria-pressed={active}
@@ -116,10 +117,10 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                       onClick={() => toggleGenre(g.id)}
                       className={chipClass(active, disabled)}
                       style={chipStyle(active)}
-                      title={disabled ? t('library.waveMaxGenres', { max: WAVE_MAX_GENRES }) : g.label}
+                     
                     >
                       {g.label}
-                    </button>
+                    </button></Tooltip>
                   );
                 })}
               </div>
@@ -134,7 +135,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                 const active = moods.includes(m.id);
                 const disabled = !active && moods.length >= WAVE_MAX_MOODS;
                 return (
-                  <button
+                  <Tooltip label={disabled ? t('library.waveMaxMoods', { max: WAVE_MAX_MOODS }) : m.label}><button
                     key={m.id}
                     type="button"
                     aria-pressed={active}
@@ -142,10 +143,10 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                     onClick={() => toggleMood(m.id)}
                     className={chipClass(active, disabled)}
                     style={chipStyle(active)}
-                    title={disabled ? t('library.waveMaxMoods', { max: WAVE_MAX_MOODS }) : m.label}
+                   
                   >
                     {m.label}
-                  </button>
+                  </button></Tooltip>
                 );
               })}
             </div>

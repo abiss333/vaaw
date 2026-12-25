@@ -79,8 +79,8 @@ const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; not
         <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold text-zinc-100 truncate" title={track.title}>{track.title}</div>
-        <div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5" title={track.user?.username}>{track.user?.username}</div>
+        <Tooltip label={track.title} className="w-full min-w-0"><div className="text-[13px] font-semibold text-zinc-100 truncate">{track.title}</div></Tooltip>
+        <Tooltip label={track.user?.username} className="w-full min-w-0"><div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5">{track.user?.username}</div></Tooltip>
       </div>
       <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)] w-16 text-center">{note}</span>
     </div>
@@ -98,8 +98,8 @@ const WaveContinueCard: React.FC<{ track: ScTrack; hovered?: boolean }> = ({ tra
     >
       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold text-zinc-100 truncate" title={track.title}>{track.title}</span>
-        <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate" title={track.user?.username}>{track.user?.username}</span>
+        <Tooltip label={track.title} className="w-full min-w-0"><span className="block text-[14px] font-semibold text-zinc-100 truncate">{track.title}</span></Tooltip>
+        <Tooltip label={track.user?.username} className="w-full min-w-0"><span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">{track.user?.username}</span></Tooltip>
         <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
           <span className="block h-full rounded-full" style={{ width: '42%', background: ACCENT }} />
         </span>
@@ -124,8 +124,8 @@ const DiscoverCard: React.FC<{ title: string; subtitle: string; hovered?: boolea
         <Play className="w-4 h-4 fill-white ml-0.5" />
       </div>
     </div>
-    <div className="text-xs font-semibold text-white truncate" title={title}>{title}</div>
-    <div className="text-[11px] text-zinc-400 truncate mt-0.5" title={subtitle}>{subtitle}</div>
+    <Tooltip label={title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">{title}</div></Tooltip>
+    <Tooltip label={subtitle} className="w-full min-w-0"><div className="text-[11px] text-zinc-400 truncate mt-0.5">{subtitle}</div></Tooltip>
   </button>
 );
 
@@ -198,47 +198,47 @@ export const UiGallery: React.FC = () => {
             <div key={note} className="flex items-center gap-4">
               <StateLabel>{note}</StateLabel>
               <div className="flex items-center gap-3">
-                <button type="button" title={t('library.shuffle')} aria-label={t('library.shuffle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
+                <Tooltip label={t('library.shuffle')}><button type="button" aria-label={t('library.shuffle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
                   <Shuffle className="w-3.5 h-3.5" />
-                </button>
-                <button type="button" title={t('shared.shortcutPrevious')} aria-label={t('shared.shortcutPrevious')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
+                </button></Tooltip>
+                <Tooltip label={t('shared.shortcutPrevious')}><button type="button" aria-label={t('shared.shortcutPrevious')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
                   <SkipBack className="w-4 h-4 fill-current" />
-                </button>
-                <button type="button" title={t('demo.gallery.playTrack')} aria-label={t('demo.gallery.playTrack')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} style={{ backgroundColor: accent }} className="w-9 h-9 rounded-full wc-media-play-btn text-white flex items-center justify-center cursor-pointer">
+                </button></Tooltip>
+                <Tooltip label={t('demo.gallery.playTrack')}><button type="button" aria-label={t('demo.gallery.playTrack')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} style={{ backgroundColor: accent }} className="w-9 h-9 rounded-full wc-media-play-btn text-white flex items-center justify-center cursor-pointer">
                   <Play className="w-4 h-4 fill-white ml-0.5" />
-                </button>
-                <button type="button" title={t('shared.shortcutNext')} aria-label={t('shared.shortcutNext')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
+                </button></Tooltip>
+                <Tooltip label={t('shared.shortcutNext')}><button type="button" aria-label={t('shared.shortcutNext')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer">
                   <SkipForward className="w-4 h-4 fill-current" />
-                </button>
-                <button type="button" title={t('demo.gallery.repeatOneTitle')} aria-label={t('demo.gallery.repeatOneTitle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
+                </button></Tooltip>
+                <Tooltip label={t('demo.gallery.repeatOneTitle')}><button type="button" aria-label={t('demo.gallery.repeatOneTitle')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer text-zinc-400 hover:text-white">
                   <Repeat1 className="w-3.5 h-3.5" />
-                </button>
-                <button type="button" title={t('demo.gallery.lyricsTitle')} aria-label={t('demo.gallery.lyricsAria')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+                </button></Tooltip>
+                <Tooltip label={t('demo.gallery.lyricsTitle')}><button type="button" aria-label={t('demo.gallery.lyricsAria')} data-force-hover={force === 'hover' || undefined} data-force-active={force === 'active' || undefined} data-force-focus={force === 'focus' || undefined} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                   <Quote className="w-3.5 h-3.5" />
-                </button>
+                </button></Tooltip>
               </div>
             </div>
           ))}
           <div className="flex items-center gap-4">
             <StateLabel>{t('demo.gallery.stateDisabled')}</StateLabel>
             <div className="flex items-center gap-3">
-              <button type="button" disabled title={t('shared.shortcutPrevious')} aria-label={t('shared.shortcutPrevious')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
+              <Tooltip label={t('shared.shortcutPrevious')}><button type="button" disabled aria-label={t('shared.shortcutPrevious')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
                 <SkipBack className="w-4 h-4 fill-current" />
-              </button>
-              <button type="button" disabled title={t('demo.gallery.playTrack')} aria-label={t('demo.gallery.playTrack')} className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-40 text-white flex items-center justify-center cursor-not-allowed">
+              </button></Tooltip>
+              <Tooltip label={t('demo.gallery.playTrack')}><button type="button" disabled aria-label={t('demo.gallery.playTrack')} className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-40 text-white flex items-center justify-center cursor-not-allowed">
                 <Play className="w-4 h-4 fill-white ml-0.5" />
-              </button>
-              <button type="button" disabled title={t('shared.shortcutNext')} aria-label={t('shared.shortcutNext')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
+              </button></Tooltip>
+              <Tooltip label={t('shared.shortcutNext')}><button type="button" disabled aria-label={t('shared.shortcutNext')} className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 disabled:opacity-40 cursor-not-allowed">
                 <SkipForward className="w-4 h-4 fill-current" />
-              </button>
+              </button></Tooltip>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <StateLabel>{t('demo.gallery.stateLoading')}</StateLabel>
             <div className="flex items-center gap-3">
-              <button type="button" disabled title={t('demo.gallery.streamLoading')} aria-label={t('demo.gallery.streamLoading')} aria-busy="true" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-70 text-white flex items-center justify-center" style={{ backgroundColor: accent }}>
+              <Tooltip label={t('demo.gallery.streamLoading')}><button type="button" disabled aria-label={t('demo.gallery.streamLoading')} aria-busy="true" className="w-9 h-9 rounded-full wc-media-play-btn disabled:opacity-70 text-white flex items-center justify-center" style={{ backgroundColor: accent }}>
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-              </button>
+              </button></Tooltip>
               <span className="text-[11px] text-[color:var(--text-muted)]">{t('demo.gallery.streamLoadingHint')}</span>
             </div>
           </div>
@@ -253,22 +253,22 @@ export const UiGallery: React.FC = () => {
               { note: 'Focus', force: 'focus' },
             ] as const).map(({ note, force }) => (
               <div key={note} className="flex flex-col items-center gap-2">
-                <button
+                <Tooltip label={t('demo.gallery.miniplayerMode')}><button
                   type="button"
-                  title={t('demo.gallery.miniplayerMode')}
+                 
                   aria-label={t('demo.gallery.miniplayerMode')}
                   data-force-hover={force === 'hover' || undefined}
                   data-force-focus={force === 'focus' || undefined}
                   className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
                 >
                   <PictureInPicture2 className="w-3.5 h-3.5" />
-                </button>
+                </button></Tooltip>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">{note}</span>
               </div>
             ))}
             <div className="flex flex-col items-center gap-2">
               <Tooltip label={t('demo.gallery.miniplayerMode')} forceOpen>
-                <button type="button" title="" aria-label={t('demo.gallery.miniplayerMode')} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
+                <button type="button" aria-label={t('demo.gallery.miniplayerMode')} className="h-8 w-8 rounded-lg wc-media-btn text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer">
                   <PictureInPicture2 className="w-3.5 h-3.5" />
                 </button>
               </Tooltip>
@@ -344,7 +344,7 @@ export const UiGallery: React.FC = () => {
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`}>Phonk</button>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-hover="">Wave</button>
             <button type="button" className={`${waveChipClass(true, false)} gallery-chip`} style={waveChipStyle(true, accent)} aria-pressed="true">Ambient</button>
-            <button aria-label={t('demo.gallery.maxGenres')} type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled title={t('demo.gallery.maxGenres')}>Drill</button>
+            <Tooltip label={t('demo.gallery.maxGenres')}><button aria-label={t('demo.gallery.maxGenres')} type="button" className={`${waveChipClass(false, true)} gallery-chip`} disabled>Drill</button></Tooltip>
             <button type="button" className={`${waveChipClass(false, false)} gallery-chip`} data-force-focus="">Lo-Fi</button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -372,20 +372,20 @@ export const UiGallery: React.FC = () => {
         <Section id="inputs" title={t('demo.gallery.secInputsTitle')} hint={t('demo.gallery.secInputsHint')}>
           <div className="max-w-md space-y-3">
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 z-10 pointer-events-none" />
               <input type="text" readOnly value="kaito northside" aria-label={t('demo.gallery.searchAria')} className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs" />
             </div>
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 z-10 pointer-events-none" />
               <input type="text" readOnly value="" placeholder={t('common.searchPlaceholder')} aria-label={t('demo.gallery.searchFocusAria')} data-force-focus="" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs" />
             </div>
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 z-10 pointer-events-none" />
               <input type="text" readOnly disabled placeholder={t('demo.gallery.searchUnavailable')} aria-label={t('demo.gallery.searchUnavailable')} className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs opacity-40 cursor-not-allowed" />
             </div>
             <div>
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-rose-400 absolute left-3 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-rose-400 absolute left-3 z-10 pointer-events-none" />
                 <input type="text" readOnly value={t('demo.gallery.invalidProfileLink')} aria-label={t('demo.gallery.profileLinkAria')} aria-invalid="true" className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full text-xs border-rose-500/60" />
               </div>
               <p role="alert" className="mt-1.5 text-[11px] text-rose-400">{t('demo.gallery.profileLinkError')}</p>
@@ -420,8 +420,8 @@ export const UiGallery: React.FC = () => {
           <div className="flex flex-wrap items-start gap-6">
             <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.actionsMenuAria')}>
               <div className="px-3 py-2 border-b border-white/10 mb-1">
-                <p className="text-xs font-semibold text-white truncate" title={DEMO_TRACKS[0].title}>{DEMO_TRACKS[0].title}</p>
-                <p className="text-xs text-zinc-400 truncate" title={DEMO_TRACKS[0].user?.username}>{DEMO_TRACKS[0].user?.username}</p>
+                <Tooltip label={DEMO_TRACKS[0].title} className="w-full min-w-0"><p className="text-xs font-semibold text-white truncate">{DEMO_TRACKS[0].title}</p></Tooltip>
+                <Tooltip label={DEMO_TRACKS[0].user?.username} className="w-full min-w-0"><p className="text-xs text-zinc-400 truncate">{DEMO_TRACKS[0].user?.username}</p></Tooltip>
               </div>
               <ItemAction label={t('demo.gallery.playTrack')} />
               <ItemAction label={t('demo.gallery.likeTrack')} hovered />

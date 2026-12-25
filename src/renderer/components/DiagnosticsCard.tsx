@@ -14,6 +14,7 @@ import type {
 } from '../../shared/types';
 import { deriveDiagnosisRows, type DiagnosisState } from '../../shared/health';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface DiagnosticsCardProps {
   connectionStatus: ConnectionStatus | null;
@@ -101,7 +102,7 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           >
             <Activity className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="text-[15px] font-bold text-zinc-100 truncate" title={t('diagnostics.cardTitle')}>{t('diagnostics.cardTitle')}</h2>
+          <Tooltip label={t('diagnostics.cardTitle')} className="w-full min-w-0"><h2 className="text-[15px] font-bold text-zinc-100 truncate">{t('diagnostics.cardTitle')}</h2></Tooltip>
         </div>
         <span className={`text-[11px] font-semibold ${anyFail ? 'text-rose-300' : 'text-zinc-400'}`}>
           {anyFail ? t('diagnostics.hasFail') : t('diagnostics.allOk')}

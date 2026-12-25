@@ -17,6 +17,7 @@ import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils
 import { ArtworkImage } from './ArtworkImage';
 import { PopHeart } from './PopHeart';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export interface TrackRowMeta {
   track: ScTrack;
@@ -42,6 +43,8 @@ interface TrackListProps {
   onRemoveFromPlaylist?: (track: ScTrack) => void;
   onAddToQueue: (track: ScTrack, where?: 'next' | 'last') => void;
   onOpenArtist?: (userId: number) => void;
+  /** Открыть внутриприложенную страницу трека по клику на название. */
+  onOpenTrack?: (track: ScTrack) => void;
   onOpenLyrics?: (track: ScTrack) => void;
   emptyTitle?: string;
   emptySubtitle?: string;
@@ -68,6 +71,7 @@ interface TrackRowProps {
   onRemoveFromPlaylist?: (track: ScTrack) => void;
   onAddToQueue: (track: ScTrack, where?: 'next' | 'last') => void;
   onOpenArtist?: (userId: number) => void;
+  onOpenTrack?: (track: ScTrack) => void;
   onContextMenuTrack: (e: React.MouseEvent, track: ScTrack) => void;
 }
 
@@ -89,6 +93,7 @@ const TrackRow = memo<TrackRowProps>(
     onRemoveFromPlaylist,
     onAddToQueue,
     onOpenArtist,
+    onOpenTrack,
     onContextMenuTrack,
   }) => {
     const { track, subtitleRight, badgeText } = row;
@@ -156,16 +161,33 @@ const TrackRow = memo<TrackRowProps>(
         {/* Title & Artist */}
         <div className="track-row-info min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
-            <span
-              className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
-              style={isActive ? { color: accentColor } : undefined}
-             title={track.title}>
-              {track.title}
-            </span>
+            <Tooltip label={track.title} className="w-full min-w-0">
+              {onOpenTrack ? (
+                <button
+                  type="button"
+                  data-track-title
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOpenTrack(track);
+                  }}
+                  className={`block max-w-full min-w-[6ch] truncate text-left text-[13px] font-medium cursor-pointer hover:underline ${isActive ? '' : 'text-zinc-100'}`}
+                  style={{ lineHeight: 'normal', ...(isActive ? { color: accentColor } : undefined) }}
+                >
+                  {track.title}
+                </button>
+              ) : (
+                <span
+                  className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
+                  style={isActive ? { color: accentColor } : undefined}
+                >
+                  {track.title}
+                </span>
+              )}
+            </Tooltip>
             {badgeText && (
-              <span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300" title={badgeText}>
+              <Tooltip label={badgeText} className="w-full min-w-0"><span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
                 {badgeText}
-              </span>
+              </span></Tooltip>
             )}
           </div>
           <div className="flex items-center gap-1.5 mt-0.5 text-xs text-zinc-400 truncate">
@@ -181,7 +203,7 @@ const TrackRow = memo<TrackRowProps>(
                 {track.user?.username || 'Unknown Artist'}
               </button>
             ) : (
-              <span className="truncate" title={track.user?.username || 'Unknown Artist'}>{track.user?.username || 'Unknown Artist'}</span>
+              <Tooltip label={track.user?.username || 'Unknown Artist'} className="w-full min-w-0"><span className="truncate">{track.user?.username || 'Unknown Artist'}</span></Tooltip>
             )}
             {track.user?.verified && <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />}
 
@@ -193,53 +215,53 @@ const TrackRow = memo<TrackRowProps>(
           {subtitleRight ? (
             <span className="text-zinc-400">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <span title={t('library.trackListenCountTooltip')} className="flex items-center gap-1 min-w-16 justify-end whitespace-nowrap">
+            <Tooltip label={t('library.trackListenCountTooltip')}><span className="flex items-center gap-1 min-w-16 justify-end whitespace-nowrap">
               <Play className="w-3 h-3 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
-            </span>
+            </span></Tooltip>
           ) : null}
         </div>
 
         {/* Actions: Repost, Like, Playlist, Queue */}
         <div className="track-row-actions flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           {onAddToPlaylist && (
-            <button aria-label={t('library.addToPlaylist')}
+            <Tooltip label={t('library.addToPlaylist')}><button aria-label={t('library.addToPlaylist')}
               type="button"
               onClick={() => onAddToPlaylist(track)}
-              title={t('library.addToPlaylist')}
+             
               className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <FolderPlus className="w-3.5 h-3.5" />
-            </button>
+            </button></Tooltip>
           )}
 
           {onRemoveFromPlaylist && (
-            <button aria-label={t('library.trackDeleteFromPlaylistAria')}
+            <Tooltip label={t('library.trackRemoveFromPlaylistTitle')}><button aria-label={t('library.trackDeleteFromPlaylistAria')}
               type="button"
               onClick={() => onRemoveFromPlaylist(track)}
-              title={t('library.trackRemoveFromPlaylistTitle')}
+             
               className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            </button></Tooltip>
           )}
 
-          <button aria-label={t('player.nowPlayingAddToQueueAria')}
+          <Tooltip label={t('player.nowPlayingAddToQueueAria')}><button aria-label={t('player.nowPlayingAddToQueueAria')}
             type="button"
             onClick={() => onAddToQueue(track)}
-            title={t('player.nowPlayingAddToQueueAria')}
+           
             className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
           >
             <ListPlus className="w-3.5 h-3.5" />
-          </button>
+          </button></Tooltip>
 
           {onToggleRepost && (
-            <button aria-label={track.reposts_count && track.reposts_count > 0
+            <Tooltip label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}><button aria-label={track.reposts_count && track.reposts_count > 0
                 ? `${isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}: ${formatCompactNumber(track.reposts_count)}`
                 : isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
               type="button"
               onClick={() => onToggleRepost(track)}
-              title={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
+             
               className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
@@ -250,15 +272,15 @@ const TrackRow = memo<TrackRowProps>(
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
                 <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
               )}
-            </button>
+            </button></Tooltip>
           )}
 
-          <button aria-label={track.likes_count && track.likes_count > 0
+          <Tooltip label={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}><button aria-label={track.likes_count && track.likes_count > 0
             ? `${isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}: ${formatCompactNumber(track.likes_count)}`
             : isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
             type="button"
             onClick={() => onToggleLike(track)}
-            data-track-like title={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
+            data-track-like
             style={
               isLiked
                 ? {
@@ -280,9 +302,9 @@ const TrackRow = memo<TrackRowProps>(
             {track.likes_count !== undefined && track.likes_count > 0 && (
               <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
             )}
-          </button>
+          </button></Tooltip>
 
-          <button type="button" aria-label={t('library.trackActionsAria', { title: track.title })} title={t('library.trackActionsTitle')} onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button>
+          <Tooltip label={t('library.trackActionsTitle')}><button type="button" aria-label={t('library.trackActionsAria', { title: track.title })} onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button></Tooltip>
 
           <span className="track-row-duration w-11 text-right text-xs text-zinc-400 tabular-nums">
             {formatDuration(track.duration)}
@@ -310,6 +332,7 @@ export const TrackList: React.FC<TrackListProps> = memo(
     onRemoveFromPlaylist,
     onAddToQueue,
     onOpenArtist,
+    onOpenTrack,
     onOpenLyrics,
     onDislike,
     emptyTitle = t('library.tracksNotFoundEmptyTitle'),
@@ -382,6 +405,7 @@ export const TrackList: React.FC<TrackListProps> = memo(
                 onRemoveFromPlaylist={onRemoveFromPlaylist}
                 onAddToQueue={onAddToQueue}
                 onOpenArtist={onOpenArtist}
+                onOpenTrack={onOpenTrack}
                 onContextMenuTrack={handleContextMenuTrack}
               />
             );

@@ -85,9 +85,10 @@ export const DEMO_USER: ScUser = {
 export const DEMO_TRACKS: ScTrack[] = [
   {
     id: 1001,
+    display_date: '2025-11-20T00:00:00Z',
     urn: 'soundcloud:tracks:1001',
     title: 'Night Drive Through Sadovoe (Midnight Flip)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1001',
     artwork_url: makeArtSvg('#ff5500', '#ff1e56', '#160f29', 'ND'),
     waveform_url: 'demo://wave/1001',
     get description() { return t('demo.dataTrackNightSadovoeDescription'); },
@@ -102,9 +103,10 @@ export const DEMO_TRACKS: ScTrack[] = [
   },
   {
     id: 1002,
+    display_date: '2025-09-14T00:00:00Z',
     urn: 'soundcloud:tracks:1002',
     title: 'Rain Over Neva (2AM Lo-Fi Tape)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1002',
     artwork_url: makeArtSvg('#0ea5e9', '#312e81', '#090d16', 'RN'),
     waveform_url: 'demo://wave/1002',
     duration: 168000,
@@ -118,9 +120,10 @@ export const DEMO_TRACKS: ScTrack[] = [
   },
   {
     id: 1003,
+    display_date: '2026-01-30T00:00:00Z',
     urn: 'soundcloud:tracks:1003',
     title: 'Neon Tram 39 — Liquid DnB Edit',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1003',
     artwork_url: makeArtSvg('#10b981', '#065f46', '#0a1412', '39'),
     waveform_url: 'demo://wave/1003',
     description:
@@ -136,9 +139,10 @@ export const DEMO_TRACKS: ScTrack[] = [
   },
   {
     id: 1004,
+    display_date: '2025-06-02T00:00:00Z',
     urn: 'soundcloud:tracks:1004',
     title: 'Amber Reflections (Deep Garage Mix)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1004',
     artwork_url: makeArtSvg('#f59e0b', '#b45309', '#1c1008', 'AR'),
     waveform_url: 'demo://wave/1004',
     duration: 215000,
@@ -154,7 +158,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1005,
     urn: 'soundcloud:tracks:1005',
     title: 'Subzero Echoes (Ambient Modular Session)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1005',
     artwork_url: makeArtSvg('#8b5cf6', '#4c1d95', '#0f0a1e', 'SE'),
     waveform_url: 'demo://wave/1005',
     duration: 276000,
@@ -170,7 +174,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1006,
     urn: 'soundcloud:tracks:1006',
     title: 'Vostok Orbital (Synthwave Bootleg)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1006',
     artwork_url: makeArtSvg('#ec4899', '#701a75', '#17091c', 'VO'),
     waveform_url: 'demo://wave/1006',
     duration: 203000,
@@ -186,7 +190,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1007,
     urn: 'soundcloud:tracks:1007',
     title: 'Concrete & Velvet (House Dub)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1007',
     artwork_url: makeArtSvg('#ef4444', '#7f1d1d', '#180a0a', 'CV'),
     waveform_url: 'demo://wave/1007',
     duration: 228000,
@@ -202,7 +206,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1008,
     urn: 'soundcloud:tracks:1008',
     title: 'Afterglow Signal (Unrealesed VIP)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1008',
     artwork_url: makeArtSvg('#06b6d4', '#155e75', '#09151a', 'AS'),
     waveform_url: 'demo://wave/1008',
     duration: 185000,
@@ -218,7 +222,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1009,
     urn: 'soundcloud:tracks:1009',
     title: 'Midnight Drift Protocol',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1009',
     artwork_url: makeArtSvg('#f43f5e', '#881337', '#14080d', 'MD'),
     waveform_url: 'demo://wave/1009',
     duration: 162000,
@@ -235,7 +239,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1010,
     urn: 'soundcloud:tracks:1010',
     title: 'Solstice Sunset (Funk Disco Mix)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1010',
     artwork_url: makeArtSvg('#f59e0b', '#d97706', '#221304', 'SS'),
     waveform_url: 'demo://wave/1010',
     duration: 210000,
@@ -252,7 +256,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1011,
     urn: 'soundcloud:tracks:1011',
     title: 'Glass Corridor (Melancholic Piano & Cloud)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1011',
     artwork_url: makeArtSvg('#6366f1', '#1e1b4b', '#070814', 'GC'),
     waveform_url: 'demo://wave/1011',
     duration: 234000,
@@ -269,7 +273,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1012,
     urn: 'soundcloud:tracks:1012',
     title: 'Velvet Horizon (Alt R&B)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1012',
     artwork_url: makeArtSvg('#ec4899', '#9d174d', '#160711', 'VH'),
     waveform_url: 'demo://wave/1012',
     duration: 198000,
@@ -286,7 +290,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1013,
     urn: 'soundcloud:tracks:1013',
     title: 'Deep Orbit Sleep Drone',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1013',
     artwork_url: makeArtSvg('#14b8a6', '#134e4a', '#061110', 'DO'),
     waveform_url: 'demo://wave/1013',
     duration: 295000,
@@ -303,7 +307,7 @@ export const DEMO_TRACKS: ScTrack[] = [
     id: 1014,
     urn: 'soundcloud:tracks:1014',
     title: 'Turbo Kinetic (Club Tech House)',
-    permalink_url: 'https://soundcloud.com',
+    permalink_url: 'https://soundcloud.com/driftune-demo/track-1014',
     artwork_url: makeArtSvg('#3b82f6', '#1e40af', '#080f24', 'TK'),
     waveform_url: 'demo://wave/1014',
     duration: 218000,
@@ -720,6 +724,13 @@ export function createDemoMessagesMap(): Record<number, ScMessage[]> {
         content: t('demo.dataMessageRepostFeed'),
         sent_at: new Date(now - 26 * 3600 * 1000).toISOString(),
       },
+      {
+        id: 'm-503-track',
+        conversation_id: `${DEMO_USER.id}:${monolith.id}`,
+        sender: monolith,
+        content: 'https://soundcloud.com/driftune-demo/track-1001',
+        sent_at: new Date(now - 25 * 3600 * 1000).toISOString(),
+      },
     ],
     [dusk.id]: [
       {
@@ -771,6 +782,31 @@ const DEMO_FOLLOWER_COLORS: Array<[string, string]> = [
   ['#ec4899', '#831843'],
   ['#f59e0b', '#78350f'],
 ];
+
+/** Демо-список «кого читает пользователь»: детерминированный, но отличный от подписчиков. */
+export function createDemoFollowings(userId: number, total = 64): ScUser[] {
+  const list: ScUser[] = [...DEMO_USERS.filter((u) => u.id !== userId)].slice(0, 12);
+  for (let i = list.length; i < total; i++) {
+    const p = DEMO_FOLLOWER_PREFIXES[(i * 3 + userId + 1) % DEMO_FOLLOWER_PREFIXES.length];
+    const s = DEMO_FOLLOWER_SUFFIXES[Math.floor((i * 5 + 3) / 2) % DEMO_FOLLOWER_SUFFIXES.length];
+    const [c1, c2] = DEMO_FOLLOWER_COLORS[(i * 7 + 2) % DEMO_FOLLOWER_COLORS.length];
+    const name = `${p} ${s}`.trim();
+    const initials = `${p[0]}${s[0]}`.toUpperCase();
+    list.push({
+      id: 9100 + i + (userId % 100),
+      username: name,
+      full_name: name,
+      avatar_url: makeArtSvg(c1, c2, '#09090d', initials),
+      permalink_url: 'https://soundcloud.com',
+      city: i % 3 === 0 ? t('demo.dataCityMoscow') : i % 3 === 1 ? t('demo.dataCityPetersburg') : 'Berlin',
+      verified: i % 5 === 0,
+      followers_count: 900 + ((i * 613) % 42000),
+      followings_count: 55 + ((i * 29) % 400),
+      track_count: 9 + ((i * 11) % 60),
+    });
+  }
+  return list;
+}
 
 export function createDemoFollowers(userId: number, total = 128): ScUser[] {
   const list: ScUser[] = [...DEMO_USERS.filter((u) => u.id !== userId)];

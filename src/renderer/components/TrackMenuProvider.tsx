@@ -42,6 +42,7 @@ export interface TrackMenuProviderProps {
   onAddToPlaylist?: (track: ScTrack) => void;
   onOpenArtist?: (userId: number) => void;
   onOpenLyrics?: (track: ScTrack) => void;
+  onSendToMessage?: (track: ScTrack) => void;
   children: React.ReactNode;
 }
 
@@ -64,6 +65,7 @@ export const TrackMenuProvider: React.FC<TrackMenuProviderProps> = ({
   onAddToPlaylist,
   onOpenArtist,
   onOpenLyrics,
+  onSendToMessage,
   children,
 }) => {
   const [menu, setMenu] = useState<TrackMenuState | null>(null);
@@ -107,6 +109,7 @@ export const TrackMenuProvider: React.FC<TrackMenuProviderProps> = ({
           onPlaylist={onAddToPlaylist ? () => onAddToPlaylist(menuTrack) : undefined}
           onArtist={onOpenArtist && menuTrack.user?.id ? () => onOpenArtist(menuTrack.user!.id) : undefined}
           onLyrics={onOpenLyrics ? () => onOpenLyrics(menuTrack) : undefined}
+          onSendToMessage={onSendToMessage ? () => onSendToMessage(menuTrack) : undefined}
         />
       )}
     </TrackMenuContext.Provider>

@@ -28,6 +28,7 @@ import type {
   ProxyMode,
   ProxyProfile,
 } from '../../shared/types';
+import { Tooltip } from './Tooltip';
 
 interface NetworkSettingsPanelProps {
   draft: AppSettings;
@@ -286,17 +287,17 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 </div>
 
                 {draft.profiles.length > 1 && (
-                  <button aria-label={t('network.deleteProfile')}
+                  <Tooltip label={t('network.deleteProfile')}><button aria-label={t('network.deleteProfile')}
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteProfile(prof.id);
                     }}
                     className="p-1 rounded text-[color:var(--text-muted)] hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
-                    title={t('network.deleteProfile')}
+                   
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  </button></Tooltip>
                 )}
               </div>
             );
@@ -513,16 +514,16 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     placeholder={t('network.providerLinkPlaceholder')}
                     className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
-                  <button
+                  <Tooltip label={uriVisible ? t('network.hideLink') : t('network.showLink')}><button
                     type="button"
                     onClick={() => setUriVisible((v) => !v)}
                     aria-label={uriVisible ? t('network.hideLink') : t('network.showLink')}
                     aria-pressed={uriVisible}
-                    title={uriVisible ? t('network.hideLink') : t('network.showLink')}
+                   
                     className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] flex items-center justify-center transition cursor-pointer"
                   >
                     {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                  </button></Tooltip>
                 </div>
               </div>
 
@@ -704,7 +705,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     <XCircle className="w-3.5 h-3.5 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate font-medium" title={step.label}>{step.label}</div>
+                    <Tooltip label={step.label} className="w-full min-w-0"><div className="truncate font-medium">{step.label}</div></Tooltip>
                     {step.extra && <div className="text-[10px] opacity-80">{step.extra}</div>}
                   </div>
                 </div>
@@ -744,8 +745,8 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             />
           </label>
 
-          <label
-            title={t('network.geoBypassTitle')}
+          <Tooltip label={t('network.geoBypassTitle')}><label
+           
             className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer"
           >
             <span className="text-xs text-zinc-200">{t('network.geoBypassLabel')}</span>
@@ -756,7 +757,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               className="w-4 h-4"
               style={{ accentColor: 'var(--wc-accent)' }}
             />
-          </label>
+          </label></Tooltip>
         </div>
       </div>
     </div>

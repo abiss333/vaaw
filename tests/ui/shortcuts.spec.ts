@@ -14,11 +14,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('блок «Горячие клавиши»: 4 действия со стандартными сочетаниями', async ({ page }) => {
+  // Транспорт в шапке содержит тултипы с теми же текстами — ищем только внутри области настроек
+  const content = page.getByTestId('settings-content');
   await expect(page.getByRole('heading', { name: 'Горячие клавиши' })).toBeVisible();
-  await expect(page.getByText('Пауза / Воспроизведение', { exact: true })).toBeVisible();
-  await expect(page.getByText('Следующий трек', { exact: true })).toBeVisible();
-  await expect(page.getByText('Предыдущий трек', { exact: true })).toBeVisible();
-  await expect(page.getByText('Стоп', { exact: true })).toBeVisible();
+  await expect(content.getByText('Пауза / Воспроизведение', { exact: true })).toBeVisible();
+  await expect(content.getByText('Следующий трек', { exact: true })).toBeVisible();
+  await expect(content.getByText('Предыдущий трек', { exact: true })).toBeVisible();
+  await expect(content.getByText('Стоп', { exact: true })).toBeVisible();
   // Стандартные сочетания видны рядом с действиями
   await expect(page.getByText('Ctrl + Alt + Space', { exact: true })).toBeVisible();
   await expect(page.getByText('Ctrl + Alt + Right', { exact: true })).toBeVisible();

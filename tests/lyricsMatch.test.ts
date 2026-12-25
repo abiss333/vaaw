@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cleanTrackQueryForLyrics,
-  estimateSyncedLines,
+  extractTimedLrcFromDescription,
   normalizeLyricsMatchKey,
   pickBestLrclibHit,
   scoreLrclibHit,
@@ -67,38 +67,30 @@ describe('scoreLrclibHit / pickBestLrclibHit', () => {
   });
 });
 
-describe('estimateSyncedLines', () => {
-  const lyrics = [
-    '[Куплет 1]',
-    'первый куплет первая строка текста',
-    'вторая строка первого куплета тоже подлиннее',
-    'третья строка продолжает историю',
-    '',
-    '[Припев]',
-    'припевная строка про томйфайндс и мечты',
-    'ещё одна строка припева для ритма',
-    'и последняя строка этого куплета',
-    'замыкающая строка всей песни целиком',
-  ].join('\n');
-
-  it('distributes lines across the full duration proportionally', () => {
-    const out = estimateSyncedLines(lyrics, 240_000);
-    expect(out.length).toBe(lyrics.split('\n').filter((l) => l.trim()).length);
-    expect(out[0].timeMs).toBe(0);
-    for (let i = 1; i < out.length; i += 1) {
-      expect(out[i].timeMs).toBeGreaterThanOrEqual(out[i - 1].timeMs);
-    }
-    expect(out[out.length - 1].timeMs).toBeLessThan(240_000);
+describe('extractTimedLrcFromDescription', () => {
+  it('parses timestamped LRC lines out of a noisy description', () => {
+    const desc = [
+      'Это мой новый трек, слушайте везде!',
+      '[00:05.20]первая строка',
+      '[00:12.00]вторая строка',
+      '[01:03.75]третья строка',
+      'Подписывайтесь и ставьте лайки',
+      '[01:30.10]четвёртая строка',
+    ].join('\n');
+    const out = extractTimedLrcFromDescription(desc);
+    expect(out).not.toBeNull();
+    expect(out!.lines.map((l) => l.timeMs)).toEqual([5200, 12000, 63750, 90100]);
+    expect(out!.lines.map((l) => l.text)).not.toContain('Подписывайтесь и ставьте лайки');
+    expect(out!.plainText.split('\n')).toHaveLength(4);
   });
 
-  it('gives section markers almost no time (they are not sung)', () => {
-    const out = estimateSyncedLines('[Припев]\n' + 'a'.repeat(50) + '\n' + 'b'.repeat(50) + '\n' + 'c'.repeat(50) + '\n' + 'd'.repeat(50), 200_000);
-    const marker = out.find((l) => l.text === '[Припев]')!;
-    const next = out.find((l) => l.text.startsWith('a'))!;
-    expect(next.timeMs - marker.timeMs).toBeLessThanOrEqual(3000);
+  it('returns null when the description has no timestamps', () => {
+    expect(extractTimedLrcFromDescription('просто текст песни\nбез меток')).toBeNull();
+    expect(extractTimedLrcFromDescription('')).toBeNull();
+    expect(extractTimedLrcFromDescription(null)).toBeNull();
   });
 
-  it('returns [] when the track is too short to estimate', () => {
-    expect(estimateSyncedLines(lyrics, 20_000)).toEqual([]);
+  it('returns null for a lone timestamped line (not a lyric sheet)', () => {
+    expect(extractTimedLrcFromDescription('чатик [00:01.00] раз\nпросто текст')).toBeNull();
   });
 });

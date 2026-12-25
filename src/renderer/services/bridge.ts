@@ -5,6 +5,7 @@ import {
 import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import { matchesBilingualQuery, stripSearchHashtags } from '../../shared/translit';
+import { attachmentFromTrack, normalizeTrackPermalink, withParsedTrackAttachment } from '../../shared/messageTrack';
 import { version as appVersion } from '../../../package.json';
 import type { UpdateStatus } from '../../shared/update';
 import type {
@@ -26,6 +27,7 @@ import type {
 import {
   createDemoConversations,
   createDemoFollowers,
+  createDemoFollowings,
   createDemoMessagesMap,
   createDemoNotifications,
   createDemoRecommendations,
@@ -544,6 +546,19 @@ export function createBrowserDemoBridge(): DriftuneBridge {
         nextHref: nextOffset < all.length ? `demo://followers?offset=${nextOffset}` : null,
       };
     },
+
+    getUserFollowings: async (userId, cursor, limit = 80) => {
+      const clampedLimit = Math.max(50, Math.min(100, Math.round(limit || 80)));
+      const all = createDemoFollowings(userId, 64);
+      const offsetMatch = typeof cursor === 'string' ? cursor.match(/offset=(\d+)/) : null;
+      const offset = offsetMatch ? Number(offsetMatch[1]) : 0;
+      const slice = all.slice(offset, offset + clampedLimit);
+      const nextOffset = offset + slice.length;
+      return {
+        items: slice,
+        nextHref: nextOffset < all.length ? `demo://followings?offset=${nextOffset}` : null,
+      };
+    },
     getNotifications: async (_cursor?: string | null, filter: ScNotificationFilter = 'all') => {
       const items =
         filter === 'all'
@@ -572,21 +587,22 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     getUnreadConversationsCount: async () => demoConversations.filter((c) => !c.read).length,
 
     getConversationMessages: async (otherUserId: number) => ({
-      items: [...(demoMessagesMap[otherUserId] || [])],
+      items: [...(demoMessagesMap[otherUserId] || [])].map(withParsedTrackAttachment),
       nextHref: null,
     }),
 
-    sendMessage: async (otherUserId: number, contents: string) => {
+    sendMessage: async (otherUserId: number, contents: string, track?: ScTrack | null) => {
       const trimmed = contents.trim();
       const other = resolveDemoUser(otherUserId);
       const convId = `${DEMO_USER.id}:${otherUserId}`;
-      const newMsg: ScMessage = {
+      const newMsg: ScMessage = withParsedTrackAttachment({
         id: `m-${otherUserId}-${Date.now()}`,
         conversation_id: convId,
         sender: DEMO_USER,
         content: trimmed,
         sent_at: new Date().toISOString(),
-      };
+        attachment: attachmentFromTrack(track ?? null) ?? undefined,
+      });
       demoMessagesMap[otherUserId] = [...(demoMessagesMap[otherUserId] || []), newMsg];
       const existing = demoConversations.find((c) => Number(c.otherUser?.id) === Number(otherUserId));
       const updatedConv: ScConversation = {
@@ -602,6 +618,17 @@ export function createBrowserDemoBridge(): DriftuneBridge {
         ...demoConversations.filter((c) => Number(c.otherUser?.id) !== Number(otherUserId)),
       ];
       return updatedConv;
+    },
+
+    resolveTrackPermalink: async (url: string) => {
+      const normalized = normalizeTrackPermalink(url);
+      if (!normalized) return null;
+      const tail = normalized.split('/').pop() || '';
+      const idMatch = /(\d+)$/.exec(tail);
+      if (!idMatch) return null;
+      const id = Number(idMatch[1]);
+      const found = DEMO_TRACKS.find((tr) => tr.id === id);
+      return found ? { ...found, permalink_url: normalized } : null;
     },
 
     markConversationRead: async (otherUserId: number, read = true) => {
@@ -652,9 +679,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     onUpdateAvailable: () => () => undefined,
     onUpdateDownloading: () => () => undefined,
     onUpdateProgress: () => () => undefined,
-    onUpdateDownloaded: () => () => undefined,
-    installUpdateNow: async () => undefined,
-    installUpdateLater: async () => undefined,
+    downloadUpdate: async (): Promise<'unsupported'> => 'unsupported',
 
     resolveTrackStream: async (track, options) => ({
       url: `demo://synth/${track.id}`,
@@ -662,7 +687,6 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       mimeType: 'audio/demo-synth',
       preset: 'demo',
       snipped: false,
-      bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
     }),
 
     getWaveform: async (waveformUrl) => {
@@ -671,6 +695,8 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       return generateDemoWaveform(seed);
     },
 
+    getTrackDetails: async (trackId: number) =>
+      DEMO_TRACKS.find((track) => track.id === trackId) ?? null,
     getTrackComments: async () => ({ items: [], nextHref: null }),
     postTrackComment: async () => { throw new Error(t('main.bridgeCommentsRequireSignIn')); },
     updateDiscordPresence: async () => t('main.bridgeDesktopOnly'),
