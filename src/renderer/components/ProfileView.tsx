@@ -1,27 +1,28 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import {
+  CalendarDays,
   CheckCircle2,
   Clock,
+  Image as ImageIcon,
   ListMusic,
   MapPin,
   MessageSquare,
   Pause,
   Play,
   Pencil,
-  Settings,
   TrendingUp,
   UserCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import type { PaginatedResult, ScPlaylist, ScTrack, ScUser, ScUserProfileData } from '../../shared/types';
-import { formatCompactNumber, getHighResArtwork } from '../utils/format';
+import { formatCompactNumber, formatStatCount, formatStatParts, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { TrackList } from './TrackList';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
 import { formatDate } from '../../i18n/intl';
-import { pickReleaseDate } from '../../shared/track';
+import { pickTrackDate, sortByTrackDateDesc } from '../../shared/track';
 import { Tooltip } from './Tooltip';
 
 type ProfileTab = 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers' | 'followings';
@@ -343,38 +344,29 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     ];
 
     // «Топ треки»: по прослушиваниям (фолбэк — лайки, затем порядок API).
-    const topTracks = [...(tracks.items || [])]
+    const allTopTracks = [...(tracks.items || [])]
       .filter((track) => Boolean(track?.id))
-      .sort((a, b) => (b.playback_count ?? b.likes_count ?? 0) - (a.playback_count ?? a.likes_count ?? 0))
-      .slice(0, 5);
-    // «Последние»: по дате релиза (display_date ?? created_at), свежие первыми.
-    const recentTracks = [...(tracks.items || [])]
-      .filter((track) => Boolean(track?.id))
-      .sort((a, b) => {
-        const da = Date.parse(pickReleaseDate(a) ?? '') || 0;
-        const db = Date.parse(pickReleaseDate(b) ?? '') || 0;
-        return db - da;
-      })
-      .slice(0, 5);
+      .sort((a, b) => (b.playback_count ?? b.likes_count ?? 0) - (a.playback_count ?? a.likes_count ?? 0));
+    const topTracks = allTopTracks.slice(0, 5);
+    // «Последние»: единый критерий сортировки = дата (display_date ?? created_at), свежие первыми.
+    const allRecentTracks = sortByTrackDateDesc([...(tracks.items || [])].filter((track) => Boolean(track?.id)));
+    const recentTracks = allRecentTracks.slice(0, 5);
+    const memberSince = user.created_at && !Number.isNaN(Date.parse(String(user.created_at)))
+      ? formatDate(String(user.created_at), { dateStyle: 'long' })
+      : null;
 
     const renderMiniTrackRow = (track: ScTrack, kind: 'top' | 'recent', list: ScTrack[]) => {
       const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
       const isCurrent = currentTrackId === track.id;
       const isCurrentPlaying = isCurrent && isPlaying;
-      const dateLabel = pickReleaseDate(track);
+      const dateParts = pickTrackDate(track);
       const plays = track.playback_count;
       return (
         <li key={track.id}>
           <div className="group flex items-center gap-3 py-2 px-1 rounded-2xl border border-transparent hover:border-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] transition">
             <div className="relative w-11 h-11 shrink-0">
               <div className="absolute inset-0 rounded-xl overflow-hidden bg-zinc-800 border border-white/10">
-                {art ? (
-                  <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <ListMusic className="w-4 h-4 text-[color:var(--text-muted)]" />
-                  </div>
-                )}
+                <ArtworkImage src={art ?? undefined} alt="" fallbackText={track.title} className="w-full h-full object-cover" />
               </div>
               <button
                 type="button"
@@ -406,12 +398,12 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               <div className="mt-0.5 text-[11px] text-[color:var(--text-muted)] tabular-nums truncate min-h-[1rem]">
                 {kind === 'top'
                   ? plays !== undefined
-                    ? `${formatCompactNumber(plays)} ${t('profile.playsWord')}`
+                    ? formatStatCount(plays, 'common.wordsListens')
                     : track.likes_count
-                      ? `${formatCompactNumber(track.likes_count)} ${t('profile.statLikes').toLowerCase()}`
+                      ? formatStatCount(track.likes_count, 'common.wordsLikes')
                       : null
-                  : dateLabel
-                    ? formatDate(dateLabel, { dateStyle: 'medium' })
+                  : dateParts
+                    ? `${dateParts.kind === 'release' ? t('profile.releaseDateCaption') : t('profile.uploadDateCaption')}: ${formatDate(dateParts.date, { dateStyle: 'medium' })}`
                     : null}
               </div>
             </div>
@@ -472,10 +464,20 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                   <div className="mt-0.5 text-xs text-zinc-300 truncate">{user.full_name}</div>
                 )}
 
-                {location && (
-                  <div className="mt-1 flex items-center gap-1 text-xs text-zinc-400">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{location}</span>
+                {(location || memberSince) && (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+                    {location && (
+                      <span className="flex min-w-0 items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{location}</span>
+                      </span>
+                    )}
+                    {memberSince && (
+                      <span className="flex items-center gap-1">
+                        <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+                        {t('profile.memberSince', { date: memberSince })}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -527,13 +529,13 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                     >
                       <Pencil className="w-3.5 h-3.5" /> {t('profile.editProfileButton')}
                     </button></Tooltip>
-                    <Tooltip label={t('profile.imagesTitle')}><button
+                    <Tooltip label={t('profile.imagesButton')}><button
                       type="button"
-                      aria-label={t('profile.imagesTitle')}
+                      aria-label={t('profile.imagesButton')}
                       onClick={onOpenAuthModal}
-                      className="h-9 w-9 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center justify-center cursor-pointer"
+                      className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Settings className="w-3.5 h-3.5" />
+                      <ImageIcon className="w-3.5 h-3.5" /> {t('profile.imagesButton')}
                     </button></Tooltip>
                   </>
                 )}
@@ -543,30 +545,33 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         </header>
 
         {/* 2. Статистика: отдельные ячейки-переходы во вкладки */}
-        <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[1200px]:grid-cols-6 gap-2.5" role="group" aria-label={t('profile.statsGroup')}>
+        <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[1200px]:grid-cols-6 auto-rows-fr gap-2.5" role="group" aria-label={t('profile.statsGroup')}>
           {[
-            { key: 'followers', tab: 'followers' as ProfileTab, label: t('profile.statFollowers'), count: user.followers_count ?? followers.items.length },
-            { key: 'followings', tab: 'followings' as ProfileTab, label: t('profile.statFollowing'), count: user.followings_count ?? followings.items.length },
-            { key: 'tracks', tab: 'tracks' as ProfileTab, label: t('profile.statTracks'), count: user.track_count ?? tracks.items.length },
-            { key: 'likes', tab: 'likes' as ProfileTab, label: t('profile.statLikes'), count: user.likes_count ?? likes.items.length },
-            { key: 'playlists', tab: 'playlists' as ProfileTab, label: t('profile.statPlaylists'), count: user.playlist_count ?? playlists.length },
-            { key: 'reposts', tab: 'reposts' as ProfileTab, label: t('profile.statReposts'), count: user.reposts_count ?? reposts.items.length },
-          ].map((cell) => (
-            <button
-              key={cell.key}
-              type="button"
-              onClick={() => setTab(cell.tab)}
-              aria-label={`${cell.label}: ${formatCompactNumber(cell.count)}`}
-              className="rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_6%,var(--bg-elevated))] px-3 py-3 @[560px]:py-4 text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,var(--bg-elevated))] hover:border-white/20 transition cursor-pointer"
-            >
-              <span className="block text-lg @[560px]:text-2xl font-bold text-white tabular-nums leading-none">
-                {formatCompactNumber(cell.count)}
-              </span>
-              <span className="mt-1.5 block text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">
-                {cell.label}
-              </span>
-            </button>
-          ))}
+            { key: 'followers', tab: 'followers' as ProfileTab, noun: 'common.wordsFollowers' as const, count: user.followers_count ?? followers.items.length },
+            { key: 'followings', tab: 'followings' as ProfileTab, noun: 'common.wordsFollowings' as const, count: user.followings_count ?? followings.items.length },
+            { key: 'tracks', tab: 'tracks' as ProfileTab, noun: 'common.wordsTracks' as const, count: user.track_count ?? tracks.items.length },
+            { key: 'likes', tab: 'likes' as ProfileTab, noun: 'common.wordsLikes' as const, count: user.likes_count ?? likes.items.length },
+            { key: 'playlists', tab: 'playlists' as ProfileTab, noun: 'common.wordsPlaylists' as const, count: user.playlist_count ?? playlists.length },
+            { key: 'reposts', tab: 'reposts' as ProfileTab, noun: 'common.wordsReposts' as const, count: user.reposts_count ?? reposts.items.length },
+          ].map((cell) => {
+            const parts = formatStatParts(cell.count, cell.noun);
+            return (
+              <button
+                key={cell.key}
+                type="button"
+                onClick={() => setTab(cell.tab)}
+                aria-label={formatStatCount(cell.count, cell.noun)}
+                className="h-full min-w-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_6%,var(--bg-elevated))] p-3 @[560px]:p-4 flex flex-col items-start justify-center text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,var(--bg-elevated))] hover:border-white/20 transition cursor-pointer"
+              >
+                <span className="block text-lg @[560px]:text-2xl font-bold text-white tabular-nums leading-none">
+                  {parts.num}
+                </span>
+                <span className="mt-1.5 block max-w-full text-left text-[10px] leading-snug break-words text-[color:var(--text-muted)]">
+                  {parts.word}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* 3. О себе */}
@@ -589,20 +594,26 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               {t('profile.aboutEmptyCta')}
             </button>
           </section>
-        ) : (
-          <section className="rounded-3xl border border-white/[0.06] bg-[color-mix(in_srgb,var(--wc-accent)_3%,transparent)] p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">{t('profile.aboutTitle')}</h2>
-            <p className="mt-2 text-xs text-[color:var(--text-muted)]">{t('profile.aboutEmptyOther')}</p>
-          </section>
-        )}
+        ) : null}
 
         {/* 4. Топ треки и Последние релизы */}
         <div className="grid grid-cols-1 @[980px]:grid-cols-2 gap-4">
           <section className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-4 @[560px]:p-5">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
-              <TrendingUp className="w-4 h-4 wc-accent-light" />
-              {t('profile.topTracksTitle')}
-            </h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
+                <TrendingUp className="w-4 h-4 wc-accent-light" />
+                {t('profile.topTracksTitle')}
+              </h2>
+              {allTopTracks.length > 5 && (
+                <button
+                  type="button"
+                  onClick={() => setTab('tracks')}
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer shrink-0"
+                >
+                  {t('profile.showAll')}
+                </button>
+              )}
+            </div>
             {topTracks.length === 0 ? (
               <div className="py-8 flex flex-col items-center text-center gap-2">
                 <ListMusic className="w-6 h-6 text-[color:var(--text-muted)]" />
@@ -616,10 +627,25 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
           </section>
 
           <section className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-4 @[560px]:p-5">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
-              <Clock className="w-4 h-4 wc-accent-light" />
-              {t('profile.recentTitle')}
-            </h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
+                <Clock className="w-4 h-4 shrink-0 wc-accent-light" />
+                <span className="truncate">{t('profile.recentTitle')}</span>
+              </h2>
+              {allRecentTracks.length > 5 && (
+                <button
+                  type="button"
+                  onClick={() => setTab('tracks')}
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer shrink-0"
+                >
+                  {t('profile.showAll')}
+                </button>
+              )}
+            </div>
+            <p className="mt-1.5 flex items-center gap-1 text-[10px] text-[color:var(--text-muted)]">
+              <CalendarDays className="w-3 h-3 shrink-0" />
+              {t('profile.recentDateRule')}
+            </p>
             {recentTracks.length === 0 ? (
               <div className="py-8 flex flex-col items-center text-center gap-2">
                 <Clock className="w-6 h-6 text-[color:var(--text-muted)]" />

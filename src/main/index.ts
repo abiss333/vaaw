@@ -48,6 +48,8 @@ import { isAppOwnUrl, isPermissionAllowedWithDetails, isSafeExternalUrl, type Ap
 import { safeOpenExternal } from './openExternal';
 import { assertTrustedSender, type TrustedSenderDeps } from './ipcTrust';
 import { initI18n, setLanguage as setI18nLanguage, t } from '../i18n';
+import { logStartup } from './startupLog';
+import { NetworkMonitor } from './network/networkMonitor';
 
 
 let mainWindow: BrowserWindow | null = null;
@@ -55,11 +57,6 @@ let tray: Tray | null = null;
 let isQuitting = false;
 let lastRendererRecoveryAt = 0;
 let startupNetworkReady: Promise<void> = Promise.resolve();
-function logStartup(message: string, error?: unknown): void {
-  try {
-    fs.appendFileSync(path.join(app.getPath('userData'), 'startup.log'), `${new Date().toISOString()} ${message}${error ? ': ' + (error instanceof Error ? error.stack || error.message : String(error)) : ''}\n`);
-  } catch { /* Logging must not prevent startup. */ }
-}
 
 let savedNormalBounds: Electron.Rectangle | null = null;
 let isMiniMode = false;
@@ -114,6 +111,7 @@ if (!gotSingleInstanceLock) {
 
 let store: AppStore;
 let proxyManager: ProxyManager;
+let networkMonitor: NetworkMonitor | null = null;
 let mediaRelay: MediaRelayServer;
 let clientIdService: ClientIdService;
 let webBridge: SoundCloudWebBridge;
@@ -576,6 +574,11 @@ function registerIpcHandlers(): void {
 
   handle('network:status', () => proxyManager.getStatus());
 
+  // Рендерер сообщает об online/offline (window events) — best-effort сигнал watchdog'у.
+  ipcMain.on('network:osNetworkChange', (_event, online: unknown) => {
+    networkMonitor?.handleOsNetworkChange(Boolean(online));
+  });
+
   handle('network:apply', async (_e, profileId?: string) => {
     const settings = store.getSettings();
     if (profileId) {
@@ -876,6 +879,12 @@ app.whenReady().then(async () => {
     resolveIconPath
   );
   clientIdService.setSessionFetch((url) => webBridge.fetch(url, { method: 'GET' }));
+  networkMonitor = new NetworkMonitor({
+    proxyManager,
+    getSettings: () => store.getSettings(),
+  });
+  networkMonitor.start();
+  app.on('before-quit', () => networkMonitor?.stop());
   const scSession = session.fromPartition('persist:soundcloud');
   api = new SoundCloudApi(
     clientIdService,

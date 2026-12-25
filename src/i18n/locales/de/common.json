@@ -32,6 +32,38 @@
     "one": "{count} Track",
     "other": "{count} Tracks"
   },
+  "wordsFollowers": {
+    "one": "Abonnent",
+    "other": "Abonnenten"
+  },
+  "wordsFollowings": {
+    "one": "Abonnement",
+    "other": "Abonnements"
+  },
+  "wordsTracks": {
+    "one": "Titel",
+    "other": "Titel"
+  },
+  "wordsLikes": {
+    "one": "Like",
+    "other": "Likes"
+  },
+  "wordsPlaylists": {
+    "one": "Playlist",
+    "other": "Playlists"
+  },
+  "wordsReposts": {
+    "one": "Repost",
+    "other": "Reposts"
+  },
+  "wordsListens": {
+    "one": "Wiedergabe",
+    "other": "Wiedergaben"
+  },
+  "wordsComments": {
+    "one": "Kommentar",
+    "other": "Kommentare"
+  },
   "networkSettings": "Netzwerk- und Proxy-Einstellungen",
   "proxyRuShort": "RU",
   "proxyRfConnection": "RU-Zugriff über Proxy. Klicken — auf direkte Verbindung umschalten",
@@ -449,6 +481,17 @@
         "i0": "Der DRIFTUNE-Wortname ist jetzt als Breadcrumb gestaltet.",
         "i1": "Track per Drag-and-Drop auf eine Playlist: ein sanfter Akzent-Glow des Ziels statt flächig orangefarbener Füllung und hartem Rahmen.",
         "i2": "Die iOS-Version wurde aus dem Repository entfernt (der Windows-Build ist nicht betroffen)."
+      }
+    },
+    "0_27_2": {
+      "headline": "Ehrliche Zähler, robustes Netzwerk",
+      "s0": {
+        "title": "In dieser Version",
+        "i0": "Profilzähler werden jetzt korrekt dekliniert und ab 1.000 kompakt dargestellt, etwa „1,4 Tsd. Abonnenten“. Der Zähler „Meine Likes“ in der Seitenleiste ist ebenfalls kompakt.",
+        "i1": "Das Sechs-Zellen-Statistikraster staucht Beschriftungen nicht mehr in Auslassungspunkte. Mittlere Fenster erhalten ein 3x2-Layout mit vollen Wörtern und gleich hohen Zellen.",
+        "i2": "Die Liste „Neueste“ sortiert immer nach einem einzigen Datum. Vorrang hat das Veröffentlichungsdatum, sonst das Upload-Datum, und jede Zeile zeigt sein Quelllabel.",
+        "i3": "Der Profilkopf zeigt Stadt und Land sowie das Registrierungsdatum, sofern SoundCloud es liefert. Ein leerer Block „Über mich“ wird nicht mehr gerendert.",
+        "i4": "Netzwerkwechsel ist robuster. Veraltete Verbindungen und DNS werden bei jeder Übernahme und bei Netzwechseln des Systems zurückgesetzt. Der Tunnel wird mit frischer Verbindung, 4,5 s Zeitlimit und bis zu drei Versuchen geprüft. Während das Netzwerk wechselt, sehen Sie „Netzwerk wechselt noch, Versuch 2 von 3“. Gelingt die Verbindung beim zweiten oder dritten Versuch, erscheint „Nach Wiederholung verbunden“."
       }
     }
   },

@@ -99,11 +99,19 @@ export function waitForTcpPort(host: string, port: number, timeoutMs = 6000): Pr
   });
 }
 
+/** Строка лога sing-box, по которой считаем, что процесс поднялся (warn-уровень часто молчит — тогда ждём TCP). */
+export function isSingBoxReadyLine(line: string): boolean {
+  const text = String(line || '').trim();
+  if (!text) return false;
+  return /started|ready/i.test(text) && !/error|fatal|fail/i.test(text);
+}
+
 export class SingBoxManager {
   private proc: ChildProcessWithoutNullStreams | null = null;
   private configPath: string | null = null;
   private logs: string[] = [];
   private activePort: number | null = null;
+  private readyNotified: { promise: Promise<boolean>; resolve: (value: boolean) => void } | null = null;
 
   constructor(private instanceId = 'client') {}
 
@@ -156,6 +164,12 @@ export class SingBoxManager {
     }
 
     this.pushLog(`Starting sing-box on 127.0.0.1:${localPort}`);
+    // «started»-готовность: ждём строку запуска sing-box до 2 с (важно перед проверкой туннеля).
+    this.readyNotified = (() => {
+      let resolveFn: (value: boolean) => void = () => undefined;
+      const promise = new Promise<boolean>((resolve) => { resolveFn = resolve; });
+      return { promise, resolve: resolveFn };
+    })();
     const proc = spawn(bin.path, ['run', '-c', this.configPath], {
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -168,6 +182,7 @@ export class SingBoxManager {
     proc.stdout.on('data', (chunk: Buffer) => {
       for (const line of chunk.toString('utf8').split(/\r?\n/)) {
         this.pushLog(line);
+        if (isSingBoxReadyLine(line)) this.readyNotified?.resolve(true);
       }
     });
     proc.stderr.on('data', (chunk: Buffer) => {
@@ -176,20 +191,33 @@ export class SingBoxManager {
         if (line.toLowerCase().includes('fatal')) {
           earlyExitError = line;
         }
+        if (isSingBoxReadyLine(line)) this.readyNotified?.resolve(true);
       }
     });
     proc.on('error', (error) => {
       earlyExitError = error.message;
       this.pushLog(`sing-box process error: ${error.message}`);
+      this.readyNotified?.resolve(false);
       if (this.proc === proc) { this.proc = null; this.activePort = null; }
     });
     proc.on('exit', (code) => {
       this.pushLog(`sing-box exited with code ${code ?? 'null'}`);
+      this.readyNotified?.resolve(false);
       if (this.proc === proc) {
         this.proc = null;
         this.activePort = null;
       }
     });
+
+    // Не более 2 с ждём «started» от sing-box (best-effort); TCP-проверка ниже всё равно решает.
+    if (this.readyNotified) {
+      const notified = this.readyNotified;
+      this.readyNotified = null;
+      await Promise.race([
+        notified.promise,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2000)),
+      ]);
+    }
 
     const ready = await waitForTcpPort('127.0.0.1', localPort, 6000);
     if (!ready || !this.proc || earlyExitError) {

@@ -126,7 +126,7 @@ describe('ProfileView — интерактив блоков', () => {
   it('клик по ячейке «Лайки» переключает на вкладку лайков (пустое состояние)', () => {
     renderView();
     expect(host.textContent).not.toContain('Лайкнутых треков пока нет');
-    const cell = host.querySelector('button[aria-label^="Лайки"]') as HTMLButtonElement;
+    const cell = host.querySelector('button[aria-label*="лайков"]') as HTMLButtonElement;
     expect(cell).toBeTruthy();
     act(() => {
       cell.dispatchEvent(new MouseEvent('click', { bubbles: true }));

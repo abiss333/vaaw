@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
-import { getHighResArtwork } from '../utils/format';
+import { getHighResArtwork, formatCompactNumber } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useT } from '../i18n';
 
@@ -293,7 +293,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             </span>
             {likesCount > 0 && (
               <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400">
-                {likesCount}
+                {formatCompactNumber(likesCount)}
               </span>
             )}
           </button>

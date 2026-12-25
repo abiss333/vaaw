@@ -28,7 +28,7 @@ test('profile: blocks layout, no horizontal overflow', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(1);
   // Шапка, ячейки статистики, блоки «О себе» / «Топ треки» / «Последние» и вкладки на месте
   await expect(page.locator('.profile-surface header').first()).toBeVisible();
-  await expect(page.locator('.profile-surface button[aria-label^="Подписчики"]')).toBeVisible();
+  await expect(page.locator('.profile-surface button[aria-label*="подписчик"]')).toBeVisible();
   await expect(page.getByText('Топ треки')).toBeVisible();
   await expect(page.getByText('Последние')).toBeVisible();
   await expect(page).toHaveScreenshot('profile.png');

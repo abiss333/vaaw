@@ -28,6 +28,38 @@ export function formatCompactNumber(num?: number): string {
   return intlFormatCompactNumber(num);
 }
 
+export type StatNounKey =
+  | 'common.wordsFollowers'
+  | 'common.wordsFollowings'
+  | 'common.wordsTracks'
+  | 'common.wordsLikes'
+  | 'common.wordsPlaylists'
+  | 'common.wordsReposts'
+  | 'common.wordsListens'
+  | 'common.wordsComments';
+
+/**
+ * Части счётчика: <1000 — сырое число и форма по сырому числу
+ * (1 подписчик, 2 подписчика, 5 подписчиков, 11 подписчиков, 21 подписчик, 35 подписчиков, 74 подписки, 100 подписчиков);
+ * ≥1000 — компактное число («1,4 тыс.») и форма many/other («1,4 тыс. подписчиков»).
+ * Ноль — «0 подписчиков».
+ */
+export function formatStatParts(value: number | null | undefined, nounKey: StatNounKey): { num: string; word: string; raw: number } {
+  const raw = typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+  const compact = raw >= 1000;
+  return {
+    num: compact ? intlFormatCompactNumber(raw) : String(raw),
+    word: t(nounKey, { count: compact ? 1000 : raw }),
+    raw,
+  };
+}
+
+/** «35 подписчиков» / «1,4 тыс. подписчиков» — один хелпер для карточек, табов и сайдбара. */
+export function formatStatCount(value: number | null | undefined, nounKey: StatNounKey): string {
+  const parts = formatStatParts(value, nounKey);
+  return `${parts.num} ${parts.word}`;
+}
+
 /**
  * SoundCloud отдаёт размеры обложек суффиксом в имени файла: `-t300x300.jpg`, `-large.jpg` и т.п.
  * По умолчанию нормализуем к `-t500x500` для крупных карточек; для плотных списков

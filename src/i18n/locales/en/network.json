@@ -144,5 +144,12 @@
   "geoBypassLabel": "Auto-bypass BLOCK/SNIP in RU and BY",
   "ipSniDomainParam": "sni=<domain>",
   "defaultProviderLinkName": "Provider subscription link",
-  "localSocksProfileName": "Local SOCKS5 (Nekoray / v2rayN)"
+  "localSocksProfileName": "Local SOCKS5 (Nekoray / v2rayN)",
+  "phase": {
+    "checking": "Checking the tunnel…",
+    "switching": "Network is still switching, retry {attempt} of 3",
+    "retrying": "Tunnel isn't responding, retry {attempt} of 3",
+    "applying": "Switching network…"
+  },
+  "connectedAfterRetry": "Connected after a retry"
 }

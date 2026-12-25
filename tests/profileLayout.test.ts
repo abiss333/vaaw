@@ -18,6 +18,7 @@ const baseUser: ScUser = {
   avatar_url: '',
   city: 'Berlin',
   country_code: 'DE',
+  created_at: '2019-03-12T00:00:00Z',
   verified: true,
   followers_count: 1200,
   followings_count: 340,
@@ -127,12 +128,13 @@ describe('профиль блоками — раскладка и состав',
     expect(html).toContain('aria-label="Редактировать профиль"');
   });
 
-  it('чужой профиль: «Написать» и «Подписаться» на месте, «Редактировать» скрыта; «О себе» без description — текстовая заглушка', () => {
+  it('чужой профиль: «Написать» и «Подписаться» на месте, «Редактировать» скрыта; пустое «О себе» карточку не рендерит', () => {
     const html = render(makeProfile({ user: { ...baseUser, description: null } }), false);
     expect(html).toContain('Написать');
     expect(html).toContain('Подписаться');
     expect(html).not.toContain('Редактировать');
-    expect(html).toContain('ничего не рассказал о себе');
+    expect(html).not.toContain('ничего не рассказал о себе');
+    expect(html).not.toContain('>О себе<');
   });
 
   it('имя, галочка проверенного, город и страна видны в шапке', () => {
@@ -144,11 +146,47 @@ describe('профиль блоками — раскладка и состав',
 
   it('шесть ячеек статистики, каждая — кнопка с реальным числом, без обмана', () => {
     const html = render(makeProfile(), false);
-    for (const label of ['Подписчики', 'Подписки', 'Треки', 'Лайки', 'Плейлисты', 'Репосты']) {
-      expect(html).toMatch(new RegExp(`aria-label="${label}:`));
+    for (const label of ['подписчиков', 'подписок', 'треков', 'лайков', 'плейлистов', 'репостов']) {
+      expect(html).toContain(label);
     }
-    // подписчики из API (1200, не «число загруженного списка=0»)
-    expect(html).toContain('aria-label="Подписчики: 1,2'); // compact по ru-локали
+    // подписчики из API (1200, не «число загруженного списка=0»): compact + форма many
+    expect(html).toContain('aria-label="1,2\u00A0тыс. подписчиков"'); // compact по ru-локали
+    expect(html).toContain('aria-label="4,3\u00A0тыс. лайков"');
+  });
+
+  it('дата регистрации в шапке видна, если есть в API', () => {
+    const html = render(makeProfile(), false);
+    expect(html).toContain('На SoundCloud с');
+    expect(html).toContain('2019');
+  });
+
+  it('дата регистрации не рендерится, если created_at отсутствует/битый', () => {
+    const noDate = render(makeProfile({ user: { ...baseUser, created_at: undefined } }), false);
+    expect(noDate).not.toContain('На SoundCloud с');
+    const badDate = render(makeProfile({ user: { ...baseUser, created_at: 'не-дата' } }), false);
+    expect(badDate).not.toContain('На SoundCloud с');
+  });
+
+  it('ячейки статистики — равная высота (auto-rows-fr) и сломанные подписи без многоточия', () => {
+    const html = render(makeProfile(), false);
+    expect(html).toContain('auto-rows-fr');
+    expect(html).toContain('break-words');
+    expect(html).not.toMatch(/aria-label="[^"]*…/); // никаких «обрезанных» чисел в подписях
+  });
+
+  it('при клиппинге «Топ треки»/«Последние» показывается рабочая «Показать все»', () => {
+    const html = render(makeProfile(), false); // 6 треков в фикстуре
+    const shows = html.match(/>Показать все</g) || [];
+    expect(shows.length).toBeGreaterThanOrEqual(2); // в обеих секциях
+  });
+
+  it('не больше пяти строк в «Топ треки»/«Последние»', () => {
+    const html = render(makeProfile(), false);
+    const tabsMarker = html.indexOf('border-b border-white/[0.07]'); // начало суб-навигации вкладок
+    const inTop = html.slice(html.indexOf('Топ треки'), html.indexOf('Последние'));
+    const inRecent = html.slice(html.indexOf('Последние'), tabsMarker);
+    expect((inTop.match(/<li/g) || []).length).toBe(5);
+    expect((inRecent.match(/<li/g) || []).length).toBe(5);
   });
 
   it('«Топ треки»: сортировка по прослушиваниям и без шестого', () => {

@@ -41,6 +41,10 @@ export interface ConnectionStatus {
   lastError?: string;
   logs: string[];
   diagnostics?: NetworkDiagnostics;
+  /** Текущая фаза подключения — локализованная строка для хедера и настроек сети. */
+  phase?: string;
+  /** Какой попыткой проверки туннеля завершилось/идёт подключение (1 — сразу, 2/3 — после повтора). */
+  attempt?: number;
 }
 
 export interface ScComment {
@@ -56,6 +60,8 @@ export interface ScUser {
   id: number;
   urn?: string;
   username: string;
+  /** Дата регистрации аккаунта (SoundCloud created_at), если API её отдаёт. */
+  created_at?: string;
   full_name?: string;
   first_name?: string;
   last_name?: string;
@@ -425,6 +431,8 @@ export interface DriftuneBridge {
   runDiagnostics: () => Promise<NetworkDiagnostics>;
   importProxyFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
   onConnectionStatusChange: (cb: (status: ConnectionStatus) => void) => () => void;
+  /** Сообщить main-процессу о переключении ОС online/offline (best-effort; без ответа). */
+  reportOsNetworkChange?: (online: boolean) => void;
 
   getChromeBridgeStatus: () => Promise<ChromeBridgeStatus>;
   installChromeBridge: () => Promise<ChromeBridgeStatus>;

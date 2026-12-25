@@ -33,6 +33,46 @@
     "few": "{count} utwory",
     "many": "{count} utworów"
   },
+  "wordsFollowers": {
+    "one": "obserwator",
+    "few": "obserwatorzy",
+    "many": "obserwatorów"
+  },
+  "wordsFollowings": {
+    "one": "obserwowany",
+    "few": "obserwowani",
+    "many": "obserwowanych"
+  },
+  "wordsTracks": {
+    "one": "utwór",
+    "few": "utwory",
+    "many": "utworów"
+  },
+  "wordsLikes": {
+    "one": "polubienie",
+    "few": "polubienia",
+    "many": "polubień"
+  },
+  "wordsPlaylists": {
+    "one": "playlista",
+    "few": "playlisty",
+    "many": "playlist"
+  },
+  "wordsReposts": {
+    "one": "udostępnienie",
+    "few": "udostępnienia",
+    "many": "udostępnień"
+  },
+  "wordsListens": {
+    "one": "odtworzenie",
+    "few": "odtworzenia",
+    "many": "odtworzeń"
+  },
+  "wordsComments": {
+    "one": "komentarz",
+    "few": "komentarze",
+    "many": "komentarzy"
+  },
   "networkSettings": "Ustawienia sieci i proxy",
   "proxyRuShort": "RU",
   "proxyRfConnection": "Dostęp do RU przez proxy. Kliknij — przełącz na połączenie bezpośrednie",
@@ -450,6 +490,17 @@
         "i0": "Znak słowny DRIFTUNE jako okruszki.",
         "i1": "Przeciąganie utworu do playlisty: miękka akcentowa poświata celu zamiast placka pomarańczowego wypełnienia i ostrej ramki.",
         "i2": "Wersję iOS usunięto z repozytorium (kompilacja Windows nietknięta)."
+      }
+    },
+    "0_27_2": {
+      "headline": "Uczciwe liczniki, odporna sieć",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Liczniki w profilu mają teraz poprawną polską odmianę, a od 1000 postać zwartą, na przykład „1,4 tys. obserwujących”. Licznik „Moje polubienia” na pasku bocznym też jest zwarty.",
+        "i1": "Siatka sześciu komórek statystyk nie ściska podpisów w wielokropki. Na średnich oknach układ 3x2 pełnymi słowami i równej wysokości komórkami.",
+        "i2": "Lista „Ostatnie” sortuje zawsze po jednej dacie. Pierwszeństwo ma data wydania, a gdy jej brak, data dodania; każdy wiersz pokazuje etykietę źródła.",
+        "i3": "Nagłówek profilu pokazuje miasto i kraj, a także datę rejestracji, jeśli SoundCloud ją oddaje. Pusty blok „O mnie” nie jest już renderowany.",
+        "i4": "Przełączanie sieci jest bardziej odporne. Stare połączenia i DNS są czyszczone przy każdym zastosowaniu ustawień i przy zmianie sieci systemowej. Tunel jest sprawdzany świeżym połączeniem, z limitem 4,5 s i maksymalnie trzema próbami. Gdy sieć się przełącza, zobaczysz „Sieć wciąż się przełącza, próba 2 z 3”. Jeśli połączenie powiedzie się za drugim lub trzecim razem, zobaczysz „Połączono po ponowieniu”."
       }
     }
   },
