@@ -170,9 +170,8 @@ const TrackRow = memo<TrackRowProps>(
                     event.stopPropagation();
                     onOpenTrack(track);
                   }}
-                  style={{ lineHeight: 'normal' }}
                   className={`block max-w-full min-w-[6ch] truncate text-left text-[13px] font-medium cursor-pointer hover:underline ${isActive ? '' : 'text-zinc-100'}`}
-                  style={isActive ? { color: accentColor } : undefined}
+                  style={{ lineHeight: 'normal', ...(isActive ? { color: accentColor } : undefined) }}
                 >
                   {track.title}
                 </button>
