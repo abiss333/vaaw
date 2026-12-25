@@ -95,6 +95,7 @@ import { CustomizationModal } from './components/CustomizationModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
 import { LoadErrorBanner } from './components/LoadErrorBanner';
 import { mergeConversations, fetchAllConversations } from './utils/conversations';
+import { mergeFirstPage, keepPagedCursor, appendUniqueItems, appendProfileSection } from './utils/refreshMerge';
 import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
 import { MiniPlayerView } from './components/MiniPlayerView';
@@ -475,6 +476,14 @@ export const App: React.FC = () => {
     users: [],
   });
   const [loadingView, setLoadingView] = useState(false);
+  const [recoLoading, setRecoLoading] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const recoReqSeq = useRef(0);
+  const searchReqSeq = useRef(0);
+  const profileReqSeq = useRef(0);
+  const followersReqSeq = useRef(0);
+  const followingsReqSeq = useRef(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
 
@@ -1073,8 +1082,15 @@ export const App: React.FC = () => {
       try {
         const res = await dataBridge.getNotifications(null, f);
         setNotificationsFailed(false);
-        setNotificationsItems(res.items);
-        setNotificationsCursor(res.nextHref);
+        if (filterOverride) {
+          // Смена фильтра — другой источник: полный сброс списка и курсора.
+          setNotificationsItems(res.items);
+          setNotificationsCursor(res.nextHref);
+        } else {
+          // Фоновое обновление (возврат в окно, минутный таймер): новое сверху, пролистанное и курсор сохраняются.
+          setNotificationsItems((prev) => mergeFirstPage(prev, res.items, (item) => item.id));
+          setNotificationsCursor((prev) => keepPagedCursor(prev, res.nextHref));
+        }
       } catch {
         // keep existing notifications; показать ошибку с «Повторить»
         setNotificationsFailed(true);
@@ -1121,6 +1137,9 @@ export const App: React.FC = () => {
       setSelectedOtherUserId(otherId);
       setSelectedOtherUserHint(otherUser);
       setMessageSendError(null);
+      // Сначала очищаем переписку и курсор — иначе кадр покажет сообщения чужого диалога.
+      setConversationMessages([]);
+      setMessagesCursor(null);
       setLoadingMessages(true);
       try {
         const res = await dataBridge.getConversationMessages(otherId, null);
@@ -1317,7 +1336,7 @@ export const App: React.FC = () => {
             }
             return [...byId.values()].sort((a, b) => b.played_at - a.played_at);
           });
-          setHistoryCursor(result.nextHref);
+          setHistoryCursor((prev) => keepPagedCursor(prev, result.nextHref));
         }).catch(() => { if (current()) setHistoryFailed(true); });
         void dataBridge.getNotifications(null, notificationFilter).then(result => {
           if (!current()) return;
@@ -1331,12 +1350,14 @@ export const App: React.FC = () => {
           dataBridge.getStreamFeed(null).then(result => {
             if (!current()) return;
             setFeedFailed(false);
-            setFeedItems(result.items); setFeedCursor(result.nextHref);
+            setFeedItems((prev) => mergeFirstPage(prev, result.items, (item) => item.uuid));
+            setFeedCursor((prev) => keepPagedCursor(prev, result.nextHref));
           }).finally(() => setLoadingView(false)),
           dataBridge.getTrackLikes(null).then(result => {
             if (!current()) return;
             setLikesFailed(false);
-            setLikesItems(result.items); setLikesCursor(result.nextHref);
+            setLikesItems((prev) => mergeFirstPage(prev, result.items, (item) => item.track?.id ?? item.created_at));
+            setLikesCursor((prev) => keepPagedCursor(prev, result.nextHref));
             setAuthState(prev => ({ ...prev, likedTrackIds: [...new Set([
               ...prev.likedTrackIds, ...result.items.map(item => item.track?.id).filter((id): id is number => Boolean(id)),
             ])] }));
@@ -1523,14 +1544,17 @@ export const App: React.FC = () => {
   const loadRecommendations = useCallback(
     async (genre = recommendGenre, seed = activeSeedTrack) => {
       if (!canLoadAccountData) return;
-      setLoadingView(true);
+      const token = ++recoReqSeq.current;
+      setRecoLoading(true);
       try {
         const res = await dataBridge.getRecommendations(genre, seed);
+        if (token !== recoReqSeq.current) return;
         setRecommendations(res);
       } catch (err) {
+        if (token !== recoReqSeq.current) return;
         showToast(err instanceof Error ? err.message : t('common.toastLoadRecommendationsFailed'), 'error');
       } finally {
-        setLoadingView(false);
+        if (token === recoReqSeq.current) setRecoLoading(false);
       }
     },
     [canLoadAccountData, dataBridge, recommendGenre, activeSeedTrack, showToast]
@@ -1549,13 +1573,11 @@ export const App: React.FC = () => {
     const cached = playlistCacheRef.current.get(key);
     if (cached && Date.now() - cached.ts < 60_000) {
       setSelectedPlaylist(cached.data);
-      setLoadingView(false);
       return;
     }
 
     let cancelled = false;
     setSelectedPlaylist(null);
-    setLoadingView(true);
     void dataBridge
       .getPlaylistDetails(activeNav.playlistKey)
       .then((pl) => {
@@ -1567,9 +1589,6 @@ export const App: React.FC = () => {
       .catch((err) => {
         if (!cancelled) showToast(err instanceof Error ? err.message : String(err), 'error');
       })
-      .finally(() => {
-        if (!cancelled) setLoadingView(false);
-      });
     return () => {
       cancelled = true;
     };
@@ -1579,23 +1598,26 @@ export const App: React.FC = () => {
   const loadProfile = useCallback(
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
+      const token = ++profileReqSeq.current;
       if (!bypassCache) {
         const cached = profileCacheRef.current.get(userId);
         if (cached && Date.now() - cached.ts < 60_000) {
           setProfileData(cached.data);
-          setLoadingView(false);
+          setProfileLoading(false);
           return;
         }
       }
-      setLoadingView(true);
+      setProfileLoading(true);
       try {
         const data = await dataBridge.getUserProfile(userId);
+        if (token !== profileReqSeq.current) return;
         setCappedCache(profileCacheRef.current, userId, { data, ts: Date.now() }, 15);
         setProfileData(data);
       } catch (err) {
+        if (token !== profileReqSeq.current) return;
         showToast(err instanceof Error ? err.message : t('common.toastProfileLoadFailed'), 'error');
       } finally {
-        setLoadingView(false);
+        if (token === profileReqSeq.current) setProfileLoading(false);
       }
     },
     [canLoadAccountData, dataBridge, showToast]
@@ -1604,6 +1626,7 @@ export const App: React.FC = () => {
   const ensureProfileFollowings = useCallback(
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
+      const token = ++followingsReqSeq.current;
       if (!bypassCache) {
         const cached = followingsCacheRef.current.get(userId);
         if (cached && Date.now() - cached.ts < 60_000) {
@@ -1615,16 +1638,18 @@ export const App: React.FC = () => {
       setLoadingFollowings(true);
       try {
         const res = await dataBridge.getUserFollowings(userId, null, 80);
+        if (token !== followingsReqSeq.current) return;
         setCappedCache(followingsCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
         setProfileFollowings(res);
         setFollowingsLoadedUserId(userId);
       } catch (err) {
+        if (token !== followingsReqSeq.current) return;
         showToast(
           err instanceof Error ? err.message : t('common.toastFollowingsLoadFailed'),
           'error'
         );
       } finally {
-        setLoadingFollowings(false);
+        if (token === followingsReqSeq.current) setLoadingFollowings(false);
       }
     },
     [canLoadAccountData, dataBridge, showToast]
@@ -1633,23 +1658,25 @@ export const App: React.FC = () => {
   const loadMoreProfileFollowings = useCallback(
     async (userId: number) => {
       if (loadingMoreFollowings || !profileFollowings.nextHref) return;
+      const token = ++followingsReqSeq.current;
+      const cursor = profileFollowings.nextHref;
       setLoadingMoreFollowings(true);
       try {
-        const res = await dataBridge.getUserFollowings(userId, profileFollowings.nextHref, 80);
+        const res = await dataBridge.getUserFollowings(userId, cursor, 80);
+        if (token !== followingsReqSeq.current) return;
         setProfileFollowings((prev) => {
-          const seen = new Set(prev.items.map((u) => u.id));
-          const merged = [...prev.items, ...res.items.filter((u) => !seen.has(u.id))];
-          const next = { items: merged, nextHref: res.nextHref };
+          const next = { items: appendUniqueItems(prev.items, res.items, (u) => u.id), nextHref: res.nextHref };
           setCappedCache(followingsCacheRef.current, userId, { data: next, ts: Date.now() }, 10);
           return next;
         });
       } catch (err) {
+        if (token !== followingsReqSeq.current) return;
         showToast(
           err instanceof Error ? err.message : t('common.toastFollowingsLoadMoreFailed'),
           'error'
         );
       } finally {
-        setLoadingMoreFollowings(false);
+        if (token === followingsReqSeq.current) setLoadingMoreFollowings(false);
       }
     },
     [loadingMoreFollowings, profileFollowings.nextHref, dataBridge, showToast]
@@ -1658,6 +1685,7 @@ export const App: React.FC = () => {
   const ensureProfileFollowers = useCallback(
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
+      const token = ++followersReqSeq.current;
       if (!bypassCache) {
         const cached = followersCacheRef.current.get(userId);
         if (cached && Date.now() - cached.ts < 60_000) {
@@ -1669,16 +1697,18 @@ export const App: React.FC = () => {
       setLoadingFollowers(true);
       try {
         const res = await dataBridge.getUserFollowers(userId, null, 80);
+        if (token !== followersReqSeq.current) return;
         setCappedCache(followersCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
         setProfileFollowers(res);
         setFollowersLoadedUserId(userId);
       } catch (err) {
+        if (token !== followersReqSeq.current) return;
         showToast(
           err instanceof Error ? err.message : t('common.toastFollowersLoadFailed'),
           'error'
         );
       } finally {
-        setLoadingFollowers(false);
+        if (token === followersReqSeq.current) setLoadingFollowers(false);
       }
     },
     [canLoadAccountData, dataBridge, showToast]
@@ -1687,23 +1717,25 @@ export const App: React.FC = () => {
   const loadMoreProfileFollowers = useCallback(
     async (userId: number) => {
       if (loadingMoreFollowers || !profileFollowers.nextHref) return;
+      const token = ++followersReqSeq.current;
+      const cursor = profileFollowers.nextHref;
       setLoadingMoreFollowers(true);
       try {
-        const res = await dataBridge.getUserFollowers(userId, profileFollowers.nextHref, 80);
+        const res = await dataBridge.getUserFollowers(userId, cursor, 80);
+        if (token !== followersReqSeq.current) return;
         setProfileFollowers((prev) => {
-          const seen = new Set(prev.items.map((u) => u.id));
-          const merged = [...prev.items, ...res.items.filter((u) => !seen.has(u.id))];
-          const next = { items: merged, nextHref: res.nextHref };
+          const next = { items: appendUniqueItems(prev.items, res.items, (u) => u.id), nextHref: res.nextHref };
           setCappedCache(followersCacheRef.current, userId, { data: next, ts: Date.now() }, 10);
           return next;
         });
       } catch (err) {
+        if (token !== followersReqSeq.current) return;
         showToast(
           err instanceof Error ? err.message : t('common.toastFollowersLoadMoreFailed'),
           'error'
         );
       } finally {
-        setLoadingMoreFollowers(false);
+        if (token === followersReqSeq.current) setLoadingMoreFollowers(false);
       }
     },
     [loadingMoreFollowers, profileFollowers.nextHref, dataBridge, showToast]
@@ -1723,7 +1755,9 @@ export const App: React.FC = () => {
         if (generation === trackPageSeq.current) setTrackPageData(track);
       })
       .catch(() => {
-        if (generation === trackPageSeq.current) setTrackPageData(null);
+        if (generation !== trackPageSeq.current) return;
+        setTrackPageData((prev) => (prev && prev.id === id ? prev : null));
+        showToast(t('common.toastTrackLoadFailed'), 'error');
       })
       .finally(() => {
         if (generation === trackPageSeq.current) setTrackPageLoading(false);
@@ -1735,6 +1769,9 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (activeNav.type === 'profile' && canLoadAccountData) {
+      // Смена цели профиля гасит незавершённые запросы подписчиков/подписок предыдущего (Этап 2, п. 6).
+      followersReqSeq.current += 1;
+      followingsReqSeq.current += 1;
       const cached = profileCacheRef.current.get(activeNav.userId);
       if (cached && Date.now() - cached.ts < 60_000) {
         setProfileData(cached.data);
@@ -3375,14 +3412,18 @@ export const App: React.FC = () => {
         return next;
       });
     }
-    setLoadingView(true);
+    const token = ++searchReqSeq.current;
+    setSearchLoading(true);
     try {
       const res = await dataBridge.searchAll(q);
+      // Пока ждали ответ, запрос мог устареть (новая строка поиска) — старый экран не затираем.
+      if (token !== searchReqSeq.current) return;
       setSearchResults(res);
     } catch (err) {
+      if (token !== searchReqSeq.current) return;
       showToast(err instanceof Error ? err.message : t('library.toastSearchFailed'), 'error');
     } finally {
-      setLoadingView(false);
+      if (token === searchReqSeq.current) setSearchLoading(false);
     }
   };
 
@@ -3592,11 +3633,7 @@ export const App: React.FC = () => {
     runPagedLoad(async () => {
       if (!likesCursor) return;
       const res = await dataBridge.getTrackLikes(likesCursor);
-      setLikesItems((prev) => {
-        const seen = new Set(prev.map((i) => i.track.id));
-        const added = res.items.filter((i) => !seen.has(i.track.id));
-        return [...prev, ...added];
-      });
+      setLikesItems((prev) => appendUniqueItems(prev, res.items, (item) => item.track?.id ?? 0));
       setLikesCursor(res.nextHref);
     });
 
@@ -3604,7 +3641,7 @@ export const App: React.FC = () => {
     runPagedLoad(async () => {
       if (!feedCursor) return;
       const res = await dataBridge.getStreamFeed(feedCursor);
-      setFeedItems((prev) => [...prev, ...res.items]);
+      setFeedItems((prev) => appendUniqueItems(prev, res.items, (item) => item.uuid));
       setFeedCursor(res.nextHref);
     });
 
@@ -3612,7 +3649,7 @@ export const App: React.FC = () => {
     runPagedLoad(async () => {
       if (!historyCursor) return;
       const res = await dataBridge.getPlayHistory(historyCursor);
-      setHistoryItems((prev) => [...prev, ...res.items]);
+      setHistoryItems((prev) => appendUniqueItems(prev, res.items, (item) => item.track_id || item.track?.id || 0));
       setHistoryCursor(res.nextHref);
     });
 
@@ -3620,53 +3657,35 @@ export const App: React.FC = () => {
     runPagedLoad(async () => {
       if (!notificationsCursor) return;
       const res = await dataBridge.getNotifications(notificationsCursor, notificationFilter);
-      setNotificationsItems((prev) => [...prev, ...res.items]);
+      setNotificationsItems((prev) => appendUniqueItems(prev, res.items, (item) => item.id));
       setNotificationsCursor(res.nextHref);
     });
 
   const loadMoreProfileTracks = () =>
     runPagedLoad(async () => {
-      if (!profileData?.tracks.nextHref) return;
-      const res = await dataBridge.getUserTracks(profileData.user.id, profileData.tracks.nextHref);
-      setProfileData((prev) =>
-        prev
-          ? {
-              ...prev,
-              tracks: { items: [...prev.tracks.items, ...res.items], nextHref: res.nextHref },
-            }
-          : prev
-      );
+      const requestedUserId = profileData?.user?.id;
+      const nextHref = profileData?.tracks.nextHref;
+      if (!requestedUserId || !nextHref) return;
+      const res = await dataBridge.getUserTracks(requestedUserId, nextHref);
+      setProfileData((prev) => appendProfileSection(prev, requestedUserId, 'tracks', res, (item) => item.id));
     });
 
   const loadMoreProfileLikes = () =>
     runPagedLoad(async () => {
-      if (!profileData?.likes.nextHref) return;
-      const res = await dataBridge.getUserLikes(profileData.user.id, profileData.likes.nextHref);
-      setProfileData((prev) =>
-        prev
-          ? {
-              ...prev,
-              likes: { items: [...prev.likes.items, ...res.items], nextHref: res.nextHref },
-            }
-          : prev
-      );
+      const requestedUserId = profileData?.user?.id;
+      const nextHref = profileData?.likes.nextHref;
+      if (!requestedUserId || !nextHref) return;
+      const res = await dataBridge.getUserLikes(requestedUserId, nextHref);
+      setProfileData((prev) => appendProfileSection(prev, requestedUserId, 'likes', res, (item) => item.track?.id ?? 0));
     });
 
   const loadMoreProfileReposts = () =>
     runPagedLoad(async () => {
-      if (!profileData?.reposts.nextHref) return;
-      const res = await dataBridge.getUserReposts(
-        profileData.user.id,
-        profileData.reposts.nextHref
-      );
-      setProfileData((prev) =>
-        prev
-          ? {
-              ...prev,
-              reposts: { items: [...prev.reposts.items, ...res.items], nextHref: res.nextHref },
-            }
-          : prev
-      );
+      const requestedUserId = profileData?.user?.id;
+      const nextHref = profileData?.reposts.nextHref;
+      if (!requestedUserId || !nextHref) return;
+      const res = await dataBridge.getUserReposts(requestedUserId, nextHref);
+      setProfileData((prev) => appendProfileSection(prev, requestedUserId, 'reposts', res, (item) => item.uuid));
     });
 
   const filteredLikes = useMemo(() => {
@@ -4439,7 +4458,7 @@ export const App: React.FC = () => {
                       onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle={
-                        loadingView ? t('library.recommendationsLoading') : t('library.recommendationsEmpty')
+                        recoLoading ? t('library.recommendationsLoading') : t('library.recommendationsEmpty')
                       }
                       emptySubtitle={t('library.recommendationsEmptySubtitle')}
                     />
@@ -4672,7 +4691,7 @@ export const App: React.FC = () => {
                   activeFilter={notificationFilter}
                   seenIds={seenNotificationIds}
                   hasMore={Boolean(notificationsCursor)}
-                  loading={notificationsLoading || loadingView}
+                  loading={notificationsLoading}
                   loadingMore={loadingMore}
                   loadError={notificationsFailed}
                   onRetry={() => void refreshNotificationsOnly()}
@@ -4691,7 +4710,7 @@ export const App: React.FC = () => {
               {activeNav.type === 'profile' && (
                 <ProfileView
                   profile={profileData}
-                  loading={loadingView}
+                  loading={profileLoading}
                   loadingMore={loadingMore}
                   followers={profileFollowers}
                   followersLoaded={followersLoadedUserId === activeNav.userId}
@@ -4963,7 +4982,7 @@ export const App: React.FC = () => {
                       onOpenArtist={openArtistProfile}
                       onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
-                      emptyTitle={loadingView ? t('library.searchInProgress') : t('library.searchEmptyTitle')}
+                      emptyTitle={searchLoading ? t('library.searchInProgress') : t('library.searchEmptyTitle')}
                       emptySubtitle={t('library.searchEmptySubtitle')}
                     />
                   </section>

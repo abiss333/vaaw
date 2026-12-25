@@ -70,6 +70,7 @@
   "toastMessagesLoadFailed": "Couldn’t load the conversation",
   "toastMessageSendFailed": "Couldn’t send the message",
   "toastLoadSoundCloudFailed": "Error loading SoundCloud data",
+  "toastTrackLoadFailed": "Failed to refresh the track page",
   "toastLoadRecommendationsFailed": "Couldn’t load recommendations",
   "toastProfileLoadFailed": "Couldn’t load the profile",
   "toastFollowersLoadFailed": "Couldn’t load followers",

@@ -70,6 +70,7 @@
   "toastMessagesLoadFailed": "Impossible de charger la conversation",
   "toastMessageSendFailed": "Impossible d’envoyer le message",
   "toastLoadSoundCloudFailed": "Erreur de chargement des données SoundCloud",
+  "toastTrackLoadFailed": "Impossible d’actualiser la page du titre",
   "toastLoadRecommendationsFailed": "Impossible de charger les recommandations",
   "toastProfileLoadFailed": "Impossible de charger le profil",
   "toastFollowersLoadFailed": "Impossible de charger les abonnés",

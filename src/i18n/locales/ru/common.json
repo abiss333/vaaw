@@ -71,6 +71,7 @@
   "toastMessagesLoadFailed": "Не удалось загрузить переписку",
   "toastMessageSendFailed": "Не удалось отправить сообщение",
   "toastLoadSoundCloudFailed": "Ошибка загрузки данных SoundCloud",
+  "toastTrackLoadFailed": "Не удалось обновить страницу трека",
   "toastLoadRecommendationsFailed": "Не удалось загрузить рекомендации",
   "toastProfileLoadFailed": "Не удалось загрузить профиль",
   "toastFollowersLoadFailed": "Не удалось загрузить подписчиков",
