@@ -16,6 +16,7 @@ import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface AuthModalProps {
   open: boolean;
@@ -110,9 +111,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="w-14 h-14 rounded-full border border-white/10"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-base font-semibold text-white truncate" title={authState.user.username}>
+                  <Tooltip label={authState.user.username} className="w-full min-w-0"><div className="text-base font-semibold text-white truncate">
                     {authState.user.username}
-                  </div>
+                  </div></Tooltip>
                   <div className="text-xs text-zinc-400 mt-0.5">
                     {authState.user.followers_count} {t('profile.followersWord')} · {authState.likedTrackIds.length} {t('player.nowPlayingLikesWord')}
                   </div>

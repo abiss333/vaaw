@@ -72,7 +72,9 @@
   "toastLoadRecommendationsFailed": "No se pudieron cargar las recomendaciones",
   "toastProfileLoadFailed": "No se pudo cargar el perfil",
   "toastFollowersLoadFailed": "No se pudieron cargar los seguidores",
+  "toastFollowingsLoadFailed": "No se pudieron cargar los seguidos",
   "toastFollowersLoadMoreFailed": "No se pudieron cargar más seguidores",
+  "toastFollowingsLoadMoreFailed": "No se pudieron cargar más seguidos",
   "toastPanelCompact": "Panel: compacto (solo iconos)",
   "toastPanelHidden": "Panel oculto; puedes abrirlo con el botón en el encabezado de la ventana",
   "toastPanelNormal": "Panel: normal",
@@ -107,6 +109,7 @@
   "breadcrumbProfile": "PERFIL",
   "breadcrumbSettings": "CONFIGURACIÓN",
   "breadcrumbPlaylist": "PLAYLIST",
+  "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
     "0_26_10": {
@@ -141,7 +144,7 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "SoundCloud sirve ahora los medios desde playback.media-streaming.soundcloud.cloud — el host no estaba permitido por la política de seguridad de la ventana, así que HLS fallaba con «manifestLoadError · HTTP 0» antes de cualquier petición de red. El dominio está ahora permitido (CSP) para manifiestos, segmentos, portadas y <audio> — por tu proxy, como debía ser.",
-        "i1": "El mismo dominio está cubierto por la reescritura de cabeceras CORS — el XHR de hls.js recibe Access-Control-Allow-Origin:* y el relay queda solo como respaldo.",
+        "i1": "El mismo dominio está cubierto por la reescritura de cabeceras CORS — el XHR de hls.js recibe Access-Control-Allow-Origin:*.",
         "i2": "El diagnóstico CDN prueba tanto sndcdn como soundcloud.cloud — con un CDN que responda basta para el estado verde."
       }
     },
@@ -155,19 +158,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Todo por tu proxy; el relay queda como respaldo",
+      "headline": "Todo por tu proxy",
       "s0": {
         "title": "En esta actualización",
-        "i0": "Cuando hay un proxy conectado, la música, las portadas y los manifiestos HLS van directamente por él — sin el relay CDN local. Esto elimina el error «manifestLoadError» y la latencia extra por segmento.",
-        "i1": "El relay CDN queda como reserva: solo entra si un stream falla (p. ej. en el reintento tras un error de reproducción) — el que resuelve, no la vía principal."
+        "i0": "Cuando hay un proxy conectado, la música, las portadas y los manifiestos HLS van directamente por él. Esto elimina el error «manifestLoadError» y la latencia extra por segmento.",
+        "i1": "Si un stream falla al reproducirse, la app reintenta la reproducción automáticamente (p. ej. en el reintento tras un error de reproducción) — el que resuelve, no la vía principal."
       }
     },
     "0_26_4": {
       "headline": "Las transiciones suaves vuelven",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La app prepara ahora el stream del siguiente tema mientras suena el actual — las transiciones fluidas y el crossfade vuelven a funcionar, incluso con la media a través del relay CDN.",
-        "i1": "Si la variante principal del stream no es accesible directamente, la app intenta primero formatos alternativos (HLS / progressive) en directo antes de recurrir al relay."
+        "i0": "La app prepara ahora el stream del siguiente tema mientras suena el actual — las transiciones fluidas y el crossfade vuelven a funcionar.",
+        "i1": "Si la variante principal del stream no es accesible directamente, la app intenta primero formatos alternativos (HLS / progressive) en directo antes de recurrir a otras vías."
       }
     },
     "0_26_3": {
@@ -423,5 +426,6 @@
         "i2": "La versión iOS se eliminó del repositorio (la versión de Windows no se toca)."
       }
     }
-  }
+  },
+  "cancel": "Cancelar"
 }

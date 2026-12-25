@@ -30,7 +30,7 @@ import {
   analyzeTrackDescription,
   cleanTrackQueryForLyrics,
   parseLrcLyrics,
-  estimateSyncedLines,
+  extractTimedLrcFromDescription,
   pickBestLrclibHit,
 } from '../../shared/lyrics';
 import {
@@ -51,6 +51,7 @@ import {
 } from '../../shared/wave';
 import { httpRequest, SOUNDCLOUD_USER_AGENT } from '../network/httpClient';
 import { isTrustedSoundCloudUrl, safeSoundCloudUrlHost, untrustedUrlError } from '../../shared/soundcloudUrl';
+import { attachmentFromTrack, normalizeTrackPermalink, parseMessageTrackAttachment, withParsedTrackAttachment } from '../../shared/messageTrack';
 import type { ClientIdService } from './clientId';
 
 const API_BASE = 'https://api-v2.soundcloud.com';
@@ -231,23 +232,34 @@ export function scoreMirrorCandidate(original: ScTrack, candidate: ScTrack): num
   const titleSimilarity = overlap / Math.max(origTokens.size, 1);
   if (titleSimilarity < 0.55) return -1;
 
-  let score = titleSimilarity * 50;
-  if (candTitle === origTitle) score += 20;
-
-  if (origArtist) {
-    const artistTokens = origArtist.split(/\s+/).filter((w) => w.length >= 2);
-    const artistMatched = artistTokens.some((tok) => candFullBlob.includes(tok));
-    if (artistMatched) score += 22;
-  }
-
   const origDur = original.full_duration || original.duration || 0;
   const candDur = candidate.full_duration || candidate.duration || 0;
-  if (origDur >= 45000) {
-    if (candDur < Math.min(origDur * 0.65, 65000)) return -1;
-    const diffRatio = Math.abs(candDur - origDur) / origDur;
+  const durationKnown = origDur >= 45000 && candDur >= 30000;
+  const diffRatio = durationKnown ? Math.abs(candDur - origDur) / origDur : null;
+
+  // Исполнитель: токены оригинального артиста должны встретиться в «исполнитель + название» зеркала.
+  const artistTokens = origArtist ? origArtist.split(/\s+/).filter((w) => w.length >= 2) : [];
+  const artistMatched =
+    artistTokens.length > 0 && artistTokens.some((tok) => candFullBlob.includes(tok));
+
+  // Без совпавшего исполнителя требуем И точное название, И почти ту же длительность —
+  // иначе в зеркало попадает чужая одноимённая песня (чаще всего зарубежная версия
+  // русского хита). Лучше тишина/30-сек отрывок, чем «не то».
+  const exactTitle = candTitle === origTitle;
+  if (!artistMatched) {
+    if (!exactTitle) return -1;
+    if (diffRatio === null || diffRatio > 0.12) return -1;
+  }
+
+  let score = titleSimilarity * 50;
+  if (exactTitle) score += 20;
+  if (artistMatched) score += 26;
+
+  if (durationKnown && diffRatio !== null) {
     if (diffRatio <= 0.08) score += 25;
-    else if (diffRatio <= 0.16) score += 12;
-    else if (diffRatio > 0.35) score -= 22;
+    else if (diffRatio <= 0.16) score += 10;
+    else if (diffRatio > 0.35) score -= 25;
+    else score -= 5;
   }
 
   // Penalize unwanted edits unless present in original title
@@ -1238,6 +1250,10 @@ export class SoundCloudApi {
         if (sourceKind === 'station' && existing.sourceKind !== 'station') {
           existing.sourceKind = 'station';
         }
+        // Reason влияет на скоринг (например, «recent-fallback» в Новинках) — не теряем его при слиянии.
+        if (sourceReason && !existing.sourceReason) {
+          existing.sourceReason = sourceReason;
+        }
       } else {
         candidateMap.set(track.id, {
           track,
@@ -1249,6 +1265,24 @@ export class SoundCloudApi {
     };
 
     const stationTasks: Array<Promise<void>> = [];
+    const isDiscovery = params.settings?.character === 'discovery';
+    // Для «Новинок»: свежие треки вкусовых артистов — ядро подбора (их новинки важнее всего).
+    const tasteArtistIds = Array.from(
+      new Set([...(params.likedArtistIds || []), ...(params.followingUserIds || [])])
+    ).slice(0, 10);
+    if (isDiscovery) {
+      for (const artistId of tasteArtistIds) {
+        stationTasks.push(
+          this.request<{ collection?: ScTrack[] }>(`/users/${artistId}/tracks?limit=12`)
+            .then((res) => {
+              for (const t of res.collection || []) {
+                addCandidate(t, 'artist', 'new-release');
+              }
+            })
+            .catch(() => undefined)
+        );
+      }
+    }
 
     // 1. Primary: Track Stations (/tracks/{likedId}/related) from liked songs
     for (const seedId of seeds) {
@@ -1354,6 +1388,65 @@ export class SoundCloudApi {
         }
       } catch {
         // Чарты недоступны — волна может остаться пустой, это честно показано пользователю.
+      }
+    }
+
+    if (isDiscovery) {
+      const tasteSet = new Set(tasteArtistIds);
+      const ageDaysOf = (track: ScTrack): number => {
+        const created = track?.created_at ? new Date(track.created_at).getTime() : NaN;
+        return Number.isFinite(created) ? Math.max(0, (Date.now() - created) / 86_400_000) : 365;
+      };
+      let freshTasteReleases = 0;
+      for (const { track } of candidateMap.values()) {
+        if (track.user?.id && tasteSet.has(track.user.id) && ageDaysOf(track) <= 90) freshTasteReleases += 1;
+      }
+      // Новинок вкусовых артистов слишком мало, чтобы собрать волну — добираем недавно вышедшие популярные треки, близкие по вкусу.
+      if (freshTasteReleases < Math.max(3, Math.floor(limit * 0.15))) {
+        const fallbackQueries = Array.from(
+          new Set(
+            [...(params.tasteGenres || []), ...(params.tasteTags || [])]
+              .map((value) => String(value || '').trim())
+              .filter(Boolean)
+          )
+        ).slice(0, 2);
+        const fallbackPool: ScTrack[] = [];
+        await Promise.all(
+          fallbackQueries.map((query) =>
+            this.request<{ collection?: ScTrack[] }>(
+              `/search/tracks?q=${encodeURIComponent(query)}&limit=35`
+            )
+              .then((res) => {
+                fallbackPool.push(...(res.collection || []));
+              })
+              .catch(() => undefined)
+          )
+        );
+        const byPopularity = (a: ScTrack, b: ScTrack) => (b.playback_count || 0) - (a.playback_count || 0);
+        const freshPopular = fallbackPool
+          .filter((track) => track?.id && ageDaysOf(track) <= 180)
+          .sort(byPopularity)
+          .slice(0, 25);
+        for (const track of freshPopular) {
+          addCandidate(track, 'search', 'recent-fallback');
+        }
+        if (freshPopular.length < 10) {
+          try {
+            const chartsRes = await this.request<{
+              collection?: Array<{ track?: ScTrack }>;
+            }>('/charts?kind=trending&genre=soundcloud:genres:all-music&limit=50');
+            const chartsFresh = (chartsRes.collection || [])
+              .map((entry) => entry?.track)
+              .filter((track): track is ScTrack => Boolean(track?.id) && ageDaysOf(track as ScTrack) <= 180)
+              .sort(byPopularity)
+              .slice(0, 25);
+            for (const track of chartsFresh) {
+              addCandidate(track, 'search', 'recent-fallback');
+            }
+          } catch {
+            // Чарты недоступны — возвращаем то, что есть: меньше не станет.
+          }
+        }
       }
     }
 
@@ -1515,6 +1608,40 @@ export class SoundCloudApi {
     };
   }
 
+  /**
+   * Кого читает пользователь (лента «Подписки»). Те же правила, что у подписчиков:
+   * linked_partitioning, next_href как курсор. Курсор валидируем строго — как у комментариев:
+   * origin и pathname должны совпадать с эндпоинтом, иначе запрос отклоняем.
+   */
+  async getUserFollowings(
+    userId: number,
+    cursor?: string | null,
+    limit = 80
+  ): Promise<PaginatedResult<ScUser>> {
+    const clampedLimit = Math.max(50, Math.min(100, Math.round(limit || 80)));
+    const normalize = (res: { collection?: ScUser[]; next_href?: string | null }) => ({
+      items: (res.collection || []).filter((u) => Boolean(u?.id && u?.username)),
+      nextHref: res.next_href || null,
+    });
+    if (cursor) {
+      let url: URL;
+      try {
+        url = new URL(cursor);
+      } catch {
+        throw new Error(t('main.apiFollowingsPageInvalid'));
+      }
+      if (url.origin !== API_BASE || url.pathname !== `/users/${userId}/followings`) {
+        throw new Error(t('main.apiFollowingsPageInvalid'));
+      }
+      const res = await this.request<{ collection: ScUser[]; next_href: string | null }>(cursor);
+      return normalize(res);
+    }
+    const res = await this.request<{ collection: ScUser[]; next_href: string | null }>(
+      `/users/${userId}/followings?limit=${clampedLimit}&offset=0&linked_partitioning=1`
+    );
+    return normalize(res);
+  }
+
   async getUserProfile(userId: number): Promise<ScUserProfileData> {
     const [user, tracksRes, playlistsRes, likesRes, repostsRes] = await Promise.allSettled([
       this.request<ScUser>(`/users/${userId}`),
@@ -1665,7 +1792,7 @@ export class SoundCloudApi {
         )
       : [];
     const otherUser = users.find((u) => Number(u.id) !== Number(myUserId)) || users[0] || null;
-    const lastMsg = conv.last_message
+    const lastMsgRaw = conv.last_message
       ? {
           ...conv.last_message,
           id: String(
@@ -1674,6 +1801,7 @@ export class SoundCloudApi {
           ),
         }
       : null;
+    const lastMsg = lastMsgRaw ? withParsedTrackAttachment(lastMsgRaw) : null;
 
     return {
       ...conv,
@@ -1727,13 +1855,15 @@ export class SoundCloudApi {
     const res = await this.request<{ collection?: ScMessage[]; next_href?: string | null }>(
       endpoint
     );
-    const items = (res.collection || []).map((msg, idx) => ({
-      ...msg,
-      id: String(msg.id || `${msg.conversation_id}_${msg.sent_at}_${idx}`),
-      conversation_id: String(msg.conversation_id || `${myUserId}:${otherUserId}`),
-      content: msg.content || '',
-      sent_at: msg.sent_at || new Date().toISOString(),
-    }));
+    const items = (res.collection || []).map((msg, idx) =>
+      withParsedTrackAttachment({
+        ...msg,
+        id: String(msg.id || `${msg.conversation_id}_${msg.sent_at}_${idx}`),
+        conversation_id: String(msg.conversation_id || `${myUserId}:${otherUserId}`),
+        content: msg.content || '',
+        sent_at: msg.sent_at || new Date().toISOString(),
+      })
+    );
     items.sort((a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime());
     return {
       items,
@@ -1741,10 +1871,18 @@ export class SoundCloudApi {
     };
   }
 
+  /**
+   * Отправка сообщения. Если задан `track`, он НЕ уходит в POST-теле (у API сообщений
+   * нет подтверждённого поля вложения) — отправитель обязан включить пермалинк трека
+   * в сам `contents` (см. renderer: compose contents = caption + permalink).
+   * Параметр `track` используется только локально: приклеить богатый attachment к
+   * last_message ответа, чтобы карточка отрисовалась без повторного resolve.
+   */
   async sendMessage(
     myUserId: number,
     otherUserId: number,
-    contents: string
+    contents: string,
+    track?: ScTrack | null
   ): Promise<ScConversation> {
     const trimmed = contents.trim();
     if (!trimmed) {
@@ -1759,7 +1897,13 @@ export class SoundCloudApi {
           preferSessionFetch: true,
         }
       );
-      return this.normalizeConversation(res, myUserId);
+      const conv = this.normalizeConversation(res, myUserId);
+      if (conv.last_message) {
+        const attachment =
+          attachmentFromTrack(track) ?? parseMessageTrackAttachment(trimmed) ?? conv.last_message.attachment ?? null;
+        conv.last_message = { ...conv.last_message, attachment };
+      }
+      return conv;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (/confirmed their address/i.test(msg)) {
@@ -1785,6 +1929,44 @@ export class SoundCloudApi {
       body: { read },
       preferSessionFetch: true,
     });
+  }
+
+  /**
+   * Ленивый resolve пермалинка в трек: GET /resolve?url= — тот же эндпоинт,
+   * которым клиент валидирует client_id (см. clientId.ts). Используется карточкой
+   * вложения в переписке. Возвращает null, если ссылка не трек или недоступна.
+   */
+  async resolveTrackPermalink(url: string): Promise<ScTrack | null> {
+    const normalized = normalizeTrackPermalink(url);
+    if (!normalized) return null;
+    let raw: Record<string, unknown> | null = null;
+    try {
+      raw = await this.request<Record<string, unknown>>(
+        `/resolve?url=${encodeURIComponent(normalized)}`
+      );
+    } catch {
+      return null;
+    }
+    if (!raw || raw.kind !== 'track') return null;
+    const id = Number(raw.id);
+    if (!Number.isFinite(id)) return null;
+    const rawUser = (raw.user ?? null) as Partial<ScUser> | null;
+    return {
+      ...(raw as unknown as ScTrack),
+      id,
+      urn: typeof raw.urn === 'string' ? raw.urn : `soundcloud:tracks:${id}`,
+      title: typeof raw.title === 'string' ? raw.title : String(raw.title ?? ''),
+      artwork_url: (raw.artwork_url as string | null | undefined) ?? null,
+      permalink_url: (raw.permalink_url as string | undefined) || normalized,
+      duration: typeof raw.duration === 'number' ? raw.duration : 0,
+      user: {
+        id: Number(rawUser?.id ?? 0) || 0,
+        username: rawUser?.username || 'SoundCloud',
+        avatar_url: rawUser?.avatar_url,
+        permalink_url: rawUser?.permalink_url,
+        verified: rawUser?.verified,
+      },
+    };
   }
 
   async getSearchSuggestions(query: string): Promise<SearchResultBundle> {
@@ -1948,10 +2130,6 @@ export class SoundCloudApi {
           mimeType: directTrans.format.mime_type,
           preset: directTrans.preset,
           snipped: false,
-          bypassSource: options?.forceProxyRelay ? 'geo-proxy-relay' : 'direct',
-          bypassNote: options?.forceProxyRelay
-            ? t('main.bypassRelayNote')
-            : undefined,
         };
       }
     }
@@ -1989,8 +2167,6 @@ export class SoundCloudApi {
                 mimeType: anonTrans.format.mime_type,
                 preset: anonTrans.preset,
                 snipped: false,
-                bypassSource: ep.src,
-                bypassNote: t('main.bypassRegionalNote'),
               };
             }
           }
@@ -2034,8 +2210,6 @@ export class SoundCloudApi {
                 mimeType: proxiedTrans.format.mime_type,
                 preset: proxiedTrans.preset,
                 snipped: false,
-                bypassSource: 'geo-proxy-relay',
-                bypassNote: viaSessionProxy ? t('main.bypassProxyNote') : t('main.bypassReserveTunnelNote'),
               };
             }
           }
@@ -2072,9 +2246,6 @@ export class SoundCloudApi {
               mimeType: mirrorTrans.format.mime_type,
               preset: mirrorTrans.preset,
               snipped: false,
-              bypassSource: 'soundcloud-mirror',
-              resolvedTrackTitle: `${mirror.user?.username || ''} — ${mirror.title}`,
-              bypassNote: t('main.bypassFullVersionNote'),
             };
           }
         }
@@ -2100,8 +2271,6 @@ export class SoundCloudApi {
           mimeType: snippedTrans.format.mime_type,
           preset: snippedTrans.preset,
           snipped: true,
-          bypassNote:
-            t('main.snippedOnlyNote'),
         };
       }
     }
@@ -2167,17 +2336,26 @@ export class SoundCloudApi {
 
     const targetDurSec = Math.round((fullTrack.full_duration || fullTrack.duration || 0) / 1000);
 
+    // 1) Настоящая синхронизация из описания: LRC-метки «[00:12.50] текст».
+    const timed = extractTimedLrcFromDescription(fullTrack.description);
+    if (timed) {
+      return {
+        trackId: track.id,
+        source: 'description',
+        plainLyrics: timed.plainText,
+        syncedLines: timed.lines,
+        description: (fullTrack.description || '').trim() || null,
+        hasDescriptionLyrics: true,
+      };
+    }
+
+    // 2) Текст в описании без таймкодов — показываем как есть, без фейковой подсветки.
     const descAnalysis = analyzeTrackDescription(fullTrack.description);
     if (descAnalysis.kind === 'lyrics' && descAnalysis.cleanedLyrics) {
-      // Таймкодов в описании нет — строим оценочную синхронизацию по длительности трека,
-      // чтобы работали подсветка строк и клик-по-строке (ручной offset уже есть в UI).
-      const estimated = estimateSyncedLines(descAnalysis.cleanedLyrics, targetDurSec * 1000);
       return {
         trackId: track.id,
         source: 'description',
         plainLyrics: descAnalysis.cleanedLyrics,
-        syncedLines: estimated.length > 0 ? estimated : undefined,
-        estimatedSync: estimated.length > 0 || undefined,
         description: descAnalysis.rawText || null,
         hasDescriptionLyrics: true,
       };
@@ -2194,55 +2372,8 @@ export class SoundCloudApi {
       )
     ).slice(0, 2);
 
-    // Быстрый путь: точный lookup lrclib (/api/get) — почти всегда корректен для
-    // официальных релизов; синхронизация из него берётся как есть.
-    if (cleaned.artist && targetDurSec > 10) {
-      try {
-        const res = await httpRequest(
-          `https://lrclib.net/api/get?track_name=${encodeURIComponent(cleaned.title)}&artist_name=${encodeURIComponent(cleaned.artist)}&duration=${targetDurSec}`,
-          {
-            headers: {
-              Accept: 'application/json',
-              'User-Agent': 'Driftune/0.1.0 (https://github.com/driftune)',
-            },
-            agent: this.getAgent(),
-            timeoutMs: 6500,
-          }
-        );
-        if (res.status >= 200 && res.status < 300) {
-          const hit = res.json<{
-            duration?: number | null;
-            plainLyrics?: string | null;
-            syncedLyrics?: string | null;
-          } | null>();
-          const durOk =
-            hit && typeof hit.duration === 'number'
-              ? Math.abs(hit.duration - targetDurSec) <= 12
-              : true;
-          if (hit && durOk && (hit.syncedLyrics || hit.plainLyrics?.trim())) {
-            const syncedLines = hit.syncedLyrics ? parseLrcLyrics(hit.syncedLyrics) : undefined;
-            const plain =
-              hit.plainLyrics?.trim() ||
-              (syncedLines && syncedLines.length > 0
-                ? syncedLines.map((l) => l.text).join('\n')
-                : null);
-            if (plain) {
-              return {
-                trackId: track.id,
-                source: 'lrclib',
-                plainLyrics: plain,
-                syncedLines: syncedLines && syncedLines.length > 0 ? syncedLines : undefined,
-                description: descAnalysis.rawText || null,
-                hasDescriptionLyrics: false,
-              };
-            }
-          }
-        }
-      } catch {
-        // lrclib недоступен — идём обычным поиском
-      }
-    }
-
+    // Точный /api/get был слишком доверчив (±12 с и без сверки исполнителя —
+    // подмешивались чужие версии того же названия), поэтому остаётся строгий поиск.
     for (const q of queries) {
       try {
         const res = await httpRequest(

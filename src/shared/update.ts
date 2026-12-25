@@ -161,10 +161,9 @@ export function buildUpdateStatus(
   };
 }
 
-/** Состояние установки обновления в этой сессии (его знает только главный процесс, поэтому приходит событиями). */
+/** Состояние скачивания обновления в этой сессии (его знает только главный процесс, поэтому приходит событиями). */
 export type UpdateInstallState =
-  | { phase: 'downloading'; version: string; percent: number }
-  | { phase: 'ready'; version: string };
+  | { phase: 'downloading'; version: string; percent: number };
 
 /** Превращает техническую ошибку проверки обновлений в понятное сообщение. */
 export function humanizeUpdateError(message: string | null | undefined): string {

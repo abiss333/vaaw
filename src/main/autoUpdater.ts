@@ -1,19 +1,19 @@
 import { app, BrowserWindow } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { checkForUpdates } from './updateCheck';
-import type { UpdateStatus } from '../shared/update';
+import { compareVersions, type UpdateStatus } from '../shared/update';
 
 /**
  * Automatic updates for NSIS-installed copies, powered by electron-updater.
  *
  * Feed: GitHub Releases of this repository (the `latest.yml` that electron-builder
  * generates next to the installer). Flow:
- *   startup (~5s, packaged builds only, setting `autoUpdateCheck` on) or the manual
- *   «Проверить сейчас» button → update found → background download (SHA-512 from
- *   latest.yml verified) → the renderer shows a quiet banner and the Settings card
- *   offers «Перезапустить и обновить».
- * The app NEVER restarts by itself: music keeps playing, and if the user does
- * nothing the update installs when they close the app (autoInstallOnAppQuit).
+ *   startup (~5s, packaged builds only, setting `autoUpdateCheck` on) → the renderer
+ *   gets a quiet "new version available" toast. NOTHING is downloaded yet.
+ *   «Проверить сейчас» in Settings → update found → the user is asked
+ *   «Скачать обновление?»; only after confirmation the download starts (background,
+ *   SHA-512 from latest.yml verified). When the download finishes the app restarts
+ *   itself and installs (quitAndInstall) — no second click, no extra banner.
  * If the updater itself fails (offline, missing latest.yml…), we silently fall back
  * to the API-based check and only toast when an update exists.
  * Works only for the NSIS-installed copy (it replaces the files in-place).
@@ -23,49 +23,51 @@ interface AutoUpdaterOptions {
   getWindow: () => BrowserWindow | null;
   /** Called with a toast-worthy status when the native updater failed but the API fallback found something. */
   sendFallbackNotification: (status: UpdateStatus) => void;
-  /** Called when a new version was found and the background download starts by itself. */
+  /** Обновление нашлось при фоновой проверке — тихий тост, скачивания нет без подтверждения. */
+  notifyAvailable?: (version: string) => void;
+  /** Called when a confirmed download actually starts. */
   notifyDownloading?: (version: string) => void;
   /** Called with whole-percent download progress (0–100), only when the percent changes. */
   notifyProgress?: (version: string, percent: number) => void;
-  /** Called when the update binary is ready; the renderer shows a quiet banner. */
-  notifyDownloaded?: (version: string) => void;
 }
 
 let initialized = false;
-let downloadedVersion: string | null = null;
+let pendingVersion = '';
 let downloadingVersion = '';
 let lastPercent = -1;
+let notifyDownloadingRef: ((version: string) => void) | undefined;
 
 export function initAutoUpdater(options: AutoUpdaterOptions): void {
   if (!app.isPackaged || initialized) return;
   initialized = true;
+  notifyDownloadingRef = options.notifyDownloading;
 
-  autoUpdater.autoDownload = true;
+  autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.allowDowngrade = false;
   autoUpdater.logger = console;
 
   autoUpdater.on('update-available', (info) => {
-    // Скачивание начнётся само; без блокирующих диалогов.
-    downloadingVersion = info.version;
-    lastPercent = -1;
-    console.log(`[driftune] update ${info.version} available; starting background download`);
-    options.notifyDownloading?.(info.version);
+    // Ничего не скачиваем: только фиксируем версию и тихо сообщаем в рендерер.
+    pendingVersion = info.version;
+    console.log(`[driftune] update ${info.version} available; waiting for user confirmation`);
+    options.notifyAvailable?.(info.version);
   });
 
   autoUpdater.on('download-progress', (progress) => {
     const percent = Math.max(0, Math.min(100, Math.floor(progress.percent)));
     if (percent === lastPercent) return;
     lastPercent = percent;
-    options.notifyProgress?.(downloadingVersion, percent);
+    options.notifyProgress?.(downloadingVersion || pendingVersion, percent);
   });
 
   autoUpdater.on('update-downloaded', (info) => {
-    // Сами не перезапускаемся: пользователь может слушать музыку. Установка — по кнопке
-    // «Перезапустить и обновить» или при следующем закрытии приложения.
-    downloadedVersion = info.version;
-    console.log(`[driftune] update ${info.version} downloaded; will install on quit or on user request`);
-    options.notifyDownloaded?.(info.version);
+    // Скачивание было подтверждено пользователем — перезапускаемся сами и ставим обновление.
+    console.log(`[driftune] update ${info.version} downloaded; restarting to install`);
+    const timer = setTimeout(() => {
+      autoUpdater.quitAndInstall(true, true);
+    }, 1500);
+    timer.unref?.();
   });
 
   autoUpdater.on('error', (error) => {
@@ -87,28 +89,31 @@ export function initAutoUpdater(options: AutoUpdaterOptions): void {
   timer.unref?.();
 }
 
-/** Перезапуститься и поставить скачанное обновление (по кнопке). No-op, если оно ещё не скачано. */
-export function installDownloadedUpdateNow(): void {
-  if (!downloadedVersion) return;
-  autoUpdater.quitAndInstall(true, true);
-}
-
-/** «Позже»: ничего не делаем, обновление встанет при следующем закрытии приложения. */
-export function postponeDownloadedUpdate(): void {
-  console.log(`[driftune] update ${downloadedVersion ?? '(none)'} postponed; will install on quit`);
-}
-
 /**
- * Нативная проверка по кнопке «Проверить сейчас» в настройках:
- * при наличии обновления скачивание начинается само, в фоне.
- * No-op вне packaged-сборки.
+ * «Скачать обновление?» подтверждено в настройках:
+ * начинаем фоновое скачивание найденного обновления (или ищем его заново, если фоновой проверки ещё не было).
  */
-export async function checkForUpdatesInteractive(): Promise<void> {
-  if (!app.isPackaged) return;
+export async function startDownloadAvailableUpdate(): Promise<'started' | 'not-available' | 'unsupported'> {
+  if (!app.isPackaged) return 'unsupported';
   try {
-    await autoUpdater.checkForUpdates();
+    if (!pendingVersion) {
+      const result = await autoUpdater.checkForUpdates();
+      const version = result?.updateInfo?.version;
+      // checkForUpdates возвращает latest-версию даже если обновления нет — сверяем с текущей.
+      const newer = version ? compareVersions(version, app.getVersion()) > 0 : false;
+      if (version && newer) {
+        pendingVersion = version;
+      } else {
+        return 'not-available';
+      }
+    }
+    downloadingVersion = pendingVersion;
+    lastPercent = -1;
+    notifyDownloadingRef?.(downloadingVersion);
+    await autoUpdater.downloadUpdate();
+    return 'started';
   } catch (error) {
-    // Подробности уйдут в console; fallback-уведомление отправит обработчик 'error'.
-    console.error('[driftune] interactive update check failed:', error instanceof Error ? error.message : error);
+    console.error('[driftune] interactive update download failed:', error instanceof Error ? error.message : error);
+    return 'not-available';
   }
 }

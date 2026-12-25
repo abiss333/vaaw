@@ -6,7 +6,7 @@ import { ProfileTextEditor } from './components/ProfileTextEditor';
 import { allowedInWave } from './utils/waveExclusions';
 import { ProfileImageEditor } from './components/ProfileImageEditor';
 import { CommentsModal, openTrackComments } from './components/CommentsModal';
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Clock,
   Disc3,
@@ -104,7 +104,11 @@ import { NetworkModal } from './components/NetworkModal';
 import { NotificationsView } from './components/NotificationsView';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
 import { PlaylistPickerModal } from './components/PlaylistPickerModal';
+import { SendTrackModal } from './components/SendTrackModal';
+import { attachmentFromTrack, normalizeTrackPermalink, parseMessageTrackAttachment } from '../shared/messageTrack';
+import { mergeLatestMessages, shouldPollMessages } from '../shared/messageMerge';
 import { ProfileView } from './components/ProfileView';
+import { TrackPage } from './components/TrackPage';
 import { QueueDrawer } from './components/QueueDrawer';
 import { useEscapeKey } from './hooks/useEscapeKey';
 import { Sidebar, type NavSection } from './components/Sidebar';
@@ -133,10 +137,13 @@ import {
 } from './utils/format';
 import {
   createNavHistory,
+  getNavKey,
+  isSameNav,
   pushNavHistory,
   stepNavHistory,
   type NavHistoryState,
 } from './utils/playbackHistory';
+import { Tooltip } from './components/Tooltip';
 
 const VOLUME_BACKUP_KEY = 'driftune_volume_v1';
 const SEEN_NOTIFS_KEY = 'driftune_seen_notifs_v1';
@@ -318,21 +325,6 @@ const RECOMMEND_GENRES: Array<{ id: string; label?: string; labelKey?: 'library.
   { id: 'soundcloud:genres:trap', label: 'Trap' },
 ];
 
-function isSameNav(a: NavSection, b: NavSection): boolean {
-  if (a.type !== b.type) return false;
-  if (a.type === 'profile' && b.type === 'profile') return a.userId === b.userId;
-  if (a.type === 'playlist' && b.type === 'playlist') {
-    return String(a.playlistKey) === String(b.playlistKey);
-  }
-  return true;
-}
-
-function getNavKey(nav: NavSection): string {
-  if (nav.type === 'profile') return `profile:${nav.userId}`;
-  if (nav.type === 'playlist') return `playlist:${nav.playlistKey}`;
-  return nav.type;
-}
-
 interface PlaybackSnapshot {
   track: ScTrack;
   queue: ScTrack[];
@@ -441,6 +433,17 @@ export const App: React.FC = () => {
   const [followersLoadedUserId, setFollowersLoadedUserId] = useState<number | null>(null);
   const [loadingFollowers, setLoadingFollowers] = useState(false);
   const [loadingMoreFollowers, setLoadingMoreFollowers] = useState(false);
+  const [profileFollowings, setProfileFollowings] = useState<PaginatedResult<ScUser>>({
+    items: [],
+    nextHref: null,
+  });
+  const [followingsLoadedUserId, setFollowingsLoadedUserId] = useState<number | null>(null);
+  const [loadingFollowings, setLoadingFollowings] = useState(false);
+  const [loadingMoreFollowings, setLoadingMoreFollowings] = useState(false);
+
+  const [trackPageData, setTrackPageData] = useState<ScTrack | null>(null);
+  const [trackPageLoading, setTrackPageLoading] = useState(false);
+  const trackPageSeq = useRef(0);
 
   const [recommendations, setRecommendations] = useState<ScRecommendationsBundle | null>(null);
   const [recommendGenre, setRecommendGenre] = useState<string>('soundcloud:genres:all-music');
@@ -461,7 +464,6 @@ export const App: React.FC = () => {
   const waveAppendLockRef = useRef(false);
   const waveLoadSeqRef = useRef(0);
 
-  const [bypassBadge, setBypassBadge] = useState<string | null>(null);
   const streamRetryStageRef = useRef<{ trackId: number; stage: number }>({ trackId: 0, stage: 0 });
 
   const [searchResults, setSearchResults] = useState<SearchResultBundle>({
@@ -499,10 +501,11 @@ export const App: React.FC = () => {
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
   const [playlistPickerTrack, setPlaylistPickerTrack] = useState<ScTrack | null>(null);
   const [playlistPickerOpen, setPlaylistPickerOpen] = useState(false);
+  const [trackToSend, setTrackToSend] = useState<ScTrack | null>(null);
+  const [trackSendError, setTrackSendError] = useState<string | null>(null);
   const [showQueue, setShowQueue] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
-  const [updateReady, setUpdateReady] = useState<{ version: string; dismissed: boolean } | null>(null);
   const [updateDownload, setUpdateDownload] = useState<{ version: string; percent: number } | null>(null);
 
   // Audio Player State
@@ -552,7 +555,10 @@ export const App: React.FC = () => {
       if (t - last >= 100) {
         last = t;
         const pos = audioRef.current?.getPositionMs();
-        if (typeof pos === 'number' && Number.isFinite(pos)) setCurrentMs(pos);
+        if (typeof pos === 'number' && Number.isFinite(pos)) {
+          // Прогресс-тик — не срочный: отдаём приоритет нажатиям кнопок (React 18).
+          startTransition(() => setCurrentMs(pos));
+        }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -573,6 +579,9 @@ export const App: React.FC = () => {
 
   const profileCacheRef = useRef<Map<number, { data: ScUserProfileData; ts: number }>>(new Map());
   const followersCacheRef = useRef<Map<number, { data: PaginatedResult<ScUser>; ts: number }>>(
+    new Map()
+  );
+  const followingsCacheRef = useRef<Map<number, { data: PaginatedResult<ScUser>; ts: number }>>(
     new Map()
   );
   const playlistCacheRef = useRef<Map<string, { data: ScPlaylist; ts: number }>>(new Map());
@@ -657,7 +666,7 @@ export const App: React.FC = () => {
     root.style.setProperty('--wc-row-border-hover', rowHover);
     root.style.setProperty('--wc-row-bg', hexToRgba(accent, 0.16));
     root.style.setProperty('--wc-row-bg-hover', hexToRgba(accent, 0.24));
-    root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '24px' : '0px');
+    root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '16px' : '0px');
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
     root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
@@ -805,16 +814,6 @@ export const App: React.FC = () => {
     setUpdateDownload((prev) => ({ version: version || prev?.version || '', percent }));
   }), [realBridge]);
 
-  // Обновление скачано. Сами не перезапускаемся: ставим по кнопке или при закрытии приложения.
-  useEffect(() => {
-    const unsubscribe = realBridge.onUpdateDownloaded(({ version }) => {
-      if (!version) return;
-      setUpdateDownload(null);
-      setUpdateReady({ version, dismissed: false });
-    });
-    return unsubscribe;
-  }, [realBridge]);
-
   // Устройство вывода пропало → возвращаемся на «По умолчанию (системное)» и уведомляем один раз.
   // Обратно автоматически НЕ переключаемся: пользователь выбирает устройство явно.
   useEffect(() => {
@@ -899,7 +898,6 @@ export const App: React.FC = () => {
             setDurationMs(restoredTrack?.duration ?? 0);
             setBufferedRatio(0);
             setWaveform(null);
-            setBypassBadge(null);
             setRepeat(restored.repeat);
             setShuffle(restored.shuffle);
             queueRef.current = restoredTracks;
@@ -1109,16 +1107,20 @@ export const App: React.FC = () => {
     }
   }, [canLoadAccountData, dataBridge]);
 
+  const messagesLoadSeq = useRef(0);
   const openConversationThread = useCallback(
     async (otherUser: ScUser) => {
       if (!canLoadAccountData || !otherUser?.id) return;
       const otherId = Number(otherUser.id);
+      const generation = ++messagesLoadSeq.current;
       setSelectedOtherUserId(otherId);
       setSelectedOtherUserHint(otherUser);
       setMessageSendError(null);
       setLoadingMessages(true);
       try {
         const res = await dataBridge.getConversationMessages(otherId, null);
+        // Ответ устаревшего запроса (переключили диалог, пока ждали) не применяем.
+        if (generation !== messagesLoadSeq.current) return;
         setConversationMessages(res.items);
         setMessagesCursor(res.nextHref);
 
@@ -1131,11 +1133,12 @@ export const App: React.FC = () => {
           void dataBridge.markConversationRead(otherId, true).catch(() => undefined);
         }
       } catch (err) {
+        if (generation !== messagesLoadSeq.current) return;
         setMessageSendError(
           err instanceof Error ? err.message : t('common.toastMessagesLoadFailed')
         );
       } finally {
-        setLoadingMessages(false);
+        if (generation === messagesLoadSeq.current) setLoadingMessages(false);
       }
     },
     [canLoadAccountData, dataBridge, conversations]
@@ -1191,6 +1194,58 @@ export const App: React.FC = () => {
       }
     },
     [dataBridge, authState.user]
+  );
+
+  // «Отправить в сообщения»: caption + permalink трека в contents; вложение парсится из текста (см. shared/messageTrack.ts).
+  const handleSendTrackToMessage = useCallback(
+    async (otherUserId: number, caption: string) => {
+      const track = trackToSend;
+      if (!track) return;
+      setSendingMessage(true);
+      setTrackSendError(null);
+      const permalink = normalizeTrackPermalink(track.permalink_url || '');
+      const text = caption.trim();
+      const contents = permalink ? (text ? `${text}\n${permalink}` : permalink) : text;
+      if (!contents.trim()) {
+        setSendingMessage(false);
+        setTrackSendError(t('main.apiMessageEmpty'));
+        return;
+      }
+      try {
+        const updatedConv = await dataBridge.sendMessage(otherUserId, contents, track);
+        const attachment = attachmentFromTrack(track) ?? parseMessageTrackAttachment(contents);
+        const sentMsg: ScMessage = {
+          ...(updatedConv.last_message || {
+            id: `local-${Date.now()}`,
+            conversation_id: updatedConv.id,
+            sender: authState.user || undefined,
+            content: contents.trim(),
+            sent_at: new Date().toISOString(),
+          }),
+          content: contents.trim(),
+          attachment,
+        };
+        // Открытая переписка — тот же диалог: дописываем оптимистично, дедуп по id ниже.
+        if (Number(selectedOtherUserId) === Number(otherUserId)) {
+          setConversationMessages((prev) =>
+            prev.some((m) => m.id === sentMsg.id) ? prev : [...prev, sentMsg]
+          );
+        }
+        setConversations((prev) => [
+          updatedConv,
+          ...prev.filter((c) => Number(c.otherUser?.id) !== Number(otherUserId)),
+        ]);
+        showToast(t('main.messagesTrackSent'));
+        setTrackToSend(null);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t('common.toastMessageSendFailed');
+        setTrackSendError(msg);
+        // Ошибка уже показана в модалке — наружу не бросаем, чтобы модалка не закрылась.
+      } finally {
+        setSendingMessage(false);
+      }
+    },
+    [trackToSend, dataBridge, authState.user, selectedOtherUserId, showToast]
   );
 
   const handleMarkConversationRead = useCallback(
@@ -1318,6 +1373,9 @@ export const App: React.FC = () => {
   // Escape закрывает диалог «Что нового»
   useEscapeKey(() => setWhatsNewOpen(false), whatsNewOpen);
 
+  // Escape со страницы трека — вернуться на предыдущий экран (как кнопка «Назад»)
+  useEscapeKey(() => handleNavStep('back'), activeNav.type === 'track' && !whatsNewOpen && !sessionExpiredOpen);
+
   // Escape закрывает окно «Нужно войти снова» (как «Позже»)
   useEffect(() => {
     if (!sessionExpiredOpen) return;
@@ -1344,6 +1402,65 @@ export const App: React.FC = () => {
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [canLoadAccountData, dataBridge, refreshNotificationsOnly]);
+
+  // Опрос открытой переписки: 12–15 с, только когда раздел «Сообщения» активен и окно видимо.
+  // При скрытом окне и при уходе из раздела цикл останавливается (эффект размонтируется),
+  // при возврате фокуса/видимости выполняется немедленный запрос.
+  const [windowVisible, setWindowVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState === 'visible'
+  );
+  useEffect(() => {
+    const onVisibility = () => setWindowVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+  const messagesPollSeq = useRef(0);
+  const canPollMessages = shouldPollMessages({
+    navType: activeNav.type,
+    windowVisible,
+    hasSelection: Boolean(selectedOtherUserId),
+    canLoad: canLoadAccountData,
+  });
+  useEffect(() => {
+    if (!canPollMessages) return undefined;
+    const otherId = Number(selectedOtherUserId);
+    const generation = ++messagesPollSeq.current;
+    const poll = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const res = await dataBridge.getConversationMessages(otherId, null);
+        if (generation !== messagesPollSeq.current) return;
+        const myUserId = latestAuthRef.current.user?.id;
+        setConversationMessages((prev) => {
+          const { merged, changed } = mergeLatestMessages(prev, res.items, myUserId);
+          return changed ? merged : prev;
+        });
+        // Список диалогов и счётчик непрочитанных — тем же циклом.
+        const [convRes, unreadCount] = await Promise.all([
+          dataBridge.getConversations(null),
+          dataBridge.getUnreadConversationsCount(),
+        ]);
+        if (generation !== messagesPollSeq.current) return;
+        setConversations(convRes.items);
+        const localUnread = convRes.items.filter((c) => !c.read).length;
+        setUnreadMessagesCount(Math.max(unreadCount, localUnread));
+      } catch {
+        // Тихо: следующий цикл повторит. Ошибку не показываем — опрос фоновый.
+      }
+    };
+    void poll();
+    const interval = window.setInterval(poll, 13_000);
+    const onFocus = () => {
+      void poll();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      messagesPollSeq.current++;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canPollMessages, selectedOtherUserId, dataBridge]);
 
   // Automatic background two-way sync when returning focus to the app (throttled to 45s)
   const lastFocusSyncRef = useRef<number>(Date.now());
@@ -1464,6 +1581,60 @@ export const App: React.FC = () => {
     [canLoadAccountData, dataBridge, showToast]
   );
 
+  const ensureProfileFollowings = useCallback(
+    async (userId: number, bypassCache = false) => {
+      if (!canLoadAccountData) return;
+      if (!bypassCache) {
+        const cached = followingsCacheRef.current.get(userId);
+        if (cached && Date.now() - cached.ts < 60_000) {
+          setProfileFollowings(cached.data);
+          setFollowingsLoadedUserId(userId);
+          return;
+        }
+      }
+      setLoadingFollowings(true);
+      try {
+        const res = await dataBridge.getUserFollowings(userId, null, 80);
+        setCappedCache(followingsCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
+        setProfileFollowings(res);
+        setFollowingsLoadedUserId(userId);
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : t('common.toastFollowingsLoadFailed'),
+          'error'
+        );
+      } finally {
+        setLoadingFollowings(false);
+      }
+    },
+    [canLoadAccountData, dataBridge, showToast]
+  );
+
+  const loadMoreProfileFollowings = useCallback(
+    async (userId: number) => {
+      if (loadingMoreFollowings || !profileFollowings.nextHref) return;
+      setLoadingMoreFollowings(true);
+      try {
+        const res = await dataBridge.getUserFollowings(userId, profileFollowings.nextHref, 80);
+        setProfileFollowings((prev) => {
+          const seen = new Set(prev.items.map((u) => u.id));
+          const merged = [...prev.items, ...res.items.filter((u) => !seen.has(u.id))];
+          const next = { items: merged, nextHref: res.nextHref };
+          setCappedCache(followingsCacheRef.current, userId, { data: next, ts: Date.now() }, 10);
+          return next;
+        });
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : t('common.toastFollowingsLoadMoreFailed'),
+          'error'
+        );
+      } finally {
+        setLoadingMoreFollowings(false);
+      }
+    },
+    [loadingMoreFollowings, profileFollowings.nextHref, dataBridge, showToast]
+  );
+
   const ensureProfileFollowers = useCallback(
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
@@ -1518,6 +1689,30 @@ export const App: React.FC = () => {
     [loadingMoreFollowers, profileFollowers.nextHref, dataBridge, showToast]
   );
 
+  // Страница трека: свежие данные + комментарии отдельным компонентом.
+  // seq-guard отсекает ответ по уже покинутому треку; сид сохраняется, если id совпал.
+  useEffect(() => {
+    if (activeNav.type !== 'track') return undefined;
+    const id = activeNav.trackId;
+    const generation = ++trackPageSeq.current;
+    setTrackPageLoading(true);
+    setTrackPageData((prev) => (prev && prev.id === id ? prev : null));
+    dataBridge
+      .getTrackDetails(id)
+      .then((track) => {
+        if (generation === trackPageSeq.current) setTrackPageData(track);
+      })
+      .catch(() => {
+        if (generation === trackPageSeq.current) setTrackPageData(null);
+      })
+      .finally(() => {
+        if (generation === trackPageSeq.current) setTrackPageLoading(false);
+      });
+    return () => {
+      trackPageSeq.current++;
+    };
+  }, [activeNav, dataBridge]);
+
   useEffect(() => {
     if (activeNav.type === 'profile' && canLoadAccountData) {
       const cached = profileCacheRef.current.get(activeNav.userId);
@@ -1525,6 +1720,14 @@ export const App: React.FC = () => {
         setProfileData(cached.data);
       } else {
         setProfileData(null);
+      }
+      const cachedFollowings = followingsCacheRef.current.get(activeNav.userId);
+      if (cachedFollowings && Date.now() - cachedFollowings.ts < 60_000) {
+        setProfileFollowings(cachedFollowings.data);
+        setFollowingsLoadedUserId(activeNav.userId);
+      } else {
+        setProfileFollowings({ items: [], nextHref: null });
+        setFollowingsLoadedUserId(null);
       }
       const cachedFollowers = followersCacheRef.current.get(activeNav.userId);
       if (cachedFollowers && Date.now() - cachedFollowers.ts < 60_000) {
@@ -1541,6 +1744,18 @@ export const App: React.FC = () => {
   const openArtistProfile = useCallback(
     (userId: number) => {
       navigateTo({ type: 'profile', userId });
+    },
+    [navigateTo]
+  );
+
+  // Открытие внутриприложенной страницы трека: по клику на название в списках
+  // и на карточку в переписке. Трек-объект кладём сразу (мгновенная отрисовка),
+  // свежие данные дотягиваются эффектом после смены activeNav.
+  const openTrack = useCallback(
+    (track: ScTrack) => {
+      if (!track || !Number.isSafeInteger(track.id) || track.id <= 0) return;
+      setTrackPageData(track);
+      navigateTo({ type: 'track', trackId: track.id });
     },
     [navigateTo]
   );
@@ -1866,10 +2081,6 @@ export const App: React.FC = () => {
       }
       shufflePlayedIndicesRef.current.add(index);
 
-      // Байпас-бейдж для ВХОДЯЩЕГО трека: выставляется после резолва потока,
-      // применяется тем же коммитом UI (applyTrackUi), а не раньше.
-      const pendingBadge = { note: null as string | null };
-
       // Логические рефы применяются сразу: они нужны движку, handleNext и crossfadeCheck.
       queueRef.current = targetQueue;
       currentIndexRef.current = index;
@@ -1894,7 +2105,6 @@ export const App: React.FC = () => {
         setDurationMs(track.duration || 0);
         setBufferedRatio(0);
         setWaveform(null);
-        setBypassBadge(pendingBadge.note);
 
         const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
         void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
@@ -1923,18 +2133,6 @@ export const App: React.FC = () => {
         const stream = prefetched ?? (await dataBridgeRef.current.resolveTrackStream(track));
         consecutiveAutoSkipsRef.current = 0;
         if (requestId !== playRequestRef.current) return;
-        let badgeNote: string | null = null;
-        if (stream.bypassSource && stream.bypassSource !== 'direct') {
-          badgeNote = stream.bypassNote || t('library.badgeBypassRestricted');
-        } else if (stream.snipped) {
-          badgeNote = stream.bypassNote || t('library.badgeSnippedOnly');
-        }
-        pendingBadge.note = badgeNote;
-        // Не-кроссфейд путь: applyTrackUi уже отработал (пока note ещё не было известно) —
-        // бейдж ставим здесь. Для кроссфейда его применит отложенный applyTrackUi на старте fade.
-        if (!options.crossfade) {
-          setBypassBadge(badgeNote);
-        }
         const engine = audioRef.current;
         const fading = options.crossfade && engine ? await engine.crossfadeTo(track, stream) : false;
         if (fading) {
@@ -2333,9 +2531,6 @@ export const App: React.FC = () => {
             })
             .then(async (fallbackStream) => {
               if (currentTrackRef.current?.id !== active.id) return;
-              setBypassBadge(
-                fallbackStream.bypassNote || t('library.badgeFallbackRelay')
-              );
               await audioRef.current?.loadAndPlay(active, fallbackStream);
             })
             .catch((err: unknown) =>
@@ -3618,6 +3813,7 @@ export const App: React.FC = () => {
       onAddToPlaylist={openPlaylistPicker}
       onOpenArtist={openArtistProfile}
       onOpenLyrics={openLyricsForTrack}
+      onSendToMessage={(track) => { setTrackSendError(null); setTrackToSend(track); }}
     >
     <div
       style={{ backgroundColor: 'var(--bg-base)', zoom: uiScale, height: `${100 / uiScale}vh`, width: `${100 / uiScale}vw` }}
@@ -3734,7 +3930,7 @@ export const App: React.FC = () => {
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
         <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 py-5'}`}>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist') } as const)[activeNav.type]}</span></div>}
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack') } as const)[activeNav.type]}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
               verdict={healthVerdict}
@@ -3762,8 +3958,7 @@ export const App: React.FC = () => {
               onRerunOnboarding={() => setOnboardingOpen(true)}
               onReportProblem={() => void handleReportProblem(healthVerdict?.category)}
               onNavigate={(target) => navigateTo({ type: target })}
-              updateInstall={updateReady ? { phase: 'ready', version: updateReady.version } : updateDownload ? { phase: 'downloading', ...updateDownload } : null}
-              onInstallUpdate={() => void realBridge.installUpdateNow()}
+              updateInstall={updateDownload ? { phase: 'downloading', ...updateDownload } : null}
               onOpenWhatsNew={openWhatsNewFromAbout}
               lyricsPanelEnabled={lyricsPanelEnabled}
               onToggleLyricsPanel={(v) => {
@@ -3867,6 +4062,7 @@ export const App: React.FC = () => {
                   likedSet={likedSet}
                   repostedSet={repostedSet}
                   density={uiCustomization.density}
+                  waveBackground={uiCustomization.waveBackground}
                   history={historyItems}
                   onChangeSettings={handleWaveSettingsChange}
                   onStartOrToggleWave={handleStartOrToggleWave}
@@ -3880,6 +4076,7 @@ export const App: React.FC = () => {
                   onAddToQueue={handleAddToQueue}
                   onDislikeWaveTrack={handleDislikeWaveTrack}
                   onOpenArtist={openArtistProfile}
+                  onOpenTrack={openTrack}
                   onOpenLyrics={openLyricsForTrack}
                   currentTrackId={currentTrack?.id}
                 />
@@ -3978,6 +4175,7 @@ export const App: React.FC = () => {
                     onAddToPlaylist={openPlaylistPicker}
                     onAddToQueue={handleAddToQueue}
                     onOpenArtist={openArtistProfile}
+                    onOpenTrack={openTrack}
                     onOpenLyrics={openLyricsForTrack}
                     emptyTitle={t('library.feedEmptyTitle')}
                     emptySubtitle={t('library.feedEmptySubtitle')}
@@ -4047,6 +4245,7 @@ export const App: React.FC = () => {
                         onAddToPlaylist={openPlaylistPicker}
                         onAddToQueue={handleAddToQueue}
                         onOpenArtist={openArtistProfile}
+                        onOpenTrack={openTrack}
                         onOpenLyrics={openLyricsForTrack}
                       />
                     </section>
@@ -4095,9 +4294,9 @@ export const App: React.FC = () => {
                                       <Play className="w-4 h-4 fill-white ml-0.5" />
                                     </div>
                                   </div>
-                                  <div className="text-xs font-semibold text-white truncate" title={card.title}>
+                                  <Tooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                     {card.title}
-                                  </div>
+                                  </div></Tooltip>
                                   <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                     {card.subtitle || t('library.mixFallback')}
                                     {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
@@ -4150,9 +4349,9 @@ export const App: React.FC = () => {
                                   <Play className="w-4 h-4 fill-white ml-0.5" />
                                 </div>
                               </div>
-                              <div className="text-xs font-semibold text-white truncate" title={card.title}>
+                              <Tooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                 {card.title}
-                              </div>
+                              </div></Tooltip>
                               <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                 {card.subtitle || t('library.albumFallback')}
                                 {card.track_count ? ` · ${t('library.tracksCountSuffix', { count: card.track_count })}` : ''}
@@ -4210,6 +4409,7 @@ export const App: React.FC = () => {
                       onAddToPlaylist={openPlaylistPicker}
                       onAddToQueue={handleAddToQueue}
                       onOpenArtist={openArtistProfile}
+                      onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle={
                         loadingView ? t('library.recommendationsLoading') : t('library.recommendationsEmpty')
@@ -4313,6 +4513,7 @@ export const App: React.FC = () => {
                     onAddToPlaylist={openPlaylistPicker}
                     onAddToQueue={handleAddToQueue}
                     onOpenArtist={openArtistProfile}
+                    onOpenTrack={openTrack}
                     onOpenLyrics={openLyricsForTrack}
                     emptyTitle={t('library.likesEmptyTitle')}
                     emptySubtitle={t('library.likesEmptySubtitle')}
@@ -4355,6 +4556,7 @@ export const App: React.FC = () => {
                       onAddToPlaylist={openPlaylistPicker}
                       onAddToQueue={handleAddToQueue}
                       onOpenArtist={openArtistProfile}
+                      onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle={t('library.historyEmptyTitle')}
                       emptySubtitle={t('library.historyEmptySubtitle')}
@@ -4384,6 +4586,7 @@ export const App: React.FC = () => {
                             onAddToPlaylist={openPlaylistPicker}
                             onAddToQueue={handleAddToQueue}
                             onOpenArtist={openArtistProfile}
+                            onOpenTrack={openTrack}
                             onOpenLyrics={openLyricsForTrack}
                           />
                         </section>
@@ -4418,6 +4621,10 @@ export const App: React.FC = () => {
                   onMarkRead={handleMarkConversationRead}
                   onSearchUsers={handleSearchUsersForMessenger}
                   onOpenUser={openArtistProfile}
+                  onPlayMessageTrack={(track) => handlePlayTrackFromList(track, [track])}
+                  onQueueMessageTrack={(track) => handleAddToQueue(track, 'last')}
+                  onResolveTrack={(url) => dataBridge.resolveTrackPermalink(url)}
+                  onOpenTrack={openTrack}
                 />
               )}
 
@@ -4450,6 +4657,10 @@ export const App: React.FC = () => {
                   followersLoaded={followersLoadedUserId === activeNav.userId}
                   loadingFollowers={loadingFollowers}
                   loadingMoreFollowers={loadingMoreFollowers}
+                  followings={profileFollowings}
+                  followingsLoaded={followingsLoadedUserId === activeNav.userId}
+                  loadingFollowings={loadingFollowings}
+                  loadingMoreFollowings={loadingMoreFollowings}
                   followingSet={followingSet}
                   myUserId={authState.user?.id}
                   isOwnProfile={Boolean(authState.user && authState.user.id === activeNav.userId)}
@@ -4475,6 +4686,7 @@ export const App: React.FC = () => {
                   onToggleRepost={handleToggleRepostSync}
                   onAddToPlaylist={openPlaylistPicker}
                   onAddToQueue={handleAddToQueue}
+                  onOpenTrack={openTrack}
                   onOpenArtist={openArtistProfile}
                   onOpenLyrics={openLyricsForTrack}
                   onMessageUser={handleOpenMessageWithUser}
@@ -4484,6 +4696,29 @@ export const App: React.FC = () => {
                   onLoadMoreReposts={() => void loadMoreProfileReposts()}
                   onEnsureFollowers={() => void ensureProfileFollowers(activeNav.userId)}
                   onLoadMoreFollowers={() => void loadMoreProfileFollowers(activeNav.userId)}
+                  onEnsureFollowings={() => void ensureProfileFollowings(activeNav.userId)}
+                  onLoadMoreFollowings={() => void loadMoreProfileFollowings(activeNav.userId)}
+                />
+              )}
+
+              {/* VIEW: TRACK PAGE */}
+              {activeNav.type === 'track' && (
+                <TrackPage
+                  track={trackPageData}
+                  loading={trackPageLoading}
+                  currentTrackId={currentTrack?.id}
+                  isPlaying={isPlaying}
+                  likedSet={likedSet}
+                  repostedSet={repostedSet}
+                  accentColor={effectiveAccent}
+                  bridge={dataBridge}
+                  onPlayTrack={(track) => handlePlayTrackFromList(track, [track])}
+                  onTogglePlayPause={handleTogglePlay}
+                  onToggleLike={handleToggleLikeSync}
+                  onToggleRepost={handleToggleRepostSync}
+                  onAddToQueue={handleAddToQueue}
+                  onOpenArtist={openArtistProfile}
+                  onBack={() => handleNavStep('back')}
                 />
               )}
 
@@ -4527,9 +4762,9 @@ export const App: React.FC = () => {
                                 selectedPlaylist.user?.username || 'SoundCloud'
                               )}
                             </div>
-                            <h1 className="text-2xl font-bold text-white truncate" title={selectedPlaylist.title}>
+                            <Tooltip label={selectedPlaylist.title} className="w-full min-w-0"><h1 className="text-2xl font-bold text-white truncate">
                               {selectedPlaylist.title}
-                            </h1>
+                            </h1></Tooltip>
                             <p className="text-xs text-zinc-400 mt-1 tabular-nums">
                               {t('library.tracksCountSuffix', { count: selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0 })} ·{' '}
                               {formatDuration(selectedPlaylist.duration)}
@@ -4551,7 +4786,7 @@ export const App: React.FC = () => {
                             <Play className="w-4 h-4 fill-white" />
                             {t('library.startPlaylist')}
                           </button>
-                          <button aria-label={t('library.playlistCommentsAria')} type="button" title={t('library.playlistCommentsAria')} onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">{t('library.commentsButton')}</button>
+                          <Tooltip label={t('library.playlistCommentsAria')}><button aria-label={t('library.playlistCommentsAria')} type="button" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">{t('library.commentsButton')}</button></Tooltip>
                         </div>
                       </div>
 
@@ -4580,6 +4815,7 @@ export const App: React.FC = () => {
                         }
                         onAddToQueue={handleAddToQueue}
                         onOpenArtist={openArtistProfile}
+                        onOpenTrack={openTrack}
                         onOpenLyrics={openLyricsForTrack}
                       />
                     </>
@@ -4651,9 +4887,9 @@ export const App: React.FC = () => {
                               className="w-10 h-10 rounded-full bg-zinc-800 shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-white truncate" title={u.username}>
+                              <Tooltip label={u.username} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                 {u.username}
-                              </div>
+                              </div></Tooltip>
                               <div className="text-[11px] text-[color:var(--text-muted)] tabular-nums">
                                 {t('library.followersShort', { count: formatCompactNumber(u.followers_count) })}
                               </div>
@@ -4685,6 +4921,7 @@ export const App: React.FC = () => {
                       onAddToPlaylist={openPlaylistPicker}
                       onAddToQueue={handleAddToQueue}
                       onOpenArtist={openArtistProfile}
+                      onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
                       emptyTitle={loadingView ? t('library.searchInProgress') : t('library.searchEmptyTitle')}
                       emptySubtitle={t('library.searchEmptySubtitle')}
@@ -4722,9 +4959,9 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-semibold text-white truncate" title={alb.title}>
+                                <Tooltip label={alb.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                   {alb.title}
-                                </div>
+                                </div></Tooltip>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                   {t('library.albumMeta', { user: alb.user?.username, count: alb.track_count })}
                                 </div>
@@ -4767,9 +5004,9 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-semibold text-white truncate" title={pl.title}>
+                                <Tooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                   {pl.title}
-                                </div>
+                                </div></Tooltip>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                   {t('library.playlistMeta', { user: pl.user?.username, count: pl.track_count })}
                                 </div>
@@ -4835,7 +5072,6 @@ export const App: React.FC = () => {
         accentColor={effectiveAccent}
         coverPalette={coverPalette}
         waveformStyle={uiCustomization.waveformStyle}
-        bypassBadge={bypassBadge}
         onTogglePlay={handleTogglePlay}
         onNext={handleNext}
         onPrev={handlePrev}
@@ -4932,6 +5168,20 @@ export const App: React.FC = () => {
         onChange={handleUiCustomizationChange}
         onClose={() => setCustomizationOpen(false)}
       />
+
+      {/* «Отправить трек в личные сообщения» */}
+      {trackToSend && (
+        <SendTrackModal
+          track={trackToSend}
+          conversations={conversations}
+          myUserId={authState.user?.id}
+          sending={sendingMessage}
+          error={trackSendError}
+          onClose={() => setTrackToSend(null)}
+          onSend={handleSendTrackToMessage}
+          onSearchUsers={handleSearchUsersForMessenger}
+        />
+      )}
 
       {/* Playlist Picker Modal */}
       <PlaylistPickerModal
@@ -5154,33 +5404,6 @@ export const App: React.FC = () => {
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
       />
-
-      {/* Update ready: quiet banner, never restarts by itself */}
-      {updateReady && !updateReady.dismissed && (
-        <div className="fixed bottom-40 right-5 z-[360] max-w-sm px-4 py-3 rounded-2xl border border-white/15 bg-zinc-900/95 wc-glass shadow-2xl text-xs text-zinc-100">
-          <div className="text-[13px] font-semibold mb-0.5">{t('settings.updateReadyTitle', { version: updateReady.version })}</div>
-          <div className="text-zinc-400 mb-2">{t('settings.updateReadyBody')}</div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => void realBridge.installUpdateNow()}
-              className="h-8 px-3 rounded-lg wc-accent-btn text-[11px] font-semibold text-white cursor-pointer"
-            >
-              {t('settings.updateNow')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUpdateReady((prev) => (prev ? { ...prev, dismissed: true } : prev));
-                void realBridge.installUpdateLater();
-              }}
-              className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/10 text-[11px] font-medium text-zinc-300 cursor-pointer"
-            >
-              {t('settings.updateLater')}
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Toast Notification */}
       {toast && (

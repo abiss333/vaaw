@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { ArtworkPalette } from '../utils/color';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface VolumeSliderProps {
   volume: number;
@@ -59,19 +60,19 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
   };
 
   return (
-    <div
+    <Tooltip label={t('player.volumeTitle', { pct })}><div
       onWheel={handleWheel}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      title={t('player.volumeTitle', { pct })}
+     
       className={`app-no-drag flex items-center gap-2 rounded-xl transition ${
         compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
       } ${hovering || dragging ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)]' : ''}`}
     >
-      <button aria-label={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}
+      <Tooltip label={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}><button
+        aria-label={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}
         type="button"
         onClick={onToggleMute}
-        title={effectiveVol > 0 ? t('player.volumeMute') : t('player.volumeUnmute')}
         className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer shrink-0"
       >
         {effectiveVol === 0 ? (
@@ -79,7 +80,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
         ) : (
           <Volume2 className="w-4 h-4" />
         )}
-      </button>
+      </button></Tooltip>
 
       {/* Spacious interactive track zone */}
       <div
@@ -137,6 +138,6 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
           {pct}%
         </span>
       )}
-    </div>
+    </div></Tooltip>
   );
 };

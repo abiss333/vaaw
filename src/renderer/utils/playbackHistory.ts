@@ -40,6 +40,33 @@ export interface NavHistoryState<T> {
   index: number;
 }
 
+/** Сравнимая по значению навигация: нужно для pushNavHistory (isEqual) и тестов. */
+export interface NavSectionLike {
+  type: string;
+  userId?: number;
+  playlistKey?: string | number;
+  trackId?: number;
+}
+
+/** Два типа 'track' равны только при совпадении trackId; profile — по userId; playlist — по ключу. */
+export function isSameNav(a: NavSectionLike, b: NavSectionLike): boolean {
+  if (a.type !== b.type) return false;
+  if (a.type === 'profile' && b.type === 'profile') return a.userId === b.userId;
+  if (a.type === 'playlist' && b.type === 'playlist') {
+    return String(a.playlistKey) === String(b.playlistKey);
+  }
+  if (a.type === 'track' && b.type === 'track') return a.trackId === b.trackId;
+  return true;
+}
+
+/** Ключ раздела для кэша скролла: track/profile/playlist — по идентификатору, остальные — по типу. */
+export function getNavKey(nav: NavSectionLike): string {
+  if (nav.type === 'profile') return `profile:${nav.userId}`;
+  if (nav.type === 'playlist') return `playlist:${nav.playlistKey}`;
+  if (nav.type === 'track') return `track:${nav.trackId}`;
+  return nav.type;
+}
+
 export function createNavHistory<T>(initial: T): NavHistoryState<T> {
   return { entries: [initial], index: 0 };
 }

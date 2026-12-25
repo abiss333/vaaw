@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ScPlayHistoryEntry, ScTrack } from '../../shared/types';
+import type { WaveBackground } from '../../shared/customization';
 import {
   WAVE_ACTIVITIES,
   WAVE_CHARACTERS,
@@ -26,6 +27,7 @@ import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export interface ImmersiveWaveProps {
   accentColor: string;
@@ -53,9 +55,12 @@ export interface ImmersiveWaveProps {
   onAddToQueue: (track: ScTrack) => void;
   onDislikeWaveTrack: (track: ScTrack) => void;
   onOpenArtist: (userId: number) => void;
+  onOpenTrack?: (track: ScTrack) => void;
   onOpenLyrics?: (track: ScTrack) => void;
   /** Id текущего играющего трека (подсветка активной строки). */
   currentTrackId?: number;
+  /** Вариант фона героя «Моей волны» (настройка оформления). */
+  waveBackground?: WaveBackground;
 }
 
 const relTime = (ts: number): string => {
@@ -100,8 +105,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   onAddToQueue,
   onDislikeWaveTrack,
   onOpenArtist,
+  onOpenTrack,
   onOpenLyrics,
   currentTrackId,
+  waveBackground = 'aurora',
 }) => {
   const trackMenu = useTrackMenu();
   const [tuningOpen, setTuningOpen] = useState(false);
@@ -153,8 +160,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
       <div className="space-y-7">
         {/* ===== Hero: «Моя волна» ===== */}
         <section
-          className="relative overflow-hidden rounded-[28px] border border-white/[0.06] px-8 py-10 xl:px-12 xl:py-12"
-          style={{
+          className={`relative overflow-hidden rounded-[28px] border border-white/[0.06] px-8 py-10 xl:px-12 xl:py-12${waveBackground === 'cosmos' ? ' wave-hero-cosmos' : ''}`}
+          style={waveBackground === 'cosmos' ? undefined : {
             background:
               'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, color-mix(in srgb, var(--wc-accent) 9%, var(--bg-elevated)) 0%, var(--bg-elevated) 55%, var(--bg-base) 100%)',
           }}
@@ -204,10 +211,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   .map((position, i) => {
                     const art = collageArts[i];
                     return (
-                      <div
+                      <Tooltip label={t('library.trackContextMenu', { title: art.title })}><div
                         key={art.src}
                         className={`${position} overflow-hidden border border-white/10 shadow-2xl shadow-black/50`}
-                        title={t('library.trackContextMenu', { title: art.title })}
+                       
                         onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, art.track, flatTracks) : undefined}
                       >
                         <ArtworkImage
@@ -216,7 +223,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                           fallbackText={art.title}
                           className="w-full h-full object-cover"
                         />
-                      </div>
+                      </div></Tooltip>
                     );
                   })}
               </div>
@@ -252,12 +259,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
                 const pct = Math.round(freshness(entry.played_at) * 100);
                 return (
-                  <button
+                  <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px]"><button
                     key={track.id}
                     type="button"
                     onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
                     onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
-                    title={t('library.listenedContextMenu', { when: relTime(entry.played_at) })}
+                   
                     className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
                   >
                     {art ? (
@@ -268,12 +275,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       </div>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white" title={track.title}>
+                      <Tooltip label={track.title} className="block"><span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
                         {track.title}
-                      </span>
-                      <span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate" title={track.user?.username || t('library.unknownArtist')}>
+                      </span></Tooltip>
+                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block"><span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
                         {track.user?.username || t('library.unknownArtist')}
-                      </span>
+                      </span></Tooltip>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                         <span
                           className="block h-full rounded-full"
@@ -284,7 +291,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 self-start">
                       {formatDuration(track.duration)}
                     </span>
-                  </button>
+                  </button></Tooltip>
                 );
               })}
             </div>
@@ -335,6 +342,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   onAddToQueue={onAddToQueue}
                   onDislike={onDislikeWaveTrack}
                   onOpenArtist={onOpenArtist}
+                  onOpenTrack={onOpenTrack}
                   onOpenLyrics={onOpenLyrics}
                   emptyTitle={t('library.waveLoadingTitle')}
                   emptySubtitle={t('library.waveLoadingSubtitle')}

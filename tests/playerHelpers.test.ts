@@ -90,6 +90,13 @@ describe('SoundCloud helpers', () => {
     expect(getHighResArtwork('https://i1.sndcdn.com/artworks-abc-t500x500.png', null, 300)).toBe(
       'https://i1.sndcdn.com/artworks-abc-t300x300.png'
     );
+    // Аватары не переписываем: API-URL отдаётся как есть, чтобы не получить 404
+    expect(getHighResArtwork('https://i1.sndcdn.com/avatars-abc-t500x500.jpg', null, 300)).toBe(
+      'https://i1.sndcdn.com/avatars-abc-t500x500.jpg'
+    );
+    expect(getHighResArtwork('https://i1.sndcdn.com/avatars-abc-large.jpg')).toBe(
+      'https://i1.sndcdn.com/avatars-abc-large.jpg'
+    );
     expect(formatHistoryDate(Date.now())).toBe('сейчас');
     expect(formatHistoryDate(new Date(Date.now() - 10 * 60_000).toISOString())).toContain('минут назад');
   });

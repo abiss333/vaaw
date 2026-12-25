@@ -19,6 +19,7 @@ import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useT } from '../i18n';
+import { Tooltip } from './Tooltip';
 
 export type NavSection =
   | { type: 'wave' }
@@ -31,7 +32,8 @@ export type NavSection =
   | { type: 'search' }
   | { type: 'profile'; userId: number }
   | { type: 'settings' }
-  | { type: 'playlist'; playlistKey: string | number };
+  | { type: 'playlist'; playlistKey: string | number }
+  | { type: 'track'; trackId: number };
 
 interface SidebarProps {
   onDropTrack?: (track: ScTrack, playlistId?: number) => void;
@@ -158,27 +160,27 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('common.mediaLibrary')}</span>
 
           <div className="sidebar-header-actions flex items-center gap-1">
-            <button
+            <Tooltip label={t('common.mediaLibraryActions')}><button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              title={t('common.mediaLibraryActions')}
+             
               aria-label={t('common.mediaLibraryActions')}
               aria-expanded={menuOpen}
               className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
-            </button>
+            </button></Tooltip>
 
             {floating && (
-              <button
+              <Tooltip label={t('common.hidePanel')}><button
                 type="button"
                 onClick={onCloseFloating}
-                title={t('common.hidePanel')}
+               
                 aria-label={t('common.hidePanel')}
                 className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </button></Tooltip>
             )}
           </div>
 
@@ -248,9 +250,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
         <div className="p-3 space-y-1">
           {/* Моя волна */}
-          <button aria-label={t('common.myWave')}
+          <Tooltip label={t('common.myWave')} className="w-full"><button aria-label={t('common.myWave')}
             type="button"
-            data-nav="wave" title={t('common.myWave')}
+            data-nav="wave"
             onClick={() => handleNav({ type: 'wave' })}
             style={isWaveActive ? activeStyle : undefined}
             className={navButtonClass(isWaveActive) + ' justify-between'}
@@ -260,25 +262,25 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isWaveActive || isWavePlaying ? { color: accentColor } : undefined}
               />
-              <span className="truncate" title={t('common.myWave')}>{t('common.myWave')}</span>
+              <span className="truncate">{t('common.myWave')}</span>
             </span>
             {isWavePlaying && (
-              <span
+              <Tooltip label={t('common.wavePlaying')}><span
                 style={{ backgroundColor: accentColor }}
                 className="w-2 h-2 rounded-full animate-pulse"
-                title={t('common.wavePlaying')}
-              />
+                aria-hidden="true"
+              /></Tooltip>
             )}
-          </button>
+          </button></Tooltip>
 
           {/* Мои лайки */}
-          <button aria-label={t('common.myLikes')}
+          <Tooltip label={t('common.myLikes')} className="w-full"><button aria-label={t('common.myLikes')}
             type="button"
             onDragOver={allowTrackDrop}
             onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
-            data-nav="likes" title={t('common.myLikes')}
+            data-nav="likes"
             onClick={() => handleNav({ type: 'likes' })}
             style={isLikesActive ? activeStyle : undefined}
             className={navButtonClass(isLikesActive) + ' justify-between'}
@@ -288,23 +290,23 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 className="w-4 h-4 shrink-0"
                 style={isLikesActive ? { color: accentColor } : undefined}
               />
-              <span className="truncate" title={t('common.myLikes')}>{t('common.myLikes')}</span>
+              <span className="truncate">{t('common.myLikes')}</span>
             </span>
             {likesCount > 0 && (
               <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400">
                 {likesCount}
               </span>
             )}
-          </button>
+          </button></Tooltip>
 
           {secondaryNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeNav.type === item.id;
             return (
-              <button aria-label={item.label}
+              <Tooltip label={item.label} className="w-full"><button aria-label={item.label}
                 key={item.id}
                 data-nav={item.id}
-                title={item.label}
+               
                 type="button"
                 onClick={() => handleNav({ type: item.id })}
                 style={active ? activeStyle : undefined}
@@ -312,7 +314,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-[color:var(--text-muted)]'}`} />
-                  <span className="truncate" title={item.label}>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
@@ -322,7 +324,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}
-              </button>
+              </button></Tooltip>
             );
           })}
         </div>
@@ -331,15 +333,15 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         <div className="flex-1 min-h-0 flex flex-col px-3 pt-2 pb-3">
           <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
             <span>{t('common.playlists')}</span>
-            <button
+            <Tooltip label={t('common.createPlaylist')}><button
               type="button"
               onClick={onCreatePlaylist}
-              title={t('common.createPlaylist')}
+             
               aria-label={t('common.createPlaylist')}
               className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-            </button>
+            </button></Tooltip>
           </div>
           <div
             className={`sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
@@ -376,10 +378,10 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                   activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
                 const cover = getHighResArtwork(pl.artwork_url, null, 300) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url, null, 300);
                 return (
-                  <button aria-label={pl.title}
+                  <Tooltip label={pl.title} className="w-full"><button aria-label={pl.title}
                     key={pl.id}
                     data-tile-index={playlists.indexOf(pl)}
-                    title={pl.title}
+                   
                     onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
                     onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
                     onDragOver={(!myUserId || pl.user?.id === myUserId) ? allowTrackDrop : undefined}
@@ -406,12 +408,12 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                       </div>
                     )}
                     <div className="sidebar-playlist-details hidden">
-                      <div className="text-xs font-medium truncate" title={pl.title}>{pl.title}</div>
+                      <div className="text-xs font-medium truncate">{pl.title}</div>
                       <div className="text-[11px] text-[color:var(--text-muted)] truncate">
                         {t('common.tracksCount', { count: pl.track_count })}
                       </div>
                     </div>
-                  </button>
+                  </button></Tooltip>
                 );
               })
             )}

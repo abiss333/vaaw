@@ -23,6 +23,7 @@ import { VolumeSlider } from './VolumeSlider';
 import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface MiniPlayerViewProps {
   track: ScTrack | null;
@@ -302,28 +303,28 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
       {/* Corner-only Resize Handles */}
       {isElectron && (
         <>
-          <div
+          <Tooltip label={t('player.resizeCornerTitle')}><div
             onPointerDown={(e) => startCornerResize('nw', e)}
-            title={t('player.resizeCornerTitle')}
+           
             className="app-no-drag absolute top-0 left-0 w-3.5 h-3.5 z-50 cursor-nwse-resize"
-          />
-          <div
+          /></Tooltip>
+          <Tooltip label={t('player.resizeCornerTitle')}><div
             onPointerDown={(e) => startCornerResize('ne', e)}
-            title={t('player.resizeCornerTitle')}
+           
             className="app-no-drag absolute top-0 right-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
-          />
-          <div
+          /></Tooltip>
+          <Tooltip label={t('player.resizeCornerTitle')}><div
             onPointerDown={(e) => startCornerResize('sw', e)}
-            title={t('player.resizeCornerTitle')}
+           
             className="app-no-drag absolute bottom-0 left-0 w-3.5 h-3.5 z-50 cursor-nesw-resize"
-          />
-          <div
+          /></Tooltip>
+          <Tooltip label={t('player.resizeCornerTitle')}><div
             onPointerDown={(e) => startCornerResize('se', e)}
-            title={t('player.resizeCornerTitle')}
+           
             className="app-no-drag absolute bottom-0 right-0 w-4 h-4 z-50 cursor-nwse-resize flex items-end justify-end p-0.5 group"
           >
             <span className="w-2 h-2 border-r-2 border-b-2 border-white/30 group-hover:border-white/70 rounded-br-[2px] transition" />
-          </div>
+          </div></Tooltip>
         </>
       )}
 
@@ -352,10 +353,10 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         </div>
 
         <div className="app-no-drag relative flex items-center gap-1">
-          <button aria-label={t('player.miniMenuTitle')}
+          <Tooltip label={t('player.miniMenuTitle')}><button aria-label={t('player.miniMenuTitle')}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            title={t('player.miniMenuTitle')}
+           
             className={`w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer ${
               headerVisible
                 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] opacity-100'
@@ -363,18 +364,18 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             }`}
           >
             <MoreHorizontal className="w-3.5 h-3.5" />
-          </button>
+          </button></Tooltip>
 
           {headerVisible && (
             <>
-              <button aria-label={t('player.expandFullPlayerTitle')}
+              <Tooltip label={t('player.expandFullPlayerTitle')}><button aria-label={t('player.expandFullPlayerTitle')}
                 type="button"
                 onClick={onExitMiniPlayer}
-                title={t('player.expandFullPlayerTitle')}
+               
                 className="w-6 h-6 rounded-md flex items-center justify-center text-zinc-200 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_30%,transparent)] transition cursor-pointer"
               >
                 <Maximize2 className="w-3 h-3" />
-              </button>
+              </button></Tooltip>
 
             </>
           )}
@@ -462,22 +463,22 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
         <div className="relative z-10 flex-1 min-h-0 px-4 pt-8 pb-1 flex flex-col">
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate" title={track?.title}>{track?.title}</div>
-              <div className="text-[10px] text-zinc-400 truncate" title={lyricsData?.source === 'description'
-                  ? lyricsData.estimatedSync
-                    ? t('player.estimatedSyncDescription')
+              <Tooltip label={track?.title ?? t('player.pickTrack')} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">{track?.title}</div></Tooltip>
+              <Tooltip label={lyricsData?.source === 'description'
+                  ? lyricsData.syncedLines && lyricsData.syncedLines.length > 0
+                    ? t('player.descriptionLyricsSynced')
                     : t('player.descriptionLyrics')
                   : lyricsData?.source === 'lrclib'
                     ? t('player.lrclibLyrics')
-                    : t('player.lyricsDescriptionGeneric')}>
+                    : t('player.lyricsDescriptionGeneric')} className="w-full min-w-0"><div className="text-[10px] text-zinc-400 truncate">
                 {lyricsData?.source === 'description'
-                  ? lyricsData.estimatedSync
-                    ? t('player.estimatedSyncDescription')
+                  ? lyricsData.syncedLines && lyricsData.syncedLines.length > 0
+                    ? t('player.descriptionLyricsSynced')
                     : t('player.descriptionLyrics')
                   : lyricsData?.source === 'lrclib'
                     ? t('player.lrclibLyrics')
                     : t('player.lyricsDescriptionGeneric')}
-              </div>
+              </div></Tooltip>
             </div>
             <button
               type="button"
@@ -564,26 +565,26 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             </div>
 
             <div className={`min-w-0 ${isExpandedCard ? 'w-full px-3' : 'flex-1'}`}>
-              <div
+              <Tooltip label={track ? track.title : t('player.noActiveTrack')} className="w-full min-w-0"><div
                 style={{ fontSize: titlePx }}
                 className="font-bold text-white truncate leading-snug"
-               title={track ? track.title : t('player.noActiveTrack')}>
+              >
                 {track ? track.title : t('player.noActiveTrack')}
-              </div>
-              <div
+              </div></Tooltip>
+              <Tooltip label={track ? track.user?.username : t('player.pickTrack')} className="w-full min-w-0"><div
                 style={{ fontSize: artistPx }}
                 className="text-zinc-300/85 truncate mt-0.5"
-               title={track ? track.user?.username : t('player.pickTrack')}>
+              >
                 {track ? track.user?.username : t('player.pickTrack')}
-              </div>
+              </div></Tooltip>
             </div>
 
             {!isExpandedCard && (
-              <button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
+              <Tooltip label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}><button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                 type="button"
                 onClick={onToggleLike}
                 disabled={!track}
-                title={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
+               
                 style={{
                   ...mediaBtnStyle,
                   ...(isLiked
@@ -603,7 +604,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                     ...(isLiked ? { fill: palette.highlight } : {}),
                   }}
                 />
-              </button>
+              </button></Tooltip>
             )}
           </div>
 
@@ -614,10 +615,10 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-2">
-              <button aria-label={t('player.shuffleOrderTitle')}
+              <Tooltip label={t('player.shuffleOrderTitle')}><button aria-label={t('player.shuffleOrderTitle')}
                 type="button"
                 onClick={onToggleShuffle}
-                title={t('player.shuffleOrderTitle')}
+               
                 style={{
                   ...mediaBtnStyle,
                   ...(shuffle
@@ -630,24 +631,24 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                 className="rounded-full border flex items-center justify-center text-zinc-300 hover:text-white hover:scale-105 transition cursor-pointer"
               >
                 <Shuffle style={{ width: iconSize * 0.92, height: iconSize * 0.92 }} />
-              </button>
+              </button></Tooltip>
 
-              <button aria-label={t('shared.shortcutPrevious')}
+              <Tooltip label={t('shared.shortcutPrevious')}><button aria-label={t('shared.shortcutPrevious')}
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
-                title={t('shared.shortcutPrevious')}
+               
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
                 <SkipBack style={{ width: iconSize, height: iconSize }} className="fill-current" />
-              </button>
+              </button></Tooltip>
 
-              <button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
+              <Tooltip label={isPlaying ? t('library.wavePause') : t('library.playTrack')}><button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 type="button"
                 onClick={onTogglePlayPause}
                 disabled={!track && !isLoading}
-                title={isPlaying ? t('library.wavePause') : t('library.playTrack')}
+               
                 style={playBtnStyle}
                 className="rounded-full border text-white hover:brightness-110 hover:scale-105 active:scale-95 flex items-center justify-center disabled:opacity-40 transition cursor-pointer"
               >
@@ -667,25 +668,25 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                     className="fill-white ml-0.5"
                   />
                 )}
-              </button>
+              </button></Tooltip>
 
-              <button aria-label={t('shared.shortcutNext')}
+              <Tooltip label={t('shared.shortcutNext')}><button aria-label={t('shared.shortcutNext')}
                 type="button"
                 onClick={onNext}
                 disabled={!track}
-                title={t('shared.shortcutNext')}
+               
                 style={mediaBtnStyle}
                 className="rounded-full border flex items-center justify-center text-zinc-100 hover:scale-105 disabled:opacity-35 transition cursor-pointer"
               >
                 <SkipForward style={{ width: iconSize, height: iconSize }} className="fill-current" />
-              </button>
+              </button></Tooltip>
 
               {isExpandedCard && (
-                <button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
+                <Tooltip label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}><button aria-label={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
                   type="button"
                   onClick={onToggleLike}
                   disabled={!track}
-                  title={isLiked ? t('player.unlikeShort') : t('player.likeShort')}
+                 
                   style={{
                     ...mediaBtnStyle,
                     ...(isLiked
@@ -705,7 +706,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                       ...(isLiked ? { fill: palette.highlight } : {}),
                     }}
                   />
-                </button>
+                </button></Tooltip>
               )}
             </div>
 

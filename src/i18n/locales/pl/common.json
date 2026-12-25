@@ -73,7 +73,9 @@
   "toastLoadRecommendationsFailed": "Nie udało się wczytać polecanych",
   "toastProfileLoadFailed": "Nie udało się wczytać profilu",
   "toastFollowersLoadFailed": "Nie udało się wczytać obserwujących",
+  "toastFollowingsLoadFailed": "Nie udało się załadować obserwowanych",
   "toastFollowersLoadMoreFailed": "Nie udało się doładować obserwujących",
+  "toastFollowingsLoadMoreFailed": "Nie udało się załadować więcej obserwowanych",
   "toastPanelCompact": "Panel: kompaktowy (same ikony)",
   "toastPanelHidden": "Panel ukryty; otworzysz go przyciskiem w nagłówku okna",
   "toastPanelNormal": "Panel: zwykły",
@@ -108,6 +110,7 @@
   "breadcrumbProfile": "PROFIL",
   "breadcrumbSettings": "USTAWIENIA",
   "breadcrumbPlaylist": "PLAYLISTA",
+  "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
     "0_26_10": {
@@ -142,7 +145,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "SoundCloud serwuje teraz media z playback.media-streaming.soundcloud.cloud — host nie był dozwolony przez politykę bezpieczeństwa okna, więc HLS padał z „manifestLoadError · HTTP 0” jeszcze przed jakimkolwiek żądaniem sieci. Domena jest teraz dozwolona (CSP) dla manifestów, segmentów, okładek i <audio> — przez Twój proxy, jak powinno być.",
-        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS — XHR hls.js dostaje Access-Control-Allow-Origin:*, a relay pozostaje tylko zasobem zapasowym.",
+        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS — XHR hls.js dostaje Access-Control-Allow-Origin:*.",
         "i2": "Diagnostyka CDN sprawdza teraz sndcdn i soundcloud.cloud — jeden odpowiadający CDN wystarczy do zielonego statusu."
       }
     },
@@ -156,19 +159,19 @@
       }
     },
     "0_26_5": {
-      "headline": "Wszystko przez Twój proxy; relay jest tylko zapasowy",
+      "headline": "Wszystko przez Twój proxy",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie — bez lokalnego CDN relay. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
-        "i1": "CDN relay pozostaje zapasowy: włącza się tylko, gdy strumień się nie uda (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
+        "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
+        "i1": "Gdy strumień się nie uda, aplikacja automatycznie ponawia próbę odtwarzania (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
       }
     },
     "0_26_4": {
       "headline": "Płynne przeskoki między utworami wróciły",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają, nawet gdy media idą przez CDN relay.",
-        "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na relay."
+        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają.",
+        "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na inne drogi."
       }
     },
     "0_26_3": {
@@ -424,5 +427,6 @@
         "i2": "Wersję iOS usunięto z repozytorium (kompilacja Windows nietknięta)."
       }
     }
-  }
+  },
+  "cancel": "Anuluj"
 }

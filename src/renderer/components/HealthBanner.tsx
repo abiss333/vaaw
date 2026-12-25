@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, LifeBuoy, X } from 'lucide-react';
 import type { HealthVerdict } from '../../shared/health';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface HealthBannerProps {
   verdict: HealthVerdict;
@@ -73,15 +74,15 @@ export const HealthBanner: React.FC<HealthBannerProps> = ({
             </ol>
           )}
         </div>
-        <button
+        <Tooltip label={t('main.healthDismissTitle')}><button
           type="button"
           onClick={onDismiss}
           aria-label={t('main.healthDismissAria')}
-          title={t('main.healthDismissTitle')}
+         
           className="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-amber-200/70 hover:text-amber-100 hover:bg-amber-500/10 transition cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />
-        </button>
+        </button></Tooltip>
       </div>
     </div>
   );

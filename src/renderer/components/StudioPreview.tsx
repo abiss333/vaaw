@@ -13,6 +13,7 @@ import {
 import { WaveformBar } from './WaveformBar';
 import type { ScWaveformData } from '../../shared/types';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 /**
  * «Живой» мини-экран приложения в Студии кастомизации.
@@ -127,15 +128,15 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
             {[t('common.myWave'), t('library.feedTitle'), t('common.myLikes'), t('common.history'), t('common.settings')].map((item, index) => {
               const active = index === 2;
               return (
-                <span
+                <Tooltip label={item}><span
                   key={item}
                   aria-current={active ? 'page' : undefined}
                   className={active ? 'is-active' : undefined}
-                  title={item}
+                 
                   style={active ? { color: accent, background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.45) } : undefined}
                 >
                   {item}
-                </span>
+                </span></Tooltip>
               );
             })}
           </nav>
@@ -161,8 +162,8 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
                   >
                     <span className="appearance-preview-cover" style={{ background: cover }} aria-hidden="true" />
                     <span className="appearance-preview-rowtext">
-                      <b title={song}>{song}</b>
-                      <small title={artist}>{artist}</small>
+                      <Tooltip label={song}><b>{song}</b></Tooltip>
+                      <Tooltip label={artist}><small>{artist}</small></Tooltip>
                     </span>
                     <span className="appearance-preview-duration tabular-nums">
                       {formatClock(demo.durationSec)}
@@ -188,14 +189,14 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
             aria-hidden="true"
           />
           <span className="appearance-preview-tracktext">
-            <b title={splitTitle(track.title).song}>{splitTitle(track.title).song}</b>
-            <small title={splitTitle(track.title).artist}>{splitTitle(track.title).artist}</small>
+            <Tooltip label={splitTitle(track.title).song}><b>{splitTitle(track.title).song}</b></Tooltip>
+            <Tooltip label={splitTitle(track.title).artist}><small>{splitTitle(track.title).artist}</small></Tooltip>
           </span>
-          <button
+          <Tooltip label={isPlaying ? t('library.wavePause') : t('settings.previewListenDemo')}><button
             type="button"
             onClick={() => studioPreviewPlayer.toggle()}
             aria-label={isPlaying ? t('library.wavePause') : t('settings.previewListenDemo')}
-            title={isPlaying ? t('library.wavePause') : t('settings.previewListenDemo')}
+           
             className="appearance-preview-play"
             style={{
               background: accent,
@@ -204,7 +205,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
             }}
           >
             {isPlaying ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
-          </button>
+          </button></Tooltip>
           {/* Волна превью — тот же рендерер, что и в медиа плеере (WaveformBar),
               привязана к настройке «стиль волны» и обновляется вживую. */}
           <div className="appearance-preview-wave" data-allow-clip="waveform">

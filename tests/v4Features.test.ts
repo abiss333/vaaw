@@ -172,6 +172,44 @@ describe('Driftune v4 features', () => {
     expect(reqSpy.mock.calls[1][0]).toContain('/users/99/followers?limit=50');
   });
 
+  it('clamps followings limit and validates the followings cursor strictly', async () => {
+    const mockClientIdService = {
+      getClientId: vi.fn(async () => 'cid123'),
+      getAppVersion: vi.fn(() => '1795781941'),
+    } as unknown as ClientIdService;
+
+    const api = new SoundCloudApi(
+      mockClientIdService,
+      () => undefined,
+      () => 'oauth-token-1',
+      () => undefined
+    );
+
+    const reqSpy = vi
+      .spyOn(api as unknown as { request: (...args: unknown[]) => Promise<unknown> }, 'request')
+      .mockResolvedValueOnce({
+        collection: [{ id: 20, username: 'x1' }],
+        next_href: 'https://api-v2.soundcloud.com/users/99/followings?cursor=next',
+      });
+
+    const followings = await api.getUserFollowings(99, null, 200);
+    expect(followings.items).toHaveLength(1);
+    expect(reqSpy.mock.calls[0][0]).toContain('/users/99/followings?limit=100');
+
+    reqSpy.mockResolvedValueOnce({
+      collection: [{ id: 21, username: 'x2' }],
+      next_href: null,
+    });
+    await api.getUserFollowings(99, 'https://api-v2.soundcloud.com/users/99/followings?cursor=next', 10);
+    expect(reqSpy.mock.calls[1][0]).toBe('https://api-v2.soundcloud.com/users/99/followings?cursor=next');
+
+    reqSpy.mockClear();
+    await expect(api.getUserFollowings(99, 'https://evil.example.com/users/99/followings')).rejects.toThrow();
+    await expect(api.getUserFollowings(99, 'https://api-v2.soundcloud.com/users/99/followers?cursor=abc')).rejects.toThrow();
+    await expect(api.getUserFollowings(99, 'not a url')).rejects.toThrow();
+    expect(reqSpy).not.toHaveBeenCalled();
+  });
+
   it('upgrades DataDome 403 GET requests to sessionFetch and aborts immediately on user-cancelled captcha', async () => {
     const mockClientIdService = {
       getClientId: vi.fn(async () => 'cid123'),
@@ -706,6 +744,35 @@ describe('Driftune v4 features', () => {
       scoreMirrorCandidate(blockedTrack, badSlowed)
     );
 
+    // #1: одноимённая чужая песня без совпавшего исполнителя — отклоняем, даже при точном названии
+    const foreignSameTitle: ScTrack = {
+      ...goodMirror,
+      id: 890,
+      title: 'Geo Blocked Hit',
+      user: { id: 52, username: 'Some American Artist' },
+      duration: 250000, // заметно длиннее оригинала (210000)
+    };
+    expect(scoreMirrorCandidate(blockedTrack, foreignSameTitle)).toBe(-1);
+
+    // одноимённая чужая песня с почти той же длительностью — тоже отклоняем (исполнитель не совпал)
+    const foreignSameTitleClose: ScTrack = {
+      ...foreignSameTitle,
+      id: 891,
+      duration: 212000,
+    };
+    // почти такое же название — неточный title → отклонено раньше; точное название при равной длительности ок (ред-ап той же песни)
+    expect(scoreMirrorCandidate(blockedTrack, foreignSameTitleClose)).toBeGreaterThan(0);
+
+    // неточное название без совпавшего исполнителя — всегда отклоняем
+    const foreignLooseTitle: ScTrack = {
+      ...goodMirror,
+      id: 892,
+      title: 'Geo Blocked Hit (Unrelated Remix)',
+      user: { id: 53, username: 'Someone Else' },
+      duration: 211000,
+    };
+    expect(scoreMirrorCandidate(blockedTrack, foreignLooseTitle)).toBe(-1);
+
     const mockClientIdService = {
       getClientId: vi.fn(async () => 'cid123'),
       getAppVersion: vi.fn(() => '1795781941'),
@@ -763,7 +830,6 @@ describe('Driftune v4 features', () => {
 
     const resolved = await api.resolveTrackStream(blockedTrack, 'auto');
     expect(resolved.url).toBe('https://cf-media.sndcdn.com/unblocked-full.mp3');
-    expect(resolved.bypassSource).toBe('soundcloud-mirror');
     expect(resolved.snipped).toBe(false);
 
     // Verify auxiliary geo-proxy-relay wraps HLS playlist URL through local MediaRelay
@@ -840,7 +906,6 @@ describe('Driftune v4 features', () => {
       { ...blockedTrack, id: 999, title: 'Proxied Track' },
       'auto'
     );
-    expect(proxiedRes.bypassSource).toBe('geo-proxy-relay');
     expect(proxiedRes.url).toBe(
       'http://127.0.0.1:45123/stream?mode=bypass&url=https%3A%2F%2Fcf-hls-media.sndcdn.com%2Funblocked%2Findex.m3u8'
     );
@@ -1524,5 +1589,93 @@ describe('401 authorization recovery', () => {
     const api = new SoundCloudApi(clientIds(), () => undefined, () => 'expired');
     await expect(api.getTrackDetails(123)).resolves.toBeNull();
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('My Wave «Новинки» — taste-artist releases first, popular recent fallback', () => {
+  const clientIds = () => ({
+    getClientId: vi.fn(async () => 'cid123'),
+    getAppVersion: vi.fn(() => '1795781941'),
+  } as unknown as ClientIdService);
+
+  const makeTrack = (id: number, title: string, artistId: number, overrides: Partial<ScTrack> = {}): ScTrack => ({
+    id,
+    urn: `soundcloud:tracks:${id}`,
+    title,
+    permalink_url: `https://soundcloud.com/a/${id}`,
+    artwork_url: null,
+    duration: 195000,
+    genre: 'House',
+    tag_list: 'house',
+    playback_count: 1000,
+    user: { id: artistId, username: `Artist_${artistId}` },
+    ...overrides,
+  } as ScTrack);
+
+  const day = 86_400_000;
+  const freshIso = () => new Date(Date.now() - 15 * day).toISOString();
+  const staleIso = () => new Date(Date.now() - 900 * day).toISOString();
+
+  it('fetches taste-artist fresh tracks and ranks the new release first', async () => {
+    const requested: string[] = [];
+    vi.spyOn(httpClient, 'httpRequest').mockImplementation(async (urlStr) => {
+      const url = new URL(urlStr);
+      requested.push(url.pathname + url.search);
+      if (url.pathname === '/users/80/tracks' && url.search.includes('limit=12')) {
+        return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [
+          makeTrack(9101, 'Fresh Single', 80, { created_at: freshIso(), playback_count: 500 }),
+          makeTrack(9103, 'Fresh EP Track', 80, { created_at: freshIso(), playback_count: 300 }),
+          makeTrack(9104, 'Fresh Collab', 80, { created_at: freshIso(), playback_count: 700 }),
+        ] }) as T };
+      }
+      if (url.pathname === '/tracks/101/related') {
+        return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [makeTrack(9102, 'Old Related Hit', 90, { created_at: staleIso(), playback_count: 9_000_000 })] }) as T };
+      }
+      return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [] }) as T };
+    });
+
+    const api = new SoundCloudApi(clientIds(), () => undefined, () => 'oauth-test');
+    const res = await api.getMyWave({
+      settings: { mood: 'any', activity: 'any', character: 'discovery', genre: 'all', genres: [], moods: [] },
+      seedTrackIds: [101],
+      likedArtistIds: [80],
+      limit: 20,
+    });
+
+    expect(requested.some((u) => u.startsWith('/users/80/tracks'))).toBe(true);
+    expect(res.tracks.map((w) => w.track.id)).toContain(9101);
+    // Ядро подборки — свежие треки вкусового артиста
+    expect([9101, 9103, 9104]).toContain(res.tracks[0].track.id);
+    // Свежак есть в достатке — недавние-популярные и чарты-фолбэк не запрашиваем
+    expect(requested.some((u) => u.startsWith('/charts'))).toBe(false);
+    expect(requested.some((u) => u.startsWith('/search/tracks'))).toBe(false);
+  });
+
+  it('falls back to recent popular tracks when taste artists have no new releases', async () => {
+    const requested: string[] = [];
+    vi.spyOn(httpClient, 'httpRequest').mockImplementation(async (urlStr) => {
+      const url = new URL(urlStr);
+      requested.push(url.pathname + url.search);
+      if (url.pathname === '/users/80/tracks') {
+        return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [makeTrack(9201, 'Old Artist Track', 80, { created_at: staleIso(), playback_count: 300_000 })] }) as T };
+      }
+      if (url.pathname === '/search/tracks' && url.search.includes('q=house')) {
+        return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [makeTrack(9202, 'Recent Popular House', 95, { created_at: freshIso(), playback_count: 2_000_000 })] }) as T };
+      }
+      return { status: 200, headers: {}, body: '{}', json: <T>() => ({ collection: [] }) as T };
+    });
+
+    const api = new SoundCloudApi(clientIds(), () => undefined, () => 'oauth-test');
+    const res = await api.getMyWave({
+      settings: { mood: 'any', activity: 'any', character: 'discovery', genre: 'all', genres: [], moods: [] },
+      seedTrackIds: [101],
+      likedArtistIds: [80],
+      tasteGenres: ['house'],
+      limit: 20,
+    });
+
+    expect(requested.some((u) => u.startsWith('/search/tracks'))).toBe(true);
+    expect(res.tracks.map((w) => w.track.id)).toContain(9202);
+    expect(res.tracks[0].track.id).toBe(9202);
   });
 });

@@ -39,6 +39,7 @@ import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { useT } from '../i18n';
+import { Tooltip } from './Tooltip';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -187,44 +188,50 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
       <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
-          <button aria-label={t('common.backButton')}
+          <Tooltip label={t('common.backButton')}><button aria-label={t('common.backButton')}
             type="button"
             onClick={onGoBack}
             disabled={!canGoBack}
-            title={t('common.backButton')}
+           
             className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button aria-label={t('common.forwardButton')}
+          </button></Tooltip>
+          <Tooltip label={t('common.forwardButton')}><button aria-label={t('common.forwardButton')}
             type="button"
             onClick={onGoForward}
             disabled={!canGoForward}
-            title={t('common.forwardButton')}
+           
             className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onCycleSidebarPanelMode}
-            title={
+          </button></Tooltip>
+          <Tooltip label={
               sidebarPanelMode === 'expanded'
                 ? t('common.panelModeExpandedHint')
                 : sidebarPanelMode === 'compact'
                   ? t('common.panelModeCompactHint')
                   : t('common.panelModeFloatingHint')
-            }
+            }><button
+            type="button"
+            onClick={onCycleSidebarPanelMode}
+           
             aria-label={t('common.cycleSidebarMode')}
             className="order-4 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer"
           >
             {sidebarPanelMode === 'expanded' && <PanelLeft className="w-4 h-4" />}
             {sidebarPanelMode === 'compact' && <PanelLeftClose className="w-4 h-4" />}
             {sidebarPanelMode === 'floating' && <PanelLeftOpen className="w-4 h-4" />}
-          </button>
+          </button></Tooltip>
 
           {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
-          <button aria-label={
+          <Tooltip label={
+              floatingSidebar
+                ? floatingSidebarOpen
+                  ? t('common.closeMediaLibrary')
+                  : t('common.openMediaLibrary')
+                : t('common.driftuneHome')
+            }><button aria-label={
               floatingSidebar
                 ? floatingSidebarOpen
                   ? t('common.closeMediaLibrary')
@@ -233,13 +240,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             }
             type="button"
             onClick={floatingSidebar ? onToggleFloatingSidebarOpen : onNavigateHome}
-            title={
-              floatingSidebar
-                ? floatingSidebarOpen
-                  ? t('common.closeMediaLibrary')
-                  : t('common.openMediaLibrary')
-                : t('common.driftuneHome')
-            }
+           
             style={
               floatingSidebar
                 ? floatingSidebarOpen
@@ -275,12 +276,12 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
             {isSyncing && (
               <span
-                title={t('common.updating')}
+                aria-hidden="true"
                 style={{ backgroundColor: accentColor }}
                 className="w-1.5 h-1.5 rounded-full animate-pulse"
               />
             )}
-          </button>
+          </button></Tooltip>
         </div>
 
         {/* Center: Search bar + compact Russia Access popover button right next to Search */}
@@ -294,7 +295,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             }}
           >
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 z-10 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -314,20 +315,20 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {/* Прямой тумблер «прокси / напрямую» — без захода в настройки; ссылка VPN сохраняется в профиле */}
           <div className="flex items-center gap-1 shrink-0">
-            <button
+            <Tooltip label={
+                proxyEnabled
+                  ? (connectionStatus?.activeProfileName
+                      ? t('common.proxyRfConnectionNamed', { name: connectionStatus.activeProfileName })
+                      : t('common.proxyRfConnection'))
+                  : t('common.directConnection')
+              }><button
               type="button"
               role="switch"
               disabled={proxySwitching}
               aria-busy={proxySwitching}
               aria-checked={proxyEnabled}
               onClick={() => onToggleProxy(!proxyEnabled)}
-              title={
-                proxyEnabled
-                  ? (connectionStatus?.activeProfileName
-                      ? t('common.proxyRfConnectionNamed', { name: connectionStatus.activeProfileName })
-                      : t('common.proxyRfConnection'))
-                  : t('common.directConnection')
-              }
+             
               className="h-7 pl-1.5 pr-1 rounded-full border border-white/[0.1] bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] flex items-center gap-1.5 text-[11px] font-medium text-zinc-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
               {proxyEnabled && isConnected ? (
@@ -349,26 +350,26 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   style={{ left: proxyEnabled ? 20 : 2 }}
                 />
               </span>
-            </button>
-            <button
+            </button></Tooltip>
+            <Tooltip label={t('common.networkSettings')}><button
               type="button"
               onClick={onOpenNetworkSettings}
-              title={t('common.networkSettings')}
+             
               aria-label={t('common.networkSettings')}
               className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer"
             >
               <Settings className="w-4 h-4" />
-            </button>
+            </button></Tooltip>
           </div>
         </div>
 
         {/* Right: Messenger, Notifications, Profile, Window controls */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           {/* SoundCloud Messenger quick button */}
-          <button aria-label={unreadMessagesCount > 0 ? t('common.messagesUnread', { count: unreadMessagesCount }) : t('common.messagesSoundCloud')}
+          <Tooltip label={t('common.messagesSoundCloud')}><button aria-label={unreadMessagesCount > 0 ? t('common.messagesUnread', { count: unreadMessagesCount }) : t('common.messagesSoundCloud')}
             type="button"
             onClick={onOpenMessages}
-            title={t('common.messagesSoundCloud')}
+           
             style={
               messagesActive
                 ? {
@@ -394,11 +395,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
               </span>
             )}
-          </button>
+          </button></Tooltip>
 
           {/* Notifications Bell + Dropdown */}
           <div className="relative" ref={notifMenuRef}>
-            <button aria-label={unreadNotificationsCount > 0 ? t('common.notificationsUnread', { count: unreadNotificationsCount }) : t('common.notifications')}
+            <Tooltip label={t('common.notifications')}><button aria-label={unreadNotificationsCount > 0 ? t('common.notificationsUnread', { count: unreadNotificationsCount }) : t('common.notifications')}
               type="button"
               onClick={() => {
                 const next = !notifMenuOpen;
@@ -411,7 +412,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   }
                 }
               }}
-              title={t('common.notifications')}
+             
               style={
                 notifMenuOpen
                   ? {
@@ -437,7 +438,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
                 </span>
               )}
-            </button>
+            </button></Tooltip>
 
             {notifMenuOpen && (
               <div className="wc-anim-menu absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 wc-glass border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
@@ -550,17 +551,17 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               </div>
                             )}
                             {item.track && (
-                              <div
+                              <Tooltip label={item.track.title} className="w-full min-w-0"><div
                                 className="text-[11px] font-medium truncate mt-0.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
-                               title={item.track.title}>
+                              >
                                 {item.track.title}
-                              </div>
+                              </div></Tooltip>
                             )}
                             {item.playlist && !item.track && (
-                              <div className="text-[11px] font-medium text-sky-300 truncate mt-0.5" title={item.playlist.title}>
+                              <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">
                                 {item.playlist.title}
-                              </div>
+                              </div></Tooltip>
                             )}
                             <div className="text-[10px] text-[color:var(--text-muted)] mt-0.5">
                               {formatHistoryDate(item.created_at)}
@@ -575,11 +576,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             )}
           </div>
 
-          <button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
+          <Tooltip label={authState.user ? t('common.profileWithName', { name: authState.user.username }) : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}><button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
             type="button"
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
-            title={authState.user ? t('common.profileWithName', { name: authState.user.username }) : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
+           
             className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
           >
             {authState.user?.avatar_url ? (
@@ -594,18 +595,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 <User className="w-3 h-3 text-zinc-300" />
               </div>
             )}
-            <span className="text-xs font-medium text-zinc-200 max-w-[110px] truncate" title={authState.user
-                ? authState.user.username
-                : authState.isDemoMode
-                  ? t('common.demoMode')
-                  : t('common.signIn')}>
+            <span className="text-xs font-medium text-zinc-200 max-w-[110px] truncate">
               {authState.user
                 ? authState.user.username
                 : authState.isDemoMode
                   ? t('common.demoMode')
                   : t('common.signIn')}
             </span>
-          </button>
+          </button></Tooltip>
 
           {profileMenu && <>
             <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />

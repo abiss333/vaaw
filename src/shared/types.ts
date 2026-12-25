@@ -237,6 +237,23 @@ export interface ScNotificationItem {
   playlist?: ScPlaylist | null;
 }
 
+/**
+ * Вложение трека в личном сообщении. Источник — либо локальная отправка из клиента
+ * (поля заполнены из объекта трека), либо разбор ссылки в тексте сообщения
+ * (только permalinkUrl до ленивого resolve). Структурированного поля attachment
+ * в API сообщений SoundCloud не подтверждено — см. shared/messageTrack.ts.
+ */
+export interface ScMessageTrackAttachment {
+  type: 'track';
+  /** Нормализованный permalink трека; отсутствует, если трек локальный (например, демо). */
+  permalinkUrl?: string | null;
+  trackId?: number | null;
+  title?: string | null;
+  artist?: string | null;
+  artworkUrl?: string | null;
+  durationMs?: number | null;
+}
+
 export interface ScMessage {
   id: string;
   conversation_id: string;
@@ -244,6 +261,7 @@ export interface ScMessage {
   sender?: ScUser | null;
   content: string;
   sent_at: string;
+  attachment?: ScMessageTrackAttachment | null;
 }
 
 export interface ScConversation {
@@ -331,14 +349,6 @@ export interface StreamResolveResult {
   mimeType: string;
   preset: string;
   snipped: boolean;
-  bypassSource?:
-    | 'direct'
-    | 'anon-locale'
-    | 'widget-api'
-    | 'geo-proxy-relay'
-    | 'soundcloud-mirror';
-  bypassNote?: string;
-  resolvedTrackTitle?: string;
 }
 
 export interface SearchResultBundle {
@@ -380,8 +390,6 @@ export interface TrackLyricsResult {
   source: 'description' | 'lrclib' | 'none';
   plainLyrics: string | null;
   syncedLines?: TrackLyricsLine[];
-  /** Синхронизация построена оценочно по длительности (текст из описания, таймкодов нет). */
-  estimatedSync?: boolean;
   description?: string | null;
   hasDescriptionLyrics: boolean;
 }
@@ -472,6 +480,11 @@ export interface DriftuneBridge {
     cursor?: string | null,
     limit?: number
   ) => Promise<PaginatedResult<ScUser>>;
+  getUserFollowings: (
+    userId: number,
+    cursor?: string | null,
+    limit?: number
+  ) => Promise<PaginatedResult<ScUser>>;
   getNotifications: (
     cursor?: string | null,
     filter?: ScNotificationFilter
@@ -483,7 +496,15 @@ export interface DriftuneBridge {
     otherUserId: number,
     cursor?: string | null
   ) => Promise<PaginatedResult<ScMessage>>;
-  sendMessage: (otherUserId: number, contents: string) => Promise<ScConversation>;
+  sendMessage: (
+    otherUserId: number,
+    contents: string,
+    track?: ScTrack | null
+  ) => Promise<ScConversation>;
+  /** Ленивый resolve пермалинка в трек (карточка вложения в переписке). null — не трек/не найден. */
+  /** Свежие данные трека по id (страница трека). null — трек не найден/недоступен. */
+  getTrackDetails: (trackId: number) => Promise<ScTrack | null>;
+  resolveTrackPermalink: (url: string) => Promise<ScTrack | null>;
   markConversationRead: (otherUserId: number, read?: boolean) => Promise<void>;
 
   resolveTrackStream: (track: ScTrack, options?: StreamResolveOptions) => Promise<StreamResolveResult>;
@@ -503,7 +524,6 @@ export interface DriftuneBridge {
   onUpdateAvailable: (cb: (status: UpdateStatus) => void) => () => void;
   onUpdateDownloading: (cb: (version: string) => void) => () => void;
   onUpdateProgress: (cb: (info: { version: string; percent: number }) => void) => () => void;
-  onUpdateDownloaded: (cb: (info: { version: string }) => void) => () => void;
-  installUpdateNow: () => Promise<void>;
-  installUpdateLater: () => Promise<void>;
+  /** «Скачать обновление?» подтверждено: начать фоновое скачивание. */
+  downloadUpdate: () => Promise<'started' | 'not-available' | 'unsupported'>;
 }

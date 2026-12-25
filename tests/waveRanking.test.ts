@@ -87,3 +87,43 @@ it('spreads genres inside a sliding window', () => {
     }
   }
 });
+
+it('discovery: fresh release from a taste artist outranks older tracks', () => {
+  const now = Date.now();
+  const fresh = new Date(now - 12 * 86_400_000).toISOString();
+  const stale = new Date(now - 800 * 86_400_000).toISOString();
+  const discoverySettings = { ...baseSettings, character: 'discovery' as const };
+  const candidates = [
+    { ...candidate(11, 'Old Station Track', 3, 'StationArtist', { created_at: stale, playback_count: 5_000_000 }), sourceKind: 'station' as const, coOccurrenceCount: 3 },
+    candidate(12, 'Old Hit By Liked Artist', 42, 'LikedArtist', { created_at: stale, playback_count: 8_000_000 }),
+    candidate(13, 'Fresh Release By Liked Artist', 42, 'LikedArtist', { created_at: fresh, playback_count: 1_000 }),
+  ];
+  const res = dedupeAndRankWaveTracks(candidates, { settings: discoverySettings, likedArtistIds: [42] }, () => 0.5);
+  expect(ids(res)[0]).toBe(13);
+});
+
+it('discovery: recent popular fallback outranks stale digressions when there are no new releases', () => {
+  const now = Date.now();
+  const fresh = new Date(now - 20 * 86_400_000).toISOString();
+  const stale = new Date(now - 900 * 86_400_000).toISOString();
+  const discoverySettings = { ...baseSettings, character: 'discovery' as const };
+  const candidates = [
+    { track: makeTrack(21, 'Stale Station Track', 3, 'StationArtist', { created_at: stale, playback_count: 4_000_000 }), sourceKind: 'station' as const, sourceReason: '' },
+    { track: makeTrack(22, 'Recent Popular Match', 77, 'UnknownArtist', { created_at: fresh, playback_count: 2_500_000 }), sourceKind: 'search' as const, sourceReason: 'recent-fallback' },
+  ];
+  const res = dedupeAndRankWaveTracks(candidates, { settings: discoverySettings, tasteGenres: ['Phonk'] }, () => 0.5);
+  expect(ids(res)[0]).toBe(22);
+});
+
+it('discovery: a fresh taste-artist release still beats the recent-popular fallback', () => {
+  const now = Date.now();
+  const fresh = new Date(now - 60 * 86_400_000).toISOString();
+  const veryFresh = new Date(now - 10 * 86_400_000).toISOString();
+  const discoverySettings = { ...baseSettings, character: 'discovery' as const };
+  const candidates = [
+    { track: makeTrack(31, 'Fallback Banger', 77, 'UnknownArtist', { created_at: veryFresh, playback_count: 9_000_000 }), sourceKind: 'search' as const, sourceReason: 'recent-fallback' },
+    candidate(32, 'Taste Artist New Single', 42, 'LikedArtist', { created_at: fresh, playback_count: 800 }),
+  ];
+  const res = dedupeAndRankWaveTracks(candidates, { settings: discoverySettings, likedArtistIds: [42] }, () => 0.5);
+  expect(ids(res)[0]).toBe(32);
+});

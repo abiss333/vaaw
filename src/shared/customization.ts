@@ -4,6 +4,7 @@ export type UiDensity = 'comfortable' | 'compact';
 export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
 export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
 export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
+export type WaveBackground = 'aurora' | 'cosmos';
 export type FontScale = 'compact' | 'normal' | 'large';
 
 export interface UiCustomizationSettings {
@@ -15,6 +16,7 @@ export interface UiCustomizationSettings {
   lastProxyProfileId?: string;
   themeMode: SurfaceThemeId;
   waveformStyle: WaveformStyle;
+  waveBackground: WaveBackground;
   glassBlur: boolean;
   fontScale: FontScale;
 }
@@ -191,6 +193,7 @@ export function createDefaultUiCustomization(): UiCustomizationSettings {
     lastProxyProfileId: 'singbox-vless',
     themeMode: 'obsidian',
     waveformStyle: 'mirrored',
+    waveBackground: 'aurora',
     glassBlur: true,
     fontScale: 'normal',
   };
@@ -222,6 +225,7 @@ export function normalizeUiCustomization(
       input?.waveformStyle === 'classic' || input?.waveformStyle === 'minimal'
         ? input.waveformStyle
         : 'mirrored',
+    waveBackground: input?.waveBackground === 'cosmos' ? 'cosmos' : 'aurora',
     glassBlur: typeof input?.glassBlur === 'boolean' ? input.glassBlur : defaults.glassBlur,
     fontScale:
       input?.fontScale === 'compact' || input?.fontScale === 'large'

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   CheckCircle2,
   MailCheck,
   MessageSquare,
@@ -9,10 +10,14 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import type { ScConversation, ScMessage, ScUser } from '../../shared/types';
+import type { ScConversation, ScMessage, ScTrack, ScUser } from '../../shared/types';
 import { formatHistoryDate, getHighResArtwork } from '../utils/format';
+import { stripTrackLinks } from '../../shared/messageTrack';
+import { isNearBottom } from '../../shared/messageMerge';
+import { MessageTrackCard } from './MessageTrackCard';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 interface MessagesViewProps {
   myUserId?: number | null;
@@ -31,6 +36,10 @@ interface MessagesViewProps {
   onMarkRead: (otherUserId: number, read: boolean) => Promise<void>;
   onSearchUsers: (query: string) => Promise<ScUser[]>;
   onOpenUser: (userId: number) => void;
+  onPlayMessageTrack: (track: ScTrack) => void;
+  onQueueMessageTrack: (track: ScTrack) => void;
+  onResolveTrack: (url: string) => Promise<ScTrack | null>;
+  onOpenTrack?: (track: ScTrack) => void;
 }
 
 function getMessageSenderId(msg: ScMessage): number | null {
@@ -62,6 +71,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   onMarkRead,
   onSearchUsers,
   onOpenUser,
+  onPlayMessageTrack,
+  onQueueMessageTrack,
+  onResolveTrack,
+  onOpenTrack,
 }) => {
   const [filterText, setFilterText] = useState('');
   const [draftText, setDraftText] = useState('');
@@ -71,10 +84,46 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   const [searchingUsers, setSearchingUsers] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const nearBottomRef = useRef(true);
+  const prevCountRef = useRef(messages.length);
+  const [unseenNew, setUnseenNew] = useState(0);
 
+  // Смена диалога: скролл в самый низ, плашка «новые сообщения» прячется.
   useEffect(() => {
+    nearBottomRef.current = true;
+    setUnseenNew(0);
+    prevCountRef.current = messages.length;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+    // messages.length намеренно не в зависимостях: скролл — только по смене диалога
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOtherUserId]);
+
+  // Новые сообщения: если пользователь внизу — автоскролл, иначе плашка снизу.
+  useEffect(() => {
+    const grew = messages.length - prevCountRef.current;
+    prevCountRef.current = messages.length;
+    if (grew <= 0) return;
+    if (nearBottomRef.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } else {
+      setUnseenNew((n) => n + grew);
+    }
+  }, [messages.length]);
+
+  const handleThreadScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const near = isNearBottom(el.scrollTop, el.scrollHeight, el.clientHeight, 80);
+    nearBottomRef.current = near;
+    if (near) setUnseenNew(0);
+  };
+
+  const jumpToLatest = () => {
+    nearBottomRef.current = true;
+    setUnseenNew(0);
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [selectedOtherUserId, messages.length]);
+  };
 
   useEffect(() => {
     if (!composeOpen) return;
@@ -209,7 +258,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-medium text-white truncate flex items-center gap-1">
-                              <span className="truncate" title={u.username}>{u.username}</span>
+                              <Tooltip label={u.username} className="w-full min-w-0"><span className="truncate">{u.username}</span></Tooltip>
                               {(u.verified || u.badges?.verified) && (
                                 <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />
                               )}
@@ -277,13 +326,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span
+                        <Tooltip label={other?.username || t('main.messagesUserFallback')} className="w-full min-w-0"><span
                           className={`text-xs truncate ${
                             unread ? 'font-bold text-white' : 'font-semibold text-zinc-100'
                           }`}
-                         title={other?.username || t('main.messagesUserFallback')}>
+                        >
                           {other?.username || t('main.messagesUserFallback')}
-                        </span>
+                        </span></Tooltip>
                         {conv.last_message?.sent_at && (
                           <span className="text-[10px] text-[color:var(--text-muted)] shrink-0 tabular-nums">
                             {formatHistoryDate(conv.last_message.sent_at)}
@@ -291,13 +340,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <span
+                        <Tooltip label={conv.last_message?.content || t('main.messagesNoMessages')} className="w-full min-w-0"><span
                           className={`text-[11px] truncate ${
                             unread ? 'text-zinc-200 font-medium' : 'text-zinc-400'
                           }`}
-                         title={conv.last_message?.content || t('main.messagesNoMessages')}>
+                        >
                           {conv.last_message?.content || t('main.messagesNoMessages')}
-                        </span>
+                        </span></Tooltip>
                         {unread && (
                           <span className="w-2 h-2 rounded-full wc-accent-bg shrink-0" />
                         )}
@@ -311,7 +360,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         </aside>
 
         {/* Active conversation thread */}
-        <section className="flex-1 min-w-0 flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/40">
+        <section className="relative flex-1 min-w-0 flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/40">
           {!selectedOtherUserId || !activeOtherUser ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
               <div className="w-14 h-14 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08] flex items-center justify-center mb-3">
@@ -347,9 +396,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-semibold text-white group-hover:underline truncate" title={activeOtherUser.username}>
+                      <Tooltip label={activeOtherUser.username} className="w-full min-w-0"><span className="text-sm font-semibold text-white group-hover:underline truncate">
                         {activeOtherUser.username}
-                      </span>
+                      </span></Tooltip>
                       {(activeOtherUser.verified || activeOtherUser.badges?.verified) && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       )}
@@ -359,7 +408,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 </button>
 
                 {activeConversation && (
-                  <button aria-label={
+                  <Tooltip label={
+                      activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
+                    }><button aria-label={
                       activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
                     }
                     type="button"
@@ -367,18 +418,20 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       void onMarkRead(activeOtherUser.id, !activeConversation.read)
                     }
                     className="h-8 px-2.5 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-[11px] text-zinc-300 flex items-center gap-1.5 shrink-0 cursor-pointer"
-                    title={
-                      activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
-                    }
+                   
                   >
                     <MailCheck className="w-3.5 h-3.5 wc-accent-light" />
                     {activeConversation.read ? t('main.messagesUnreadShort') : t('main.messagesReadShort')}
-                  </button>
+                  </button></Tooltip>
                 )}
               </div>
 
               {/* Message list */}
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5">
+              <div
+                ref={messagesContainerRef}
+                onScroll={handleThreadScroll}
+                className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5"
+              >
                 {hasMoreMessages && (
                   <div className="flex justify-center pb-2">
                     <button
@@ -403,20 +456,33 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   messages.map((msg) => {
                     const senderId = getMessageSenderId(msg);
                     const isMine = myUserId ? senderId === Number(myUserId) : false;
+                    const attachment = msg.attachment?.type === 'track' ? msg.attachment : null;
+                    const displayText = attachment ? stripTrackLinks(msg.content) : msg.content;
                     return (
                       <div
                         key={msg.id}
                         className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                       >
-                        <div
-                          className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
-                            isMine
-                              ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] rounded-br-md shadow'
-                              : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.08] text-zinc-100 rounded-bl-md'
-                          }`}
-                        >
-                          {msg.content}
-                        </div>
+                        {displayText && (
+                          <div
+                            className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
+                              isMine
+                                ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] rounded-br-md shadow'
+                                : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.08] text-zinc-100 rounded-bl-md'
+                            }`}
+                          >
+                            {displayText}
+                          </div>
+                        )}
+                        {attachment && (
+                          <MessageTrackCard
+                            attachment={attachment}
+                            onPlayTrack={onPlayMessageTrack}
+                            onQueueTrack={onQueueMessageTrack}
+                            onResolveTrack={onResolveTrack}
+                            onOpenTrack={onOpenTrack}
+                          />
+                        )}
                         <span className="text-[10px] text-[color:var(--text-muted)] mt-1 px-1 tabular-nums">
                           {formatHistoryDate(msg.sent_at)}
                         </span>
@@ -426,6 +492,17 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 )}
                 <div ref={messagesEndRef} />
               </div>
+
+              {unseenNew > 0 && (
+                <button
+                  type="button"
+                  onClick={jumpToLatest}
+                  className="absolute bottom-24 right-4 z-10 inline-flex h-8 items-center gap-1.5 rounded-full wc-accent-bg px-3 text-[11px] font-semibold text-white shadow-lg shadow-black/40 cursor-pointer hover:brightness-110 transition"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                  {t('main.messagesNewBelow', { count: unseenNew })}
+                </button>
+              )}
 
               {sendError && (
                 <div className="mx-4 mb-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200">

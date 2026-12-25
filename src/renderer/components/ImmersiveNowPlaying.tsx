@@ -22,12 +22,11 @@ import type { RepeatMode } from './PlayerBar';
 import type { WaveformStyle } from '../../shared/customization';
 import { WaveformBar } from './WaveformBar';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
-import { clampLyricsOffsetMs, loadLyricsOffsetMs, saveLyricsOffsetMs } from '../utils/lyricsOffset';
-import { LyricsOffsetControls } from './LyricsOffsetControls';
 import { ArtworkImage } from './ArtworkImage';
 import { PopHeart } from './PopHeart';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -115,15 +114,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   const [copied, setCopied] = useState(false);
   const trackMenu = useTrackMenu();
   const lyricsRef = useRef<HTMLDivElement | null>(null);
-  const [lyricsOffsetMs, setLyricsOffsetMs] = useState(() => loadLyricsOffsetMs(track.id));
-  useEffect(() => {
-    setLyricsOffsetMs(loadLyricsOffsetMs(track.id));
-  }, [track.id]);
-  const handleLyricsOffsetChange = (nextMs: number) => {
-    const clamped = clampLyricsOffsetMs(nextMs);
-    setLyricsOffsetMs(clamped);
-    saveLyricsOffsetMs(track.id, clamped);
-  };
 
   const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
   const effectiveDuration = durationMs > 0 ? durationMs : track.duration || 0;
@@ -139,7 +129,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
     return [] as string[];
   }, [lyrics]);
 
-  const playbackMs = currentMs + lyricsOffsetMs;
+  const playbackMs = currentMs;
   const activeLine = useMemo(() => {
     if (lyrics?.syncedLines && lyrics.syncedLines.length > 0) {
       return findActiveLyricsLineIndex(lyrics.syncedLines, playbackMs);
@@ -166,7 +156,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   };
 
   const repeatIcon = repeat === 'one' ? <Repeat1 className="w-5 h-5" /> : <Repeat className="w-5 h-5" />;
-  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? (lyrics.estimatedSync ? t('player.nowPlayingLyricSourceEstimated') : t('player.nowPlayingLyricSourceDescription')) : lyricLines.length ? t('player.nowPlayingLyricSourceText') : t('player.nowPlayingLyricSourceNone');
+  const lyricSource = lyrics?.source === 'lrclib' ? 'LRCLIB' : lyrics?.source === 'description' ? (lyrics.syncedLines && lyrics.syncedLines.length > 0 ? t('player.nowPlayingLyricSourceDescriptionSynced') : t('player.nowPlayingLyricSourceDescription')) : lyricLines.length ? t('player.nowPlayingLyricSourceText') : t('player.nowPlayingLyricSourceNone');
 
   return (
     <div
@@ -314,14 +304,14 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
           <span aria-hidden="true" className="w-px h-6 bg-white/[0.09] mx-1" />
 
-          <button type="button" onClick={onAddToQueue} aria-label={t('player.nowPlayingAddToQueueAria')} title={t('player.nowPlayingAddToQueueAria')}
+          <Tooltip label={t('player.nowPlayingAddToQueueAria')}><button type="button" onClick={onAddToQueue} aria-label={t('player.nowPlayingAddToQueueAria')}
                   className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             <ListMusic className="w-4 h-4" />
-          </button>
-          <button type="button" onClick={() => void copyLink()} aria-label={t('player.nowPlayingCopyLinkAria')} title={t('player.nowPlayingCopyLinkShortTitle')}
+          </button></Tooltip>
+          <Tooltip label={t('player.nowPlayingCopyLinkShortTitle')}><button type="button" onClick={() => void copyLink()} aria-label={t('player.nowPlayingCopyLinkAria')}
                   className="wc-pill wc-pill--chip wc-icon-pill w-10 h-10 rounded-full inline-flex items-center justify-center text-zinc-300 transition cursor-pointer">
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
-          </button>
+          </button></Tooltip>
           </div>
         </div>
         </div>
@@ -334,9 +324,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsSection')}</span>
               <div className="flex items-center gap-3">
-                {lyrics?.syncedLines && lyrics.syncedLines.length > 0 && (
-                  <LyricsOffsetControls offsetMs={lyricsOffsetMs} onChange={handleLyricsOffsetChange} />
-                )}
                 <span className="text-[10px] tracking-[0.14em] uppercase text-[color:var(--text-muted)]">{lyricSource}</span>
               </div>
             </div>
