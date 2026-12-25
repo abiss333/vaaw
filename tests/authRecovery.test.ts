@@ -117,6 +117,13 @@ describe('fast restoration and bounded session recovery', () => {
     await auth.getAuthState(true);
     expect(api.getLikedTrackIds).toHaveBeenCalledTimes(1);
   });
+  it('does not cache a transient (non-401) getMe failure: the next protected request revalidates', async () => {
+    const { auth, api } = authFixture();
+    api.getMe.mockRejectedValueOnce(new Error('Socks5 proxy rejected connection - Failure'));
+    await expect(auth.ensureSession()).rejects.toThrow('Socks5');
+    await expect(auth.ensureSession()).resolves.toBeUndefined();
+    expect(api.getMe).toHaveBeenCalledTimes(2);
+  });
   it('stops repeated protected requests for a rejected token', async () => {
     const { auth, api } = authFixture();
     api.getMe.mockRejectedValue(new Error('SoundCloud API HTTP 401: rejected'));

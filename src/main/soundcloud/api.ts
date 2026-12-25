@@ -1054,7 +1054,8 @@ export class SoundCloudApi {
       }
     }
 
-    return { items: [], nextHref: null };
+    // Все кандидаты упали — это ошибка, а не «пустая история»: пусть вызывающий покажет повтор.
+    throw new Error(t('common.toastLoadSoundCloudFailed'));
   }
 
   async recordPlayHistory(track: ScTrack): Promise<void> {
@@ -1457,28 +1458,47 @@ export class SoundCloudApi {
   }
 
   async getMyPlaylists(userId: number): Promise<ScPlaylist[]> {
-    const [ownRes, likedRes] = await Promise.all([
-      this.request<{ collection: ScPlaylist[] }>(
-        `/users/${userId}/playlists_without_albums?limit=50&linked_partitioning=1&representation=full`
-      ).catch(() => ({ collection: [] as ScPlaylist[] })),
-      this.request<{ collection: Array<{ playlist?: ScPlaylist }> }>(
-        `/users/${userId}/likes?limit=50&linked_partitioning=1`
-      ).catch(() => ({ collection: [] as Array<{ playlist?: ScPlaylist }> })),
+    // Список не помещается на одну страницу — идём по next_href (с ограничением на случай зацикливания).
+    const collectPages = async (firstUrl: string, pick: (collection: unknown[]) => ScPlaylist[]): Promise<ScPlaylist[]> => {
+      const out: ScPlaylist[] = [];
+      let next: string | null = firstUrl;
+      for (let page = 0; page < 20 && next; page += 1) {
+        const res: { collection?: unknown[]; next_href?: string | null } = await this.request<{ collection?: unknown[]; next_href?: string | null }>(next);
+        out.push(...pick(res.collection || []));
+        next = res.next_href || null;
+      }
+      return out;
+    };
+    const [ownRes, likedRes] = await Promise.allSettled([
+      collectPages(`/users/${userId}/playlists_without_albums?limit=50&linked_partitioning=1&representation=full`, (collection) => collection as ScPlaylist[]),
+      collectPages(`/users/${userId}/likes?limit=50&linked_partitioning=1`, (collection) =>
+        (collection as Array<{ playlist?: ScPlaylist }>)
+          .map((entry) => entry?.playlist)
+          .filter((pl): pl is ScPlaylist => Boolean(pl))
+      ),
     ]);
+    if (ownRes.status !== 'fulfilled' && likedRes.status !== 'fulfilled') {
+      // Обе ветки упали — это ошибка загрузки, пусть вызывающий покажет «Повторить».
+      throw ownRes.reason instanceof Error
+        ? ownRes.reason
+        : new Error(t('common.toastLoadSoundCloudFailed'));
+    }
+    const ownPlaylists = ownRes.status === 'fulfilled' ? ownRes.value : [];
+    const likedPlaylists = likedRes.status === 'fulfilled' ? likedRes.value : [];
 
     const seen = new Set<string | number>();
     const combined: ScPlaylist[] = [];
 
-    for (const pl of ownRes.collection || []) {
+    for (const pl of ownPlaylists) {
       if (pl?.id && !seen.has(pl.id)) {
         seen.add(pl.id);
         combined.push(pl);
       }
     }
-    for (const entry of likedRes.collection || []) {
-      if (entry?.playlist?.id && !seen.has(entry.playlist.id)) {
-        seen.add(entry.playlist.id);
-        combined.push(entry.playlist);
+    for (const pl of likedPlaylists) {
+      if (pl?.id && !seen.has(pl.id)) {
+        seen.add(pl.id);
+        combined.push(pl);
       }
     }
     // Обложка плейлиста: если SoundCloud её не отдал, берём обложку первого трека (если треки включены в ответ).
@@ -1643,12 +1663,20 @@ export class SoundCloudApi {
   }
 
   async getUserProfile(userId: number): Promise<ScUserProfileData> {
+    const collectPlaylists = async (): Promise<ScPlaylist[]> => {
+      const out: ScPlaylist[] = [];
+      let next: string | null = `/users/${userId}/playlists_without_albums?limit=30&linked_partitioning=1`;
+      for (let page = 0; page < 20 && next; page += 1) {
+        const res: { collection?: ScPlaylist[]; next_href?: string | null } = await this.request(next);
+        out.push(...(res.collection || []));
+        next = res.next_href || null;
+      }
+      return out;
+    };
     const [user, tracksRes, playlistsRes, likesRes, repostsRes] = await Promise.allSettled([
       this.request<ScUser>(`/users/${userId}`),
       this.getUserTracks(userId),
-      this.request<{ collection: ScPlaylist[] }>(
-        `/users/${userId}/playlists_without_albums?limit=30&linked_partitioning=1`
-      ),
+      collectPlaylists(),
       this.getUserLikes(userId),
       this.getUserReposts(userId),
     ]);
@@ -1656,13 +1684,21 @@ export class SoundCloudApi {
     if (user.status !== 'fulfilled') {
       throw user.reason instanceof Error ? user.reason : new Error(t('main.apiProfileLoadFailed'));
     }
+    if (
+      tracksRes.status !== 'fulfilled' &&
+      playlistsRes.status !== 'fulfilled' &&
+      likesRes.status !== 'fulfilled' &&
+      repostsRes.status !== 'fulfilled'
+    ) {
+      // Ни один вторичный запрос не удался — не рендерим «пустые» вкладки профиля.
+      throw tracksRes.reason instanceof Error ? tracksRes.reason : new Error(t('main.apiProfileLoadFailed'));
+    }
 
     return {
       user: user.value,
       tracks:
         tracksRes.status === 'fulfilled' ? tracksRes.value : { items: [], nextHref: null },
-      playlists:
-        playlistsRes.status === 'fulfilled' ? playlistsRes.value.collection || [] : [],
+      playlists: playlistsRes.status === 'fulfilled' ? playlistsRes.value : [],
       likes: likesRes.status === 'fulfilled' ? likesRes.value : { items: [], nextHref: null },
       reposts:
         repostsRes.status === 'fulfilled' ? repostsRes.value : { items: [], nextHref: null },
@@ -1723,7 +1759,8 @@ export class SoundCloudApi {
     }
 
     if (!raw) {
-      return { items: [], nextHref: null };
+      // Все эндпоинты упали — это ошибка, а не «уведомлений нет»: пусть вызывающий покажет повтор.
+      throw new Error(t('common.toastLoadSoundCloudFailed'));
     }
 
     const mapped: ScNotificationItem[] = (raw.collection || []).map((act, index) => {

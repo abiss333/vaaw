@@ -93,6 +93,8 @@ import { AuthModal } from './components/AuthModal';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { CustomizationModal } from './components/CustomizationModal';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
+import { LoadErrorBanner } from './components/LoadErrorBanner';
+import { mergeConversations, fetchAllConversations } from './utils/conversations';
 import { LyricsModal } from './components/LyricsModal';
 import { MessagesView } from './components/MessagesView';
 import { MiniPlayerView } from './components/MiniPlayerView';
@@ -1070,10 +1072,12 @@ export const App: React.FC = () => {
       setNotificationsLoading(true);
       try {
         const res = await dataBridge.getNotifications(null, f);
+        setNotificationsFailed(false);
         setNotificationsItems(res.items);
         setNotificationsCursor(res.nextHref);
       } catch {
-        // keep existing notifications
+        // keep existing notifications; показать ошибку с «Повторить»
+        setNotificationsFailed(true);
       } finally {
         setNotificationsLoading(false);
       }
@@ -1093,12 +1097,13 @@ export const App: React.FC = () => {
     if (!canLoadAccountData) return;
     setLoadingConversations(true);
     try {
-      const [convRes, unreadCount] = await Promise.all([
-        dataBridge.getConversations(null),
+      // Страница 1 — сразу, остальные страницы догружаем по next_href (раньше диалоги обрезались на 30).
+      const [all, unreadCount] = await Promise.all([
+        fetchAllConversations((cursor) => dataBridge.getConversations(cursor)),
         dataBridge.getUnreadConversationsCount(),
       ]);
-      setConversations(convRes.items);
-      const localUnread = convRes.items.filter((c) => !c.read).length;
+      setConversations(all);
+      const localUnread = all.filter((c) => !c.read).length;
       setUnreadMessagesCount(Math.max(unreadCount, localUnread));
     } catch {
       // keep existing conversations
@@ -1278,6 +1283,11 @@ export const App: React.FC = () => {
     [dataBridge]
   );
 
+  const [feedFailed, setFeedFailed] = useState(false);
+  const [likesFailed, setLikesFailed] = useState(false);
+  const [historyFailed, setHistoryFailed] = useState(false);
+  const [notificationsFailed, setNotificationsFailed] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const libraryRefreshingRef = useRef(false);
   const refreshLibrary = useCallback(
     async (refreshRemoteAuth = false) => {
@@ -1296,6 +1306,7 @@ export const App: React.FC = () => {
         // Optional social/history calls must not hold the main library spinner.
         void dataBridge.getPlayHistory(null).then(result => {
           if (!current()) return;
+          setHistoryFailed(false);
           setHistoryItems(prev => {
             const byId = new Map<number, ScPlayHistoryEntry>();
             for (const entry of [...prev, ...result.items]) {
@@ -1307,21 +1318,24 @@ export const App: React.FC = () => {
             return [...byId.values()].sort((a, b) => b.played_at - a.played_at);
           });
           setHistoryCursor(result.nextHref);
-        }).catch(() => undefined);
+        }).catch(() => { if (current()) setHistoryFailed(true); });
         void dataBridge.getNotifications(null, notificationFilter).then(result => {
           if (!current()) return;
+          setNotificationsFailed(false);
           setNotificationsItems(result.items); setNotificationsCursor(result.nextHref);
-        }).catch(() => undefined);
+        }).catch(() => { if (current()) setNotificationsFailed(true); });
         void dataBridge.getUnreadConversationsCount().then(count => {
           if (current()) setUnreadMessagesCount(count);
         }).catch(() => undefined);
         const results = await Promise.allSettled([
           dataBridge.getStreamFeed(null).then(result => {
             if (!current()) return;
+            setFeedFailed(false);
             setFeedItems(result.items); setFeedCursor(result.nextHref);
           }).finally(() => setLoadingView(false)),
           dataBridge.getTrackLikes(null).then(result => {
             if (!current()) return;
+            setLikesFailed(false);
             setLikesItems(result.items); setLikesCursor(result.nextHref);
             setAuthState(prev => ({ ...prev, likedTrackIds: [...new Set([
               ...prev.likedTrackIds, ...result.items.map(item => item.track?.id).filter((id): id is number => Boolean(id)),
@@ -1329,6 +1343,12 @@ export const App: React.FC = () => {
           }),
           dataBridge.getMyPlaylists().then(result => { if (current()) setPlaylists(result); }),
         ]);
+        setFeedFailed(results[0].status === 'rejected');
+        setLikesFailed(results[1].status === 'rejected');
+        if (results[2].status === 'rejected') {
+          // Старый список остаётся на месте — показываем ошибку, а не пустое «Плейлисты».
+          showToast(t('common.toastLoadSoundCloudFailed'), 'error');
+        }
         if (results.every(result => result.status === 'rejected')) {
           const failure = results.find(result => result.status === 'rejected');
           if (failure?.status === 'rejected') throw failure.reason;
@@ -1441,7 +1461,7 @@ export const App: React.FC = () => {
           dataBridge.getUnreadConversationsCount(),
         ]);
         if (generation !== messagesPollSeq.current) return;
-        setConversations(convRes.items);
+        setConversations((prev) => mergeConversations(prev, convRes.items));
         const localUnread = convRes.items.filter((c) => !c.read).length;
         setUnreadMessagesCount(Math.max(unreadCount, localUnread));
       } catch {
@@ -3554,10 +3574,13 @@ export const App: React.FC = () => {
   const runPagedLoad = async (fn: () => Promise<void>) => {
     if (loadingMoreRef.current) return;
     loadingMoreRef.current = true;
+    setLoadMoreFailed(false);
     setLoadingMore(true);
     try {
       await fn();
     } catch (err) {
+      // Автоподгрузка останавливается; «Повторить» на месте подгрузки повторит попытку.
+      setLoadMoreFailed(true);
       showToast(err instanceof Error ? err.message : t('settings.toastLoadMoreFailed'), 'error');
     } finally {
       loadingMoreRef.current = false;
@@ -4159,6 +4182,9 @@ export const App: React.FC = () => {
                     </TrackRmbButton>
                   </div>
 
+                  {feedFailed && feedRows.length > 0 && (
+                    <LoadErrorBanner onRetry={() => void refreshLibrary(false)} />
+                  )}
                   <div><TrackList
                     onDislike={handleDislikeWaveTrack}
                     rows={feedRows}
@@ -4177,15 +4203,16 @@ export const App: React.FC = () => {
                     onOpenArtist={openArtistProfile}
                     onOpenTrack={openTrack}
                     onOpenLyrics={openLyricsForTrack}
-                    emptyTitle={t('library.feedEmptyTitle')}
-                    emptySubtitle={t('library.feedEmptySubtitle')}
-                    emptyActionLabel={t('library.waveListen')}
-                    onEmptyAction={handleStartOrToggleWave}
+                    emptyTitle={feedFailed ? t('common.toastLoadSoundCloudFailed') : t('library.feedEmptyTitle')}
+                    emptySubtitle={feedFailed ? t('main.loadErrorSubtitle') : t('library.feedEmptySubtitle')}
+                    emptyActionLabel={feedFailed ? t('common.retry') : t('library.waveListen')}
+                    onEmptyAction={feedFailed ? () => void refreshLibrary(false) : handleStartOrToggleWave}
                   /></div>
 
                   <InfiniteScrollSentinel
                     hasMore={Boolean(feedCursor)}
                     loading={loadingMore}
+                    failed={loadMoreFailed}
                     onLoadMore={() => void loadMoreFeed()}
                   />
                 </>
@@ -4497,6 +4524,9 @@ export const App: React.FC = () => {
                     />
                   </div>
 
+                  {likesFailed && filteredLikesRows.length > 0 && (
+                    <LoadErrorBanner onRetry={() => void refreshLibrary(false)} />
+                  )}
                   <TrackList
                     onDislike={handleDislikeWaveTrack}
                     rows={filteredLikesRows}
@@ -4515,15 +4545,16 @@ export const App: React.FC = () => {
                     onOpenArtist={openArtistProfile}
                     onOpenTrack={openTrack}
                     onOpenLyrics={openLyricsForTrack}
-                    emptyTitle={t('library.likesEmptyTitle')}
-                    emptySubtitle={t('library.likesEmptySubtitle')}
-                    emptyActionLabel={t('library.waveListen')}
-                    onEmptyAction={handleStartOrToggleWave}
+                    emptyTitle={likesFailed ? t('common.toastLoadSoundCloudFailed') : t('library.likesEmptyTitle')}
+                    emptySubtitle={likesFailed ? t('main.loadErrorSubtitle') : t('library.likesEmptySubtitle')}
+                    emptyActionLabel={likesFailed ? t('common.retry') : t('library.waveListen')}
+                    onEmptyAction={likesFailed ? () => void refreshLibrary(false) : handleStartOrToggleWave}
                   />
 
                   <InfiniteScrollSentinel
                     hasMore={Boolean(likesCursor)}
                     loading={loadingMore}
+                    failed={loadMoreFailed}
                     onLoadMore={() => void loadMoreLikes()}
                     label={t('library.likesLoadMore')}
                   />
@@ -4558,13 +4589,14 @@ export const App: React.FC = () => {
                       onOpenArtist={openArtistProfile}
                       onOpenTrack={openTrack}
                       onOpenLyrics={openLyricsForTrack}
-                      emptyTitle={t('library.historyEmptyTitle')}
-                      emptySubtitle={t('library.historyEmptySubtitle')}
-                      emptyActionLabel={t('library.waveListen')}
-                      onEmptyAction={handleStartOrToggleWave}
+                      emptyTitle={historyFailed ? t('common.toastLoadSoundCloudFailed') : t('library.historyEmptyTitle')}
+                      emptySubtitle={historyFailed ? t('main.loadErrorSubtitle') : t('library.historyEmptySubtitle')}
+                      emptyActionLabel={historyFailed ? t('common.retry') : t('library.waveListen')}
+                      onEmptyAction={historyFailed ? () => void refreshLibrary(false) : handleStartOrToggleWave}
                     />
                   ) : (
                     <div className="space-y-6">
+                      {historyFailed && <LoadErrorBanner onRetry={() => void refreshLibrary(false)} />}
                       {groupedHistory.map(({ groupName, rows }) => (
                         <section key={groupName} className="space-y-2">
                           <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 px-1">
@@ -4597,6 +4629,7 @@ export const App: React.FC = () => {
                   <InfiniteScrollSentinel
                     hasMore={Boolean(historyCursor)}
                     loading={loadingMore}
+                    failed={loadMoreFailed}
                     onLoadMore={() => void loadMoreHistory()}
                   />
                 </>
@@ -4630,6 +4663,10 @@ export const App: React.FC = () => {
 
               {/* VIEW: NOTIFICATIONS */}
               {activeNav.type === 'notifications' && (
+                <>
+                {notificationsFailed && notificationsItems.length > 0 && (
+                  <LoadErrorBanner onRetry={() => void refreshNotificationsOnly()} />
+                )}
                 <NotificationsView
                   items={notificationsItems}
                   activeFilter={notificationFilter}
@@ -4637,6 +4674,8 @@ export const App: React.FC = () => {
                   hasMore={Boolean(notificationsCursor)}
                   loading={notificationsLoading || loadingView}
                   loadingMore={loadingMore}
+                  loadError={notificationsFailed}
+                  onRetry={() => void refreshNotificationsOnly()}
                   onChangeFilter={handleChangeNotificationFilter}
                   onLoadMore={() => void loadMoreNotifications()}
                   onOpenUser={openArtistProfile}
@@ -4645,6 +4684,7 @@ export const App: React.FC = () => {
                     navigateTo({ type: 'playlist', playlistKey })
                   }
                 />
+                </>
               )}
 
               {/* VIEW: USER PROFILE (own or other artist) */}

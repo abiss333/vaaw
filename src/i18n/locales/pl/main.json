@@ -168,6 +168,7 @@
   "notificationsLoading": "Wczytywanie powiadomień…",
   "notificationsEmptyTitle": "Jeszcze brak powiadomień",
   "notificationsEmptyHint": "Tutaj pojawiają się nowe wydania obserwowanych, polubienia, udostępnienia, komentarze i nowi obserwujący.",
+  "loadErrorSubtitle": "Sprawdź połączenie i spróbuj ponownie.",
   "notificationsLikedPlaylist": "polubił(a) playlistę",
   "notificationsLikedTrack": "polubił(a) utwór",
   "notificationsRepostedPlaylist": "udostępnił(a) playlistę",

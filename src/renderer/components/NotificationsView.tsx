@@ -28,6 +28,9 @@ interface NotificationsViewProps {
   hasMore: boolean;
   loading: boolean;
   loadingMore: boolean;
+  /** Первичная загрузка упала: пустое состояние показывает ошибку и повтор. */
+  loadError?: boolean;
+  onRetry?: () => void;
   onChangeFilter: (filter: ScNotificationFilter) => void;
   onLoadMore: () => void;
   onOpenUser: (userId: number) => void;
@@ -50,6 +53,8 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
   hasMore,
   loading,
   loadingMore,
+  loadError = false,
+  onRetry,
   onChangeFilter,
   onLoadMore,
   onOpenUser,
@@ -139,11 +144,20 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             <Bell className="w-6 h-6 text-[color:var(--text-muted)]" />
           </div>
           <h3 className="text-sm font-semibold text-zinc-200">
-            {loading ? t('main.notificationsLoading') : t('main.notificationsEmptyTitle')}
+            {loadError && !loading ? t('common.toastLoadSoundCloudFailed') : loading ? t('main.notificationsLoading') : t('main.notificationsEmptyTitle')}
           </h3>
           <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
-            {t('main.notificationsEmptyHint')}
+            {loadError && !loading ? t('main.loadErrorSubtitle') : t('main.notificationsEmptyHint')}
           </p>
+          {loadError && !loading && onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 h-9 px-5 rounded-xl text-xs font-semibold text-amber-100 hover:text-white bg-amber-500/15 hover:bg-amber-500/25 transition cursor-pointer"
+            >
+              {t('common.retry')}
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-2">

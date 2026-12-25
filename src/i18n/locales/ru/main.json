@@ -168,6 +168,7 @@
   "notificationsLoading": "Загрузка уведомлений…",
   "notificationsEmptyTitle": "Пока нет уведомлений",
   "notificationsEmptyHint": "Здесь отображаются новые релизы подписок, лайки, репосты, комментарии и новые подписчики.",
+  "loadErrorSubtitle": "Проверьте соединение и попробуйте ещё раз.",
   "notificationsLikedPlaylist": "оценил(а) плейлист",
   "notificationsLikedTrack": "оценил(а) трек",
   "notificationsRepostedPlaylist": "сделал(а) репост плейлиста",

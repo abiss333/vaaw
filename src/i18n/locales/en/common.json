@@ -38,6 +38,7 @@
   "directConnection": "Direct connection. Click — enable the saved proxy",
   "switching": "Switching…",
   "updating": "Updating…",
+  "retry": "Retry",
   "searchPlaceholder": "Search artists, tracks, albums, playlists…",
   "viewAll": "All →",
   "loadingNotifications": "Loading notifications…",

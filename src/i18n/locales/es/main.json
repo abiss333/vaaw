@@ -168,6 +168,7 @@
   "notificationsLoading": "Cargando notificaciones…",
   "notificationsEmptyTitle": "Aún no hay notificaciones",
   "notificationsEmptyHint": "Aquí aparecen los nuevos lanzamientos de tus seguidos, me gusta, reposts, comentarios y nuevos seguidores.",
+  "loadErrorSubtitle": "Comprueba la conexión e inténtalo de nuevo.",
   "notificationsLikedPlaylist": "le gustó la playlist",
   "notificationsLikedTrack": "le gustó la pista",
   "notificationsRepostedPlaylist": "hizo repost de la playlist",
