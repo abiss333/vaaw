@@ -1,4 +1,5 @@
 {
+  "loading": "Cargando…",
   "backButton": "Atrás (botón lateral del ratón o Alt+←)",
   "forwardButton": "Adelante (botón lateral del ratón o Alt+→)",
   "cycleSidebarMode": "Cambiar el modo del panel (normal / compacto / oculto)",

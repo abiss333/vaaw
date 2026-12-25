@@ -1,4 +1,5 @@
 {
+  "loading": "Chargement…",
   "backButton": "Retour (bouton latéral de la souris ou Alt+←)",
   "forwardButton": "Avancer (bouton latéral de la souris ou Alt+→)",
   "cycleSidebarMode": "Changer le mode du panneau (normal / compact / masqué)",

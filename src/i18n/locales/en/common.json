@@ -1,4 +1,5 @@
 {
+  "loading": "Loading…",
   "backButton": "Back (mouse side button or Alt+←)",
   "forwardButton": "Forward (mouse side button or Alt+→)",
   "cycleSidebarMode": "Switch sidebar mode (expanded / compact / hidden)",
