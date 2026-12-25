@@ -227,7 +227,7 @@ test('клавиатура: стрелки двигают сегмент, вид
   await page.keyboard.press('Escape'); // в inline-режиме Esc ничего не делает
   await expect(page.locator('.appearance-card')).toBeVisible();
   await railTo(page, 'Моя волна');
-  await page.locator('button[title="Действия медиатеки"]').click();
+  await page.locator('button[aria-label="Действия медиатеки"]').click();
   await page.getByRole('button', { name: 'Кастомизация и кнопки' }).click();
   const dialog = page.getByRole('dialog', { name: 'Студия кастомизации' });
   await expect(dialog).toBeVisible();

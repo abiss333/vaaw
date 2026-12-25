@@ -93,6 +93,7 @@ const TrackRow = memo<TrackRowProps>(
     onRemoveFromPlaylist,
     onAddToQueue,
     onOpenArtist,
+    onOpenTrack,
     onContextMenuTrack,
   }) => {
     const { track, subtitleRight, badgeText } = row;
@@ -160,12 +161,29 @@ const TrackRow = memo<TrackRowProps>(
         {/* Title & Artist */}
         <div className="track-row-info min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
-            <Tooltip label={track.title} className="w-full min-w-0"><span
-              className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
-              style={isActive ? { color: accentColor } : undefined}
-            >
-              {track.title}
-            </span></Tooltip>
+            <Tooltip label={track.title} className="w-full min-w-0">
+              {onOpenTrack ? (
+                <button
+                  type="button"
+                  data-track-title
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOpenTrack(track);
+                  }}
+                  className={`block max-w-full min-w-[6ch] truncate text-left text-[13px] font-medium cursor-pointer hover:underline ${isActive ? '' : 'text-zinc-100'}`}
+                  style={isActive ? { color: accentColor } : undefined}
+                >
+                  {track.title}
+                </button>
+              ) : (
+                <span
+                  className={`text-[13px] font-medium min-w-[6ch] truncate ${isActive ? '' : 'text-zinc-100'}`}
+                  style={isActive ? { color: accentColor } : undefined}
+                >
+                  {track.title}
+                </span>
+              )}
+            </Tooltip>
             {badgeText && (
               <Tooltip label={badgeText} className="w-full min-w-0"><span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
                 {badgeText}
