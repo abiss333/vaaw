@@ -111,7 +111,9 @@ describe('part 2 item 5: hero cover stack is not clipped at the bottom', () => {
 describe('part 2 item 2: TrackList stat columns are fixed-width', () => {
   it('plays/repost/like share one fixed column width and right-align', () => {
     const tsx = src('src/renderer/components/TrackList.tsx');
-    expect((tsx.match(/w-\[4\.5rem\] shrink-0/g) ?? []).length).toBeGreaterThanOrEqual(4);
+    // Glass stage 2: фиксированная ширина колонок теперь живёт в треках сетки строки
+    // (6rem статистика / 4.5rem репост / 5rem лайк), а кнопки тянутся на всю колонку.
+    expect(tsx).toContain('grid-cols-[2.5rem_minmax(0,1fr)_6rem_4.5rem_5rem_3.25rem_1.75rem]');
     expect(tsx).toContain('justify-end whitespace-nowrap tabular-nums');
     expect(tsx).not.toContain('min-w-[4.5rem] justify-center');
     expect(tsx).not.toContain('min-w-16 justify-end');

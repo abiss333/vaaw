@@ -29,6 +29,8 @@
     --glass-blur: var(--wc-blur);
     --radius-panel: 1.375rem;
     --radius-row: 0.875rem;
+    /* Глубокий парный тон акцента для градиента-обложки «Моих лайков» (этап 2). */
+    --likes-deep: #d92662;
     --on-accent: #14100d;
     --bg-base: #09090d;
     --bg-sidebar: rgba(12, 12, 18, 0.85);
@@ -166,13 +168,13 @@ html[data-glass="off"] .glass-strong {
   border-color: var(--wc-row-border);
 }
 
-/* Track row surface tint — follows the chosen accent color */
+/* Track row surface (этап 2): стекло `--glass-bg`; бордер — токен `--wc-row-border` через .wc-row-border. */
 .wc-track-row {
-  background-color: var(--wc-row-bg);
+  background-color: var(--glass-bg);
 }
 
 .wc-track-row:hover {
-  background-color: var(--wc-row-bg-hover);
+  background-color: var(--glass-bg-strong);
 }
 
 .wc-row-border:hover {
@@ -246,12 +248,9 @@ html[data-glass="off"] .glass-strong {
   contain: layout style;
 }
 
-/* Hero «Моя волна»: текст и коллаж бок о бок, без наложения заголовка и обложек.
-   Коллаж появляется только при достаточной ширине контейнера контента. */
-.wave-hero-grid { display:flex; flex-direction:column; gap:28px; }
+/* Коллаж «Моей волны» в PageHero: появляется только при достаточной ширине контейнера. */
 .wave-hero-art { display:none; flex:none; align-items:center; }
 @container (min-width: 800px) {
-  .wave-hero-grid { flex-direction:row; align-items:center; justify-content:space-between; gap:36px; }
   .wave-hero-art { display:flex; }
 }
 
@@ -314,8 +313,10 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 /* Сайдбар: материал задаёт .glass на самом aside (этап 1), CSS-переопределений кнопок нет. */
 .app-immersive .app-content { background:radial-gradient(ellipse at 75% -20%, color-mix(in srgb,var(--wc-accent) 7%,transparent), transparent 50%), var(--bg-base); }
 .app-immersive .app-content .feed-heading h1,.app-immersive .app-content > h1,.app-immersive .app-content h1 { font-size:clamp(26px,3.1vw,38px); font-weight:800; letter-spacing:-.03em; text-shadow:none; }
-.app-immersive .app-content .track-row-opt { background-color:var(--bg-elevated); border:1px solid var(--wc-row-border); border-radius:16px; margin-bottom:6px; padding-top:9px; padding-bottom:9px; }
-.app-immersive .app-content .track-row-opt:hover { background-color:color-mix(in srgb,var(--wc-accent) 10%,var(--bg-elevated)); border-color:color-mix(in srgb,var(--wc-accent) 35%,transparent); }
+/* PageHero (этап 2): крупный заголовок страницы поверх общей clamp-типографики контента. */
+.app-immersive .app-content h1.page-hero-title { font-size:3.25rem; font-weight:700; line-height:1.05; letter-spacing:-0.03em; }
+@container app (min-width: 1280px) { .app-immersive .app-content h1.page-hero-title { font-size:3.5rem; } }
+/* Строки треков: стеклянная сетка в TrackList (этап 2); здесь остаётся только contain-правило выше. */
 .app-immersive .app-content input:not([type=range]),.app-immersive .app-content textarea,.app-immersive .app-content select { border-color:rgba(255,255,255,.09); background:var(--bg-elevated); }
 .app-immersive .app-content input:focus-visible,.app-immersive .app-content textarea:focus-visible,.app-immersive .app-content select:focus-visible { outline:2px solid color-mix(in srgb,var(--wc-accent) 72%,white); outline-offset:2px; }
 /* Плеер: плавающая стеклянная капсула (.glass на footer, этап 1). */
