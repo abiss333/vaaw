@@ -61,9 +61,9 @@ describe('glass stage 3: screens', () => {
   it('profile cards are glass panels; stats are glass rows', () => {
     const pv = read('src/renderer/components/ProfileView.tsx');
     expect(pv).toContain('<header className="glass relative overflow-hidden rounded-[var(--radius-panel)]">');
-    expect(pv).toContain('<section className="glass rounded-[var(--radius-panel)] p-5">');
-    expect(pv.match(/<section className="glass rounded-\[var\(--radius-panel\)\] p-4 @\[560px\]:p-5">/g)?.length).toBe(2);
-    expect(pv).toContain('glass h-full min-w-0 rounded-[var(--radius-row)]');
+    expect(pv).toContain('<section className="glass rounded-[var(--radius-panel)] px-4 py-3">');
+    expect(pv.match(/<section className="glass rounded-\[var\(--radius-panel\)\] p-4">/g)?.length).toBe(2);
+    expect(pv).toContain('profile-stats-seg glass');
     expect(pv).not.toContain('bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))]');
   });
 

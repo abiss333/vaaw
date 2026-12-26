@@ -105,8 +105,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
       const plays = track.playback_count;
       return (
         <li key={track.id}>
-          <div className="group flex items-center gap-3 py-2 px-1 rounded-2xl border border-transparent hover:border-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] transition">
-            <div className="relative w-11 h-11 shrink-0">
+          <div className="group flex h-12 items-center gap-3 px-1 rounded-2xl border border-transparent hover:border-white/[0.06] hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] transition">
+            <div className="relative w-9 h-9 shrink-0">
               <div className="absolute inset-0 rounded-xl overflow-hidden bg-zinc-800 border border-white/10">
                 <ArtworkImage src={art ?? undefined} alt="" fallbackText={track.title} className="w-full h-full object-cover" />
               </div>
@@ -284,18 +284,32 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
           </div>
         </header>
 
-        {/* О себе: только с текстом — пустая карточка не рендерится */}
-        {user.description?.trim() ? (
-          <section className="glass rounded-[var(--radius-panel)] p-5">
+        {/* О себе: компактный блок; пустое био чужого профиля не показываем,
+            у своего — подсказку с кнопкой заполнения. */}
+        {user.description?.trim() || isOwnProfile ? (
+          <section className="glass rounded-[var(--radius-panel)] px-4 py-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">{t('profile.aboutTitle')}</h2>
-            <p className="mt-2 text-sm text-zinc-200 whitespace-pre-line leading-relaxed break-words">
-              {user.description}
-            </p>
+            {user.description?.trim() ? (
+              <p className="mt-1 text-sm text-zinc-200 whitespace-pre-line leading-relaxed break-words">
+                {user.description}
+              </p>
+            ) : (
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="min-w-[12rem] flex-1 text-sm text-[color:var(--text-muted)]">{t('profile.aboutEmptyOwn')}</p>
+                <button
+                  type="button"
+                  onClick={onEditProfile}
+                  className="h-8 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer shrink-0"
+                >
+                  {t('profile.aboutEmptyCta')}
+                </button>
+              </div>
+            )}
           </section>
         ) : null}
 
         {/* Статистика: карточка открывает отдельную страницу раздела (блок D) */}
-        <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[1200px]:grid-cols-6 auto-rows-fr gap-2.5" role="group" aria-label={t('profile.statsGroup')}>
+        <div className="profile-stats" role="group" aria-label={t('profile.statsGroup')}>
           {[
             { key: 'followers', tab: 'followers' as ProfileTab, noun: 'common.wordsFollowers' as const, count: user.followers_count ?? 0 },
             { key: 'followings', tab: 'followings' as ProfileTab, noun: 'common.wordsFollowings' as const, count: user.followings_count ?? 0 },
@@ -311,12 +325,12 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 type="button"
                 onClick={() => onOpenSection(cell.tab)}
                 aria-label={formatStatCount(cell.count, cell.noun)}
-                className="glass h-full min-w-0 rounded-[var(--radius-row)] p-3 @[560px]:p-4 flex flex-col items-start justify-center text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] transition cursor-pointer"
+                className="profile-stats-seg glass min-w-0 rounded-[var(--radius-row)] flex items-center justify-center gap-1.5 px-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] transition cursor-pointer"
               >
-                <span className="block text-xl @[560px]:text-[1.75rem] font-bold text-white tabular-nums leading-tight">
+                <span className="shrink-0 text-xl font-bold text-white tabular-nums leading-tight">
                   {parts.num}
                 </span>
-                <span className="mt-1.5 block max-w-full text-left text-xs leading-snug break-words text-[color:var(--text-secondary)]">
+                <span className="min-w-0 truncate text-xs leading-snug text-[color:var(--text-secondary)]">
                   {parts.word}
                 </span>
               </button>
@@ -326,8 +340,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
         {/* Топ треки и Последние релизы */}
         <div className="grid grid-cols-1 @[980px]:grid-cols-2 gap-4 items-start">
-          <section className="glass rounded-[var(--radius-panel)] p-4 @[560px]:p-5">
-            <div className="flex items-center justify-between gap-3">
+          <section className="glass rounded-[var(--radius-panel)] p-4">
+            <div className="flex h-9 items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
                 <TrendingUp className="w-4 h-4 wc-accent-light" />
                 {t('profile.topTracksTitle')}
@@ -354,8 +368,8 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
             )}
           </section>
 
-          <section className="glass rounded-[var(--radius-panel)] p-4 @[560px]:p-5">
-            <div className="flex items-center justify-between gap-3">
+          <section className="glass rounded-[var(--radius-panel)] p-4">
+            <div className="flex h-9 items-center justify-between gap-3">
               <h2 className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
                 <Clock className="w-4 h-4 shrink-0 wc-accent-light" />
                 <span className="truncate">{t('profile.recentTitle')}</span>

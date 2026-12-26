@@ -137,7 +137,7 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
   children,
 }) => (
   <section className="glass rounded-[var(--radius-panel)] overflow-hidden">
-    <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
+    <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/[0.06]">
       <div className="flex items-center gap-2.5 min-w-0">
         <span
           className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
@@ -157,7 +157,7 @@ const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode; in
   // info — имя из явного списка исключений (информационные строки «О приложении» и статус аккаунта):
   // интерактивного элемента нет осознанно; см. tests/ui/settings-stubs.spec.ts
   <div
-    className="flex items-center justify-between gap-6 px-5 py-4"
+    className="flex items-center justify-between gap-6 px-4 py-3 min-h-[3.5rem]"
     data-settings-row={info ? 'info' : 'interactive'}
     data-info-row={info}
   >
@@ -660,7 +660,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 const conflict = shortcutRegistration?.[action] === 'conflict';
                 const error = shortcutError?.action === action ? shortcutError.message : null;
                 return (
-                  <div key={action} className="px-5 py-4">
+                  <div key={action} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-6">
                       <div className="min-w-0">
                         <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{label}</p>
@@ -722,7 +722,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </div>
                 );
               })}
-              <div className="px-5 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
+              <div className="px-4 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
                 {t('settings.shortcutsHint1')}
                 {t('settings.shortcutsHint2')}
                 {t('settings.shortcutsHint3')}
@@ -865,13 +865,13 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 )}
               </Row>
               {updateInstall?.phase === 'downloading' && (
-                <div className="px-5 py-4">
+                <div className="px-4 py-3">
                   <div className="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={updateInstall.percent}>
                     <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${updateInstall.percent}%`, background: accent }} />
                   </div>
                 </div>
               )}
-              <div className="px-5 py-3.5 text-[12px] text-[color:var(--text-muted)]">
+              <div className="px-4 py-3 text-[12px] text-[color:var(--text-muted)]">
                 {t('settings.installedVersionNow', { version: appVersion })}
                 {updateInstall?.phase === 'downloading' ? t('settings.downloadingSuffix') : ''}
               </div>
@@ -922,7 +922,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 </div>
               </Row>
               {settingsTransferNote && (
-                <div className="px-5 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
+                <div className="px-4 pb-3 -mt-2 text-[11px] text-[color:var(--text-muted)]" role="status">{settingsTransferNote}</div>
               )}
               {onOpenWhatsNew && hasWhatsNewContent(appVersion, updateStatus) && (
                 <Row title={t('common.whatsNewShort')} sub={t('settings.whatsNewRowSub', { version: appVersion })}>
@@ -964,14 +964,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 </Row>
               )}
               {onQuitApp && (
-                <div className="px-5 py-4">
+                <div className="px-4 py-3">
                   <button type="button" onClick={onQuitApp} className="btn-danger">
                     <LogOut className="w-4 h-4" />
                     {t('settings.quitApp')}
                   </button>
                 </div>
               )}
-              <div className="px-5 py-4 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label={t('settings.legalAria')}>
+              <div className="px-4 py-3 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label={t('settings.legalAria')}>
                 <p className="text-zinc-300 font-medium text-[12px]">{t('settings.legalTitle')}</p>
                 <p>{t('settings.legalDisclaimer')}</p>
                 <p>{t('settings.legalPrivacy')}</p>

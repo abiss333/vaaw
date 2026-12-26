@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_9": {
+      "headline": "Info-Blöcke sind kompakter",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Profilstatistiken sind jetzt eine einzelne Leiste, der Info-Block schlanker und die Titelzeilen kürzer und aufgeräumter.",
+        "i1": "Auch Einstellungskarten und -zeilen sind kompakter — ohne verschwendeten Leerraum."
+      }
+    },
     "0_28_8": {
       "headline": "Der Player berührt die Ränder nicht mehr",
       "s0": {
