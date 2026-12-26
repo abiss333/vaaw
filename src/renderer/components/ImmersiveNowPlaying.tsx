@@ -27,6 +27,7 @@ import { PopHeart } from './PopHeart';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 export interface ImmersiveNowPlayingProps {
   track: ScTrack;
@@ -60,6 +61,8 @@ export interface ImmersiveNowPlayingProps {
   onAddToPlaylist: () => void;
   onAddToQueue: () => void;
   onOpenArtist?: (userId: number) => void;
+  /** Открыть страницу трека по клику на название (этап 6). */
+  onOpenTrack?: (track: ScTrack) => void;
 }
 
 const initials = (title: string): string => {
@@ -99,6 +102,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   onAddToPlaylist,
   onAddToQueue,
   onOpenArtist,
+  onOpenTrack,
 }) => {
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -194,16 +198,16 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
           {/* Мета */}
           <div className="min-w-0 max-w-2xl">
             <h1 className="text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-extrabold leading-[1.06] tracking-tight text-white">
-              {track.title}
+              <TrackLink track={track} onOpenTrack={onOpenTrack}>{track.title}</TrackLink>
             </h1>
             <div className="mt-4 flex items-center gap-2">
-              {onOpenArtist && track.user?.id ? (
-                <button type="button" onClick={() => onOpenArtist(track.user!.id)} className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400 hover:text-zinc-100 hover:underline underline-offset-4 decoration-zinc-700 transition cursor-pointer">
-                  {track.user?.username || 'Unknown Artist'}
-                </button>
-              ) : (
-                <span className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400">{track.user?.username || 'Unknown Artist'}</span>
-              )}
+              <UserLink
+                userId={track.user?.id}
+                onOpen={onOpenArtist}
+                className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400 hover:text-zinc-100 decoration-zinc-700 transition"
+              >
+                {track.user?.username || 'Unknown Artist'}
+              </UserLink>
             </div>
             <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
               {[

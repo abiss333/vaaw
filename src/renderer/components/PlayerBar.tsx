@@ -30,6 +30,7 @@ import { PopHeart } from './PopHeart';
 import { WaveformBar } from './WaveformBar';
 import { t } from '../../i18n';
 import { ArtworkImage } from './ArtworkImage';
+import { TrackLink, UserLink } from './EntityLink';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
@@ -64,6 +65,8 @@ interface PlayerBarProps {
   onToggleRepost: () => void;
   onAddToPlaylist: () => void;
   onOpenArtist?: (userId: number) => void;
+  /** Открыть страницу текущего трека по клику на название (этап 6); плеер по-прежнему раскрывает обложка. */
+  onOpenTrack?: (track: ScTrack) => void;
   onToggleQueue: () => void;
   onOpenNowPlaying: () => void;
   onEnterMiniPlayer: () => void;
@@ -107,6 +110,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     onToggleRepost,
     onAddToPlaylist,
     onOpenArtist,
+    onOpenTrack,
     onToggleQueue,
     onOpenNowPlaying,
     onEnterMiniPlayer,
@@ -151,14 +155,14 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const art = track ? getHighResArtwork(track.artwork_url, 300) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
     const trackTitleButton = (
-      <button
+      <TrackLink
         ref={titleRef}
-        type="button"
-        onClick={onOpenNowPlaying}
-        className="block w-full text-left text-[13px] font-semibold text-white truncate hover:underline cursor-pointer"
+        track={track}
+        onOpenTrack={onOpenTrack}
+        className="block w-full text-[13px] font-semibold text-white truncate"
       >
         {track?.title}
-      </button>
+      </TrackLink>
     );
 
     return (
@@ -193,19 +197,13 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   ) : (
                     trackTitleButton
                   )}
-                  {track.user?.id && onOpenArtist ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenArtist(track.user.id)}
-                      className="text-xs text-zinc-400 hover:text-white hover:underline truncate mt-0.5 block max-w-full text-left cursor-pointer"
-                    >
-                      {track.user?.username}
-                    </button>
-                  ) : (
-                    <Tooltip label={track.user?.username} className="w-full min-w-0"><div className="text-xs text-zinc-400 truncate mt-0.5">
-                      {track.user?.username}
-                    </div></Tooltip>
-                  )}
+                  <UserLink
+                    userId={track.user?.id}
+                    onOpen={onOpenArtist}
+                    className="block max-w-full truncate mt-0.5 text-xs text-zinc-400 hover:text-white"
+                  >
+                    {track.user?.username}
+                  </UserLink>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">

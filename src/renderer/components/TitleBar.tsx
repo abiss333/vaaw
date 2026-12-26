@@ -42,6 +42,7 @@ import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { useT } from '../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 interface TitleBarProps {
   isElectron: boolean;
@@ -73,6 +74,8 @@ interface TitleBarProps {
   messagesActive: boolean;
   onPlayNotificationTrack: (track: ScTrack) => void;
   onOpenNotificationArtist: (userId: number) => void;
+  /** Открыть страницу трека по названию в уведомлении (этап 6). */
+  onOpenNotificationTrack?: (track: ScTrack) => void;
   onOpenNotificationPlaylist: (playlist: ScPlaylist) => void;
   onLogout: () => void;
   onOpenProfileOrAuth: () => void;
@@ -138,6 +141,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     messagesActive,
     onPlayNotificationTrack,
     onOpenNotificationArtist,
+    onOpenNotificationTrack,
     onOpenNotificationPlaylist,
     onLogout,
     onOpenProfileOrAuth,
@@ -561,9 +565,13 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
                           <div className="min-w-0 flex-1">
                             <div className="text-[11px] leading-snug text-zinc-300">
-                              <span className="font-semibold text-white">
+                              <UserLink
+                                userId={item.user?.id}
+                                onOpen={(id) => { setNotifMenuOpen(false); onOpenNotificationArtist(id); }}
+                                className="font-semibold text-white"
+                              >
                                 {item.user?.username || 'SoundCloud'}
-                              </span>{' '}
+                              </UserLink>{' '}
                               {getNotificationActionText(item, t)}
                             </div>
                             {isComment && item.text && (
@@ -572,12 +580,14 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               </div>
                             )}
                             {item.track && (
-                              <Tooltip label={item.track.title} className="w-full min-w-0"><div
-                                className="text-[11px] font-medium truncate mt-0.5"
+                              <Tooltip label={item.track.title} className="w-full min-w-0"><TrackLink
+                                track={item.track}
+                                onOpenTrack={onOpenNotificationTrack ? (t) => { setNotifMenuOpen(false); onOpenNotificationTrack(t); } : undefined}
+                                className="block w-full text-[11px] font-medium truncate mt-0.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
                               >
                                 {item.track.title}
-                              </div></Tooltip>
+                              </TrackLink></Tooltip>
                             )}
                             {item.playlist && !item.track && (
                               <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">

@@ -20,6 +20,7 @@ import { PageHero } from './PageHero';
 import { PopHeart } from './PopHeart';
 import { TrackComments } from './TrackComments';
 import { Tooltip } from './Tooltip';
+import { UserLink } from './EntityLink';
 import { t } from '../../i18n';
 
 export interface TrackPageProps {
@@ -136,18 +137,14 @@ export const TrackPage: React.FC<TrackPageProps> = ({
           </div>
         )}
         kicker={(
-          track.user?.id ? (
-            <button
-              type="button"
-              onClick={() => onOpenArtist(track.user.id)}
-              className="inline-flex items-center gap-1.5 hover:text-white hover:underline cursor-pointer"
-            >
-              <span className="truncate">{track.user.username}</span>
-              {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
-            </button>
-          ) : (
-            track.user?.username || 'SoundCloud'
-          )
+          <UserLink
+            userId={track.user?.id}
+            onOpen={onOpenArtist}
+            className="inline-flex items-center gap-1.5 hover:text-white"
+          >
+            <span className="truncate">{track.user?.username || 'SoundCloud'}</span>
+            {track.user?.id && isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
+          </UserLink>
         )}
         title={track.title}
         meta={(
@@ -288,7 +285,7 @@ export const TrackPage: React.FC<TrackPageProps> = ({
       )}
 
       {/* Комментарии */}
-      <TrackComments bridge={bridge} trackId={track.id} />
+      <TrackComments bridge={bridge} trackId={track.id} onOpenUser={onOpenArtist} />
     </div>
   );
 };

@@ -10,6 +10,8 @@ export interface QueueDrawerProps {
   onClearUpcoming: () => void; onClose: () => void;
   onLike: (track: ScTrack) => void; onRepost: (track: ScTrack) => void; onDislike: (track: ScTrack) => void;
   onPlaylist: (track: ScTrack) => void; onArtist: (id: number) => void; onLyrics: (track: ScTrack) => void;
+  /** Открыть страницу трека по клику на название в очереди (этап 6). */
+  onOpenTrack?: (track: ScTrack) => void;
   /** CTA в пустом состоянии очереди. */
   onStartWave?: () => void;
 }

@@ -65,6 +65,7 @@
   "invalidHost": "(некорректный адрес)",
   "untrustedUrlRequest": "Недопустимый адрес запроса ({host}). Запрос с токеном не отправлен.",
   "repostBadge": "Репост · {users}",
+  "repostBadgePrefix": "Репост ·",
   "untrustedIpcSender": "Недоверенный отправитель IPC ({host})",
   "untrustedExternalUrl": "Недопустимый адрес ссылки ({host}). Открывать можно только https-ссылки",
   "untrustedReleaseUrl": "Недопустимый адрес страницы релиза ({host})"

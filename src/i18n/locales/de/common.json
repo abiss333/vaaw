@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_10": {
+      "headline": "Namen sind jetzt Links",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ein Klick auf einen Künstlernamen öffnet sein Profil, ein Klick auf einen Titel die Titelseite — im Player, in der Warteschlange, in Kommentaren, Benachrichtigungen und Nachrichten.",
+        "i1": "In der Warteschlange und in Gesprächen führen Titel und Namen jetzt zu ihren Seiten, statt die Wiedergabe zu starten."
+      }
+    },
     "0_28_9": {
       "headline": "Info-Blöcke sind kompakter",
       "s0": {

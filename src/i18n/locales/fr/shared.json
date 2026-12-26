@@ -65,6 +65,7 @@
   "invalidHost": "(adresse invalide)",
   "untrustedUrlRequest": "Adresse de requête invalide ({host}). La requête avec le jeton n’a pas été envoyée.",
   "repostBadge": "Repost · {users}",
+  "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Expéditeur IPC non fiable ({host})",
   "untrustedExternalUrl": "Adresse de lien invalide ({host}). Seuls les liens https peuvent être ouverts",
   "untrustedReleaseUrl": "Adresse de page de release invalide ({host})"

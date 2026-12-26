@@ -21,6 +21,7 @@ import { t } from '../../i18n';
 import { formatDate } from '../../i18n/intl';
 import { pickTrackDate, sortByTrackDateDesc } from '../../shared/track';
 import { Tooltip } from './Tooltip';
+import { TrackLink } from './EntityLink';
 
 export type ProfileTab = 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers' | 'followings';
 
@@ -124,19 +125,13 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
               </button>
             </div>
             <div className="min-w-0 flex-1">
-              {onOpenTrack ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenTrack(track)}
-                  className="block max-w-full truncate text-left text-[13px] font-medium text-zinc-100 hover:underline hover:text-white cursor-pointer"
-                >
-                  {track.title}
-                </button>
-              ) : (
-                <span className="block max-w-full truncate text-[13px] font-medium text-zinc-100">
-                  {track.title}
-                </span>
-              )}
+              <TrackLink
+                track={track}
+                onOpenTrack={onOpenTrack}
+                className="block max-w-full truncate text-[13px] font-medium text-zinc-100 hover:text-white"
+              >
+                {track.title}
+              </TrackLink>
               <div className="mt-0.5 text-[11px] text-[color:var(--text-muted)] tabular-nums truncate min-h-[1rem]">
                 {kind === 'top'
                   ? plays !== undefined

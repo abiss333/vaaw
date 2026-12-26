@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_10": {
+      "headline": "Les noms sont désormais des liens",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Cliquer sur le nom d’un artiste ouvre son profil, et sur un titre de morceau sa page — dans le lecteur, la file d’attente, les commentaires, les notifications et les messages.",
+        "i1": "Dans la file d’attente et les conversations, les titres et les noms mènent désormais à leurs pages au lieu de lancer la lecture."
+      }
+    },
     "0_28_9": {
       "headline": "Les blocs d’info sont plus compacts",
       "s0": {

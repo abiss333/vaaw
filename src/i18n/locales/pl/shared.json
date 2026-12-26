@@ -65,6 +65,7 @@
   "invalidHost": "(nieprawidłowy adres)",
   "untrustedUrlRequest": "Nieprawidłowy adres żądania ({host}). Żądanie z tokenem nie zostało wysłane.",
   "repostBadge": "Udostępniono · {users}",
+  "repostBadgePrefix": "Udostępniono ·",
   "untrustedIpcSender": "Niezaufany nadawca IPC ({host})",
   "untrustedExternalUrl": "Nieprawidłowy adres linku ({host}). Otwierać można tylko linki https",
   "untrustedReleaseUrl": "Nieprawidłowy adres strony wydania ({host})"

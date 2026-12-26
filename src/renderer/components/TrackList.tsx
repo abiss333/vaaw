@@ -18,11 +18,14 @@ import { ArtworkImage } from './ArtworkImage';
 import { PopHeart } from './PopHeart';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { UserLink } from './EntityLink';
 
 export interface TrackRowMeta {
   track: ScTrack;
   subtitleRight?: string;
   badgeText?: string;
+  /** Репостеры поимённо (бейдж ленты, этап 6): имена — ссылки на профили. */
+  badgeUsers?: Array<{ id?: number; name: string }>;
 }
 
 interface TrackListProps {
@@ -96,7 +99,7 @@ const TrackRow = memo<TrackRowProps>(
     onOpenTrack,
     onContextMenuTrack,
   }) => {
-    const { track, subtitleRight, badgeText } = row;
+    const { track, subtitleRight, badgeText, badgeUsers } = row;
     const art = getHighResArtwork(track.artwork_url, 300);
     const compact = density === 'compact';
 
@@ -184,7 +187,18 @@ const TrackRow = memo<TrackRowProps>(
             </Tooltip>
             {badgeText && (
               <Tooltip label={badgeText} className="w-full min-w-0"><span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
-                {badgeText}
+                {badgeUsers?.length ? (
+                  <>
+                    {t('shared.repostBadgePrefix')}{' '}
+                    {badgeUsers.slice(0, 2).map((u, i) => (
+                      <React.Fragment key={`${u.name}-${i}`}>
+                        {i > 0 && ', '}
+                        <UserLink userId={u.id} onOpen={onOpenArtist} className="hover:text-white">{u.name}</UserLink>
+                      </React.Fragment>
+                    ))}
+                    {badgeUsers.length > 2 ? ` +${badgeUsers.length - 2}` : ''}
+                  </>
+                ) : badgeText}
               </span></Tooltip>
             )}
           </div>

@@ -17,6 +17,7 @@ import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 interface LyricsModalProps {
   open: boolean;
@@ -28,6 +29,9 @@ interface LyricsModalProps {
   accentColor: string;
   onSeek?: (ms: number) => void;
   onClose: () => void;
+  /** Переходы по именам в шапке (этап 6); модалка закрывается сама перед переходом. */
+  onOpenArtist?: (userId: number) => void;
+  onOpenTrack?: (track: ScTrack) => void;
 }
 
 export const LyricsModal: React.FC<LyricsModalProps> = ({
@@ -40,8 +44,16 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
   accentColor,
   onSeek,
   onClose,
+  onOpenArtist,
+  onOpenTrack,
 }) => {
   const trackMenu = useTrackMenu();
+  const openTrackPage = onOpenTrack
+    ? (t: ScTrack) => { onClose(); onOpenTrack(t); }
+    : undefined;
+  const openArtistPage = onOpenArtist
+    ? (id: number) => { onClose(); onOpenArtist(id); }
+    : undefined;
   const [copied, setCopied] = useState(false);
   const [showRawDescription, setShowRawDescription] = useState(false);
   const activeLineRef = useRef<HTMLButtonElement | null>(null);
@@ -129,10 +141,10 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Quote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
-                <Tooltip label={track.title} className="min-w-0"><h2 className="text-sm font-bold text-white truncate">{track.title}</h2></Tooltip>
+                <Tooltip label={track.title} className="min-w-0"><h2 className="text-sm font-bold text-white truncate"><TrackLink track={track} onOpenTrack={openTrackPage}>{track.title}</TrackLink></h2></Tooltip>
               </div>
               <div className="text-xs text-zinc-400 truncate mt-0.5">
-                {track.user?.username} ·{' '}
+                <UserLink userId={track.user?.id} onOpen={openArtistPage} className="hover:text-white">{track.user?.username}</UserLink> ·{' '}
                 <span className="text-zinc-300">{loading ? t('player.lyricsModalLoading') : sourceBadge}</span>
               </div>
             </div>

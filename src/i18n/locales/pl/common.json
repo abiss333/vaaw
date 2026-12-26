@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_10": {
+      "headline": "Nazwy są teraz linkami",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Kliknięcie nazwy artysty otwiera jego profil, a tytułu utworu — stronę utworu: w odtwarzaczu, kolejce, komentarzach, powiadomieniach i wiadomościach.",
+        "i1": "Na liście kolejki i w rozmowach tytuły i nazwy prowadzą teraz do swoich stron, zamiast uruchamiać odtwarzanie."
+      }
+    },
     "0_28_9": {
       "headline": "Bloki informacji są bardziej zwarte",
       "s0": {

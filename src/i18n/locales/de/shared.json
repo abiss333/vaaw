@@ -65,6 +65,7 @@
   "invalidHost": "(ungültige Adresse)",
   "untrustedUrlRequest": "Ungültige Anfrageadresse ({host}). Die Anfrage mit dem Token wurde nicht gesendet.",
   "repostBadge": "Repost · {users}",
+  "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Nicht vertrauenswürdiger IPC-Absender ({host})",
   "untrustedExternalUrl": "Ungültige Link-Adresse ({host}). Nur https-Links können geöffnet werden",
   "untrustedReleaseUrl": "Ungültige Release-Seite ({host})"

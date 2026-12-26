@@ -27,6 +27,7 @@ import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 export interface ImmersiveWaveProps {
   accentColor: string;
@@ -249,10 +250,18 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 const art = getHighResArtwork(track.artwork_url);
                 const pct = Math.round(freshness(entry.played_at) * 100);
                 return (
-                  <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px] max-w-full"><button
+                  <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px] max-w-full"><div
                     key={track.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onPlayTrack(track, continueListening.map((item) => item.track));
+                      }
+                    }}
                     onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
                    
                     className="group w-full min-w-0 max-w-full text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
@@ -265,12 +274,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       </div>
                     )}
                     <span className="min-w-0 flex-1">
-                      <Tooltip label={track.title} className="block w-full min-w-0"><span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
+                      <Tooltip label={track.title} className="block w-full min-w-0"><TrackLink track={track} onOpenTrack={onOpenTrack} className="block w-full text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
                         {track.title}
-                      </span></Tooltip>
-                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block w-full min-w-0"><span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
+                      </TrackLink></Tooltip>
+                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block w-full min-w-0"><UserLink userId={track.user?.id} onOpen={onOpenArtist} className="block w-full mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
                         {track.user?.username || t('library.unknownArtist')}
-                      </span></Tooltip>
+                      </UserLink></Tooltip>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                         <span
                           className="block h-full rounded-full"
@@ -281,7 +290,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                     <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 self-start whitespace-nowrap select-none">
                       {formatDuration(track.duration)}
                     </span>
-                  </button></Tooltip>
+                  </div></Tooltip>
                 );
               })}
             </div>
