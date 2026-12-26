@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_27_6": {
+      "headline": "Netzwerkeinstellungen werden in schmalen Fenstern nicht mehr zusammengedrückt",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "In einem schmalen Fenster wird der Bereich „Netzwerk & Proxy“ nicht mehr zusammengedrückt: Verbindungsliste und Editor passen sich jetzt an die Breite des Bereichs statt an die des Fensters an — nichts überlappt oder wird abgeschnitten.",
+        "i1": "Die minimale Fenstergröße (940 px) wird nun von automatischen visuellen Tests abgedeckt — Regressionen des kompakten Layouts fallen vor der Veröffentlichung auf."
+      }
+    },
     "0_27_5": {
       "headline": "Aufgeräumte Oberfläche auch in kompakten Fenstern",
       "s0": {

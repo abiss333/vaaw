@@ -156,6 +156,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_27_6": {
+      "headline": "Ustawienia sieci nie są już ściskane w wąskich oknach",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "W wąskim oknie sekcja „Sieć i proxy” nie jest już ściskana: lista połączeń i edytor dostosowują się teraz do szerokości samego bloku, a nie okna, więc nic się nie nakłada ani nie ucina.",
+        "i1": "Minimalny rozmiar okna (940 px) jest teraz regularnie sprawdzany automatycznymi testami wizualnymi — regresje kompaktowego układu zostaną wykryte przed wydaniem."
+      }
+    },
     "0_27_5": {
       "headline": "Zadbany interfejs także w kompaktowych oknach",
       "s0": {
