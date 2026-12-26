@@ -60,8 +60,11 @@ test('тема фона: OLED Чёрный меняет реальный сай�
   const base = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg-base'));
   expect(base).toBe('#000000');
   await railTo(page, 'Мои лайки');
+  // Этап 1 («стекло»): сайдбар — полупрозрачная стеклянная панель поверх фона окна;
+  // OLED-тема меняет именно фон (--bg-base выше), а стекло остаётся белым 5% с размытием.
   const sidebarBg = await computed(page, '.app-sidebar', 'background-color');
-  expect(sidebarBg).toContain('5, 5, 8');
+  expect(sidebarBg).toBe('rgba(255, 255, 255, 0.05)');
+  expect(await computed(page, '.app-sidebar', 'backdrop-filter')).toContain('blur(16px)');
   expect(await readStoredUi(page)).toMatchObject({ themeMode: 'amoled' });
 });
 

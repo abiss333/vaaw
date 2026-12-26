@@ -40,7 +40,8 @@ describe('glass stage 3: dialogs and shared surfaces (styles.css)', () => {
   it('studio queue panel is glass', () => {
     const idx = css.indexOf('.studio-queue { width:26.25rem');
     const rule = css.slice(idx, idx + 420);
-    expect(rule).toContain('background:var(--glass-bg-strong)');
+    // Панель плавает поверх контента: почти непрозрачное стекло (88% elevated + blur) — читаемость и axe-контраст.
+    expect(rule).toContain('background:color-mix(in srgb,var(--bg-elevated) 88%,transparent)');
     expect(rule).toContain('border-left:1px solid var(--glass-border)');
   });
 });
