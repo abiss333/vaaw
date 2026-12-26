@@ -185,5 +185,6 @@
   "confirmDownloadButton": "Herunterladen",
   "waveBackground": "My-Wave-Hintergrund",
   "waveBackgroundAurora": "Polarlicht",
-  "waveBackgroundCosmos": "Kosmos"
+  "waveBackgroundCosmos": "Kosmos",
+  "quitApp": "Driftune beenden"
 }

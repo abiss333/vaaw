@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Ukryj bibliotekę",
   "openMediaLibrary": "Otwórz bibliotekę",
   "driftuneHome": "Driftune — Moja Fala",
-  "mediaLibrary": "Biblioteka",
-  "mediaLibraryActions": "Akcje biblioteki",
-  "hidePanel": "Ukryj panel",
   "customizationAndButtons": "Personalizacja i przyciski",
   "notifications": "Powiadomienia",
   "notificationsUnread": "Powiadomienia, nieprzeczytane: {count}",
   "messagesSoundCloud": "Wiadomości SoundCloud",
   "messagesUnread": "Wiadomości SoundCloud, nieprzeczytane: {count}",
   "miniPlayer": "Miniodtwarzacz",
-  "closeApp": "Zamknij Driftune",
   "subscriptionFeed": "Aktualności obserwowanych",
   "history": "Historia",
   "settings": "Ustawienia",
@@ -156,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_5": {
+      "headline": "Pasek boczny bez zbędnego nagłówka",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Usunięto nagłówek biblioteki i menu z trzema kropkami z paska bocznego — nawigacja zaczyna się od razu.",
+        "i1": "Personalizacja trafiła do ustawień wyglądu, a przycisk zamykania aplikacji do sekcji „Informacje“. Mini-odtwarzacz pozostaje w pasku odtwarzacza."
+      }
+    },
     "0_28_4": {
       "headline": "Ustawienia i pasek boczny z jednego materiału",
       "s0": {

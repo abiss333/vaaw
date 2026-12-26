@@ -185,5 +185,6 @@
   "confirmDownloadButton": "Download",
   "waveBackground": "My Wave background",
   "waveBackgroundAurora": "Aurora",
-  "waveBackgroundCosmos": "Cosmos"
+  "waveBackgroundCosmos": "Cosmos",
+  "quitApp": "Quit Driftune"
 }

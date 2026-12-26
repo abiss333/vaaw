@@ -71,11 +71,13 @@ describe('stage 1: sidebar one glass material, three modes', () => {
     expect(styles).not.toContain('.sidebar-compact > div:nth-of-type(3)');
   });
 
-  it('compact hides labels via classes (tools menu stays readable)', () => {
+  it('compact hides labels via classes', () => {
     const styles = css();
     expect(styles).toContain('.sidebar-compact .sidebar-nav-label,');
     expect(styles).toContain('.sidebar-compact .sidebar-playlist-details,');
-    expect(styles).toContain('.sidebar-compact .sidebar-tools button { justify-content:flex-start; }');
+    // Шапка сайдбара с меню «…» убрана (0.28.5, этап 1).
+    expect(styles).not.toContain('.sidebar-tools');
+    expect(styles).not.toContain('.sidebar-header-row');
   });
 });
 

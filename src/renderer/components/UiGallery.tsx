@@ -443,7 +443,7 @@ export const UiGallery: React.FC = () => {
         <Section id="nav-rows" title={t('demo.gallery.secNavRowsTitle')} hint={t('demo.gallery.secNavRowsHint')}>
           <div className="flex flex-wrap items-start gap-6">
             <div className="w-64 glass rounded-[var(--radius-panel)] p-2 space-y-1">
-              <SectionLabel className="px-2 pt-1.5 pb-1.5">{t('common.mediaLibrary')}</SectionLabel>
+              <SectionLabel className="px-2 pt-1.5 pb-1.5">{t('library.albumsSection')}</SectionLabel>
               <NavRow active icon={<AudioWaveform className="w-4 h-4" />}>{t('common.myWave')}</NavRow>
               <NavRow
                 icon={<Heart className="w-4 h-4" />}

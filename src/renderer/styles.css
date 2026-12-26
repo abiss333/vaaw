@@ -294,17 +294,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
   mask-image: linear-gradient(to bottom, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
 }
-/* Компактный сайдбар (этап 1): только иконки. Подписи прячем по классам,
-   а не font-size:0 по всем кнопкам — меню «…» при этом читаемо. */
+/* Компактный сайдбар: только иконки. Подписи прячем по классам, а не font-size:0 всем кнопкам. */
 .sidebar-compact { scrollbar-width:thin; }
 .sidebar-compact .sidebar-nav-label,
 .sidebar-compact .sidebar-playlist-details,
-.sidebar-compact .sidebar-kicker,
 .sidebar-compact .sidebar-likes-chip { display:none; }
 .sidebar-compact .sidebar-nav-iconwrap { justify-content:center; }
-.sidebar-compact .sidebar-header-row { justify-content:center; }
-.sidebar-compact .sidebar-tools { width:13.75rem; left:0.5rem; right:auto; }
-.sidebar-compact .sidebar-tools button { justify-content:flex-start; }
 
 /* ===== Очередь (единственный дизайн) ===== */
 .studio-live-dot { width:7px; height:7px; display:inline-block; border-radius:50%; background:var(--studio-accent); box-shadow:0 0 12px var(--studio-accent); flex:none; }
@@ -936,6 +931,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 /* Видимый «чип» для кнопок, которые раньше были outlined-чипами */
 .wc-pill--chip { border-color: rgba(255,255,255,.09); background: rgba(255,255,255,.04); color: #dcdce2; }
 .wc-pill--chip:hover { border-color: color-mix(in srgb, var(--wc-accent) 40%, transparent); background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }
+/* Опасное действие (выход из приложения и т.п.) */
+.btn-danger {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  height: 2.25rem; padding: 0 1rem; border-radius: .75rem;
+  border: 1px solid color-mix(in srgb, var(--wc-danger) 45%, transparent);
+  background: color-mix(in srgb, var(--wc-danger) 14%, transparent);
+  color: var(--wc-danger); font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-danger:hover { background: color-mix(in srgb, var(--wc-danger) 24%, transparent); color: #fff; }
 /* Иконочные квадратные кнопки в духе рельсы настроек */
 .wc-icon-pill { border-radius: .75rem; color: #a1a1b0; }
 .wc-icon-pill:hover { background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }

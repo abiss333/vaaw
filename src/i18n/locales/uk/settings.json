@@ -185,5 +185,6 @@
   "confirmDownloadButton": "Завантажити",
   "waveBackground": "Фон «Моєї хвилі»",
   "waveBackgroundAurora": "Полярне сяйво",
-  "waveBackgroundCosmos": "Космос"
+  "waveBackgroundCosmos": "Космос",
+  "quitApp": "Вийти із застосунку"
 }

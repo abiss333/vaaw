@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Скрыть медиатеку",
   "openMediaLibrary": "Открыть медиатеку",
   "driftuneHome": "Driftune — Моя волна",
-  "mediaLibrary": "Медиатека",
-  "mediaLibraryActions": "Действия медиатеки",
-  "hidePanel": "Скрыть панель",
   "customizationAndButtons": "Кастомизация и кнопки",
   "notifications": "Уведомления",
   "notificationsUnread": "Уведомления, непрочитанных: {count}",
   "messagesSoundCloud": "Сообщения SoundCloud",
   "messagesUnread": "Сообщения SoundCloud, непрочитанных: {count}",
   "miniPlayer": "Мини-плеер",
-  "closeApp": "Закрыть Driftune",
   "subscriptionFeed": "Лента подписок",
   "history": "История",
   "settings": "Настройки",
@@ -156,6 +152,14 @@
   "breadcrumbTrack": "Трек",
   "toastSignOutFailed": "Не удалось выйти",
   "changelog": {
+    "0_28_5": {
+      "headline": "Сайдбар без лишней шапки",
+      "s0": {
+        "title": "В этом обновлении",
+        "i0": "Убраны заголовок медиатеки и меню с тремя точками в боковой панели — навигация начинается сразу.",
+        "i1": "Кастомизация и кнопки переехали в настройки внешнего вида, а кнопка выхода из приложения — в раздел «О приложении». Мини-плеер по-прежнему доступен из панели плеера."
+      }
+    },
     "0_28_4": {
       "headline": "Настройки и сайдбар — из одного материала",
       "s0": {

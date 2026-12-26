@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Mediathek ausblenden",
   "openMediaLibrary": "Mediathek öffnen",
   "driftuneHome": "Driftune — Mein Wave",
-  "mediaLibrary": "Mediathek",
-  "mediaLibraryActions": "Mediathek-Aktionen",
-  "hidePanel": "Panel ausblenden",
   "customizationAndButtons": "Anpassung & Schaltflächen",
   "notifications": "Benachrichtigungen",
   "notificationsUnread": "Benachrichtigungen, ungelesen: {count}",
   "messagesSoundCloud": "SoundCloud-Nachrichten",
   "messagesUnread": "SoundCloud-Nachrichten, ungelesen: {count}",
   "miniPlayer": "Mini-Player",
-  "closeApp": "Driftune beenden",
   "subscriptionFeed": "Feed abonnierter Künstler",
   "history": "Verlauf",
   "settings": "Einstellungen",
@@ -147,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_5": {
+      "headline": "Seitenleiste ohne überflüssige Kopfzeile",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die Überschrift der Mediathek und das Drei-Punkte-Menü wurden aus der Seitenleiste entfernt — die Navigation beginnt sofort.",
+        "i1": "Die Anpassung ist in die Darstellungseinstellungen und die Beenden-Schaltfläche in „Über“ gewandert. Der Mini-Player bleibt in der Wiedergabeleiste."
+      }
+    },
     "0_28_4": {
       "headline": "Einstellungen und Seitenleiste aus einem Material",
       "s0": {
