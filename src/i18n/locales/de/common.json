@@ -147,6 +147,16 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_0": {
+      "headline": "Glas und Cover: eine durchgehende Oberfläche",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Eine Glasoberfläche überall: Seitenleiste, Fensterkopf und Playerleiste schweben jetzt ohne Nähte und Rahmen auf gemeinsamem Hintergrund, und das Leuchten des aktuellen Covers fließt darunter hindurch.",
+        "i1": "Sammlungsseiten öffnen jetzt mit großen Covern: Meine Likes, Playlists, Verlauf, Feed und Meine Welle — mit „Alle abspielen“ und Zufallswiedergabe in einem Klick.",
+        "i2": "Titelzeilen sind jetzt Glasplättchen mit festen Spalten: Titel, Zähler und Dauer überlappen sich weder im breiten noch im schmalen Fenster.",
+        "i3": "Dasselbe Material auf den übrigen Bildschirmen: Profil, Suche, Nachrichten, Benachrichtigungen, Titelseite, Einstellungen und Dialoge."
+      }
+    },
     "0_27_6": {
       "headline": "Netzwerkeinstellungen werden in schmalen Fenstern nicht mehr zusammengedrückt",
       "s0": {

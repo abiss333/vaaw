@@ -156,6 +156,16 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_0": {
+      "headline": "Szkło i okładki: jedna ciągła powierzchnia",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Jedna szklana powierzchnia w całej aplikacji: pasek boczny, góra okna i pasek odtwarzacza unoszą się teraz na wspólnym tle bez szwów i ramek, a poświata okładki bieżącego utworu rozlewa się pod nimi.",
+        "i1": "Strony kolekcji otwierają się teraz dużymi okładkami: Ulubione, playlisty, historia, kanał i Moja fala — z przyciskami Odtwórz wszystko i losowo w jednym kliknięciu.",
+        "i2": "Wiersze utworów to teraz szklane płytki z ustalonymi kolumnami: tytuł, liczniki i czas trwania nie nachodzą już na siebie ani w szerokim, ani w wąskim oknie.",
+        "i3": "Ten sam materiał na pozostałych ekranach: profil, wyszukiwanie, wiadomości, powiadomienia, strona utworu, ustawienia i okna dialogowe."
+      }
+    },
     "0_27_6": {
       "headline": "Ustawienia sieci nie są już ściskane w wąskich oknach",
       "s0": {
