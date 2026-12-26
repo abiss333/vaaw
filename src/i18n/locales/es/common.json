@@ -3,12 +3,12 @@
   "backButton": "Atrás (botón lateral del ratón o Alt+←)",
   "forwardButton": "Adelante (botón lateral del ratón o Alt+→)",
   "cycleSidebarMode": "Cambiar el modo del panel (normal / compacto / oculto)",
-  "panelModeExpandedHint": "Modo del panel: normal. Pulsa — compacto (solo iconos)",
-  "panelModeCompactHint": "Modo del panel: compacto. Pulsa — oculto (reaparece con el botón «Driftune»)",
-  "panelModeFloatingHint": "Modo del panel: oculto. Pulsa — normal",
+  "panelModeExpandedHint": "Modo del panel: normal. Pulsa para ponerlo compacto (solo iconos)",
+  "panelModeCompactHint": "Modo del panel: compacto. Pulsa para ocultarlo (reaparece con el botón «Driftune»)",
+  "panelModeFloatingHint": "Modo del panel: oculto. Pulsa para mostrarlo normal",
   "closeMediaLibrary": "Ocultar la mediabiblioteca",
   "openMediaLibrary": "Abrir la mediabiblioteca",
-  "driftuneHome": "Driftune — Mi Marea",
+  "driftuneHome": "Driftune · Mi Marea",
   "notifications": "Notificaciones",
   "notificationsUnread": "Notificaciones, sin leer: {count}",
   "messagesSoundCloud": "Mensajes de SoundCloud",
@@ -61,9 +61,9 @@
   },
   "networkSettings": "Configuración de red y proxy",
   "proxyRuShort": "RF",
-  "proxyRfConnection": "Acceso RF mediante proxy. Pulsa — cambiar a conexión directa",
-  "proxyRfConnectionNamed": "Acceso RF mediante proxy: {name}. Pulsa — cambiar a conexión directa",
-  "directConnection": "Conexión directa. Pulsa — activar el proxy guardado",
+  "proxyRfConnection": "Acceso RF mediante proxy. Pulsa para cambiar a conexión directa",
+  "proxyRfConnectionNamed": "Acceso RF mediante proxy: {name}. Pulsa para cambiar a conexión directa",
+  "directConnection": "Conexión directa. Pulsa para activar el proxy guardado",
   "switching": "Cambiando…",
   "updating": "Actualizando…",
   "retry": "Reintentar",
@@ -93,8 +93,8 @@
   "thisWeek": "Esta semana",
   "earlier": "Antes",
   "close": "Cerrar",
-  "toastUpdateAvailable": "Está disponible la nueva versión de Driftune {version} — véase «Configuración → Actualización de Driftune»",
-  "toastUpdateDownloading": "Descargando la actualización de Driftune {version} en segundo plano — la música no se interrumpirá",
+  "toastUpdateAvailable": "Está disponible la nueva versión de Driftune {version}. Véase «Configuración → Actualización de Driftune»",
+  "toastUpdateDownloading": "Descargando la actualización de Driftune {version} en segundo plano. La música no se interrumpirá",
   "toastMessagesLoadFailed": "No se pudo cargar la conversación",
   "toastMessageSendFailed": "No se pudo enviar el mensaje",
   "toastLoadSoundCloudFailed": "Error al cargar los datos de SoundCloud",
@@ -119,7 +119,7 @@
   "whatsNewShort": "Novedades",
   "whatsNewTitle": "Novedades en Driftune {version}",
   "whatsNewNotesLabel": "Notas de la versión",
-  "whatsNewGithubNote": "Notas desde GitHub — formato simplificado: párrafos, listas y negrita.",
+  "whatsNewGithubNote": "Formato de las notas de GitHub simplificado: párrafos, listas y negrita.",
   "whatsNewVersionInstalled": "La versión {version} está instalada.",
   "whatsNewGithubDescription": "La descripción detallada del release está en la página del release en GitHub.",
   "whatsNewOpenGithubDescription": "Abrir la descripción en GitHub",
@@ -155,7 +155,7 @@
       "headline": "Apariencia sin estudio",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La sección «Apariencia» se ha mudado a la página de ajustes: estilo, tema de fondo, escala, densidad de filas, idioma y onda — tres tarjetas normales, los cambios se aplican al instante.",
+        "i0": "La sección «Apariencia» se ha mudado a la página de ajustes: estilo, tema de fondo, escala, densidad de filas, idioma y onda. Tres tarjetas normales, los cambios se aplican al instante.",
         "i1": "El «Estudio» modal y su vista previa han desaparecido. El botón de restablecer la apariencia está ahora en el encabezado de ajustes, junto a «Guardado»."
       }
     },
@@ -188,14 +188,14 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "Desaparecieron los rótulos redundantes y las repeticiones: títulos sin frases explicativas, confirmaciones de una palabra.",
-        "i1": "Menos texto — lectura más rápida."
+        "i1": "Menos texto. Lectura más rápida."
       }
     },
     "0_28_10": {
       "headline": "Los nombres ahora son enlaces",
       "s0": {
         "title": "En esta actualización",
-        "i0": "Al hacer clic en el nombre de un artista se abre su perfil, y en el título de una pista, su página — en el reproductor, la cola, los comentarios, las notificaciones y los mensajes.",
+        "i0": "Al hacer clic en el nombre de un artista se abre su perfil, y en el título de una pista, su página. En el reproductor, la cola, los comentarios, las notificaciones y los mensajes.",
         "i1": "En la cola y en las conversaciones, los títulos y nombres llevan ahora a sus páginas en lugar de iniciar la reproducción."
       }
     },
@@ -295,7 +295,7 @@
         "title": "En esta actualización",
         "i0": "En «Mi ola», los títulos largos de las tarjetas «Seguir escuchando» ya no se superponen a la duración, y la pila de portadas del encabezado ya no se recorta por abajo.",
         "i1": "Las columnas de reproducciones, reposts y Me gusta en las listas de canciones están alineadas y ya no se desplazan de una fila a otra. Los botones de navegación de la barra superior se ven ahora igual en todas las pantallas.",
-        "i2": "La barra superior, el contenido y el reproductor comparten ahora un único margen horizontal. En ventanas estrechas — desde 940 píxeles — el diseño se adapta al ancho del contenido en lugar del de la ventana: nada se superpone ni se recorta."
+        "i2": "La barra superior, el contenido y el reproductor comparten ahora un único margen horizontal. En ventanas estrechas (desde 940 píxeles) el diseño se adapta al ancho del contenido en lugar del de la ventana: nada se superpone ni se recorta."
       }
     },
     "0_27_1": {
@@ -313,9 +313,9 @@
       "headline": "Perfil por bloques y pistas en mensajes",
       "s0": {
         "title": "En esta actualización",
-        "i0": "Al hacer clic en el título de una pista en cualquier parte se abre su página: portada, onda, acciones y comentarios — lee y publica los tuyos.",
+        "i0": "Al hacer clic en el título de una pista en cualquier parte se abre su página: portada, onda, acciones y comentarios. Lee y publica los tuyos.",
         "i1": "Puedes enviar pistas en mensajes directos: aparecen en la conversación como una tarjeta con portada y botón de reproducción.",
-        "i2": "La Onda estrena fondo de héroe — «Aurora» (predeterminado) y «Cosmos»; se cambia en Ajustes → Apariencia → Fondo de la onda.",
+        "i2": "La Onda estrena fondo de héroe. «Aurora» (predeterminado) y «Cosmos»; se cambia en Ajustes → Apariencia → Fondo de la onda.",
         "i3": "El perfil ahora está hecho de bloques: banner y avatar, celdas de estadísticas que saltan a las pestañas, «Acerca de», «Top pistas» por reproducciones y «Recientes» por fecha de lanzamiento.",
         "i4": "Las ayudas emergentes de toda la aplicación ahora son uniformes; se eliminó el ajuste manual del desfase de la letra."
       }
@@ -333,16 +333,16 @@
       "headline": "Vista previa: onda real, no puntos",
       "s0": {
         "title": "En esta actualización",
-        "i0": "El mini-reproductor de la vista previa ahora muestra una onda estática con barras de alturas variadas incluso con la demo detenida — en lugar de una «punteada» de barras a cero.",
+        "i0": "El mini-reproductor de la vista previa ahora muestra una onda estática con barras de alturas variadas incluso con la demo detenida. En lugar de una «punteada» de barras a cero.",
         "i1": "Al pulsar play, la onda sigue animándose al ritmo del sonido sintetizado; en pausa quedan las mismas barras regulares.",
-        "i2": "La forma de la onda en reposo es determinista — sin parpadeo entre fotogramas."
+        "i2": "La forma de la onda en reposo es determinista. Sin parpadeo entre fotogramas."
       }
     },
     "0_26_8": {
       "headline": "La tarjeta «Salida de audio» muestra nombres reales",
       "s0": {
         "title": "En esta actualización",
-        "i0": "«Ajustes → Reproducción → Dispositivo de salida» añade el botón «Mostrar nombres de dispositivos»: la app pide acceso a dispositivos de audio durante una fracción de segundo (no se graba nada) — los nombres del sistema sustituyen a «Dispositivo N».",
+        "i0": "«Ajustes → Reproducción → Dispositivo de salida» añade el botón «Mostrar nombres de dispositivos»: la app pide acceso a dispositivos de audio durante una fracción de segundo (no se graba nada). Los nombres del sistema sustituyen a «Dispositivo N».",
         "i1": "Los dispositivos sin dirección/etiqueta ya no se pueden seleccionar (ya operaban como el predeterminado del sistema) y la doble marca de la lista está corregida.",
         "i2": "Solo se concede acceso de audio: si el sistema indica los tipos de medio, el tipo de vídeo siempre se rechaza."
       }
@@ -351,9 +351,9 @@
       "headline": "El sonido vuelve: SoundCloud cambió de CDN",
       "s0": {
         "title": "En esta actualización",
-        "i0": "SoundCloud sirve ahora los medios desde playback.media-streaming.soundcloud.cloud — el host no estaba permitido por la política de seguridad de la ventana, así que HLS fallaba con «manifestLoadError · HTTP 0» antes de cualquier petición de red. El dominio está ahora permitido (CSP) para manifiestos, segmentos, portadas y <audio> — por tu proxy, como debía ser.",
-        "i1": "El mismo dominio está cubierto por la reescritura de cabeceras CORS — el XHR de hls.js recibe Access-Control-Allow-Origin:*.",
-        "i2": "El diagnóstico CDN prueba tanto sndcdn como soundcloud.cloud — con un CDN que responda basta para el estado verde."
+        "i0": "SoundCloud sirve ahora los medios desde playback.media-streaming.soundcloud.cloud (el host no estaba permitido por la política de seguridad de la ventana, así que HLS fallaba con «manifestLoadError · HTTP 0» antes de cualquier petición de red. El dominio está ahora permitido (CSP) para manifiestos, segmentos, portadas y <audio>) por tu proxy, como debía ser.",
+        "i1": "El mismo dominio está cubierto por la reescritura de cabeceras CORS. El XHR de hls.js recibe Access-Control-Allow-Origin:*.",
+        "i2": "El diagnóstico CDN prueba tanto sndcdn como soundcloud.cloud. Con un CDN que responda basta para el estado verde."
       }
     },
     "0_26_6": {
@@ -361,7 +361,7 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "Si el manifiesto HLS no abre por el proxy (p. ej. «manifestLoadError»), la app reintenta por el respaldo local; los errores del elemento media ahora también activan esa cadena en vez de quedarse en silencio.",
-        "i1": "El error HLS incluye ahora el código HTTP y el host (p. ej. «403 · cf-media.sndcdn.com») — se distingue de un vistazo entre bloqueo de red y respuesta del servidor.",
+        "i1": "El error HLS incluye ahora el código HTTP y el host (p. ej. «403 · cf-media.sndcdn.com»). Se distingue de un vistazo entre bloqueo de red y respuesta del servidor.",
         "i2": "Si también falla el respaldo, el aviso muestra la causa del último intento, no el error HLS original."
       }
     },
@@ -370,14 +370,14 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "Cuando hay un proxy conectado, la música, las portadas y los manifiestos HLS van directamente por él. Esto elimina el error «manifestLoadError» y la latencia extra por segmento.",
-        "i1": "Si un stream falla al reproducirse, la app reintenta la reproducción automáticamente (p. ej. en el reintento tras un error de reproducción) — el que resuelve, no la vía principal."
+        "i1": "Si un stream falla al reproducirse, la app reintenta la reproducción automáticamente (p. ej. en el reintento tras un error de reproducción). El que resuelve, no la vía principal."
       }
     },
     "0_26_4": {
       "headline": "Las transiciones suaves vuelven",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La app prepara ahora el stream del siguiente tema mientras suena el actual — las transiciones fluidas y el crossfade vuelven a funcionar.",
+        "i0": "La app prepara ahora el stream del siguiente tema mientras suena el actual. Las transiciones fluidas y el crossfade vuelven a funcionar.",
         "i1": "Si la variante principal del stream no es accesible directamente, la app intenta primero formatos alternativos (HLS / progressive) en directo antes de recurrir a otras vías."
       }
     },
@@ -406,8 +406,8 @@
       "headline": "Cinco idiomas más y detalles vivos",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La aplicación ya habla alemán, ucraniano, polaco, francés y español — el idioma se elige en « Ajustes → Apariencia »; toda la interfaz está traducida, incluidas «Novedades».",
-        "i1": "Las carátulas en la cola vuelven a verse (corregida la opacidad de los mosaicos) y las listas densas cargan imágenes compactas — menos memoria y tráfico.",
+        "i0": "La aplicación ya habla alemán, ucraniano, polaco, francés y español. El idioma se elige en « Ajustes → Apariencia »; toda la interfaz está traducida, incluidas «Novedades».",
+        "i1": "Las carátulas en la cola vuelven a verse (corregida la opacidad de los mosaicos) y las listas densas cargan imágenes compactas. Menos memoria y tráfico.",
         "i2": "Los mensajes emergentes ya no se solapan ni se recortan con el borde de la ventana.",
         "i3": "La aplicación cobra vida: transiciones suaves entre secciones, aparición fluida de menús, avisos y cuadros de diálogo, y un discreto «pop» del corazón al pulsar me gusta. Respeta el ajuste del sistema «Reducir movimiento».",
         "i4": "Además: el búfer ya reproducido está limitado (antes el búfer HLS crecía sin límite) y las listas de notificaciones vistas y de desfases de letras tienen un tamaño limitado."
@@ -454,9 +454,9 @@
       "headline": "Retomar donde lo dejaste, tus propios atajos y «Novedades»",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La cola y la posición se recuerdan: tras reiniciar, el reproductor inferior abre con la pista actual en pausa exactamente donde estaba — la música no empieza sola. «Reproducir» continúa desde la posición guardada. En «Configuración → Reproducción» apareció la casilla «Recordar la cola y la posición» (activada por defecto); al desactivarla se borra el estado guardado.",
-        "i1": "Se guarda: la cola (hasta 200 pistas, una ventana alrededor de la actual), el índice de la pista, la posición, los modos de repetición y mezcla. El volumen se guarda aparte. Los enlaces de flujo no se guardan — se piden de nuevo al reproducir. Al cerrar sesión, el estado guardado se borra.",
-        "i2": "Una pista no disponible se omite automáticamente al restaurar — la reproducción no se atasca en un archivo «muerto». La ventana «Novedades» tras la actualización muestra las notas de la versión actual: título, fecha de publicación (si la hay) y texto. Se cierra con Esc y con un clic fuera.",
+        "i0": "La cola y la posición se recuerdan: tras reiniciar, el reproductor inferior abre con la pista actual en pausa exactamente donde estaba. La música no empieza sola. «Reproducir» continúa desde la posición guardada. En «Configuración → Reproducción» apareció la casilla «Recordar la cola y la posición» (activada por defecto); al desactivarla se borra el estado guardado.",
+        "i1": "Se guarda: la cola (hasta 200 pistas, una ventana alrededor de la actual), el índice de la pista, la posición, los modos de repetición y mezcla. El volumen se guarda aparte. Los enlaces de flujo no se guardan. Se piden de nuevo al reproducir. Al cerrar sesión, el estado guardado se borra.",
+        "i2": "Una pista no disponible se omite automáticamente al restaurar. La reproducción no se atasca en un archivo «muerto». La ventana «Novedades» tras la actualización muestra las notas de la versión actual: título, fecha de publicación (si la hay) y texto. Se cierra con Esc y con un clic fuera.",
         "i3": "«Atajos de teclado» en «Configuración → Reproducción»: «Pausa / Reproducción», «Pista siguiente», «Pista anterior», «Stop». Cada acción muestra su combinación actual; «Cambiar» graba una nueva (se captura la siguiente pulsación), «Restablecer al valor predeterminado» devuelve el original. Las teclas multimedia están siempre activas y no se configuran por separado. La combinación debe contener Ctrl, Alt o Shift (salvo las teclas F sueltas) y no coincidir con otra acción; Esc cancela la grabación. Si la combinación está ocupada por otro programa, aparece un aviso al lado.",
         "i4": "«Novedades» en «Configuración → Acerca de» vuelve a abrir las notas de la versión actual. Si no hay notas, se muestra una plantilla mínima con un enlace a la página del release."
       }
@@ -465,7 +465,7 @@
       "headline": "Autodiagnóstico: «¿Algo no funciona?»",
       "s0": {
         "title": "En esta actualización",
-        "i0": "Tras una serie de fallos iguales aparece una franja arriba del área principal: causa breve y un botón principal — «Volver a entrar» / «Comprobar proxy» / «Reintentar». Un fallo aislado no dispara la alarma.",
+        "i0": "Tras una serie de fallos iguales aparece una franja arriba del área principal: causa breve y un botón principal. «Volver a entrar» / «Comprobar proxy» / «Reintentar». Un fallo aislado no dispara la alarma.",
         "i1": "La franja ofrece «Informar de un problema»: una copia del informe va al portapapeles con la categoría del fallo; los datos personales quedan ocultos en el informe. Nada se envía automáticamente a ningún sitio.",
         "i2": "Los pasos de arreglo para cada categoría (red, proxy, sesión, límite de SoundCloud, cambios en SoundCloud) están dentro de la franja con el botón «Qué hacer».",
         "i3": "En «Configuración → Acerca de» se añadió la sección «Diagnóstico»: Internet, DNS, proxy, sesión y acceso a SoundCloud, fecha de la última comprobación y botón «Comprobar ahora».",
@@ -476,13 +476,13 @@
       "headline": "Apariencia: una sola tarjeta y una minipantalla viva",
       "s0": {
         "title": "En esta actualización",
-        "i0": "«Apariencia» en la configuración se ha rehecho: una sola tarjeta en vez de anidadas, dos columnas — ajustes a la izquierda, vista previa fija a la derecha al hacer scroll; en ventana ancha, el contenido centrado.",
+        "i0": "«Apariencia» en la configuración se ha rehecho: una sola tarjeta en vez de anidadas, dos columnas. Ajustes a la izquierda, vista previa fija a la derecha al hacer scroll; en ventana ancha, el contenido centrado.",
         "i1": "La vista previa es una minipantalla de la aplicación: barra de título de la ventana, panel lateral, cinco filas de «Mis me gusta» con una activa, reproductor inferior con una ola viva y resplandor. Refleja cada ajuste: tema, acento, estilo de ola, escala, densidad, contorno de filas, resplandor, cristal esmerilado y panel flotante.",
         "i2": "Los segmentos tienen el mismo ancho y se cambian con las flechas; los interruptores son toggles reales; el código hex del acento y tu color siguen ahí; pulsar un preset aplica toda la combinación de golpe.",
-        "i3": "Corregido: «Cristal esmerilado» ahora desactiva el desenfoque en todas partes — ventanas modales, menús, panel lateral, reproductor.",
+        "i3": "Corregido: «Cristal esmerilado» ahora desactiva el desenfoque en todas partes. Ventanas modales, menús, panel lateral, reproductor.",
         "i4": "Reproductor grande: la ola obedece al ajuste «Estilo de la ola» (antes siempre era espejada).",
         "i5": "El tema «Grafito» ahora es visiblemente más claro que «Obsidiana» y OLED; el texto secundario se lee en todos los temas.",
-        "i6": "«Contorno blanco de filas» pasó a llamarse «Contorno de filas»; «Menú emergente» se precisó como «Panel lateral flotante» — está desvinculado del borde de la ventana y se abre con el botón Driftune en el encabezado.",
+        "i6": "«Contorno blanco de filas» pasó a llamarse «Contorno de filas»; «Menú emergente» se precisó como «Panel lateral flotante». Está desvinculado del borde de la ventana y se abre con el botón Driftune en el encabezado.",
         "i7": "La apariencia guardada se retoma como siempre."
       }
     },
@@ -491,8 +491,8 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "Los botones de toda la aplicación pasan al estilo de los ajustes: un realce suave con tinte de acento al pasar el ratón en vez del gris, y nuevos estilos unificados para chips y botones de icono.",
-        "i1": "«Estudio de personalización»: la vista previa es ahora un mini-reproductor demo vivo — play/pausa activa música sintetizada (sin red ni archivos), las barras se mueven al ritmo del sonido, el tiempo avanza de verdad, los botones cambian entre pistas demo, repetir y mezclar controlan la transición, el me gusta alterna.",
-        "i2": "Reproductor grande: el engranaje y el botón Driftune del encabezado ya no abren secciones bajo la pantalla de portada — llegar allí la cierra.",
+        "i1": "«Estudio de personalización»: la vista previa es ahora un mini-reproductor demo vivo. Play/pausa activa música sintetizada (sin red ni archivos), las barras se mueven al ritmo del sonido, el tiempo avanza de verdad, los botones cambian entre pistas demo, repetir y mezclar controlan la transición, el me gusta alterna.",
+        "i2": "Reproductor grande: el engranaje y el botón Driftune del encabezado ya no abren secciones bajo la pantalla de portada. Llegar allí la cierra.",
         "i3": "El logotipo se tiñe automáticamente con el color de acento; la sección «Acento del logotipo» se eliminó."
       }
     },
@@ -500,9 +500,9 @@
       "headline": "Portada de la pista en el estado de Discord",
       "s0": {
         "title": "En esta actualización",
-        "i0": "La actividad de Discord «Escuchando …» ahora muestra una imagen grande — la portada de la pista actual; al pasar el ratón — el nombre de la pista.",
+        "i0": "La actividad de Discord «Escuchando …» ahora muestra una imagen grande (la portada de la pista actual; al pasar el ratón) el nombre de la pista.",
         "i1": "La portada la carga el propio Discord mediante un enlace público; las portadas de demostración no se envían (se muestra el icono de la aplicación).",
-        "i2": "El ajuste «Mostrar la pista en Discord» — sin cambios; el botón «Escuchar en SoundCloud» y la barra de progreso funcionan igual que antes.",
+        "i2": "El ajuste «Mostrar la pista en Discord». Sin cambios; el botón «Escuchar en SoundCloud» y la barra de progreso funcionan igual que antes.",
         "i3": "La política de privacidad se precisó: la portada la carga el propio Discord mediante un enlace público; los datos de la cuenta de Discord nunca pasan a la aplicación."
       }
     },
@@ -514,7 +514,7 @@
         "i1": "Los botones de me gusta y repost ya no aplastan el icono ni con contadores largos (999.9K / 1.2M).",
         "i2": "El texto en botones con relleno de acento pasa a ser de contraste: oscuro sobre acento claro, blanco sobre acento oscuro.",
         "i3": "«Red y proxy»: los campos «Nombre de la conexión» y «Puerto» tienen etiquetas asociadas para lectores de pantalla; las pequeñas insignias de modo de conexión ya se leen.",
-        "i4": "El estado vacío de la cola y las etiquetas de las tarjetas «Carácter» en «Ajustar la marea» — contraste AA."
+        "i4": "El estado vacío de la cola y las etiquetas de las tarjetas «Carácter» en «Ajustar la marea». Contraste AA."
       }
     },
     "0_20_0": {
@@ -523,8 +523,8 @@
         "title": "En esta actualización",
         "i0": "El texto gris pequeño en toda la aplicación pasa a un contraste legible.",
         "i1": "Todos los botones de icono tienen etiquetas para lectores de pantalla; las insignias de no leído están ocultas de ellos (el número va en los nombres de los botones «Mensajes» y «Notificaciones»).",
-        "i2": "Esc cierra: el temporizador de apagado, el menú de acciones de la pista, la cola («Cola»), las ventanas «Autorización», «Red y proxy», «Añadir a la playlist», «Novedades» — donde haya «cerrar».",
-        "i3": "En navegación con teclado el foco siempre es visible — en botones, enlaces, campos, interruptores, pestañas y elementos de menú.",
+        "i2": "Esc cierra: el temporizador de apagado, el menú de acciones de la pista, la cola («Cola»), las ventanas «Autorización», «Red y proxy», «Añadir a la playlist», «Novedades». Donde haya «cerrar».",
+        "i3": "En navegación con teclado el foco siempre es visible. En botones, enlaces, campos, interruptores, pestañas y elementos de menú.",
         "i5": "Corregido: el marco de foco de los azulejos de playlist ya no se recorta con el borde de la barra lateral; el menú de acciones de la pista ya no se cierra solo; la fila de la lista no intercepta el clic en «Escuchar/Pausa» (la portada es un botón aparte para el teclado)."
       }
     },
@@ -534,7 +534,7 @@
         "title": "En esta actualización",
         "i0": "«Mi Marea», las secciones a pantalla completa («Configuración», «Sonando ahora») y el marco ya no se rellenan de negro puro: el fondo y las superficies vienen del tema «Superficies» elegido (Obsidiana/Medianoche/AMOLED/Grafito). AMOLED sigue siendo negro a propósito.",
         "i1": "Diálogos, tarjetas, menús y el panel lateral flotante pasan al tema unificado: el tema se aplica entero, no quedan «islas» de color ajeno.",
-        "i2": "Reproductor: el clúster derecho se ajustó al ancho del izquierdo — el bloque de transporte con la ola cae justo en el centro de la ventana.",
+        "i2": "Reproductor: el clúster derecho se ajustó al ancho del izquierdo. El bloque de transporte con la ola cae justo en el centro de la ventana.",
         "i3": "Hero «Mi Marea»: el fondo es ahora temático con acento y luce igual con cualquier color de acento."
       }
     },
@@ -544,11 +544,11 @@
         "title": "En esta actualización",
         "i0": "Exportar e importar ajustes en un solo JSON («Acerca de»): apariencia, perfiles de proxy (incluida la URI) y atajos multimedia. La cuenta, el historial y los me gusta no van en el archivo.",
         "i1": "Marea: el botón 👎 fuera de la marea elimina la pista de las posiciones próximas de la cola.",
-        "i2": "Cola: flechas ↑/↓ — selección, Enter — reproducir, Supr — quitar pista (no la actual). Las flechas también funcionan en los azulejos de playlist.",
+        "i2": "Cola: flechas ↑/↓. Selección, Enter, reproducir, Supr, quitar pista (no la actual). Las flechas también funcionan en los azulejos de playlist.",
         "i3": "Los estados vacíos de «Novedades», «Me gusta», «Historial» y la cola vacía tienen botón «Escuchar la marea».",
         "i4": "Mejorada la protección de los datos de proxy guardados.",
         "i5": "Mientras carga la portada se muestra un esqueleto pulsante con iniciales en vez de un cuadrado vacío.",
-        "i6": "Las secciones de la aplicación están aisladas de los fallos: un fallo en una no cierra todo el reproductor — «Copiar informe» y la recarga de la sección siguen disponibles."
+        "i6": "Las secciones de la aplicación están aisladas de los fallos: un fallo en una no cierra todo el reproductor. «Copiar informe» y la recarga de la sección siguen disponibles."
       }
     },
     "0_17_4": {
@@ -568,9 +568,9 @@
       "headline": "Logotipo azul de marca",
       "s0": {
         "title": "En esta actualización",
-        "i0": "El nuevo logotipo principal — «01»: ola neón sobre azul oscuro. El icono de la aplicación, el encabezado, el mini-reproductor, «Acerca de», el onboarding y la ventana de acceso pasan todos a él.",
-        "i1": "En Apariencia apareció la sección «Acento del logotipo»: el neón de la ola se puede reteñir (azul de marca por defecto) — independiente del acento de la interfaz; el botón «De marca» devuelve el azul de marca.",
-        "i2": "«Color de acento» de la interfaz ya no cambia el logotipo — son dos elecciones independientes."
+        "i0": "El nuevo logotipo principal. «01»: Ola neón sobre azul oscuro. El icono de la aplicación, el encabezado, el mini-reproductor, «Acerca de», el onboarding y la ventana de acceso pasan todos a él.",
+        "i1": "En Apariencia apareció la sección «Acento del logotipo»: el neón de la ola se puede reteñir (azul de marca por defecto). Independiente del acento de la interfaz; el botón «De marca» devuelve el azul de marca.",
+        "i2": "«Color de acento» de la interfaz ya no cambia el logotipo. Son dos elecciones independientes."
       },
       "s1": {
         "title": "De 0.17.2 (incluido en esta actualización)",
@@ -582,7 +582,7 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "El logotipo principal se sustituyó por el nuevo (ola neón sobre cuadrado azul oscuro): la ventana de la aplicación, el mini-reproductor, «Acerca de», el onboarding y la ventana de acceso lo muestran en vivo.",
-        "i1": "El acento del logotipo sigue el color de la interfaz: cambia «Color de acento» en Apariencia — el logotipo se reteñe junto con toda la aplicación.",
+        "i1": "El acento del logotipo sigue el color de la interfaz: cambia «Color de acento» en Apariencia. El logotipo se reteñe junto con toda la aplicación.",
         "i2": "El icono de la aplicación (.exe, instalador, bandeja) se rerenderizó con el nuevo logotipo."
       },
       "s1": {
@@ -595,7 +595,7 @@
       "s0": {
         "title": "En esta actualización",
         "i0": "«Novedades» tras la actualización ahora muestra el artículo de cambios integrado de este patch en lugar de una plantilla corta.",
-        "i1": "Nada más cambió — todas las actualizaciones de 0.17.0 se conservan y están descritas en su artículo."
+        "i1": "Nada más cambió. Todas las actualizaciones de 0.17.0 se conservan y están descritas en su artículo."
       },
       "s1": {
         "title": "De 0.17.0 (incluido en esta actualización)",
@@ -610,7 +610,7 @@
       "headline": "Clic derecho en las pistas, en todas partes",
       "s0": {
         "title": "Menú de la pista (clic derecho)",
-        "i0": "El clic derecho en cualquier pista abre el menú — en todas las secciones: novedades, «Mi Marea», me gusta, historial, búsqueda y sugerencias, notificaciones, mensajes, playlists, cola, «Sonando ahora».",
+        "i0": "El clic derecho en cualquier pista abre el menú. En todas las secciones: novedades, «Mi Marea», me gusta, historial, búsqueda y sugerencias, notificaciones, mensajes, playlists, cola, «Sonando ahora».",
         "i1": "Acciones: reproducir/pausa, «Reproducir a continuación», «Al final de la cola», me gusta/repost, «No sugerir en mi marea», «Añadir a la playlist», «Comentarios», «Letra», «Copiar enlace», «Abrir en SoundCloud», «Abrir el artista».",
         "i2": "La barra multimedia inferior sigue sin menú contextual."
       },
@@ -646,7 +646,7 @@
       }
     },
     "0_27_3": {
-      "headline": "Portadas, perfil y mensajes — pulidos",
+      "headline": "Portadas, perfil y mensajes, pulidos",
       "s0": {
         "title": "En esta actualización",
         "i0": "Las portadas de las canciones en las listas y la barra lateral ahora se cargan de forma fiable: si falla, la carga se reintenta automáticamente, y las iniciales solo aparecen tras agotarse todos los intentos. La portada de una canción ya nunca se sustituye por el avatar del artista.",
@@ -654,7 +654,7 @@
         "i2": "La barra lateral ahora separa álbumes y listas en dos secciones ordenadas; una sección vacía se oculta sola.",
         "i3": "El perfil empieza con la descripción, luego las estadísticas, los temas destacados y los últimos lanzamientos. Las tarjetas de estadísticas abren páginas dedicadas: canciones, listas, me gusta, reposts, seguidores y seguidos.",
         "i4": "Mensajes: el hilo se desplaza sin costuras, sin barras de desplazamiento ni desplazamiento horizontal. En las tarjetas de canción, Play está directamente sobre la portada, y los mensajes enviados ya no se duplican.",
-        "i5": "Los menús y consejos cerca de los bordes de la ventana — en el logo, los botones de ventana y el borde derecho — ya no se recortan y permanecen siempre visibles por completo."
+        "i5": "Los menús y consejos cerca de los bordes de la ventana (en el logo, los botones de ventana y el borde derecho) ya no se recortan y permanecen siempre visibles por completo."
       }
     },
     "0_27_4": {

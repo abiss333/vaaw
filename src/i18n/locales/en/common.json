@@ -3,12 +3,12 @@
   "backButton": "Back (mouse side button or Alt+←)",
   "forwardButton": "Forward (mouse side button or Alt+→)",
   "cycleSidebarMode": "Switch sidebar mode (expanded / compact / hidden)",
-  "panelModeExpandedHint": "Sidebar: expanded. Click — compact (icons only)",
-  "panelModeCompactHint": "Sidebar: compact. Click — hidden (opens via the Driftune button)",
-  "panelModeFloatingHint": "Sidebar: hidden. Click — expanded",
+  "panelModeExpandedHint": "Sidebar: expanded. Click to make it compact (icons only)",
+  "panelModeCompactHint": "Sidebar: compact. Click to hide it (opens via the Driftune button)",
+  "panelModeFloatingHint": "Sidebar: hidden. Click to expand it",
   "closeMediaLibrary": "Hide media library",
   "openMediaLibrary": "Show media library",
-  "driftuneHome": "Driftune — My Wave",
+  "driftuneHome": "Driftune · My Wave",
   "notifications": "Notifications",
   "notificationsUnread": "Notifications, {count} unread",
   "messagesSoundCloud": "SoundCloud messages",
@@ -61,9 +61,9 @@
   },
   "networkSettings": "Network & proxy settings",
   "proxyRuShort": "RU",
-  "proxyRfConnection": "RU access via proxy. Click — switch to a direct connection",
-  "proxyRfConnectionNamed": "RU access via proxy: {name}. Click — switch to a direct connection",
-  "directConnection": "Direct connection. Click — enable the saved proxy",
+  "proxyRfConnection": "RU access via proxy. Click to switch to a direct connection",
+  "proxyRfConnectionNamed": "RU access via proxy: {name}. Click to switch to a direct connection",
+  "directConnection": "Direct connection. Click to enable the saved proxy",
   "switching": "Switching…",
   "updating": "Updating…",
   "retry": "Retry",
@@ -93,8 +93,8 @@
   "thisWeek": "This week",
   "earlier": "Earlier",
   "close": "Close",
-  "toastUpdateAvailable": "A new Driftune version {version} is available — see “Settings → Driftune Update”",
-  "toastUpdateDownloading": "Downloading Driftune {version} in the background — nothing will interrupt the music",
+  "toastUpdateAvailable": "A new Driftune version {version} is available. See “Settings → Driftune Update”",
+  "toastUpdateDownloading": "Downloading Driftune {version} in the background. Nothing will interrupt the music",
   "toastMessagesLoadFailed": "Couldn’t load the conversation",
   "toastMessageSendFailed": "Couldn’t send the message",
   "toastLoadSoundCloudFailed": "Error loading SoundCloud data",
@@ -119,7 +119,7 @@
   "whatsNewShort": "What’s new",
   "whatsNewTitle": "What’s new in Driftune {version}",
   "whatsNewNotesLabel": "Release notes",
-  "whatsNewGithubNote": "Notes from GitHub — simplified formatting: paragraphs, lists and bold.",
+  "whatsNewGithubNote": "Formatting of GitHub notes is simplified: paragraphs, lists and bold.",
   "whatsNewVersionInstalled": "Version {version} is installed.",
   "whatsNewGithubDescription": "A full description of the release is on the GitHub release page.",
   "whatsNewOpenGithubDescription": "Open the description on GitHub",
@@ -148,14 +148,14 @@
         "title": "In this update",
         "i0": "Proxy profiles gained a compatibility mode: TLS fragmentation and switches that help alongside DPI bypass tools. Off by default, enabled manually.",
         "i1": "When a connection looks like a conflict with a bypass tool, network settings show a card with actions. Diagnostics now names the failure: TLS break, timeout, reset or proxy refusal.",
-        "i2": "The TLS fingerprint in a profile can be picked manually and applied with a check — no app restart needed."
+        "i2": "The TLS fingerprint in a profile can be picked manually and applied with a check. No app restart needed."
       }
     },
     "0_28_15": {
       "headline": "Appearance without the studio",
       "s0": {
         "title": "In this update",
-        "i0": "The “Appearance” section moved to the Settings page: style, background theme, scale, row density, language and wave — three plain cards, changes apply instantly.",
+        "i0": "The “Appearance” section moved to the Settings page: style, background theme, scale, row density, language and wave. Three plain cards, changes apply instantly.",
         "i1": "The modal “Customization Studio” and its preview are gone. The appearance reset button now sits in the settings header, next to “Saved”."
       }
     },
@@ -171,7 +171,7 @@
       "headline": "Settings look consistent",
       "s0": {
         "title": "In this update",
-        "i0": "All panels, cards and fields in Settings now share the same few materials — no accent-tinted fills.",
+        "i0": "All panels, cards and fields in Settings now share the same few materials. No accent-tinted fills.",
         "i1": "Switches, checkboxes and sliders stay readable on every accent, including white. Every settings section is the same width."
       }
     },
@@ -188,14 +188,14 @@
       "s0": {
         "title": "In this update",
         "i0": "Redundant captions and repeats are gone: headings without explaining phrases, confirmations in a single word.",
-        "i1": "Less text — faster to read."
+        "i1": "Less text. Faster to read."
       }
     },
     "0_28_10": {
       "headline": "Names are now links",
       "s0": {
         "title": "In this update",
-        "i0": "Clicking an artist name opens their profile and a track title opens the track page — in the player, queue, comments, notifications and messages.",
+        "i0": "Clicking an artist name opens their profile and a track title opens the track page. In the player, queue, comments, notifications and messages.",
         "i1": "In the queue and conversations, titles and names now lead to their pages instead of starting playback."
       }
     },
@@ -204,7 +204,7 @@
       "s0": {
         "title": "In this update",
         "i0": "Profile stats are now a single strip, the About block is slimmer, and track rows are shorter and tidier.",
-        "i1": "Settings cards and rows are more compact too — no wasted empty space."
+        "i1": "Settings cards and rows are more compact too. No wasted empty space."
       }
     },
     "0_28_8": {
@@ -235,7 +235,7 @@
       "headline": "Sidebar without the extra header",
       "s0": {
         "title": "In this update",
-        "i0": "Removed the media library heading and the three-dot menu from the sidebar — navigation starts right away.",
+        "i0": "Removed the media library heading and the three-dot menu from the sidebar. Navigation starts right away.",
         "i1": "Customization moved to appearance settings and the quit button to About. The mini-player stays in the player bar."
       }
     },
@@ -276,7 +276,7 @@
       "s0": {
         "title": "In this update",
         "i0": "One glass surface throughout: the sidebar, the top of the window and the player bar now float on a common background with no seams or frames, and the glow of the current track's cover flows underneath.",
-        "i1": "Collection pages now open with large covers: My Likes, playlists, history, the feed and My Wave — with Play all and shuffle one click away.",
+        "i1": "Collection pages now open with large covers: My Likes, playlists, history, the feed and My Wave. With Play all and shuffle one click away.",
         "i2": "Track rows are now glass tiles with fixed columns: title, counters and duration no longer overlap in wide or narrow windows.",
         "i3": "The same material on the remaining screens: profile, search, messages, notifications, track page, settings and dialogs."
       }
@@ -286,7 +286,7 @@
       "s0": {
         "title": "In this update",
         "i0": "In a narrow window, the Network & proxy settings section no longer gets squeezed: the connection list and editor now adapt to the block’s own width instead of the window’s, so nothing overlaps or gets clipped.",
-        "i1": "The minimum window size (940 px) is now covered by automated visual tests — compact-layout regressions will be caught before release."
+        "i1": "The minimum window size (940 px) is now covered by automated visual tests. Compact-layout regressions will be caught before release."
       }
     },
     "0_27_5": {
@@ -295,7 +295,7 @@
         "title": "In this update",
         "i0": "In My Wave, long track titles in the Continue listening cards no longer overlap the duration, and the cover stack in the hero is no longer clipped at the bottom.",
         "i1": "Play, repost and like columns in track lists are now aligned and no longer shift from row to row. The navigation buttons in the top bar look the same on every screen now.",
-        "i2": "The top bar, content and player now share one horizontal inset. In narrow windows — from 940 pixels — the layout adapts to the content width instead of the window width: nothing overlaps or gets clipped."
+        "i2": "The top bar, content and player now share one horizontal inset. In narrow windows (from 940 pixels) the layout adapts to the content width instead of the window width: nothing overlaps or gets clipped."
       }
     },
     "0_27_1": {
@@ -303,19 +303,19 @@
       "s0": {
         "title": "In this update",
         "i0": "Load failures no longer look like empty lists: you get a clear message and a retry button instead of a blank screen.",
-        "i1": "Background refreshes no longer overwrite what you are reading and don’t jump your scroll — lists stay in place.",
+        "i1": "Background refreshes no longer overwrite what you are reading and don’t jump your scroll. Lists stay in place.",
         "i2": "The app starts and responds faster: less wasted work on every playback tick and when opening less-used windows.",
         "i3": "Networking is more resilient: long requests are cut off by a timeout, and when the service rate-limits you the app pauses and retries on its own.",
-        "i4": "Sidebar tooltips no longer duplicate text sitting right next to them — only the ones that help remain."
+        "i4": "Sidebar tooltips no longer duplicate text sitting right next to them. Only the ones that help remain."
       }
     },
     "0_27_0": {
       "headline": "Profile in blocks and tracks in messages",
       "s0": {
         "title": "In this update",
-        "i0": "Clicking a track title anywhere now opens its track page: artwork, waveform, actions and comments — read and post your own.",
+        "i0": "Clicking a track title anywhere now opens its track page: artwork, waveform, actions and comments. Read and post your own.",
         "i1": "You can send tracks in direct messages: they appear in the conversation as a card with artwork and a play button.",
-        "i2": "The Wave home got a new hero background — “Aurora” (default) and “Cosmos”; switch it in Settings → Appearance → Wave background.",
+        "i2": "The Wave home got a new hero background. “Aurora” (default) and “Cosmos”; switch it in Settings → Appearance → Wave background.",
         "i3": "The profile is now built from blocks: banner and avatar, stat cells that jump to tabs, “About”, “Top tracks” by plays and “Recent” by release date.",
         "i4": "Tooltips across the app are now unified; the manual lyrics offset tweak is gone."
       }
@@ -324,8 +324,8 @@
       "headline": "Processes are plain Driftune",
       "s0": {
         "title": "In this update",
-        "i0": "In Windows Task Manager the app group and its child rows are now plain “Driftune” — the long package description is no longer shown, and the window title is just “Driftune” too.",
-        "i1": "The live preview under Settings → Appearance draws the waveform with the same renderer as the media player and is bound to “Wave style” — Mirrored, Dense and Line switch in sync.",
+        "i0": "In Windows Task Manager the app group and its child rows are now plain “Driftune”. The long package description is no longer shown, and the window title is just “Driftune” too.",
+        "i1": "The live preview under Settings → Appearance draws the waveform with the same renderer as the media player and is bound to “Wave style”. Mirrored, Dense and Line switch in sync.",
         "i2": "Language rows in the Language card now have an outline, like “Row outline” in lists."
       }
     },
@@ -333,9 +333,9 @@
       "headline": "Studio preview: a real wave, not dots",
       "s0": {
         "title": "In this update",
-        "i0": "The mini player in the live preview now shows a static wave with varied bar heights even when the demo is stopped — instead of a “dotted” row of zero-height bars.",
+        "i0": "The mini player in the live preview now shows a static wave with varied bar heights even when the demo is stopped. Instead of a “dotted” row of zero-height bars.",
         "i1": "On play, the wave still animates to the synthesized audio; on pause, the same even bars remain.",
-        "i2": "The idle wave shape is deterministic — no flicker between render frames."
+        "i2": "The idle wave shape is deterministic. No flicker between render frames."
       }
     },
     "0_26_8": {
@@ -351,9 +351,9 @@
       "headline": "Sound is back: SoundCloud moved to a new CDN",
       "s0": {
         "title": "In this update",
-        "i0": "SoundCloud now serves media from playback.media-streaming.soundcloud.cloud — the host was not allowed by the window security policy, so HLS failed with “manifestLoadError · HTTP 0” before any network request. The domain is now allowed (CSP) for manifests, segments, artwork and <audio> — through your proxy, as intended.",
-        "i1": "The same domain is covered by the CORS header rewrite — hls.js XHR gets Access-Control-Allow-Origin:*.",
-        "i2": "CDN diagnostics now probe both legacy sndcdn and soundcloud.cloud — one answering CDN is enough for a green status."
+        "i0": "SoundCloud now serves media from playback.media-streaming.soundcloud.cloud (the host was not allowed by the window security policy, so HLS failed with “manifestLoadError · HTTP 0” before any network request. The domain is now allowed (CSP) for manifests, segments, artwork and <audio>) through your proxy, as intended.",
+        "i1": "The same domain is covered by the CORS header rewrite. Hls.js XHR gets Access-Control-Allow-Origin:*.",
+        "i2": "CDN diagnostics now probe both legacy sndcdn and soundcloud.cloud. One answering CDN is enough for a green status."
       }
     },
     "0_26_6": {
@@ -361,7 +361,7 @@
       "s0": {
         "title": "In this update",
         "i0": "If the HLS manifest cannot be opened through the proxy (e.g. “manifestLoadError”), the app retries via the local reserve; media element errors now trigger the same recovery flow instead of stalling silently.",
-        "i1": "The HLS error now includes the HTTP code and host (e.g. “403 · cf-media.sndcdn.com”) — you can tell a network block from a server response at a glance.",
+        "i1": "The HLS error now includes the HTTP code and host (e.g. “403 · cf-media.sndcdn.com”). You can tell a network block from a server response at a glance.",
         "i2": "If even the reserve fails, the toast shows the cause of the last attempt, not the original HLS error."
       }
     },
@@ -370,14 +370,14 @@
       "s0": {
         "title": "In this update",
         "i0": "When a proxy is connected, music, artwork and HLS manifests go through it directly. This removes the “manifestLoadError” and the extra latency per segment.",
-        "i1": "If a stream fails to play, the app retries playback automatically (e.g., on the retry after a playback error) — the problem-solver, not the main route."
+        "i1": "If a stream fails to play, the app retries playback automatically (e.g., on the retry after a playback error). The problem-solver, not the main route."
       }
     },
     "0_26_4": {
       "headline": "Smooth track changes are back",
       "s0": {
         "title": "In this update",
-        "i0": "The app now prepares the next track’s stream while the current one is playing — smooth transitions and crossfade work again.",
+        "i0": "The app now prepares the next track’s stream while the current one is playing. Smooth transitions and crossfade work again.",
         "i1": "If the primary stream variant is unreachable directly, the app tries alternative formats (HLS / progressive) directly before falling back to other routes."
       }
     },
@@ -406,8 +406,8 @@
       "headline": "Five more languages and lively details",
       "s0": {
         "title": "In this update",
-        "i0": "The app now speaks German, Ukrainian, Polish, French and Spanish — pick a language in Settings → Appearance; the entire UI is translated, including What’s New.",
-        "i1": "Queue covers are visible again (tile opacity fixed), and dense lists load compact artwork — less memory and network usage.",
+        "i0": "The app now speaks German, Ukrainian, Polish, French and Spanish. Pick a language in Settings → Appearance; the entire UI is translated, including What’s New.",
+        "i1": "Queue covers are visible again (tile opacity fixed), and dense lists load compact artwork. Less memory and network usage.",
         "i2": "Tooltips no longer overlap each other or clip at the window edge.",
         "i3": "The app feels alive: soft transitions between sections, smooth menu, toast and dialog entrances, and a tidy heart pop on like. Respects the system “reduce motion” setting.",
         "i4": "Also: the played-audio buffer is now capped (the HLS buffer used to grow without limit), and the seen-notifications and lyrics-offset lists are size-capped."
@@ -454,9 +454,9 @@
       "headline": "Resume where you left off, custom hotkeys and “What’s new”",
       "s0": {
         "title": "In this update",
-        "i0": "The queue and position are remembered: after a restart the bottom player opens with the current track paused at the same spot — the music won’t start on its own. “Play” resumes from the saved position. In “Settings → Playback” there’s now a “Remember queue and position” checkbox (on by default); turning it off deletes the saved state.",
-        "i1": "What is saved: the queue (up to 200 tracks, window around the current one), track index, position, repeat and shuffle modes. Volume is still stored separately. Stream links are not saved — they are requested again on playback. The saved state is cleared on sign-out.",
-        "i2": "An unavailable track on restore is skipped automatically — playback won’t stall on a “dead” entry. The “What’s new” window after an update shows the current version’s notes: headline, release date (if any) and the text. Closes on Esc and on clicking outside.",
+        "i0": "The queue and position are remembered: after a restart the bottom player opens with the current track paused at the same spot. The music won’t start on its own. “Play” resumes from the saved position. In “Settings → Playback” there’s now a “Remember queue and position” checkbox (on by default); turning it off deletes the saved state.",
+        "i1": "What is saved: the queue (up to 200 tracks, window around the current one), track index, position, repeat and shuffle modes. Volume is still stored separately. Stream links are not saved. They are requested again on playback. The saved state is cleared on sign-out.",
+        "i2": "An unavailable track on restore is skipped automatically. Playback won’t stall on a “dead” entry. The “What’s new” window after an update shows the current version’s notes: headline, release date (if any) and the text. Closes on Esc and on clicking outside.",
         "i3": "“Hotkeys” in “Settings → Playback”: “Pause / Play”, “Next track”, “Previous track”, “Stop”. Each action shows its current shortcut, the “Change” button records a new one (recording is the next keypress), “Reset to default” restores the original. Media keys are always active and can’t be remapped. A shortcut must contain Ctrl, Alt or Shift (except standalone F-keys) and must not clash with another action; Esc cancels recording. If the shortcut is taken by another program, a warning appears next to it.",
         "i4": "“What’s new” in “Settings → About” reopens the current version’s notes. If there are no notes, a minimal placeholder with a link to the release page is shown."
       }
@@ -465,9 +465,9 @@
       "headline": "Self-diagnostics: “Something not working?”",
       "s0": {
         "title": "In this update",
-        "i0": "After a series of same-type failures a banner appears at the top of the main area: a short reason and a single primary button — “Sign in again” / “Check proxy” / “Retry”. A single failure does not trigger an alert.",
+        "i0": "After a series of same-type failures a banner appears at the top of the main area: a short reason and a single primary button. “Sign in again” / “Check proxy” / “Retry”. A single failure does not trigger an alert.",
         "i1": "The banner offers “Report a problem”: the report is copied to the clipboard with the failure category; personal data in the report is hidden. Nothing is ever sent anywhere automatically.",
-        "i2": "Fix steps for each category (network, proxy, session, SoundCloud rate limit, SoundCloud-side changes) — inside the banner under “What to do”.",
+        "i2": "Fix steps for each category (network, proxy, session, SoundCloud rate limit, SoundCloud-side changes). Inside the banner under “What to do”.",
         "i3": "In “Settings → About” a new “Diagnostics” section: internet, DNS, proxy, session and SoundCloud access, date of the last check and a “Check now” button.",
         "i4": "Connection diagnostics now checks DNS as well; the check runs from the same button as before and is still available in “Network & proxy”."
       }
@@ -476,13 +476,13 @@
       "headline": "Appearance: one card and a live mini screen",
       "s0": {
         "title": "In this update",
-        "i0": "“Appearance” in settings reworked: one card instead of nested ones, two columns — settings on the left, a pinned preview on the right; on a wide window the content is centered.",
+        "i0": "“Appearance” in settings reworked: one card instead of nested ones, two columns. Settings on the left, a pinned preview on the right; on a wide window the content is centered.",
         "i1": "The preview is a mini app screen: window title, sidebar, five “My likes” rows with one active, and the bottom player with a live wave and glow. It reflects every setting: theme, accent, wave style, scale, density, row outline, glow, frosted glass and the floating sidebar.",
         "i2": "Segments are equal-width and switch with arrow keys; toggles are real switches; the accent hex code and custom color are still there; clicking a preset applies the whole bundle at once.",
-        "i3": "Fixed: “Frosted glass” now turns the blur off everywhere — dialogs, menus, sidebar, player.",
+        "i3": "Fixed: “Frosted glass” now turns the blur off everywhere. Dialogs, menus, sidebar, player.",
         "i4": "Large player: the wave follows the “Wave style” setting (it used to always be mirrored).",
         "i5": "The “Graphite” theme is now noticeably lighter than “Obsidian” and OLED; secondary text on all themes is readable.",
-        "i6": "“White row outline” renamed to “Row outline”; “Pop-up menu” clarified to “Floating sidebar” — it’s detached from the window edge and opens via the Driftune button in the header.",
+        "i6": "“White row outline” renamed to “Row outline”; “Pop-up menu” clarified to “Floating sidebar”. It’s detached from the window edge and opens via the Driftune button in the header.",
         "i7": "Your saved appearance is picked up as before."
       }
     },
@@ -490,9 +490,9 @@
       "headline": "Buttons matching settings and a live preview",
       "s0": {
         "title": "In this update",
-        "i0": "Buttons across the app — styled like the settings: a soft accent highlight on hover instead of gray, new unified styles for chips and icon buttons.",
-        "i1": "“Customization studio”: the preview became a live demo player — play/pause starts synthesized music (no network, no files), the bars move with the sound, time advances in real time, the buttons switch demo tracks, repeat and shuffle control the auto-advance, like toggles.",
-        "i2": "Large player: the gear and the Driftune button in the header no longer open the sections under the cover art screen — navigating closes it.",
+        "i0": "Buttons across the app. Styled like the settings: a soft accent highlight on hover instead of gray, new unified styles for chips and icon buttons.",
+        "i1": "“Customization studio”: the preview became a live demo player. Play/pause starts synthesized music (no network, no files), the bars move with the sound, time advances in real time, the buttons switch demo tracks, repeat and shuffle control the auto-advance, like toggles.",
+        "i2": "Large player: the gear and the Driftune button in the header no longer open the sections under the cover art screen. Navigating closes it.",
         "i3": "The logo recolors to the accent automatically; the separate “Logo accent” section was removed."
       }
     },
@@ -500,9 +500,9 @@
       "headline": "Track artwork in the Discord status",
       "s0": {
         "title": "In this update",
-        "i0": "The Discord “Listening to …” activity now shows a large image — the current track’s artwork; hovering shows the track title.",
+        "i0": "The Discord “Listening to …” activity now shows a large image. The current track’s artwork; hovering shows the track title.",
         "i1": "The artwork is loaded by the Discord client from a public link; demo artworks are never sent (the app icon is shown instead).",
-        "i2": "The “Show the track on Discord” setting — unchanged; the “Listen on SoundCloud” button and the progress bar work as before.",
+        "i2": "The “Show the track on Discord” setting. Unchanged; the “Listen on SoundCloud” button and the progress bar work as before.",
         "i3": "The privacy policy is clarified: the artwork is downloaded by the Discord client itself; no Discord account data is passed to the app."
       }
     },
@@ -514,7 +514,7 @@
         "i1": "The like and repost buttons no longer squeeze the icon even with long counters (999.9K / 1.2M).",
         "i2": "Text on solid-accent buttons is brought to a readable contrast: dark on light accents, white on dark ones.",
         "i3": "“Network & proxy”: the “Connection name” and “Port” fields got associated labels for screen readers; the small connection-mode badges became legible.",
-        "i4": "The queue empty state and the “Character” card labels in “Tune the wave” — AA contrast."
+        "i4": "The queue empty state and the “Character” card labels in “Tune the wave”. AA contrast."
       }
     },
     "0_20_0": {
@@ -523,8 +523,8 @@
         "title": "In this update",
         "i0": "Small gray text across the app is now at a readable contrast.",
         "i1": "All icon-only buttons have labels for screen readers; unread badges are hidden from them (the count is part of the “Messages” / “Notifications” button names).",
-        "i2": "Escape closes: sleep timer, track action menu, queue (“Queue”), the “Authorization”, “Network & proxy”, “Add to playlist”, “What’s new” windows — wherever there is “close”.",
-        "i3": "Keyboard navigation always shows the focus — on buttons, links, inputs, switches, tabs and menu items.",
+        "i2": "Escape closes: sleep timer, track action menu, queue (“Queue”), the “Authorization”, “Network & proxy”, “Add to playlist”, “What’s new” windows. Wherever there is “close”.",
+        "i3": "Keyboard navigation always shows the focus. On buttons, links, inputs, switches, tabs and menu items.",
         "i5": "Fixed: the playlist-tile focus ring is no longer clipped by the sidebar edge; the track action menu doesn’t close by itself; the list row no longer intercepts clicks on “Play/Pause” (the artwork is a separate keyboard-accessible button)."
       }
     },
@@ -534,7 +534,7 @@
         "title": "In this update",
         "i0": "“My Wave”, full-screen sections (“Settings”, “Now playing”) and the shell are no longer filled with pure black: background and surfaces come from the selected “Surfaces” theme (Obsidian/Midnight/AMOLED/Graphite). AMOLED stays black by design.",
         "i1": "Dialogs, cards, menus and the floating sidebar were moved to a single surface theme: the theme applies wholesale, without “islands” of foreign color.",
-        "i2": "Player: the right cluster is matched to the width of the left — the transport block with the wave sits dead center in the window.",
+        "i2": "Player: the right cluster is matched to the width of the left. The transport block with the wave sits dead center in the window.",
         "i3": "“My Wave” hero: the backdrop is now accent-themed and looks equally good with any accent color."
       }
     },
@@ -548,7 +548,7 @@
         "i3": "Empty states for “Feed”, “Likes”, “History” and the empty queue now have a “Play wave” button.",
         "i4": "Saved proxy data is better protected.",
         "i5": "While the artwork loads, a pulsing skeleton with initials is shown instead of an empty square.",
-        "i6": "App sections are isolated from crashes: a failure in one doesn’t close the whole player — “Copy report” and a section reload are available."
+        "i6": "App sections are isolated from crashes: a failure in one doesn’t close the whole player. “Copy report” and a section reload are available."
       }
     },
     "0_17_4": {
@@ -568,9 +568,9 @@
       "headline": "Brand-blue logo",
       "s0": {
         "title": "In this update",
-        "i0": "New primary logo — “01”: a neon wave on dark blue. The app icon, header, mini player, “About”, onboarding and the sign-in window are switched to it.",
-        "i1": "In Appearance there is a new “Logo accent” section: the neon wave can be recolored (brand blue by default) — independently of the interface accent; the “Brand” button restores the brand blue.",
-        "i2": "The interface “Accent color” no longer changes the logo — these are two independent choices."
+        "i0": "New primary logo. “01”: A neon wave on dark blue. The app icon, header, mini player, “About”, onboarding and the sign-in window are switched to it.",
+        "i1": "In Appearance there is a new “Logo accent” section: the neon wave can be recolored (brand blue by default). Independently of the interface accent; the “Brand” button restores the brand blue.",
+        "i2": "The interface “Accent color” no longer changes the logo. These are two independent choices."
       },
       "s1": {
         "title": "From 0.17.2 (included in this update)",
@@ -582,7 +582,7 @@
       "s0": {
         "title": "In this update",
         "i0": "The primary logo was replaced with the new one (neon wave on a dark-blue square): the app window, mini player, “About”, onboarding and the sign-in window show it live.",
-        "i1": "The logo accent follows the interface color: change “Accent color” in Appearance — the logo recolors along with the whole app.",
+        "i1": "The logo accent follows the interface color: change “Accent color” in Appearance. The logo recolors along with the whole app.",
         "i2": "The app icon (.exe, installer, tray) re-rendered to the new logo."
       },
       "s1": {
@@ -595,7 +595,7 @@
       "s0": {
         "title": "In this update",
         "i0": "“What’s new” after an update now shows the built-in changelog article for this patch instead of a short placeholder.",
-        "i1": "Nothing else changed — all 0.17.0 updates are preserved and covered in its article."
+        "i1": "Nothing else changed. All 0.17.0 updates are preserved and covered in its article."
       },
       "s1": {
         "title": "From 0.17.0 (included in this update)",
@@ -610,7 +610,7 @@
       "headline": "Right-click on tracks everywhere",
       "s0": {
         "title": "Track menu (right-click)",
-        "i0": "Right-click any track to open the menu — in all sections: feed, “My Wave”, likes, history, search and suggestions, notifications, messages, playlists, queue, “Now playing”.",
+        "i0": "Right-click any track to open the menu. In all sections: feed, “My Wave”, likes, history, search and suggestions, notifications, messages, playlists, queue, “Now playing”.",
         "i1": "Actions: play/pause, “Play next”, “Add to end of queue”, like/repost, “Don’t suggest in my wave”, “Add to playlist”, “Comments”, “Lyrics”, “Copy link”, “Open in SoundCloud”, “Open artist”.",
         "i2": "The bottom media bar still has no context menu."
       },
@@ -654,7 +654,7 @@
         "i2": "The sidebar now separates albums and playlists into two tidy sections; an empty section hides itself.",
         "i3": "The profile now starts with the about text, then stats, top tracks and latest releases. Stat cards open dedicated pages for tracks, playlists, likes, reposts, followers and followings.",
         "i4": "Messages: the thread scrolls seamlessly with no scrollbars or horizontal scrolling. In track cards, Play sits right on the cover, and sent messages no longer duplicate.",
-        "i5": "Menus and tooltips near window edges — at the logo, window buttons and the right edge — are no longer clipped and stay fully visible."
+        "i5": "Menus and tooltips near window edges (at the logo, window buttons and the right edge) are no longer clipped and stay fully visible."
       }
     },
     "0_27_4": {

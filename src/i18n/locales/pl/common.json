@@ -3,12 +3,12 @@
   "backButton": "Wstecz (boczny przycisk myszy lub Alt+←)",
   "forwardButton": "Naprzód (boczny przycisk myszy lub Alt+→)",
   "cycleSidebarMode": "Przełącz tryb panelu (zwykły / kompaktowy / ukryty)",
-  "panelModeExpandedHint": "Tryb panelu: zwykły. Kliknij — kompaktowy (same ikony)",
-  "panelModeCompactHint": "Tryb panelu: kompaktowy. Kliknij — ukryty (wysuwa się przyciskiem „Driftune”)",
-  "panelModeFloatingHint": "Tryb panelu: ukryty. Kliknij — zwykły",
+  "panelModeExpandedHint": "Tryb panelu: zwykły. Kliknij, a panel stanie się kompaktowy (same ikony)",
+  "panelModeCompactHint": "Tryb panelu: kompaktowy. Kliknij, a panel zniknie (wysuwa się przyciskiem „Driftune”)",
+  "panelModeFloatingHint": "Tryb panelu: ukryty. Kliknij, a panel stanie się zwykły",
   "closeMediaLibrary": "Ukryj bibliotekę",
   "openMediaLibrary": "Otwórz bibliotekę",
-  "driftuneHome": "Driftune — Moja Fala",
+  "driftuneHome": "Driftune · Moja Fala",
   "notifications": "Powiadomienia",
   "notificationsUnread": "Powiadomienia, nieprzeczytane: {count}",
   "messagesSoundCloud": "Wiadomości SoundCloud",
@@ -70,9 +70,9 @@
   },
   "networkSettings": "Ustawienia sieci i proxy",
   "proxyRuShort": "RU",
-  "proxyRfConnection": "Dostęp do RU przez proxy. Kliknij — przełącz na połączenie bezpośrednie",
-  "proxyRfConnectionNamed": "Dostęp do RU przez proxy: {name}. Kliknij — przełącz na połączenie bezpośrednie",
-  "directConnection": "Połączenie bezpośrednie. Kliknij — włącz zapisany proxy",
+  "proxyRfConnection": "Dostęp do RU przez proxy. Kliknij, aby przełączyć na połączenie bezpośrednie",
+  "proxyRfConnectionNamed": "Dostęp do RU przez proxy: {name}. Kliknij, aby przełączyć na połączenie bezpośrednie",
+  "directConnection": "Połączenie bezpośrednie. Kliknij, aby włączyć zapisany proxy",
   "switching": "Przełączam…",
   "updating": "Aktualizuję…",
   "retry": "Spróbuj ponownie",
@@ -102,8 +102,8 @@
   "thisWeek": "W tym tygodniu",
   "earlier": "Wcześniej",
   "close": "Zamknij",
-  "toastUpdateAvailable": "Dostępna jest nowa wersja Driftune {version} — patrz „Ustawienia → Aktualizacja Driftune”",
-  "toastUpdateDownloading": "Pobieram aktualizację Driftune {version} w tle — muzyka się nie przerwie",
+  "toastUpdateAvailable": "Dostępna jest nowa wersja Driftune {version}. Zobacz „Ustawienia → Aktualizacja Driftune”",
+  "toastUpdateDownloading": "Pobieram aktualizację Driftune {version} w tle. Muzyka się nie przerwie",
   "toastMessagesLoadFailed": "Nie udało się wczytać rozmowy",
   "toastMessageSendFailed": "Nie udało się wysłać wiadomości",
   "toastLoadSoundCloudFailed": "Błąd wczytywania danych SoundCloud",
@@ -128,7 +128,7 @@
   "whatsNewShort": "Co nowego",
   "whatsNewTitle": "Co nowego w Driftune {version}",
   "whatsNewNotesLabel": "Notatki o wersji",
-  "whatsNewGithubNote": "Notatki z GitHub — wygląd uproszczony: akapity, listy i pogrubienie.",
+  "whatsNewGithubNote": "Wygląd notatek z GitHub uproszczony: akapity, listy i pogrubienie.",
   "whatsNewVersionInstalled": "Wersja {version} została zainstalowana.",
   "whatsNewGithubDescription": "Pełny opis wydania znajduje się na stronie wydania na GitHub.",
   "whatsNewOpenGithubDescription": "Otwórz opis na GitHub",
@@ -157,14 +157,14 @@
         "title": "W tej aktualizacji",
         "i0": "Profile proxy mają tryb zgodności: fragmentacja TLS i przełączniki, które pomagają obok narzędzi omijania DPI. Wyłączony domyślnie, włączany ręcznie.",
         "i1": "Gdy połączenie wygląda na konflikt z narzędziem omijania, ustawienia sieci pokażą kartę z działaniami. Diagnostyka nazywa teraz przyczynę odmowy: przerwanie TLS, limit czasu, reset albo odmowa proxy.",
-        "i2": "Odcisk TLS w profilu można wybrać ręcznie i zastosować ze sprawdzeniem — bez restartu aplikacji."
+        "i2": "Odcisk TLS w profilu można wybrać ręcznie i zastosować ze sprawdzeniem. Bez restartu aplikacji."
       }
     },
     "0_28_15": {
       "headline": "Wygląd bez studia",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Sekcja „Wygląd” przeniosła się na stronę ustawień: styl, motyw tła, skala, gęstość wierszy, język i fala — trzy zwykłe karty, zmiany działają od razu.",
+        "i0": "Sekcja „Wygląd” przeniosła się na stronę ustawień: styl, motyw tła, skala, gęstość wierszy, język i fala. Trzy zwykłe karty, zmiany działają od razu.",
         "i1": "Modalne „Studio personalizacji” wraz z podglądem zniknęły. Przycisk resetowania wyglądu jest teraz w nagłówku ustawień, obok „Zapisano”."
       }
     },
@@ -180,7 +180,7 @@
       "headline": "Ustawienia wyglądają spójnie",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Wszystkie panele, karty i pola w ustawieniach używają teraz tych samych materiałów — bez wypełnień w kolorze akcentu.",
+        "i0": "Wszystkie panele, karty i pola w ustawieniach używają teraz tych samych materiałów. Bez wypełnień w kolorze akcentu.",
         "i1": "Przełączniki, pola wyboru i suwaki są czytelne na każdym akcencie, także na białym. Wszystkie sekcje ustawień mają tę samą szerokość."
       }
     },
@@ -197,14 +197,14 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Zniknęły zbędne napisy i powtórzenia: nagłówki bez wyjaśniających fraz, potwierdzenia jednym słowem.",
-        "i1": "Mniej tekstu — szybciej się czyta."
+        "i1": "Mniej tekstu. Szybciej się czyta."
       }
     },
     "0_28_10": {
       "headline": "Nazwy są teraz linkami",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Kliknięcie nazwy artysty otwiera jego profil, a tytułu utworu — stronę utworu: w odtwarzaczu, kolejce, komentarzach, powiadomieniach i wiadomościach.",
+        "i0": "Kliknięcie nazwy artysty otwiera jego profil, a tytułu utworu. Stronę utworu: w odtwarzaczu, kolejce, komentarzach, powiadomieniach i wiadomościach.",
         "i1": "Na liście kolejki i w rozmowach tytuły i nazwy prowadzą teraz do swoich stron, zamiast uruchamiać odtwarzanie."
       }
     },
@@ -213,7 +213,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Statystyki profilu to teraz jeden pasek, blok „O sobie” jest węższy, a wiersze utworów krótsze i schludniejsze.",
-        "i1": "Karty i wiersze ustawień też są bardziej zwarte — bez zbędnej pustej przestrzeni."
+        "i1": "Karty i wiersze ustawień też są bardziej zwarte. Bez zbędnej pustej przestrzeni."
       }
     },
     "0_28_8": {
@@ -244,7 +244,7 @@
       "headline": "Pasek boczny bez zbędnego nagłówka",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Usunięto nagłówek biblioteki i menu z trzema kropkami z paska bocznego — nawigacja zaczyna się od razu.",
+        "i0": "Usunięto nagłówek biblioteki i menu z trzema kropkami z paska bocznego. Nawigacja zaczyna się od razu.",
         "i1": "Personalizacja trafiła do ustawień wyglądu, a przycisk zamykania aplikacji do sekcji „Informacje“. Mini-odtwarzacz pozostaje w pasku odtwarzacza."
       }
     },
@@ -285,7 +285,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Jedna szklana powierzchnia w całej aplikacji: pasek boczny, góra okna i pasek odtwarzacza unoszą się teraz na wspólnym tle bez szwów i ramek, a poświata okładki bieżącego utworu rozlewa się pod nimi.",
-        "i1": "Strony kolekcji otwierają się teraz dużymi okładkami: Ulubione, playlisty, historia, kanał i Moja fala — z przyciskami Odtwórz wszystko i losowo w jednym kliknięciu.",
+        "i1": "Strony kolekcji otwierają się teraz dużymi okładkami: Ulubione, playlisty, historia, kanał i Moja fala. Z przyciskami Odtwórz wszystko i losowo w jednym kliknięciu.",
         "i2": "Wiersze utworów to teraz szklane płytki z ustalonymi kolumnami: tytuł, liczniki i czas trwania nie nachodzą już na siebie ani w szerokim, ani w wąskim oknie.",
         "i3": "Ten sam materiał na pozostałych ekranach: profil, wyszukiwanie, wiadomości, powiadomienia, strona utworu, ustawienia i okna dialogowe."
       }
@@ -295,7 +295,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "W wąskim oknie sekcja „Sieć i proxy” nie jest już ściskana: lista połączeń i edytor dostosowują się teraz do szerokości samego bloku, a nie okna, więc nic się nie nakłada ani nie ucina.",
-        "i1": "Minimalny rozmiar okna (940 px) jest teraz regularnie sprawdzany automatycznymi testami wizualnymi — regresje kompaktowego układu zostaną wykryte przed wydaniem."
+        "i1": "Minimalny rozmiar okna (940 px) jest teraz regularnie sprawdzany automatycznymi testami wizualnymi. Regresje kompaktowego układu zostaną wykryte przed wydaniem."
       }
     },
     "0_27_5": {
@@ -304,7 +304,7 @@
         "title": "W tej aktualizacji",
         "i0": "W „Mojej fali” długie tytuły utworów w kartach „Kontynuuj słuchanie” nie nakładają się już na czas trwania, a stos okładek w nagłówku nie jest już ucinany u dołu.",
         "i1": "Kolumny odtworzeń, repostów i polubień na listach utworów są wyrównane i nie przesuwają się już z wiersza na wiersz. Przyciski nawigacji na górnym pasku wyglądają teraz tak samo na wszystkich ekranach.",
-        "i2": "Górny pasek, treść i odtwarzacz mają teraz wspólne poziome wcięcie. W wąskich oknach — od 940 pikseli — układ dostosowuje się do szerokości treści, a nie okna: nic się nie nakłada ani nie ucina."
+        "i2": "Górny pasek, treść i odtwarzacz mają teraz wspólne poziome wcięcie. W wąskich oknach (od 940 pikseli) układ dostosowuje się do szerokości treści, a nie okna: nic się nie nakłada ani nie ucina."
       }
     },
     "0_27_1": {
@@ -312,19 +312,19 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Błędy ładowania nie wyglądają już jak puste listy: zamiast pustego ekranu zobaczysz zrozumiały komunikat i przycisk ponowienia.",
-        "i1": "Odświeżanie w tle nie nadpisuje już tego, co czytasz, i nie skacze po liście — listy zostają na miejscu.",
+        "i1": "Odświeżanie w tle nie nadpisuje już tego, co czytasz, i nie skacze po liście. Listy zostają na miejscu.",
         "i2": "Aplikacja uruchamia się i odpowiada szybciej: mniej zbędnej pracy przy każdym tiku odtwarzania i przy otwieraniu rzadziej używanych okien.",
         "i3": "Sieć jest stabilniejsza: długie żądania są przerywane limitem czasu, a przy chwilowych ograniczeniach ze strony serwisu aplikacja sama robi pauzę i ponawia żądanie.",
-        "i4": "Usunięto zbędne podpowiedzi w pasku bocznym — zostały tylko te, które naprawdę pomagają."
+        "i4": "Usunięto zbędne podpowiedzi w pasku bocznym. Zostały tylko te, które naprawdę pomagają."
       }
     },
     "0_27_0": {
       "headline": "Profil w blokach i utwory w wiadomościach",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Kliknięcie tytułu utworu w dowolnym miejscu otwiera jego stronę: okładka, fala, działania i komentarze — czytaj i dodawaj własne.",
+        "i0": "Kliknięcie tytułu utworu w dowolnym miejscu otwiera jego stronę: okładka, fala, działania i komentarze. Czytaj i dodawaj własne.",
         "i1": "Utwory można wysyłać w wiadomościach prywatnych: w rozmowie pojawiają się jako karta z okładką i przyciskiem odtwarzania.",
-        "i2": "Fala ma nowe tło hero — „Aurora” (domyślnie) i „Kosmos”; przełączane w Ustawienia → Wygląd → Tło fali.",
+        "i2": "Fala ma nowe tło hero. „Aurora” (domyślnie) i „Kosmos”; przełączane w Ustawienia → Wygląd → Tło fali.",
         "i3": "Profil składa się teraz z bloków: baner i awatar, kafelki statystyk prowadzące do kart, „O mnie”, „Top utwory” według odtworzeń i „Najnowsze” według daty wydania.",
         "i4": "Podpowiedzi w całej aplikacji są teraz ujednolicone; ręczne ustawianie przesunięcia tekstu piosenki zostało usunięte."
       }
@@ -333,8 +333,8 @@
       "headline": "Procesy to po prostu Driftune",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "W Menedżerze zadań Windows grupa aplikacji i wiersze podrzędne nazywają się teraz po prostu „Driftune” — długi opis pakietu nie jest już pokazywany, a tytuł okna to także tylko „Driftune”.",
-        "i1": "Podgląd na żywo w Ustawienia → Wygląd rysuje falę tym samym silnikiem co odtwarzacz multimedialny i jest powiązany ze „Stylem fali” — Mirrored, Gesta i Linia przełączają się synchronicznie.",
+        "i0": "W Menedżerze zadań Windows grupa aplikacji i wiersze podrzędne nazywają się teraz po prostu „Driftune”. Długi opis pakietu nie jest już pokazywany, a tytuł okna to także tylko „Driftune”.",
+        "i1": "Podgląd na żywo w Ustawienia → Wygląd rysuje falę tym samym silnikiem co odtwarzacz multimedialny i jest powiązany ze „Stylem fali”. Mirrored, Gesta i Linia przełączają się synchronicznie.",
         "i2": "Wiersze języków w karcie „Język” mają teraz obrys, jak „Obrys wierszy” na listach."
       }
     },
@@ -342,16 +342,16 @@
       "headline": "Podgląd studia: fala zamiast kropek",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Mini-player w podglądzie pokazuje teraz statyczną falę o różnych wysokościach słupków, nawet gdy demo jest zatrzymane — zamiast „kropkowanej” linii z zerowych słupków.",
+        "i0": "Mini-player w podglądzie pokazuje teraz statyczną falę o różnych wysokościach słupków, nawet gdy demo jest zatrzymane. Zamiast „kropkowanej” linii z zerowych słupków.",
         "i1": "Po naciśnięciu play fala nadal animuje się w rytm syntezowanego dźwięku; przy pauzie zostają te same równe słupki.",
-        "i2": "Kształt fali w spoczynku jest deterministyczny — brak migotania między klatkami renderu."
+        "i2": "Kształt fali w spoczynku jest deterministyczny. Brak migotania między klatkami renderu."
       }
     },
     "0_26_8": {
       "headline": "Karta „Wyjście audio” pokazuje prawdziwe nazwy",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "«Ustawienia → Odtwarzanie → Urządzenie wyjściowe» dostaje przycisk «Pokaż nazwy urządzeń»: aplikacja prosi o dostęp do urządzeń audio na ułamek sekundy (nagrywanie nie jest prowadzone) — nazwy systemowe zastępują «Urządzenie N».",
+        "i0": "«Ustawienia → Odtwarzanie → Urządzenie wyjściowe» dostaje przycisk «Pokaż nazwy urządzeń»: aplikacja prosi o dostęp do urządzeń audio na ułamek sekundy (nagrywanie nie jest prowadzone). Nazwy systemowe zastępują «Urządzenie N».",
         "i1": "Urządzeń bez adresu/etykiety nie można już wybrać (i tak działały jak domyślne systemowe), a podwójny znacznik na liście jest naprawiony.",
         "i2": "Przyznawany jest wyłącznie dostęp audio: jeśli system podaje typy mediów, typ wideo zawsze jest odrzucany."
       }
@@ -360,17 +360,17 @@
       "headline": "Dźwięk wrócił: SoundCloud przeniósł się na nowe CDN",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "SoundCloud serwuje teraz media z playback.media-streaming.soundcloud.cloud — host nie był dozwolony przez politykę bezpieczeństwa okna, więc HLS padał z „manifestLoadError · HTTP 0” jeszcze przed jakimkolwiek żądaniem sieci. Domena jest teraz dozwolona (CSP) dla manifestów, segmentów, okładek i <audio> — przez Twój proxy, jak powinno być.",
-        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS — XHR hls.js dostaje Access-Control-Allow-Origin:*.",
-        "i2": "Diagnostyka CDN sprawdza teraz sndcdn i soundcloud.cloud — jeden odpowiadający CDN wystarczy do zielonego statusu."
+        "i0": "SoundCloud serwuje teraz media z playback.media-streaming.soundcloud.cloud (host nie był dozwolony przez politykę bezpieczeństwa okna, więc HLS padał z „manifestLoadError · HTTP 0” jeszcze przed jakimkolwiek żądaniem sieci. Domena jest teraz dozwolona (CSP) dla manifestów, segmentów, okładek i <audio>) przez Twój proxy, jak powinno być.",
+        "i1": "Ta sama domena jest objęta nadpisywaniem nagłówków CORS. XHR hls.js dostaje Access-Control-Allow-Origin:*.",
+        "i2": "Diagnostyka CDN sprawdza teraz sndcdn i soundcloud.cloud. Jeden odpowiadający CDN wystarczy do zielonego statusu."
       }
     },
     "0_26_6": {
       "headline": "Zasób zapasowy zawsze zadziała; błąd pokaże przyczynę",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Jeśli manifest HLS nie otworzy się przez proxy (np. „manifestLoadError”), aplikacja sama powtórzy strumień przez lokalny zasób zapasowy — i błędy elementu media też uruchamiają tę ścieżkę, zamiast po cichu zawieszać.",
-        "i1": "Błąd HLS zawiera teraz kod HTTP i host (np. „403 · cf-media.sndcdn.com”) — od razu widać, czy to blokada sieci, czy odpowiedź serwera.",
+        "i0": "Jeśli manifest HLS nie otworzy się przez proxy (np. „manifestLoadError”), aplikacja sama powtórzy strumień przez lokalny zasób zapasowy. I błędy elementu media też uruchamiają tę ścieżkę, zamiast po cichu zawieszać.",
+        "i1": "Błąd HLS zawiera teraz kod HTTP i host (np. „403 · cf-media.sndcdn.com”). Od razu widać, czy to blokada sieci, czy odpowiedź serwera.",
         "i2": "Jeśli nawet zasób zapasowy nie pomoże, komunikat pokazuje przyczynę ostatniej próby, a nie pierwotny błąd HLS."
       }
     },
@@ -379,14 +379,14 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Gdy proxy jest połączone, muzyka, okładki i manifesty HLS idą bezpośrednio przez nie. Usuwa to błąd „manifestLoadError” i dodatkowe opóźnienie na segment.",
-        "i1": "Gdy strumień się nie uda, aplikacja automatycznie ponawia próbę odtwarzania (np. przy ponownej próbie po błędzie odtwarzania) — rozwiązuje problem, a nie jest główną drogą."
+        "i1": "Gdy strumień się nie uda, aplikacja automatycznie ponawia próbę odtwarzania (np. przy ponownej próbie po błędzie odtwarzania). Rozwiązuje problem, a nie jest główną drogą."
       }
     },
     "0_26_4": {
       "headline": "Płynne przeskoki między utworami wróciły",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący — płynne przejścia i crossfade znów działają.",
+        "i0": "Aplikacja przygotowuje teraz strumień następnego utworu, gdy gra bieżący. Płynne przejścia i crossfade znów działają.",
         "i1": "Gdy główny wariant strumienia jest bezpośrednio niedostępny, aplikacja najpierw próbuje alternatywnych formatów (HLS / progressive) bezpośrednio, a dopiero potem przechodzi na inne drogi."
       }
     },
@@ -394,7 +394,7 @@
       "headline": "„Co nowego” pokazuje wszystko, co przegapiłeś",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Okno „Co nowego” po aktualizacji pokazuje teraz artykuły wszystkich wersji, które przegapiłeś — nie tylko najnowszej."
+        "i0": "Okno „Co nowego” po aktualizacji pokazuje teraz artykuły wszystkich wersji, które przegapiłeś. Nie tylko najnowszej."
       }
     },
     "0_26_2": {
@@ -415,8 +415,8 @@
       "headline": "Kolejne pięć języków i żywe detale",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Aplikacja mówi teraz po niemiecku, ukraińsku, polsku, francusku i hiszpańsku — wybór języka w «Ustawienia → Wygląd»; cały interfejs jest przetłumaczony, łącznie z «Co nowego».",
-        "i1": "Okładki w kolejce znów są widoczne (naprawiono przezroczystość kafelków), a w gęstych listach obrazy ładują się kompaktowo — mniejsze zużycie pamięci i transferu.",
+        "i0": "Aplikacja mówi teraz po niemiecku, ukraińsku, polsku, francusku i hiszpańsku. Wybór języka w «Ustawienia → Wygląd»; cały interfejs jest przetłumaczony, łącznie z «Co nowego».",
+        "i1": "Okładki w kolejce znów są widoczne (naprawiono przezroczystość kafelków), a w gęstych listach obrazy ładują się kompaktowo. Mniejsze zużycie pamięci i transferu.",
         "i2": "Podpowiedzi nie nachodzą już na siebie i nie są przycinane krawędzią okna.",
         "i3": "Aplikacja ożyła: miękkie przejścia między sekcjami, płynne pojawianie się menu, powiadomień i okien dialogowych oraz delikatny «pop» serca przy polubieniu. Uwzględnia systemowe ograniczenie ruchu.",
         "i4": "Dodatkowo: bufor już odtworzonego dźwięku jest ograniczony (bufor HLS rósł wcześniej bez końca), a listy przejrzanych powiadomień i przesunięć tekstów mają ograniczony rozmiar."
@@ -463,9 +463,9 @@
       "headline": "Kontynuuj od miejsca przerwania, własne skróty i „Co nowego”",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Kolejka i pozycja są zapamiętywane: po restarcie dolny odtwarzacz otworzy się z bieżącym utworem na pauzie w tym samym miejscu — muzyka sama nie ruszy. „Odtwórz” kontynuuje z zapisanej pozycji. W „Ustawienia → Odtwarzanie” pojawiło się pole „Zapamiętuj kolejkę i pozycję” (domyślnie włączone); po wyłączeniu zapisany stan jest usuwany.",
-        "i1": "Zapisywane są: kolejka (do 200 utworów, okno wokół bieżącego), indeks utworu, pozycja, tryby powtarzania i losowania. Głośność jest zapisywana osobno. Linki do strumieni nie są zapisywane — są pobierane ponownie przy odtwarzaniu. Przy wylogowaniu zapisany stan jest czyszczony.",
-        "i2": "Niedostępny utwór przy przywracaniu jest pomijany automatycznie — odtwarzanie nie zatrzyma się na „martwym” wpisie. Okno „Co nowego” po aktualizacji pokazuje notatki bieżącej wersji: tytuł, data wydania (jeśli jest) i treść. Zamykane przez Esc i kliknięcie poza oknem.",
+        "i0": "Kolejka i pozycja są zapamiętywane: po restarcie dolny odtwarzacz otworzy się z bieżącym utworem na pauzie w tym samym miejscu. Muzyka sama nie ruszy. „Odtwórz” kontynuuje z zapisanej pozycji. W „Ustawienia → Odtwarzanie” pojawiło się pole „Zapamiętuj kolejkę i pozycję” (domyślnie włączone); po wyłączeniu zapisany stan jest usuwany.",
+        "i1": "Zapisywane są: kolejka (do 200 utworów, okno wokół bieżącego), indeks utworu, pozycja, tryby powtarzania i losowania. Głośność jest zapisywana osobno. Linki do strumieni nie są zapisywane. Są pobierane ponownie przy odtwarzaniu. Przy wylogowaniu zapisany stan jest czyszczony.",
+        "i2": "Niedostępny utwór przy przywracaniu jest pomijany automatycznie. Odtwarzanie nie zatrzyma się na „martwym” wpisie. Okno „Co nowego” po aktualizacji pokazuje notatki bieżącej wersji: tytuł, data wydania (jeśli jest) i treść. Zamykane przez Esc i kliknięcie poza oknem.",
         "i3": "„Skróty klawiszowe” w „Ustawienia → Odtwarzanie”: „Pauza / Odtwarzanie”, „Następny utwór”, „Poprzedni utwór”, „Stop”. Przy każdej akcji widać bieżący skrót, przycisk „Zmień” zapisuje nowy (nagranie następnego naciśnięcia), „Przywróć domyślne” zwraca pierwotny. Klawisze multimedialne są zawsze aktywne i nie da się ich osobno skonfigurować. Skrót musi zawierać Ctrl, Alt lub Shift (oprócz pojedynczych klawiszy F) i nie może pokrywać się z inną akcją; Esc anuluje nagrywanie. Jeśli skrót jest zajęty przez inny program, obok pojawia się ostrzeżenie.",
         "i4": "„Co nowego” w „Ustawienia → O aplikacji” ponownie otwiera notatki bieżącej wersji. Jeśli notatek brak, pokazywana jest minimalna wersja z linkiem do strony wydania."
       }
@@ -474,9 +474,9 @@
       "headline": "Autodiagnoza: „Coś nie działa?”",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Przy serii identycznych usterek u góry głównego obszaru pojawia się baner: krótka przyczyna i jeden główny przycisk — „Zaloguj ponownie” / „Sprawdź proxy” / „Ponów”. Pojedyncza awaria nie wywołuje alarmu.",
+        "i0": "Przy serii identycznych usterek u góry głównego obszaru pojawia się baner: krótka przyczyna i jeden główny przycisk. „Zaloguj ponownie” / „Sprawdź proxy” / „Ponów”. Pojedyncza awaria nie wywołuje alarmu.",
         "i1": "Baner oferuje „Zgłoś problem”: kopia raportu trafia do schowka z kategorią usterki; dane osobowe w raporcie są ukryte. Nic nie jest nigdzie wysyłane automatycznie.",
-        "i2": "Kroki naprawcze dla każdej kategorii (sieć, proxy, sesja, limit SoundCloud, zmiany po stronie SoundCloud) — wewnątrz banera pod przyciskiem „Co zrobić”.",
+        "i2": "Kroki naprawcze dla każdej kategorii (sieć, proxy, sesja, limit SoundCloud, zmiany po stronie SoundCloud). Wewnątrz banera pod przyciskiem „Co zrobić”.",
         "i3": "W „Ustawienia → O aplikacji” dodano sekcję „Diagnostyka”: internet, DNS, proxy, sesja i dostęp do SoundCloud, data ostatniego sprawdzenia i przycisk „Sprawdź teraz”.",
         "i4": "Diagnostyka połączenia sprawdza teraz także DNS; sprawdzenie uruchamia się tym samym przyciskiem co dotąd i nadal jest dostępne w „Sieć i proxy”."
       }
@@ -485,13 +485,13 @@
       "headline": "Wygląd: jedna karta i żywy mini-ekran",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "„Wygląd” w ustawieniach został przebudowany: jedna karta zamiast zagnieżdżonych, dwie kolumny — po lewej ustawienia, po prawej podgląd przypięty przy przewijaniu; w szerokim oknie treść wyśrodkowana.",
+        "i0": "„Wygląd” w ustawieniach został przebudowany: jedna karta zamiast zagnieżdżonych, dwie kolumny. Po lewej ustawienia, po prawej podgląd przypięty przy przewijaniu; w szerokim oknie treść wyśrodkowana.",
         "i1": "Podgląd to mini-ekran aplikacji: pasek tytułu okna, pasek boczny, pięć wierszy „Moje polubienia” z jednym aktywnym, dolny odtwarzacz z żywą falą i poświatą. Odzwierciedla każde ustawienie: motyw, akcent, styl fali, skalę, gęstość, obrys wierszy, poświatę, matowe szkło i pływający panel.",
         "i2": "Segmenty mają równą szerokość i przełączają się strzałkami; przełączniki to prawdziwe tumblery; kod hex akcentu i własny kolor na miejscu; kliknięcie presetu stosuje całą parę naraz.",
-        "i3": "Naprawiono: „Matowe szkło” wyłącza teraz rozmycie wszędzie — okna modalne, menu, pasek boczny, odtwarzacz.",
+        "i3": "Naprawiono: „Matowe szkło” wyłącza teraz rozmycie wszędzie. Okna modalne, menu, pasek boczny, odtwarzacz.",
         "i4": "Duży odtwarzacz: fala słucha się ustawienia „Styl fali” (wcześniej zawsze była lustrzana).",
         "i5": "Motyw „Grafit” jest wyraźnie jaśniejszy od „Obsydianu” i OLED; tekst drugorzędny jest czytelny we wszystkich motywach.",
-        "i6": "„Biały obrys wierszy” przemianowano na „Obrys wierszy”; „Wyskakujące menu” doprecyzowano do „Pływający pasek boczny” — jest odsunięty od krawędzi okna i otwierany przyciskiem Driftune w nagłówku.",
+        "i6": "„Biały obrys wierszy” przemianowano na „Obrys wierszy”; „Wyskakujące menu” doprecyzowano do „Pływający pasek boczny”. Jest odsunięty od krawędzi okna i otwierany przyciskiem Driftune w nagłówku.",
         "i7": "Zapisany wygląd jest wczytywany jak dotąd."
       }
     },
@@ -500,8 +500,8 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Przyciski w całej aplikacji w stylu ustawień: miękkie akcentowe podświetlenie po najechaniu zamiast szarego, nowe jednolite style dla chipów i przycisków ikonograficznych.",
-        "i1": "„Studio personalizacji”: podgląd stał się żywym demo-odtwarzaczem — play/pause włącza syntezowaną muzykę (bez sieci i plików), paski poruszają się w tempie dźwięku, czas płynie naprawdę, przyciski przełączają demo-utwory, powtarzanie i losowanie sterują przejściem, polubienie się przełącza.",
-        "i2": "Duży odtwarzacz: kółko zębate i przycisk Driftune w nagłówku nie otwierają już sekcji pod ekranem okładki — przejście go zamyka.",
+        "i1": "„Studio personalizacji”: podgląd stał się żywym demo-odtwarzaczem. Play/pause włącza syntezowaną muzykę (bez sieci i plików), paski poruszają się w tempie dźwięku, czas płynie naprawdę, przyciski przełączają demo-utwory, powtarzanie i losowanie sterują przejściem, polubienie się przełącza.",
+        "i2": "Duży odtwarzacz: kółko zębate i przycisk Driftune w nagłówku nie otwierają już sekcji pod ekranem okładki. Przejście go zamyka.",
         "i3": "Logo koloruje się w kolor akcentu automatycznie; osobną sekcję „Akcent logo” usunięto."
       }
     },
@@ -509,9 +509,9 @@
       "headline": "Okładka utworu w statusie Discord",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Aktywność Discord „Słucha…” pokazuje teraz duży obraz — okładkę bieżącego utworu; po najechaniu — tytuł utworu.",
+        "i0": "Aktywność Discord „Słucha…” pokazuje teraz duży obraz (okładkę bieżącego utworu; po najechaniu) tytuł utworu.",
         "i1": "Okładkę wczytuje sam Discord pod publicznym linkiem; demonstracyjne okładki nie są wysyłane (pokaże się ikona aplikacji).",
-        "i2": "Ustawienie „Pokazuj utwór w Discord” — bez zmian; przycisk „Słuchaj w SoundCloud” i pasek postępu działają jak dotąd.",
+        "i2": "Ustawienie „Pokazuj utwór w Discord”. Bez zmian; przycisk „Słuchaj w SoundCloud” i pasek postępu działają jak dotąd.",
         "i3": "Polityka prywatności doprecyzowana: okładkę pod publicznym linkiem wczytuje sam Discord; dane konta Discord nie są przekazywane aplikacji."
       }
     },
@@ -523,7 +523,7 @@
         "i1": "Przyciski polubienia i udostępnienia nie spłaszczają ikony nawet przy długich licznikach (999.9K / 1.2M).",
         "i2": "Tekst na przyciskach z akcentowym wypełnieniem ma kontrast: ciemny na jasnym akcencie, biały na ciemnym.",
         "i3": "„Sieć i proxy”: pola „Nazwa połączenia” i „Port” mają powiązane etykiety dla czytników ekranu; drobne odznaki trybu połączenia stały się czytelne.",
-        "i4": "Stan pusty kolejki i etykiety kart „Charakter” w „Dostosuj falę” — kontrast wg AA."
+        "i4": "Stan pusty kolejki i etykiety kart „Charakter” w „Dostosuj falę”. Kontrast wg AA."
       }
     },
     "0_20_0": {
@@ -532,8 +532,8 @@
         "title": "W tej aktualizacji",
         "i0": "Drobny szary tekst w całej aplikacji doprowadzony do czytelnego kontrastu.",
         "i1": "Wszystkie przyciski ikonograficzne mają etykiety dla czytników ekranu; odznaki nieprzeczytanych są przed nimi ukryte (liczba jest częścią nazw przycisków „Wiadomości” i „Powiadomienia”).",
-        "i2": "Escape zamyka: wyłącznik snu, menu akcji utworu, kolejkę („Kolejka”), okna „Logowanie”, „Sieć i proxy”, „Dodaj do playlisty”, „Co nowego” — wszędzie, gdzie jest „zamknij”.",
-        "i3": "Przy nawigacji klawiaturą fokus zawsze widoczny — na przyciskach, linkach, polach tekstowych, przełącznikach, kartach i pozycjach menu.",
+        "i2": "Escape zamyka: wyłącznik snu, menu akcji utworu, kolejkę („Kolejka”), okna „Logowanie”, „Sieć i proxy”, „Dodaj do playlisty”, „Co nowego”. Wszędzie, gdzie jest „zamknij”.",
+        "i3": "Przy nawigacji klawiaturą fokus zawsze widoczny. Na przyciskach, linkach, polach tekstowych, przełącznikach, kartach i pozycjach menu.",
         "i5": "Naprawiono: ramka fokusu kafelków playlist nie jest już ucinana krawędzią paska bocznego; menu akcji utworu nie zamyka się samo; wiersz listy nie przejmuje kliku w „Słuchaj/Pauza” (okładka to osobny przycisk na klawiaturze)."
       }
     },
@@ -543,7 +543,7 @@
         "title": "W tej aktualizacji",
         "i0": "„Moja Fala”, pełnoekranowe sekcje („Ustawienia”, „Teraz gra”) i powłoka nie są już zalewane czystą czernią: tło i powierzchnie biorą się z wybranego tematu „Powierzchnie” (Obsydian/Północ/AMOLED/Grafit). AMOLED pozostaje czarny celowo.",
         "i1": "Dialogi, karty, menu i pływający pasek boczny przeniesiono na jednolity temat wyglądu: temat stosuje się w całości, nie zostało „wysp” cudzych kolorów.",
-        "i2": "Odtwarzacz: prawy klaster doprowadzony do szerokości lewego — blok transportu z falą stoi równo na środku okna.",
+        "i2": "Odtwarzacz: prawy klaster doprowadzony do szerokości lewego. Blok transportu z falą stoi równo na środku okna.",
         "i3": "Hero „Moja Fala”: podkład jest teraz akcentowo-tematyczny i równie dobrze wygląda z dowolnym kolorem akcentu."
       }
     },
@@ -553,11 +553,11 @@
         "title": "W tej aktualizacji",
         "i0": "Eksport i import ustawień do jednego JSON („O aplikacji”): wygląd, profile proxy (w tym URI) i media-hotkeye. Konto, historia i polubienia nie trafiają do pliku.",
         "i1": "Fala: przycisk 👎 poza falą usuwa utwór z przyszłych pozycji kolejki.",
-        "i2": "Kolejka: strzałki ↑/↓ — wybór, Enter — graj, Delete — usuń utwór (nie bieżący). Strzałkami można też po kafelkach playlist.",
+        "i2": "Kolejka: strzałki ↑/↓. Wybór, Enter, graj, Delete, usuń utwór (nie bieżący). Strzałkami można też po kafelkach playlist.",
         "i3": "Stany puste „Aktualności”, „Polubienia”, „Historia” i pusta kolejka mają teraz przycisk „Słuchaj fali”.",
         "i4": "Poprawiono ochronę zapisanych danych proxy.",
         "i5": "Dopóki okładka się wczytuje, pokazywany jest pulsujący szkielet z inicjałami zamiast pustego kwadratu.",
-        "i6": "Sekcje aplikacji są odizolowane od awarii: awaria w jednej nie zamyka całego odtwarzacza — dostępne są „Kopiuj raport” i przeładowanie sekcji."
+        "i6": "Sekcje aplikacji są odizolowane od awarii: awaria w jednej nie zamyka całego odtwarzacza. Dostępne są „Kopiuj raport” i przeładowanie sekcji."
       }
     },
     "0_17_4": {
@@ -577,9 +577,9 @@
       "headline": "Logo firmowego granatu",
       "s0": {
         "title": "W tej aktualizacji",
-        "i0": "Nowe główne logo — „01”: neonowa fala na granacie. Ikona aplikacji, nagłówek, miniodtwarzacz, „O aplikacji”, onboarding i okno logowania przeniesione na niego.",
-        "i1": "W Wyglądzie pojawiła się sekcja „Akcent logo”: neon fali można przekolorować (firmowy granat domyślnie) — niezależnie od akcentu interfejsu; przycisk „Firmowy” przywraca firmowy granat.",
-        "i2": "„Kolor akcentu” interfejsu nie zmienia już logo — to dwa niezależne wybory."
+        "i0": "Nowe główne logo. „01”: Neonowa fala na granacie. Ikona aplikacji, nagłówek, miniodtwarzacz, „O aplikacji”, onboarding i okno logowania przeniesione na niego.",
+        "i1": "W Wyglądzie pojawiła się sekcja „Akcent logo”: neon fali można przekolorować (firmowy granat domyślnie). Niezależnie od akcentu interfejsu; przycisk „Firmowy” przywraca firmowy granat.",
+        "i2": "„Kolor akcentu” interfejsu nie zmienia już logo. To dwa niezależne wybory."
       },
       "s1": {
         "title": "Z 0.17.2 (wchodzi w to wydanie)",
@@ -591,7 +591,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Główne logo zastąpiono nowym (neonowa fala na granatowym kwadracie): okno aplikacji, miniodtwarzacz, „O aplikacji”, onboarding i okno logowania pokazują je na żywo.",
-        "i1": "Akcent logo podąża za kolorem interfejsu: zmień „Kolor akcentu” w Wyglądzie — logo przekoloruje się razem z całą aplikacją.",
+        "i1": "Akcent logo podąża za kolorem interfejsu: zmień „Kolor akcentu” w Wyglądzie. Logo przekoloruje się razem z całą aplikacją.",
         "i2": "Ikona aplikacji (.exe, instalator, tray) przerenderowana pod nowe logo."
       },
       "s1": {
@@ -604,7 +604,7 @@
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "„Co nowego” po aktualizacji pokazuje teraz wbudowany artykuł zmian tego pakietu zamiast krótkiego zastępnika.",
-        "i1": "Nic więcej się nie zmieniło — wszystkie aktualizacje 0.17.0 zachowane i opisane w jego artykule."
+        "i1": "Nic więcej się nie zmieniło. Wszystkie aktualizacje 0.17.0 zachowane i opisane w jego artykule."
       },
       "s1": {
         "title": "Z 0.17.0 (wchodzi w to wydanie)",
@@ -619,7 +619,7 @@
       "headline": "Prawy klik na utworach wszędzie",
       "s0": {
         "title": "Menu utworu (PPM)",
-        "i0": "Prawy klik na dowolnym utworze otwiera menu — we wszystkich sekcjach: aktualności, „Moja Fala”, polubienia, historia, wyszukiwarka i podpowiedzi, powiadomienia, wiadomości, playlisty, kolejka, „Teraz gra”.",
+        "i0": "Prawy klik na dowolnym utworze otwiera menu. We wszystkich sekcjach: aktualności, „Moja Fala”, polubienia, historia, wyszukiwarka i podpowiedzi, powiadomienia, wiadomości, playlisty, kolejka, „Teraz gra”.",
         "i1": "Akcje: odtwórz/pauza, „Odtwórz jako następne”, „Na koniec kolejki”, polub/udostępnij, „Nie proponuj w mojej fali”, „Dodaj do playlisty”, „Komentarze”, „Tekst utworu”, „Kopiuj link”, „Otwórz w SoundCloud”, „Otwórz artystę”.",
         "i2": "Dolny pasek mediów nadal bez menu kontekstowego."
       },
@@ -655,7 +655,7 @@
       }
     },
     "0_27_3": {
-      "headline": "Okładki, profil i wiadomości — poprawione",
+      "headline": "Okładki, profil i wiadomości, poprawione",
       "s0": {
         "title": "W tej aktualizacji",
         "i0": "Okładki utworów na listach i w pasku bocznym ładują się teraz niezawodnie: po błędzie ładowanie ponawia się automatycznie, a zastępniki z inicjałami pojawiają się dopiero po wszystkich próbach. Okładki utworu nigdy nie zastąpi już awatar artysty.",
@@ -663,7 +663,7 @@
         "i2": "Pasek boczny dzieli teraz albumy i playlisty na dwie sekcje; pusta sekcja ukrywa się sama.",
         "i3": "Profil zaczyna się od opisu, potem statystyki, top utwory i najnowsze wydania. Karty statystyk otwierają osobne strony: utwory, playlisty, polubienia, reposty, obserwujący i obserwowani.",
         "i4": "Wiadomości: wątek przewija się płynnie, bez pasków przewijania i poziomego scrolla. Na karcie utworu przycisk Play jest wprost na okładce, a wysłane wiadomości nie duplikują się już.",
-        "i5": "Menu i podpowiedzi przy krawędziach okna — przy logo, przyciskach okna i prawej krawędzi — nie są już ucinane i pozostają w pełni widoczne."
+        "i5": "Menu i podpowiedzi przy krawędziach okna (przy logo, przyciskach okna i prawej krawędzi) nie są już ucinane i pozostają w pełni widoczne."
       }
     },
     "0_27_4": {

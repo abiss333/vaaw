@@ -10,11 +10,11 @@
   "verdict": {
     "network": {
       "headline": "Can’t reach SoundCloud",
-      "detail": "The connection itself seems to be failing — check your internet or DNS, not SoundCloud.",
+      "detail": "The connection itself seems to be failing. Check your internet or DNS, not SoundCloud.",
       "primaryLabel": "Retry",
       "hint1": "Check that the internet is up: open any page in your browser",
       "hint2": "Check that soundcloud.com opens in your browser",
-      "hint3": "If you use a VPN or filtered connection — try turning it off for a moment",
+      "hint3": "If you use a VPN or filtered connection, try turning it off for a moment",
       "hint4": "Check that a firewall or antivirus isn’t blocking the connection"
     },
     "proxy": {
@@ -24,11 +24,11 @@
       "hint1": "Make sure the right proxy is enabled in Settings → Network & proxy",
       "hint2": "Make sure the proxy is running and its local port answers",
       "hint3": "Try another node from the list or update the subscription",
-      "hint4": "Open SoundCloud in your browser — check the site loads"
+      "hint4": "Open SoundCloud in your browser. Check the site loads"
     },
     "session": {
       "headline": "Your SoundCloud session has expired",
-      "detail": "SoundCloud rejected the saved sign-in — you need to sign in again.",
+      "detail": "SoundCloud rejected the saved sign-in. You need to sign in again.",
       "primaryLabel": "Sign in again",
       "hint1": "Click “Sign in again” and sign in in the window that opens",
       "hint2": "Check that SoundCloud opens in your browser",
@@ -36,21 +36,21 @@
     },
     "throttle": {
       "headline": "SoundCloud is rate-limiting requests",
-      "detail": "A temporary anti-bot check or limit kicked in — it usually clears itself after a couple of minutes.",
+      "detail": "A temporary anti-bot check or limit kicked in. It usually clears itself after a couple of minutes.",
       "primaryLabel": "Retry",
       "hint1": "Wait a couple of minutes and try again",
       "hint2": "Open SoundCloud in your browser: if it shows a check too, wait for it to finish",
       "hint3": "Try a different proxy node",
-      "hint4": "Don’t spam buttons — the limit counts requests"
+      "hint4": "Don’t spam buttons. The limit counts requests"
     },
     "upstream": {
       "headline": "Something changed on SoundCloud’s side",
-      "detail": "The client can’t get a response in the expected format — the site or API may have been updated.",
+      "detail": "The client can’t get a response in the expected format. The site or API may have been updated.",
       "primaryLabel": "Retry",
-      "hint1": "Wait and try later — this may be temporary",
-      "hint2": "Open SoundCloud in your browser — check the site loads",
+      "hint1": "Wait and try later. This may be temporary",
+      "hint2": "Open SoundCloud in your browser. Check the site loads",
       "hint3": "Check for a Driftune update (Settings → About)",
-      "hint4": "If it keeps happening, report the problem — the report helps"
+      "hint4": "If it keeps happening, report the problem. The report helps"
     }
   },
   "row": {
@@ -72,11 +72,11 @@
   "sessionNotSigned": "not signed in",
   "sessionOk": "signed in",
   "sessionDemo": "demo mode",
-  "sessionRejected": "session rejected — sign in again",
+  "sessionRejected": "session rejected. Sign in again",
   "apiOk": "api-v2 answers, client_id works",
   "apiClientIdInvalid": "client_id failed validation",
   "apiUnavailable": "api-v2 is not answering",
-  "toastReportCopied": "Report copied to the clipboard — paste it into your support message",
+  "toastReportCopied": "Report copied to the clipboard. Paste it into your support message",
   "toastReportUnavailable": "Diagnostics can only be copied in the desktop app",
   "toastReportFailed": "Couldn’t copy the report",
   "cardTitle": "Diagnostics",
@@ -98,13 +98,13 @@
     "timeoutTitle": "Timeout",
     "timeoutText": "The server did not answer in time: the node is overloaded or the network is slow.",
     "resetTitle": "Connection reset",
-    "resetText": "The connection was reset midway — it looks like interference on the way to the server.",
+    "resetText": "The connection was reset midway. It looks like interference on the way to the server.",
     "proxyRefusedTitle": "Proxy refuses the connection",
     "proxyRefusedText": "The local proxy port works, but the server itself does not accept the connection.",
     "noRouteTitle": "No route",
     "noRouteText": "The computer cannot find a path to the server: check the internet and turn off extra VPNs.",
     "dnsTitle": "Address not found",
-    "dnsText": "Could not resolve the server or site address — a DNS problem.",
+    "dnsText": "Could not resolve the server or site address. A DNS problem.",
     "httpTitle": "Server response error",
     "httpText": "The server answered, but with an error. Details are in the error text above.",
     "otherTitle": "Another error",
@@ -112,8 +112,8 @@
   },
   "helpDpiTitle": "I use a DPI bypass tool (zapret and similar)",
   "helpDpiIntro": "A bypass tool can cut the first TLS handshake message to the proxy server. The server cannot parse that: the first connection attempts hang until timeout or break.",
-  "helpDpiStep1": "Exclude your proxy server address in the bypass tool settings — usually an exclusion list by domain or address.",
+  "helpDpiStep1": "Exclude your proxy server address in the bypass tool settings. Usually an exclusion list by domain or address.",
   "helpDpiStep2": "Do not run the bypass tool at the same time as a VPN client in TUN mode: the two interceptors get in each other’s way.",
   "helpDpiStep3": "Enable compatibility mode for this profile in network settings.",
-  "helpDpiStep4": "If that does not help, try a different TLS fingerprint in this profile — the “Apply and check” button."
+  "helpDpiStep4": "If that does not help, try a different TLS fingerprint in this profile and press “Apply and check”."
 }

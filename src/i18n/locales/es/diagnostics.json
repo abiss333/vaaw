@@ -10,11 +10,11 @@
   "verdict": {
     "network": {
       "headline": "Sin conexión con SoundCloud",
-      "detail": "No se puede salir a la red — parece cosa de la conexión a Internet o del DNS, no de SoundCloud.",
+      "detail": "No se puede salir a la red. Parece cosa de la conexión a Internet o del DNS, no de SoundCloud.",
       "primaryLabel": "Reintentar",
       "hint1": "Comprueba que Internet funciona: abre cualquier página en el navegador",
       "hint2": "Comprueba que soundcloud.com se abre en el navegador",
-      "hint3": "Si usas una VPN o filtrado — prueba a desactivarlo un momento",
+      "hint3": "Si usas una VPN o filtrado, prueba a desactivarlo un momento",
       "hint4": "Comprueba que el firewall o el antivirus no bloquean la conexión"
     },
     "proxy": {
@@ -28,7 +28,7 @@
     },
     "session": {
       "headline": "Tu sesión de SoundCloud ha caducado",
-      "detail": "SoundCloud rechazó el acceso guardado — hace falta volver a autorizarse.",
+      "detail": "SoundCloud rechazó el acceso guardado. Hace falta volver a autorizarse.",
       "primaryLabel": "Volver a entrar",
       "hint1": "Pulsa «Volver a entrar» y autentícate en la ventana que se abra",
       "hint2": "Comprueba que SoundCloud se abre en el navegador",
@@ -36,21 +36,21 @@
     },
     "throttle": {
       "headline": "SoundCloud está limitando las solicitudes",
-      "detail": "Saltó una protección temporal o un límite — suele levantarse solo al cabo de un par de minutos.",
+      "detail": "Saltó una protección temporal o un límite. Suele levantarse solo al cabo de un par de minutos.",
       "primaryLabel": "Reintentar",
       "hint1": "Espera un par de minutos y vuelve a intentarlo",
       "hint2": "Abre SoundCloud en el navegador: si también sale «verificación», espera a que termine",
       "hint3": "Prueba otro nodo de proxy",
-      "hint4": "No pulses botones seguidos — el límite cuenta las solicitudes"
+      "hint4": "No pulses botones seguidos. El límite cuenta las solicitudes"
     },
     "upstream": {
       "headline": "SoundCloud cambió algo en su lado",
-      "detail": "El cliente no puede obtener una respuesta en el formato esperado — puede que el sitio o la API se hayan actualizado.",
+      "detail": "El cliente no puede obtener una respuesta en el formato esperado. Puede que el sitio o la API se hayan actualizado.",
       "primaryLabel": "Reintentar",
-      "hint1": "Espera e inténtalo más tarde — puede ser temporal",
+      "hint1": "Espera e inténtalo más tarde. Puede ser temporal",
       "hint2": "Abre SoundCloud en el navegador y comprueba que el sitio carga",
       "hint3": "Comprueba si hay una actualización de Driftune («Configuración → Acerca de»)",
-      "hint4": "Si se repite — informa del problema; el informe ayuda"
+      "hint4": "Si se repite, informa del problema. El informe ayuda"
     }
   },
   "row": {
@@ -72,11 +72,11 @@
   "sessionNotSigned": "sin iniciar sesión",
   "sessionOk": "con sesión iniciada",
   "sessionDemo": "modo demo",
-  "sessionRejected": "sesión rechazada — entra de nuevo",
+  "sessionRejected": "sesión rechazada. Entra de nuevo",
   "apiOk": "api-v2 responde, client_id funciona",
   "apiClientIdInvalid": "client_id no pasó la comprobación",
   "apiUnavailable": "api-v2 no responde",
-  "toastReportCopied": "Informe copiado al portapapeles — pégalo en tu mensaje a soporte",
+  "toastReportCopied": "Informe copiado al portapapeles. Pégalo en tu mensaje a soporte",
   "toastReportUnavailable": "El diagnóstico solo se puede copiar en la aplicación de escritorio",
   "toastReportFailed": "No se pudo copiar el informe",
   "cardTitle": "Diagnóstico",
@@ -112,8 +112,8 @@
   },
   "helpDpiTitle": "Uso una herramienta de evasión DPI (zapret y similares)",
   "helpDpiIntro": "Una herramienta de evasión puede cortar el primer mensaje de handshake TLS al servidor proxy. El servidor no lo entiende: los primeros intentos quedan colgados hasta agotar el tiempo o se cortan.",
-  "helpDpiStep1": "Excluye la dirección de tu servidor proxy en los ajustes de la herramienta: normalmente una lista de exclusiones por dominio o dirección.",
+  "helpDpiStep1": "Excluye la dirección de tu servidor proxy en los ajustes de la herramienta. Normalmente una lista de exclusiones por dominio o dirección.",
   "helpDpiStep2": "No ejecutes la herramienta al mismo tiempo que un cliente VPN en modo TUN: los dos interceptores se estorban.",
   "helpDpiStep3": "Activa el modo de compatibilidad para este perfil en los ajustes de red.",
-  "helpDpiStep4": "Si no ayuda, prueba otra huella TLS en este perfil: botón «Aplicar y comprobar»."
+  "helpDpiStep4": "Si no ayuda, prueba otra huella TLS en este perfil y pulsa «Aplicar y comprobar»."
 }

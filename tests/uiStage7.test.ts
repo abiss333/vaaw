@@ -39,7 +39,7 @@ describe('stage 7: slogans and restating labels rewritten', () => {
     expect(loc('ru', 'onboarding').wizardStep1Body).not.toMatch(/ваш/iu);
     expect(loc('ru', 'shared').waveCharacter.discoveryDescription).toBe('Свежие релизы');
     expect(loc('ru', 'shared').waveEmptySubtitle).toBe('Лайки синхронизируются с аккаунтом SoundCloud');
-    expect(loc('ru', 'profile').aboutEmptyOwn).toBe('Расскажите о себе — это увидят посетители профиля.');
+    expect(loc('ru', 'profile').aboutEmptyOwn).toBe('Расскажите о себе. Это увидят посетители профиля.');
   });
 });
 

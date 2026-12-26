@@ -799,7 +799,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   {t('settings.resetAllShortcuts')}
                 </button>
                 <p className="mt-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
-                  {t('settings.shortcutsHint1')} {t('settings.shortcutsHint2')}
+                  {t('settings.shortcutsHint1')}
                 </p>
               </div>
             </Card>

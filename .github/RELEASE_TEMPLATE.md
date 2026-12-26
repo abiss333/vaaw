@@ -4,7 +4,7 @@
 
 <!--
 Release notes are user-facing public text. Do NOT include:
-- verification checklists (typecheck, tests, builds, CI, manual smoke) — those go in the pull request description;
+- verification checklists (typecheck, tests, builds, CI, manual smoke). Those belong in the pull request description;
 - file, module or function names, configuration keys, internal channels (IPC, preload, safeStorage, DPAPI, CSP);
 - how security fixes work, what is being protected against, what used to be unprotected;
 - build and test plumbing (visual regression, axe, snapshot bases, workflows).
@@ -17,11 +17,11 @@ Keep the sections below. Known limitations are written for the user (what to do)
 -
 
 ## Что скачать
-Единственная сборка — **`Driftune-Setup-X.Y.Z-x64.exe`** (обычный установщик для текущего пользователя, без админа). Обновления придут сами: при запуске приложение найдёт новую версию, предложит «Скачать», установит при перезапуске. Настройки и сессия SoundCloud сохраняются. `.blockmap` и `latest.yml` прикреплены к этому релизу — это метаданные автообновления (дельта-загрузка), не альтернативные сборки.
+Единственная сборка: **`Driftune-Setup-X.Y.Z-x64.exe`** (обычный установщик для текущего пользователя, без админа). Обновления придут сами: при запуске приложение найдёт новую версию, предложит «Скачать», установит при перезапуске. Настройки и сессия SoundCloud сохраняются. `.blockmap` и `latest.yml` прикреплены к этому релизу. Это метаданные автообновления (дельта-загрузка), а не альтернативные сборки.
 
 For Russian/Belarusian networks where soundcloud.com is blocked: open the app, click «У меня есть токен» on the sign-in screen and paste your `oauth_token` (see README).
 
-Updating from the WaveCloud builds: run `Driftune-Setup` once — your settings, «Моя волна» memory and active session are migrated automatically on first launch.
+Updating from the WaveCloud builds: run `Driftune-Setup` once. Your settings, «Моя волна» memory and active session are migrated automatically on first launch.
 
 ## Verify your download
 Every release ships `SHA256SUMS.txt`. Verify before running (Windows PowerShell):
