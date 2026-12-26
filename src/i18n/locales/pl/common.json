@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_6": {
+      "headline": "Albumy pogrupowane według artystów",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Sekcje „Albumy” i „Playlisty” można teraz zwijać, a ich stan jest zapamiętywany. Albumy tego samego artysty tworzą jeden wiersz-grupę ze stosem okładek.",
+        "i1": "Własne i zapisane albumy oddzielają podtytuły, a długie listy pokazują pierwsze wiersze i przycisk „Jeszcze”. W trybie kompaktowym sekcje oddzielają cienkie linie."
+      }
+    },
     "0_28_5": {
       "headline": "Pasek boczny bez zbędnego nagłówka",
       "s0": {

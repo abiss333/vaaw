@@ -1,7 +1,8 @@
 import { allowTrackDrop, readTrackDrop } from '../utils/trackDrag';
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import {
   AudioWaveform,
+  ChevronDown,
   Clock,
   Compass,
   Heart,
@@ -13,6 +14,17 @@ import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork, formatCompactNumber } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { NavRow, SectionLabel } from './NavRow';
+import { Tooltip } from './Tooltip';
+import {
+  buildAlbumSubsections,
+  locateAlbum,
+  parseSidebarSections,
+  serializeSidebarSections,
+  visibleSlice,
+  SIDEBAR_ROW_LIMIT,
+  SIDEBAR_SECTIONS_KEY,
+  type SidebarAlbumNode,
+} from '../utils/sidebarGroups';
 import { useT } from '../i18n';
 
 export type NavSection =
@@ -86,6 +98,46 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       document.addEventListener('dragend', clear); document.addEventListener('drop', clear);
       return () => { document.removeEventListener('dragend', clear); document.removeEventListener('drop', clear); };
     }, []);
+
+    // Альбомы и плейлисты — отдельные разделы по is_album; сворачивание разделов
+    // хранится в localStorage, группы альбомов по артисту — в памяти (этап 2).
+    const [sectionsExpanded, setSectionsExpanded] = useState(() => {
+      try {
+        return parseSidebarSections(localStorage.getItem(SIDEBAR_SECTIONS_KEY));
+      } catch {
+        return { albums: true, playlists: true };
+      }
+    });
+    const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<number>>(() => new Set());
+    const [showAllAlbums, setShowAllAlbums] = useState<Record<'own' | 'saved', boolean>>({ own: false, saved: false });
+    const [showAllPlaylists, setShowAllPlaylists] = useState(false);
+
+    const albums = playlists.filter((pl) => Boolean(pl.is_album));
+    const userPlaylists = playlists.filter((pl) => !pl.is_album);
+    const albumSubsections = buildAlbumSubsections(albums, myUserId);
+
+    useEffect(() => {
+      try {
+        localStorage.setItem(SIDEBAR_SECTIONS_KEY, serializeSidebarSections(sectionsExpanded));
+      } catch {
+        /* no-op */
+      }
+    }, [sectionsExpanded]);
+
+    // Открытый альбом сам раскрывает свой раздел и группу артиста.
+    useEffect(() => {
+      if (activeNav.type !== 'playlist') return;
+      const loc = locateAlbum(albums, myUserId, activeNav.playlistKey);
+      if (loc) {
+        setSectionsExpanded((prev) => (prev.albums ? prev : { ...prev, albums: true }));
+        const artistId = loc.artistId;
+        if (artistId != null) {
+          setExpandedGroups((prev) => (prev.has(artistId) ? prev : new Set(prev).add(artistId)));
+        }
+      } else if (userPlaylists.some((pl) => String(pl.id) === String(activeNav.playlistKey))) {
+        setSectionsExpanded((prev) => (prev.playlists ? prev : { ...prev, playlists: true }));
+      }
+    }, [activeNav, albums, userPlaylists, myUserId]);
     if (floating && !floatingOpen) {
       return null;
     }
@@ -110,14 +162,23 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       if (floating) onCloseFloating();
     };
 
-    // Блок C: альбомы и плейлисты — отдельные разделы сайдбара по is_album
-    const albums = playlists.filter((pl) => Boolean(pl.is_album));
-    const userPlaylists = playlists.filter((pl) => !pl.is_album);
+    // Сквозной счётчик data-tile-index для стрелочной навигации по плиткам.
+    let tileCounter = 0;
+
+    const renderCover = (pl: ScPlaylist, className = 'w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10') => {
+      const cover = getHighResArtwork(pl.artwork_url, 300) || getHighResArtwork(pl.tracks?.find((track) => track.artwork_url)?.artwork_url, 300);
+      return cover ? (
+        <ArtworkImage src={cover} alt="" fallbackText={pl.title} className={className} />
+      ) : (
+        <div className={`${className} bg-zinc-900 border-white/[0.06] flex items-center justify-center`}>
+          <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
+        </div>
+      );
+    };
 
     const renderTile = (pl: ScPlaylist, tileIndex: number) => {
       const active =
         activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
-      const cover = getHighResArtwork(pl.artwork_url, 300) || getHighResArtwork(pl.tracks?.find((track) => track.artwork_url)?.artwork_url, 300);
       return (
         <button aria-label={pl.title}
           key={pl.id}
@@ -133,18 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             active ? 'is-active-nav' : 'hover:bg-white/[0.06]'
           }`}
         >
-          {cover ? (
-            <ArtworkImage
-              src={cover}
-              alt=""
-              fallbackText={pl.title}
-              className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
-              <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
-            </div>
-          )}
+          {renderCover(pl)}
           <div className="sidebar-playlist-details min-w-0 flex-1">
             <div className="text-xs font-medium truncate">{pl.title}</div>
             <div className="text-[11px] text-[color:var(--text-muted)] truncate">
@@ -152,6 +202,112 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             </div>
           </div>
         </button>
+      );
+    };
+
+    // Компактный режим: вместо заголовков разделов — тонкий разделитель.
+    const sectionDivider = <div className="mx-2 my-2 h-px bg-white/[0.08]" aria-hidden="true" />;
+
+    const renderLimitButtons = (showCollapse: boolean, hiddenCount: number, onExpand: () => void, onCollapse: () => void) => {
+      if (!showCollapse && hiddenCount <= 0) return null;
+      return (
+        <button
+          type="button"
+          onClick={showCollapse ? onCollapse : onExpand}
+          className={
+            compact
+              ? 'w-full h-8 px-0 rounded-[0.75rem] text-[10px] font-semibold text-center text-[color:var(--text-secondary)] hover:text-white hover:bg-white/[0.06] transition cursor-pointer'
+              : 'w-full h-8 px-2.5 rounded-[0.75rem] text-[11px] font-semibold text-left text-[color:var(--text-secondary)] hover:text-white hover:bg-white/[0.06] transition cursor-pointer'
+          }
+        >
+          {showCollapse ? t('library.collapseList') : t('library.moreCount', { count: hiddenCount })}
+        </button>
+      );
+    };
+
+    // Группа альбомов одного артиста (от двух альбомов): стопка обложек,
+    // по клику раскрывается. В компактном режиме обложки раскрываются
+    // вертикально в той же колонке, подсказка — название и артист.
+    const renderAlbumGroup = (node: Extract<SidebarAlbumNode, { type: 'group' }>) => {
+      const open = expandedGroups.has(node.artistId);
+      const toggleGroup = () =>
+        setExpandedGroups((prev) => {
+          const next = new Set(prev);
+          if (next.has(node.artistId)) next.delete(node.artistId);
+          else next.add(node.artistId);
+          return next;
+        });
+      const first = node.albums[0];
+      const second = node.albums[1];
+      if (!first || !second) return null;
+      if (compact) {
+        return (
+          <div key={`group-${node.artistId}`} className="flex flex-col items-center gap-1">
+            <Tooltip label={`${node.artistName} · ${first.title}`}>
+              <button
+                type="button"
+                onClick={toggleGroup}
+                aria-expanded={open}
+                aria-label={node.artistName}
+                className="relative block w-9 h-8 shrink-0 cursor-pointer"
+              >
+                {renderCover(first, 'absolute left-0 top-0 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+                {renderCover(second, 'absolute left-1 top-0 z-10 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+                <span
+                  className="absolute -bottom-1 right-0 z-20 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[9px] font-bold tabular-nums text-white"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  {node.albums.length}
+                </span>
+              </button>
+            </Tooltip>
+            {open &&
+              node.albums.map((pl) => {
+                const active = activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
+                return (
+                  <Tooltip key={pl.id} label={`${pl.title} — ${node.artistName}`}>
+                    <button
+                      type="button"
+                      data-tile-index={tileCounter++}
+                      aria-label={pl.title}
+                      onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
+                      className={`w-8 h-8 cursor-pointer ${active ? 'rounded-lg ring-2 ring-[var(--wc-accent)]' : ''}`}
+                    >
+                      {renderCover(pl, 'block w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+                    </button>
+                  </Tooltip>
+                );
+              })}
+          </div>
+        );
+      }
+      return (
+        <div key={`group-${node.artistId}`}>
+          <button
+            type="button"
+            onClick={toggleGroup}
+            aria-expanded={open}
+            aria-label={node.artistName}
+            className={`w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] text-left transition cursor-pointer hover:bg-white/[0.06]`}
+          >
+            <span className="relative block w-[2.25rem] h-8 shrink-0">
+              {renderCover(first, 'absolute left-0 top-0 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+              {renderCover(second, 'absolute left-1 top-0 z-10 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-medium truncate">{node.artistName}</span>
+              <span className="block text-[11px] text-[color:var(--text-muted)] truncate">
+                {t('library.albumsCount', { count: node.albums.length })}
+              </span>
+            </span>
+            <ChevronDown className={`w-4 h-4 shrink-0 text-[color:var(--text-muted)] transition-transform ${open ? '' : '-rotate-90'}`} />
+          </button>
+          {open && (
+            <div className="ml-[0.75rem] mt-1 flex flex-col gap-1 border-l border-white/[0.08] pl-1.5">
+              {node.albums.map((pl) => renderTile(pl, tileCounter++))}
+            </div>
+          )}
+        </div>
       );
     };
 
@@ -288,42 +444,99 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <>
                 {albums.length > 0 && (
                   <>
-                    <SectionLabel className="px-1.5 pt-1.5 pb-1.5">{t('library.albumsSection')}</SectionLabel>
-                    <div
-                      data-tile-grid
-                      className="flex flex-col gap-1 pb-1"
-                      role="group"
-                      aria-label={t('library.albumsSection')}
-                    >
-                      {albums.map((pl, index) => renderTile(pl, index))}
-                    </div>
+                    {compact ? (
+                      sectionDivider
+                    ) : (
+                      <SectionLabel
+                        className="px-1.5 pt-1.5 pb-1.5"
+                        collapsed={!sectionsExpanded.albums}
+                        onToggle={() => setSectionsExpanded((prev) => ({ ...prev, albums: !prev.albums }))}
+                        count={albums.length}
+                      >
+                        {t('library.albumsSection')}
+                      </SectionLabel>
+                    )}
+                    {(compact || sectionsExpanded.albums) &&
+                      albumSubsections.map((sub) => {
+                        const { visible, hiddenCount } = visibleSlice(sub.nodes, showAllAlbums[sub.kind]);
+                        return (
+                          <div key={sub.kind} className="pb-1">
+                            {!compact && (
+                              <SectionLabel className="px-2.5 pt-2 pb-1">
+                                {sub.kind === 'own' ? t('library.mySection') : t('library.savedSection')}
+                              </SectionLabel>
+                            )}
+                            <div
+                              data-tile-grid
+                              className="flex flex-col gap-1"
+                              role="group"
+                              aria-label={t('library.albumsSection')}
+                            >
+                              {visible.map((node) => (node.type === 'group' ? renderAlbumGroup(node) : renderTile(node.playlist, tileCounter++)))}
+                            </div>
+                            {renderLimitButtons(
+                              showAllAlbums[sub.kind] && sub.nodes.length > SIDEBAR_ROW_LIMIT,
+                              hiddenCount,
+                              () => setShowAllAlbums((prev) => ({ ...prev, [sub.kind]: true })),
+                              () => setShowAllAlbums((prev) => ({ ...prev, [sub.kind]: false })),
+                            )}
+                          </div>
+                        );
+                      })}
                   </>
                 )}
                 {userPlaylists.length > 0 && (
                   <>
-                    <SectionLabel
-                      className="px-1.5 pt-1.5 pb-1.5"
-                      action={
+                    {compact ? (
+                      <>
+                        {sectionDivider}
                         <button
                           type="button"
                           onClick={onCreatePlaylist}
                           aria-label={t('common.createPlaylist')}
-                          className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
+                          className="mx-auto my-1 flex h-7 w-7 items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
-                      }
-                    >
-                      {t('common.playlists')}
-                    </SectionLabel>
-                    <div
-                      data-tile-grid
-                      className="flex flex-col gap-1"
-                      role="group"
-                      aria-label={t('common.playlists')}
-                    >
-                      {userPlaylists.map((pl, index) => renderTile(pl, albums.length + index))}
-                    </div>
+                      </>
+                    ) : (
+                      <SectionLabel
+                        className="px-1.5 pt-1.5 pb-1.5"
+                        collapsed={!sectionsExpanded.playlists}
+                        onToggle={() => setSectionsExpanded((prev) => ({ ...prev, playlists: !prev.playlists }))}
+                        count={userPlaylists.length}
+                        action={
+                          <button
+                            type="button"
+                            onClick={onCreatePlaylist}
+                            aria-label={t('common.createPlaylist')}
+                            className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        }
+                      >
+                        {t('common.playlists')}
+                      </SectionLabel>
+                    )}
+                    {(compact || sectionsExpanded.playlists) && (
+                      <>
+                        <div
+                          data-tile-grid
+                          className="flex flex-col gap-1"
+                          role="group"
+                          aria-label={t('common.playlists')}
+                        >
+                          {visibleSlice(userPlaylists, showAllPlaylists).visible.map((pl) => renderTile(pl, tileCounter++))}
+                        </div>
+                        {renderLimitButtons(
+                          showAllPlaylists && userPlaylists.length > SIDEBAR_ROW_LIMIT,
+                          visibleSlice(userPlaylists, showAllPlaylists).hiddenCount,
+                          () => setShowAllPlaylists(true),
+                          () => setShowAllPlaylists(false),
+                        )}
+                      </>
+                    )}
                   </>
                 )}
               </>

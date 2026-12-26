@@ -141,5 +141,14 @@
   "waveFindPlaceholder": "Знайти жанр…",
   "waveFindAria": "Знайти жанр або настрій",
   "waveClearSearchAria": "Очистити пошук",
-  "waveOfMax": "{total} з {max}"
+  "waveOfMax": "{total} з {max}",
+  "albumsCount": {
+    "one": "{count} альбом",
+    "few": "{count} альбоми",
+    "many": "{count} альбомів"
+  },
+  "mySection": "Мої",
+  "savedSection": "Збережені",
+  "moreCount": "Ще {count}",
+  "collapseList": "Згорнути"
 }

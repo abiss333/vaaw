@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_6": {
+      "headline": "Álbumes agrupados por artista",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Las secciones «Álbumes» y «Listas de reproducción» ahora se pliegan y recuerdan su estado. Los álbumes del mismo artista forman una fila de grupo con portadas apiladas.",
+        "i1": "Tus álbumes y los guardados están separados por subtítulos, y las listas largas muestran primero las filas iniciales con un botón de «más». En modo compacto, las secciones se separan con líneas finas."
+      }
+    },
     "0_28_5": {
       "headline": "Barra lateral sin el encabezado sobrante",
       "s0": {
