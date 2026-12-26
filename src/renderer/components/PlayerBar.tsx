@@ -118,6 +118,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
   }) => {
     const [sleepMenuOpen, setSleepMenuOpen] = useState(false);
   const sleepButtonRef = useRef<HTMLButtonElement | null>(null);
+  // Тултип с названием трека — только когда текст реально обрезан (этап 4).
+  const titleRef = useRef<HTMLButtonElement | null>(null);
+  const [titleTruncated, setTitleTruncated] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const el = titleRef.current;
+      setTitleTruncated(!!el && el.scrollWidth > el.clientWidth);
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [track?.title]);
   // Esc закрывает меню таймера сна
   useEffect(() => {
     if (!sleepMenuOpen) return undefined;
@@ -138,19 +150,29 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
   };
     const art = track ? getHighResArtwork(track.artwork_url, 300) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
+    const trackTitleButton = (
+      <button
+        ref={titleRef}
+        type="button"
+        onClick={onOpenNowPlaying}
+        className="block w-full text-left text-[13px] font-semibold text-white truncate hover:underline cursor-pointer"
+      >
+        {track?.title}
+      </button>
+    );
 
     return (
       <footer data-tooltip-anchor-top="" className="app-playerbar glass h-[var(--player-height)] shrink-0 mx-[var(--shell-gap)] mb-[var(--shell-gap)] rounded-[var(--radius-panel)] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
         {/* Сетка капсулы: трек / транспорт+волна / громкость и кнопки (этап 1) */}
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)] items-center gap-4 lg:gap-6 w-full min-w-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 lg:gap-6 w-full min-w-0">
           {/* Active Track Info (pulled toward center) */}
-          <div className="player-track justify-self-start flex items-center gap-3 min-w-0">
+          <div className="player-track justify-self-start flex items-center gap-2 min-w-0">
             {track ? (
               <>
                 <Tooltip label={t('player.expandPlayerTitle')}><button aria-label={t('player.expandPlayerTitle')}
                   type="button"
                   onClick={onOpenNowPlaying}
-                  className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15 group cursor-pointer shadow-lg"
+                  className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/15 group cursor-pointer shadow-lg"
                  
                 >
                   {art ? (
@@ -166,13 +188,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </button></Tooltip>
 
                 <div className="min-w-0 flex-1">
-                  <Tooltip label={track.title} className="w-full min-w-0"><button
-                    type="button"
-                    onClick={onOpenNowPlaying}
-                    className="block w-full text-left text-[13px] font-semibold text-white truncate hover:underline cursor-pointer"
-                  >
-                    {track.title}
-                  </button></Tooltip>
+                  {titleTruncated ? (
+                    <Tooltip label={track.title} className="w-full min-w-0">{trackTitleButton}</Tooltip>
+                  ) : (
+                    trackTitleButton
+                  )}
                   {track.user?.id && onOpenArtist ? (
                     <button
                       type="button"
@@ -188,7 +208,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <Tooltip label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}><button aria-label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                     type="button"
                     onClick={onToggleLike}
@@ -238,10 +258,10 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onStartMyWave}
                 disabled={!onStartMyWave}
-                className="group flex items-center gap-3 h-16 pl-2 pr-3 rounded-2xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition disabled:opacity-60 cursor-pointer text-left min-w-0 max-w-full overflow-hidden"
+                className="group flex items-center gap-2 h-14 pl-2 pr-3 rounded-2xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition disabled:opacity-60 cursor-pointer text-left min-w-0 max-w-full overflow-hidden"
               >
                 <div
-                  className="w-12 h-12 rounded-xl border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center shrink-0"
+                  className="w-11 h-11 rounded-xl border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center shrink-0"
                   style={{ background: `color-mix(in srgb, ${accentColor} 16%, transparent)` }}
                 >
                   <Play className="w-5 h-5 ml-0.5" style={{ color: accentColor, fill: accentColor }} />
@@ -255,18 +275,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Center: Controls + SoundCloud Waveform */}
-          <div className="player-transport min-w-0 flex flex-col items-center gap-1.5">
-            <div className="flex items-center gap-3">
+          <div className="player-transport min-w-0 w-[min(440px,36vw)] flex flex-col items-center justify-center gap-1">
+            <div className="flex h-9 items-center gap-3">
               <Tooltip label={t('library.shuffle')}><button aria-label={t('library.shuffle')}
                 type="button"
                 onClick={onToggleShuffle}
                
                 style={shuffle ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
-                className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
+                className={`w-8 h-8 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   shuffle ? '' : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                <Shuffle className="w-3.5 h-3.5" />
+                <Shuffle className="w-4 h-4" />
               </button></Tooltip>
 
               <Tooltip label={t('shared.shortcutPrevious')}><button aria-label={t('shared.shortcutPrevious')}
@@ -276,7 +296,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
-                <SkipBack className="w-4 h-4 fill-current" />
+                <SkipBack className="w-[1.125rem] h-[1.125rem] fill-current" />
               </button></Tooltip>
 
               <Tooltip label={isPlaying ? t('library.wavePause') : t('library.playTrack')}><button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
@@ -285,7 +305,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 disabled={!track || isLoadingStream}
                
                 style={{ backgroundColor: accentColor, color: 'var(--on-accent)' }}
-                className="w-[2.375rem] h-[2.375rem] rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 flex items-center justify-center active:scale-95 cursor-pointer"
+                className="w-9 h-9 rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 flex items-center justify-center active:scale-95 cursor-pointer"
               >
                 {isLoadingStream ? (
                   <div className="w-4 h-4 border-2 border-current opacity-40 border-t-current rounded-full animate-spin" />
@@ -303,7 +323,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
-                <SkipForward className="w-4 h-4 fill-current" />
+                <SkipForward className="w-[1.125rem] h-[1.125rem] fill-current" />
               </button></Tooltip>
 
               <Tooltip label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}><button aria-label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}
@@ -311,20 +331,20 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 onClick={onCycleRepeat}
                
                 style={repeat !== 'off' ? { color: accentColor, borderColor: `${accentColor}66` } : undefined}
-                className={`w-7 h-7 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
+                className={`w-8 h-8 rounded-lg wc-media-btn flex items-center justify-center cursor-pointer ${
                   repeat !== 'off' ? '' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {repeat === 'one' ? (
-                  <Repeat1 className="w-3.5 h-3.5" />
+                  <Repeat1 className="w-4 h-4" />
                 ) : (
-                  <Repeat className="w-3.5 h-3.5" />
+                  <Repeat className="w-4 h-4" />
                 )}
               </button></Tooltip>
             </div>
 
             {/* Waveform Row */}
-            <div className="w-full flex items-center gap-2">
+            <div className="flex h-4 w-full items-center gap-2">
               <span className="w-10 text-right text-[11px] text-zinc-400 tabular-nums shrink-0">
                 {formatDuration(currentMs)}
               </span>
@@ -335,7 +355,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   durationMs={effectiveDuration}
                   bufferedRatio={bufferedRatio}
                   accentColor={accentColor}
-                  height={30}
+                  height={16}
                   mirrored={waveformStyle !== 'classic'}
                   variant={waveformStyle}
                   onSeek={onSeek}

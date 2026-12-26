@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_8": {
+      "headline": "Odtwarzacz nie dotyka już krawędzi",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Przyciski sterowania stoją teraz na jednej osi na środku kapsuły: play nie dotyka górnej krawędzi, a fala dźwięku nie jest ściskana.",
+        "i1": "Okładka utworu po lewej jest nieco bardziej kompaktowa, a podpowiedź z tytułem pojawia się tylko wtedy, gdy tytuł się nie mieści."
+      }
+    },
     "0_28_7": {
       "headline": "Przyciski menu mają widoczną ramkę",
       "s0": {

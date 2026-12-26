@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_8": {
+      "headline": "The player no longer touches the edges",
+      "s0": {
+        "title": "In this update",
+        "i0": "Transport buttons now sit on one axis in the center of the capsule: play no longer touches the top edge and the waveform is not squeezed.",
+        "i1": "The track cover on the left is slightly more compact, and the title tooltip only appears when the title does not fit."
+      }
+    },
     "0_28_7": {
       "headline": "Menu buttons gained a visible outline",
       "s0": {

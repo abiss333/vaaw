@@ -229,7 +229,7 @@ describe('part 2 item 4: one horizontal inset token', () => {
 describe('part 2 item 7: player-height token, container queries, rem widths', () => {
   it('--player-height is the single source for player, content padding and studio queue', () => {
     const css = src('src/renderer/styles.css');
-    expect(css).toContain('--player-height: 5rem');
+    expect(css).toContain('--player-height: 4.5rem');
     expect(css).toContain('bottom:calc(var(--player-height) + 1.5rem)');
     expect(css).not.toContain('bottom:92px');
     const player = src('src/renderer/components/PlayerBar.tsx');

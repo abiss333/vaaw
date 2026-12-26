@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_8": {
+      "headline": "Der Player berührt die Ränder nicht mehr",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die Steuerungsschaltflächen stehen jetzt auf einer Achse in der Mitte der Kapsel: Play berührt den oberen Rand nicht mehr, und die Wellenform wird nicht gequetscht.",
+        "i1": "Das Cover links ist etwas kompakter, und der Titel-Tooltip erscheint nur, wenn der Titel nicht passt."
+      }
+    },
     "0_28_7": {
       "headline": "Menüschaltflächen mit sichtbarem Rahmen",
       "s0": {
