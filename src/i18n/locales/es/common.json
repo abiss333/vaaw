@@ -23,7 +23,7 @@
   "myLikes": "Mis me gusta",
   "playlists": "Playlists",
   "createPlaylist": "Crear playlist",
-  "playlistsEmpty": "Tus playlists aparecerán aquí",
+  "playlistsEmpty": "Las playlists aparecerán aquí",
   "tracksCount": {
     "one": "{count} pista",
     "other": "{count} pistas"
@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_11": {
+      "headline": "Los textos son más cortos y directos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Desaparecieron los rótulos redundantes y las repeticiones: títulos sin frases explicativas, confirmaciones de una palabra.",
+        "i1": "Menos texto — lectura más rápida."
+      }
+    },
     "0_28_10": {
       "headline": "Los nombres ahora son enlaces",
       "s0": {

@@ -23,7 +23,7 @@
   "myLikes": "Liked tracks",
   "playlists": "Playlists",
   "createPlaylist": "Create playlist",
-  "playlistsEmpty": "Your playlists will appear here",
+  "playlistsEmpty": "Playlists will appear here",
   "tracksCount": {
     "one": "{count} track",
     "other": "{count} tracks"
@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_11": {
+      "headline": "Texts are shorter and plainer",
+      "s0": {
+        "title": "In this update",
+        "i0": "Redundant captions and repeats are gone: headings without explaining phrases, confirmations in a single word.",
+        "i1": "Less text — faster to read."
+      }
+    },
     "0_28_10": {
       "headline": "Names are now links",
       "s0": {
