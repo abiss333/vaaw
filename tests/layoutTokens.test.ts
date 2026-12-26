@@ -282,7 +282,7 @@ describe('part 2 item 6 (CI sweep findings at 940x620): settings panel + tooltip
     expect(panel).toContain('@container');
     expect(panel).toContain('@[700px]:flex-row');
     expect(panel).toContain('@[700px]:w-72');
-    expect(panel).toContain('@[640px]:grid-cols-4');
+    expect(panel).toContain('@[640px]:grid-cols-5'); // 5 диагностических чипов в ряд (с 0.28.12 добавлен чип DNS сервера)
     expect(panel).not.toContain('md:flex-row');
     expect(panel).not.toContain('md:w-72');
     expect(panel).not.toContain('sm:grid-cols-4');

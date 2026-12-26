@@ -31,7 +31,8 @@
     "subscriptionNoNodes": "Pod wskazanym linkiem nie znaleziono działających serwerów subskrypcji",
     "pasteSubscriptionLink": "Wklej link subskrypcji lub link węzła od dostawcy",
     "unrecognizedLinks": "Nie udało się rozpoznać linków: wklej link subskrypcji albo linki węzłów od dostawcy",
-    "socksRejected": "SOCKS-proxy odrzucił połączenie z SoundCloud. Lokalny port może być otwarty, ale serwer albo tunel nie działa. Połącz profil ponownie albo odśwież link subskrypcji / wybierz działający serwer. To nie jest błąd tokenu."
+    "socksRejected": "SOCKS-proxy odrzucił połączenie z SoundCloud. Lokalny port może być otwarty, ale serwer albo tunel nie działa. Połącz profil ponownie albo odśwież link subskrypcji / wybierz działający serwer. To nie jest błąd tokenu.",
+    "proxyServerDnsUnresolved": "Nie udało się określić adresu serwera {host}: DNS nie odpowiada. Sprawdź ustawienia DNS karty sieciowej."
   },
   "directConnection": "Połączenie bezpośrednie",
   "proxyName": "Proxy {index}",
@@ -135,6 +136,8 @@
   "checking": "Sprawdzam…",
   "checkConnection": "Sprawdź połączenie",
   "diagProxyPort": "Port proxy",
+  "diagProxyDns": "DNS serwera proxy",
+  "diagResolverSystem": "DNS systemowy",
   "diagCdn": "CDN audio/okładek",
   "latencyMs": "{ms}ms",
   "immediateHint": "Pola wyboru i wybór połączenia stosują się od razu; zmiany pól — przyciskiem",

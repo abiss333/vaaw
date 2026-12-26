@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_12": {
+      "headline": "El proxy se conecta con más fiabilidad",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La aplicación ahora determina por sí misma la dirección del servidor proxy y la entrega al módulo integrado, incluso si el DNS del sistema no responde.",
+        "i1": "El diagnóstico de conexión incluye ahora una comprobación separada «DNS del servidor proxy» que indica qué resolver respondió."
+      }
+    },
     "0_28_11": {
       "headline": "Los textos son más cortos y directos",
       "s0": {

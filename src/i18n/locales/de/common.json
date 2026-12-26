@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_12": {
+      "headline": "Proxy-Verbindungen werden zuverlässiger",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die App ermittelt jetzt selbst die Adresse Ihres Proxy-Servers und übergibt sie an das integrierte Modul, auch wenn das System-DNS nicht antwortet.",
+        "i1": "Die Verbindungsdiagnose enthält jetzt eine eigene Prüfung „DNS des Proxy-Servers“ mit Angabe, welcher Resolver geantwortet hat."
+      }
+    },
     "0_28_11": {
       "headline": "Texte sind kürzer und klarer",
       "s0": {

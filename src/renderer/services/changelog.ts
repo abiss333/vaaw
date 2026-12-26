@@ -32,6 +32,19 @@ interface ChangelogEntrySpec {
 
 const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
   {
+    version: '0.28.12',
+    headlineKey: 'common.changelog.0_28_12.headline',
+    sections: [
+      {
+        titleKey: 'common.changelog.0_28_12.s0.title',
+        itemKeys: [
+          'common.changelog.0_28_12.s0.i0',
+          'common.changelog.0_28_12.s0.i1',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.28.11',
     headlineKey: 'common.changelog.0_28_11.headline',
     sections: [

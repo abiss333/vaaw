@@ -54,6 +54,9 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   onImportFromUrl,
 }) => {
   const [diagnosing, setDiagnosing] = useState(false);
+  // Пока проверка идёт (или данных ещё нет), чип нейтральный — не красный/зелёный по старому результату.
+  const diagChipState = (ok?: boolean): 'ok' | 'fail' | 'pending' =>
+    diagnosing || ok === undefined ? 'pending' : ok ? 'ok' : 'fail';
   const [diagResult, setDiagResult] = useState<NetworkDiagnostics | null>(
     connectionStatus?.diagnostics || null
   );
@@ -680,30 +683,43 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             </button>
           </div>
 
-          {diagResult && (
-            <div className="grid grid-cols-2 @[640px]:grid-cols-4 gap-2 pt-1">
+          {(diagResult || diagnosing) && (
+            <div className="grid grid-cols-2 @[640px]:grid-cols-5 gap-2 pt-1">
               {[
-                { label: t('network.diagProxyPort'), ok: diagResult.proxyReachable },
+                { label: t('network.diagProxyPort'), state: diagChipState(diagResult?.proxyReachable) },
+                {
+                  label: t('network.diagProxyDns'),
+                  state: diagChipState(diagResult?.proxyDnsReachable),
+                  extra: !diagnosing
+                    ? diagResult?.proxyDnsResolver === 'system'
+                      ? t('network.diagResolverSystem')
+                      : diagResult?.proxyDnsResolver || diagResult?.proxyDnsHost || undefined
+                    : undefined,
+                },
                 {
                   label: 'soundcloud.com',
-                  ok: diagResult.webReachable,
-                  extra: diagResult.latencyMs ? t('network.latencyMs', { ms: diagResult.latencyMs }) : undefined,
+                  state: diagChipState(diagResult?.webReachable),
+                  extra: diagResult?.latencyMs ? t('network.latencyMs', { ms: diagResult.latencyMs }) : undefined,
                 },
-                { label: 'api-v2 + client_id', ok: diagResult.apiReachable },
-                { label: t('network.diagCdn'), ok: diagResult.cdnReachable },
+                { label: 'api-v2 + client_id', state: diagChipState(diagResult?.apiReachable) },
+                { label: t('network.diagCdn'), state: diagChipState(diagResult?.cdnReachable) },
               ].map((step) => (
                 <div
                   key={step.label}
                   className={`px-3 py-2 rounded-xl border text-xs flex items-center gap-2 ${
-                    step.ok
+                    step.state === 'ok'
                       ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
-                      : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                      : step.state === 'fail'
+                        ? 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                        : 'bg-white/5 border-white/10 text-zinc-400'
                   }`}
                 >
-                  {step.ok ? (
+                  {step.state === 'ok' ? (
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
+                  ) : step.state === 'fail' ? (
                     <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin" />
                   )}
                   <div className="min-w-0">
                     <Tooltip label={step.label} className="w-full min-w-0"><div className="truncate font-medium">{step.label}</div></Tooltip>

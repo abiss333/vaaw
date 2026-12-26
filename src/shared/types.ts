@@ -24,6 +24,12 @@ export interface NetworkDiagnostics {
   cdnReachable: boolean;
   /** Результат DNS-проверки адреса soundcloud.com (локальный резолвер). */
   dnsReachable?: boolean;
+  /** DNS адреса сервера прокси (встроенный sing-box): хоть один резолвер ответил. */
+  proxyDnsReachable?: boolean;
+  /** Кто ответил: 'system' или IP публичного резолвера. */
+  proxyDnsResolver?: string;
+  /** Проверяемый адрес сервера прокси (домен или IP из URI профиля). */
+  proxyDnsHost?: string;
   latencyMs?: number;
   clientIdValid?: boolean;
   error?: string;

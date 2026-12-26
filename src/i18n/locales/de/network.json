@@ -31,7 +31,8 @@
     "subscriptionNoNodes": "Unter dem angegebenen Link wurden keine funktionierenden Abo-Server gefunden",
     "pasteSubscriptionLink": "Füge den Abo-Link oder Knoten-Link deines Anbieters ein",
     "unrecognizedLinks": "Links nicht erkannt: Füge den Abo-Link oder Knoten-Links deines Anbieters ein",
-    "socksRejected": "Der SOCKS-Proxy hat die Verbindung zu SoundCloud abgelehnt. Der lokale Port kann offen sein, aber der Server oder Tunnel funktioniert nicht. Verbinde das Profil neu oder aktualisiere den Abo-Link / wähle einen funktionierenden Server. Das ist kein Token-Fehler."
+    "socksRejected": "Der SOCKS-Proxy hat die Verbindung zu SoundCloud abgelehnt. Der lokale Port kann offen sein, aber der Server oder Tunnel funktioniert nicht. Verbinde das Profil neu oder aktualisiere den Abo-Link / wähle einen funktionierenden Server. Das ist kein Token-Fehler.",
+    "proxyServerDnsUnresolved": "Die Adresse des Proxy-Servers {host} konnte nicht aufgelöst werden: DNS antwortet nicht. Prüfen Sie die DNS-Einstellungen des Netzwerkadapters."
   },
   "directConnection": "Direkte Verbindung",
   "proxyName": "Proxy {index}",
@@ -135,6 +136,8 @@
   "checking": "Prüfung …",
   "checkConnection": "Verbindung prüfen",
   "diagProxyPort": "Proxy-Port",
+  "diagProxyDns": "DNS des Proxy-Servers",
+  "diagResolverSystem": "System-DNS",
   "diagCdn": "Audio-/Cover-CDN",
   "latencyMs": "{ms}ms",
   "immediateHint": "Kontrollkästchen und die Verbindungswahl gelten sofort; Feldänderungen per Schaltfläche",

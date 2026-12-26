@@ -1,5 +1,6 @@
 import type { Agent } from 'node:http';
 import { promises as dnsPromises } from 'node:dns';
+import net from 'node:net';
 import { app, session } from 'electron';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import { classifyNetworkProbeFailure, isTransitionalNetworkCode, networkErrorCode, type NetworkProbeSubject } from '../../shared/networkProbe';
@@ -12,6 +13,7 @@ import type {
 } from '../../shared/types';
 import { httpRequest } from './httpClient';
 import { clearDnsFallbackCache } from './dnsFallback';
+import { clearProxyServerCache, resolveProxyServer } from './serverResolve';
 import { findSingBoxBinary, SingBoxManager, waitForTcpPort } from './singboxManager';
 import { logStartup } from '../startupLog';
 import { t } from '../../i18n';
@@ -165,6 +167,7 @@ export class ProxyManager {
   async resetNetworkCaches(): Promise<void> {
     this.destroyAgents();
     clearDnsFallbackCache();
+    clearProxyServerCache();
     await this.clearHostResolverCaches();
   }
 
@@ -529,6 +532,27 @@ export class ProxyManager {
       dnsReachable = false;
     }
 
+    // Отдельная проверка: резолвится ли адрес самого сервера прокси.
+    // Порт может быть зелёным, а туннель мёртв именно из-за этого (см. serverResolve).
+    let proxyDnsReachable: boolean | undefined;
+    let proxyDnsResolver: string | undefined;
+    let proxyDnsHost: string | undefined;
+    let proxyDnsError: string | undefined;
+    const serverHost = this.singBox.getServerHost();
+    if (serverHost) {
+      proxyDnsHost = serverHost;
+      if (net.isIP(serverHost)) {
+        proxyDnsReachable = true;
+      } else {
+        const resolution = await resolveProxyServer(serverHost);
+        proxyDnsReachable = Boolean(resolution);
+        proxyDnsResolver = resolution?.resolver;
+        if (!resolution) {
+          proxyDnsError = t('network.error.proxyServerDnsUnresolved', { host: serverHost });
+        }
+      }
+    }
+
     let proxyReachable = false;
 
     if (!this.activeProxyEndpoint) {
@@ -609,7 +633,8 @@ export class ProxyManager {
         if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
       }
     } else {
-      error = t('network.localProxyPortUnavailable');
+      // Порт недоступен: если причина — DNS сервера, показываем именно её.
+      error = proxyDnsError ?? t('network.localProxyPortUnavailable');
     }
 
     if (error) error = explainProxyError(error);
@@ -620,6 +645,9 @@ export class ProxyManager {
       apiReachable,
       cdnReachable,
       dnsReachable,
+      proxyDnsReachable,
+      proxyDnsResolver,
+      proxyDnsHost,
       latencyMs,
       clientIdValid,
       error,
