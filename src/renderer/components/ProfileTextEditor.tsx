@@ -43,7 +43,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
   };
   const inputClass = 'wc-field';
   return <div className="app-backdrop fixed inset-0 z-[240] bg-black/70 wc-glass flex items-center justify-center p-4 sm:p-6" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] overflow-auto text-sm text-white">
+    <section role="dialog" aria-modal="true" aria-labelledby="profile-text-title" className="app-dialog w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden text-sm text-white">
       <div className="wc-dialog-header">
         <div className="wc-dialog-title">
           <span className="wc-dialog-icon"><PenLine className="w-4 h-4" /></span>
@@ -54,8 +54,8 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
         </div>
         <button type="button" className="wc-dialog-close" disabled={busy} onClick={onClose} aria-label={t('common.close')}><X className="w-4 h-4" /></button>
       </div>
-      <form onSubmit={e => { e.preventDefault(); void save(); }}>
-        <div className="wc-dialog-body">
+      <form onSubmit={e => { e.preventDefault(); void save(); }} className="flex flex-col flex-1 min-h-0">
+        <div className="wc-dialog-body flex-1 overflow-y-auto min-h-0">
           <div className="grid gap-3">{buildFields().map(({ key, label, hint }) => <label key={key} className="grid gap-1.5 text-xs text-zinc-300">
             <span className="font-medium text-zinc-400">{label}</span>
             {key === 'description' ? <textarea className={inputClass} rows={4} maxLength={10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} /> : <input className={inputClass} maxLength={key === 'country_code' ? 2 : 10000} disabled={busy} value={values[key] ?? ''} onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))} />}
@@ -63,7 +63,7 @@ export function ProfileTextEditor({ user, onClose, onSave }: {
           </label>)}</div>
           {error && <p role="alert" className="pic-error">{error}</p>}
         </div>
-        <div className="wc-dialog-footer">
+        <div className="wc-dialog-footer shrink-0">
           <button type="button" disabled={busy} onClick={onClose} className="wc-btn-ghost">{t('main.loginShellCancel')}</button>
           <button type="submit" disabled={busy} className="wc-btn-primary">{busy ? t('main.profileSaving') : t('main.profileImageSave')}</button>
         </div>

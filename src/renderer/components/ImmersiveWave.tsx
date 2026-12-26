@@ -396,13 +396,17 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
       {tuningOpen && (
         <div
           className="app-backdrop fixed inset-0 z-[200] bg-black/70 wc-glass flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('library.waveTuneTitle')}
           onClick={() => setTuningOpen(false)}
         >
+          {/* Блок C: футер с кнопками закреплён снизу и не уезжает при прокрутке. */}
           <div
-            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[var(--bg-elevated)] p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-xl max-h-[85vh] flex flex-col rounded-3xl border border-white/[0.08] bg-[var(--bg-elevated)] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
+            <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
               <h3 className="text-base font-extrabold text-white">{t('library.waveTuneTitle')}</h3>
               <button
                 type="button"
@@ -414,6 +418,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </button>
             </div>
 
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 [scroll-padding-bottom:1rem]">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionGenresMoods')}</p>
               <WaveInterestsPicker
@@ -477,7 +482,9 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/[0.06]">
+            </div>
+
+            <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-white/[0.06] bg-[color-mix(in_srgb,var(--bg-elevated)_88%,transparent)] backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setDraft(createDefaultWaveSettings())}

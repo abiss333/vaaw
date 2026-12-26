@@ -185,9 +185,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
   return (
     <div className="app-backdrop fixed inset-0 z-[220] bg-black/75 wc-glass flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('onboarding.wizardAria')}>
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-white/12 bg-[var(--bg-elevated)] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
+        <div className="shrink-0 flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
             <AppLogo size={36} className="w-9 h-9 rounded-2xl shadow" title="Driftune" />
             <div>
@@ -207,7 +207,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         </div>
 
         {/* Step dots */}
-        <div className="flex items-center gap-2 px-6 pt-4">
+        <div className="shrink-0 flex items-center gap-2 px-6 pt-4">
           {[1, 2, 3].map((n) => (
             <React.Fragment key={n}>
               <div
@@ -220,6 +220,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           <span className="ml-auto text-[10px] uppercase tracking-wider text-[color:var(--text-muted)] tabular-nums">{t('onboarding.stepOf', { step })}</span>
         </div>
 
+        <div className="flex-1 overflow-y-auto min-h-0">
         {/* Step 1: вход */}
         {step === 1 && (
           <div className="px-6 py-5 space-y-4">
@@ -389,6 +390,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
