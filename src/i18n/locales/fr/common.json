@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_7": {
+      "headline": "Les boutons de menu ont une bordure visible",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les lignes de navigation dans la barre latérale et les réglages ont désormais une bordure visible ; celle de la ligne active suit l’accent.",
+        "i1": "Des icônes de section ont été ajoutées au sous-menu des réglages, et le panneau ne s’étire plus sur toute la hauteur de la fenêtre."
+      }
+    },
     "0_28_6": {
       "headline": "Albums regroupés par artiste",
       "s0": {

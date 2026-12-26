@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_7": {
+      "headline": "Los botones del menú tienen un borde visible",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Las filas de navegación en la barra lateral y los ajustes ahora tienen un borde visible; el de la fila activa sigue al acento.",
+        "i1": "Se agregaron iconos de sección al submenú de ajustes y el panel ya no se estira a toda la altura de la ventana."
+      }
+    },
     "0_28_6": {
       "headline": "Álbumes agrupados por artista",
       "s0": {

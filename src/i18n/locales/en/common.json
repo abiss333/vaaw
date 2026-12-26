@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_7": {
+      "headline": "Menu buttons gained a visible outline",
+      "s0": {
+        "title": "In this update",
+        "i0": "Navigation rows in the sidebar and settings now have a visible outline; the active row's outline follows the accent.",
+        "i1": "Section icons were added to the settings submenu, and the panel no longer stretches to the full window height."
+      }
+    },
     "0_28_6": {
       "headline": "Albums grouped by artist",
       "s0": {

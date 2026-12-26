@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_7": {
+      "headline": "Menüschaltflächen mit sichtbarem Rahmen",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Navigationszeilen in der Seitenleiste und in den Einstellungen haben jetzt einen sichtbaren Rahmen; der Rahmen der aktiven Zeile folgt der Akzentfarbe.",
+        "i1": "Bereichssymbole wurden im Einstellungen-Untermenü ergänzt, und das Panel erstreckt sich nicht mehr über die ganze Fensterhöhe."
+      }
+    },
     "0_28_6": {
       "headline": "Alben nach Künstler gruppiert",
       "s0": {
