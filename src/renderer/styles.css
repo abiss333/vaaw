@@ -250,11 +250,6 @@ html[data-glass="off"] .studio-queue {
 
 /* Баннер профиля растворяется в карточке (фикс этап 3): маска уводит нижнюю половину в прозрачный,
    без чёрной подложки-оверлея, которая давала видимый шов. */
-.profile-banner-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
-}
-
 /* Track row surface (этап 2): стекло `--glass-bg`; бордер — токен `--wc-row-border` через .wc-row-border. */
 .wc-track-row {
   background-color: var(--glass-bg);

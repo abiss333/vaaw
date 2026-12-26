@@ -153,17 +153,29 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
       <div className="profile-surface @container space-y-5">
         {/* 1. Шапка профиля: баннер + аватар + действия */}
         <header className="glass relative overflow-hidden rounded-[var(--radius-panel)]">
-          <div className="profile-banner-mask relative h-28 @[560px]:h-36 @[1100px]:h-44">
+          <div className="relative h-28 @[560px]:h-36 @[1100px]:h-44 overflow-hidden">
             {banner ? (
-              <ArtworkImage
-                src={banner}
-                alt=""
-                fallbackText={user.username}
-                loading="eager"
-                fallbackMode="gradient"
-                imgObjectPosition="50% 35%"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
+              <>
+                {/* Подложка: та же картинка крупно и размыто, заполняет карточку без полос */}
+                <ArtworkImage
+                  src={banner}
+                  alt=""
+                  fallbackText={user.username}
+                  loading="eager"
+                  fallbackMode="gradient"
+                  className="absolute inset-0 w-full h-full blur-xl scale-125 pointer-events-none"
+                />
+                {/* Основное изображение целиком по центру, без обрезки */}
+                <ArtworkImage
+                  src={banner}
+                  alt=""
+                  fallbackText={user.username}
+                  loading="eager"
+                  fallbackMode="gradient"
+                  imgObjectFit="contain"
+                  className="absolute inset-0 w-full h-full"
+                />
+              </>
             ) : (
               <div
                 aria-hidden="true"

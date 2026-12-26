@@ -8,17 +8,19 @@ const read = (rel: string) => readFileSync(join(root, rel), 'utf8').replace(/\r\
 const css = read('src/renderer/styles.css');
 const profile = read('src/renderer/components/ProfileView.tsx');
 
-describe('glass fix stage 3: profile banner dissolves into the card', () => {
-  it('banner mask fades the lower half into transparent (with -webkit-)', () => {
-    const rule = css.slice(css.indexOf('.profile-banner-mask {'), css.indexOf('.profile-banner-mask {') + 320);
-    expect(rule).toContain('-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)');
-    expect(rule).toContain('mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)');
+describe('block F: profile banner shows the whole image over a blurred copy', () => {
+  it('no gradient mask on the banner (it caused the vertical seam)', () => {
+    expect(css).not.toContain('.profile-banner-mask');
+    expect(profile).not.toContain('profile-banner-mask');
   });
 
-  it('no black overlay seam under the banner; mask is on the banner layer', () => {
+  it('main layer is object-contain (whole image), underlay is blurred object-cover; height capped', () => {
     expect(profile).not.toContain('from-black/70');
     expect(profile).not.toContain('via-black/25');
-    expect(profile).toContain('<div className="profile-banner-mask relative h-28 @[560px]:h-36 @[1100px]:h-44">');
+    expect(profile).toContain('<div className="relative h-28 @[560px]:h-36 @[1100px]:h-44 overflow-hidden">');
+    expect(profile).toContain('blur-xl scale-125 pointer-events-none');
+    expect(profile).toContain('imgObjectFit="contain"');
+    expect(profile).not.toContain('imgObjectPosition="50% 35%"');
   });
 
   it('name scales up on wide containers', () => {
