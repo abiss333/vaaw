@@ -119,7 +119,7 @@ import { ArtworkImage } from './components/ArtworkImage';
 import {
   buildFallbackPalette,
   extractArtworkPalette,
-  readableTextOn,
+  onAccentColor,
   type ArtworkPalette,
 } from './utils/color';
 import {
@@ -659,7 +659,10 @@ export const App: React.FC = () => {
     const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
 
     root.style.setProperty('--wc-accent', accent);
-    root.style.setProperty('--wc-on-accent', readableTextOn(accent));
+    const onAccent = onAccentColor(accent);
+    root.style.setProperty('--on-accent', onAccent);
+    root.style.setProperty('--wc-on-accent', onAccent);
+    root.dataset.glass = uiCustomization.glassBlur ? 'on' : 'off';
     root.style.setProperty('--wc-logo-accent', uiCustomization.accentColor);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
@@ -680,7 +683,6 @@ export const App: React.FC = () => {
   // «Свечение от обложки»: подсветка всей сцены берётся из палитры текущего трека;
   // выключено — свечения нет вовсе.
   const ambientGlowColor = coverPalette.glow;
-  const ambientGlowOpacity = uiCustomization.adaptiveGlow ? 0.42 : 0;
   // «Масштаб интерфейса»: zoom с компенсацией высоты/ширины, чтобы 100vh/100vw сохранялись
   const uiScale = uiCustomization.fontScale === 'compact' ? 0.92 : uiCustomization.fontScale === 'large' ? 1.1 : 1;
 
@@ -3954,13 +3956,17 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
-      {/* Dynamic Ambient Afterglow Background */}
+      {/* Фон окна (этап 0, «стекло + обложка»): фиксированный слой под каркасом;
+          подсветка от обложки текущего трека (адаптивное свечение), иначе — от акцента. */}
       <div
-        className="pointer-events-none absolute -top-36 left-1/4 w-[680px] h-[420px] rounded-full transition-all duration-700"
+        className="pointer-events-none fixed inset-0 z-0"
         data-stage-glow
         style={{
-          opacity: ambientGlowOpacity,
-          background: `radial-gradient(ellipse at center, ${ambientGlowColor} 0%, transparent 68%)`,
+          background: `radial-gradient(820px 460px at 22% 0%, ${
+            uiCustomization.adaptiveGlow
+              ? `color-mix(in srgb, ${ambientGlowColor} 55%, transparent)`
+              : 'color-mix(in srgb, var(--wc-accent) 30%, transparent)'
+          } 0%, transparent 70%)`,
         }}
       />
 
@@ -4165,7 +4171,7 @@ export const App: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setAuthModalOpen(true)}
-                    style={{ color: readableTextOn(effectiveAccent) }}
+                    style={{ color: onAccentColor(effectiveAccent) }}
                     className="h-7 px-3 rounded-lg wc-accent-btn hover:brightness-110 text-[11px] font-semibold cursor-pointer"
                   >
                     {t('onboarding.demoConnect')}
@@ -4591,7 +4597,7 @@ export const App: React.FC = () => {
                         style={{
                           backgroundColor: effectiveAccent,
                           boxShadow: `0 8px 20px ${effectiveAccent}40`,
-                          color: readableTextOn(effectiveAccent),
+                          color: onAccentColor(effectiveAccent),
                         }}
                         className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                       >
@@ -4933,7 +4939,7 @@ export const App: React.FC = () => {
                               selectedPlaylist.tracks?.length &&
                               handlePlayTrackFromList(selectedPlaylist.tracks[0], selectedPlaylist.tracks)
                             }
-                            style={{ backgroundColor: effectiveAccent, color: readableTextOn(effectiveAccent) }}
+                            style={{ backgroundColor: effectiveAccent, color: onAccentColor(effectiveAccent) }}
                             className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                           >
                             <Play className="w-4 h-4 fill-white" />
@@ -5011,7 +5017,7 @@ export const App: React.FC = () => {
                       </div>
                       <button
                         type="submit"
-                        style={{ backgroundColor: effectiveAccent, color: readableTextOn(effectiveAccent) }}
+                        style={{ backgroundColor: effectiveAccent, color: onAccentColor(effectiveAccent) }}
                         className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer"
                       >
                         {t('library.findButton')}
@@ -5513,7 +5519,7 @@ export const App: React.FC = () => {
                   {view.mode === 'minimal' ? t('common.whatsNewOpenGithubDescription') : t('common.whatsNewOpenReleasePage')}
                 </button>
               )}
-              <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: readableTextOn(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">{t('common.gotIt')}</button>
+              <button type="button" onClick={() => setWhatsNewOpen(false)} style={{ backgroundColor: 'var(--wc-accent,#ff5500)', color: onAccentColor(effectiveAccent) }} className="h-9 px-4 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer">{t('common.gotIt')}</button>
             </div>
           </div>
         </div>

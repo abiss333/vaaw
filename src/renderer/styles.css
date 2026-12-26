@@ -20,6 +20,16 @@
     --wc-row-bg: rgba(255, 85, 0, 0.16);
     --wc-row-bg-hover: rgba(255, 85, 0, 0.24);
     --wc-blur: 16px;
+    /* Материал «стекло + обложка» (этап 0): единый материал панелей.
+       --on-accent выставляет App из яркости текущего акцента (контраст ≥4.5:1);
+       значение ниже — только фолбэк до первого эффекта. */
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-bg-strong: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-blur: var(--wc-blur);
+    --radius-panel: 1.375rem;
+    --radius-row: 0.875rem;
+    --on-accent: #14100d;
     --bg-base: #09090d;
     --bg-sidebar: rgba(12, 12, 18, 0.85);
     --bg-elevated: #12121a;
@@ -106,6 +116,27 @@ button:active:not(:disabled), [role='button']:active:not([aria-disabled='true'])
 .wc-glass {
   -webkit-backdrop-filter: blur(var(--wc-blur));
   backdrop-filter: blur(var(--wc-blur));
+}
+
+/* Стекло (этап 0): фон + рамка + размытие. При выключенном glassBlur
+   (html[data-glass="off"], ставит App) — непрозрачный фолбэк без размытия. */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+html[data-glass="off"] .glass,
+html[data-glass="off"] .glass-strong {
+  background: color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .wc-media-btn {
