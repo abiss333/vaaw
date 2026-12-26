@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_3": {
+      "headline": "Bannière de profil sans couture",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "La bannière du profil se fond désormais en douceur dans sa carte : le voile noir qui traçait un bord dur sous l'image a disparu. Avatar, nom et boutons reposent sur une même surface en verre.",
+        "i1": "Le nom est plus grand sur les écrans larges, et les libellés des tuiles de statistiques sont plus grands et plus contrastés. Top titres et Récents ne s'étirent plus à la hauteur du voisin : une liste courte ne laisse plus de queue vide."
+      }
+    },
     "0_28_2": {
       "headline": "Marges du cadre uniformes et forme d'onde du lecteur",
       "s0": {
