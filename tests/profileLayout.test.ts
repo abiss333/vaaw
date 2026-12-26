@@ -118,15 +118,16 @@ function render(profile: ScUserProfileData | null, own: boolean, overrides: Reco
 }
 
 describe('профиль блоками — раскладка и состав', () => {
-  it('свой профиль: шапка с «Редактировать», без «Подписаться»/«Написать»; пустое «О себе» скрыто (блок D)', () => {
+  it('свой профиль: шапка с «Редактировать», без «Подписаться»/«Написать»; пустое «О себе» — подсказка с кнопкой (0.28.9)', () => {
     const empty = makeProfile({ user: { ...baseUser, description: null } });
     const html = render(empty, true);
     expect(html).toContain('Редактировать');
     expect(html).not.toContain('Подписаться');
     expect(html).not.toContain('Написать');
-    // при пустом описании блок «О себе» не рендерится вовсе (ни у себя, ни у чужих)
-    expect(html).not.toContain('Заполнить');
-    expect(html).not.toContain('>О себе<');
+    // у своего профиля пустое био показывает блок «О себе» с подсказкой и кнопкой заполнения;
+    // у чужого пустая карточка по-прежнему не рендерится (следующий тест)
+    expect(html).toContain('Заполнить');
+    expect(html).toContain('>О себе<');
     // редактирование по-прежнему доступно из шапки
     expect(html).toContain('aria-label="Редактировать профиль"');
   });
@@ -170,10 +171,11 @@ describe('профиль блоками — раскладка и состав',
     expect(badDate).not.toContain('На SoundCloud с');
   });
 
-  it('ячейки статистики — равная высота (auto-rows-fr) и сломанные подписи без многоточия', () => {
+  it('ячейки статистики — полоса 3.5rem / сетка 3×2 (0.28.9), подписи одной строкой без многоточия', () => {
     const html = render(makeProfile(), false);
-    expect(html).toContain('auto-rows-fr');
-    expect(html).toContain('break-words');
+    expect(html).toContain('profile-stats-seg');
+    expect(html).toContain('truncate');
+    expect(html).not.toMatch(/…/); // подписи не обрезаются многоточием в разметке источника
     expect(html).not.toMatch(/aria-label="[^"]*…/); // никаких «обрезанных» чисел в подписях
   });
 
@@ -237,7 +239,9 @@ describe('профиль блоками — раскладка и состав',
     const html = render(makeProfile(), false);
     expect(html).toContain('@container');
     expect(html).toContain('@[980px]:grid-cols-2');
-    expect(html).toContain('@[1200px]:grid-cols-6');
+    // статистика: CSS-классы .profile-stats (полоса ≥900px / сетка 3×2) вместо Tailwind-перелома (0.28.9)
+    expect(html).toContain('profile-stats');
+    expect(html).toContain('class="profile-stats"');
     expect(html).not.toMatch(/[wh]-\[\d+px\]/);
   });
 });

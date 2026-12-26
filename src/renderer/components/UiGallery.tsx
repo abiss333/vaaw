@@ -421,14 +421,14 @@ export const UiGallery: React.FC = () => {
         <Section id="settings-cards" title={t('demo.gallery.secSettingsCardsTitle')} hint={t('demo.gallery.secSettingsCardsHint')}>
           <div className="max-w-xl">
             <SettingsCard title={t('demo.gallery.playbackCardTitle')} Icon={SlidersHorizontal} accent={accent} aside={<span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">{t('demo.gallery.demoBadge')}</span>}>
-              <div className="flex items-center justify-between gap-6 px-5 py-4">
+              <div className="flex items-center justify-between gap-6 px-4 py-3 min-h-[3.5rem]">
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.demoToggleA')}</p>
                   <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.demoToggleAHint')}</p>
                 </div>
                 <Toggle on={toggleA} onChange={setToggleA} label={t('demo.gallery.demoToggleA')} accent={accent} />
               </div>
-              <div className="flex items-center justify-between gap-6 px-5 py-4">
+              <div className="flex items-center justify-between gap-6 px-4 py-3 min-h-[3.5rem]">
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{t('demo.gallery.demoToggleB')}</p>
                   <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('demo.gallery.demoToggleBHint')}</p>

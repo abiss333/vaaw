@@ -25,12 +25,14 @@ describe('glass fix stage 3: profile banner dissolves into the card', () => {
     expect(profile).toContain('text-xl @[560px]:text-2xl @[1100px]:text-[2.5rem] font-bold text-white truncate');
   });
 
-  it('stat tiles: 1.75rem number, 0.75rem secondary label (contrast tokens)', () => {
-    expect(profile).toContain('text-xl @[560px]:text-[1.75rem] font-bold text-white tabular-nums');
-    expect(profile).toContain('text-left text-xs leading-snug break-words text-[color:var(--text-secondary)]');
+  it('stat strip: 1.25rem number + 0.75rem secondary label on one line (0.28.9)', () => {
+    expect(profile).toContain('text-xl font-bold text-white tabular-nums leading-tight');
+    expect(profile).toContain('truncate text-xs leading-snug text-[color:var(--text-secondary)]');
     expect(profile).not.toContain('text-[10px] leading-snug break-words text-[color:var(--text-muted)]');
-    // Плитки одной высоты — сетка уже на auto-rows-fr, проверяем, что не сломали.
-    expect(profile).toContain('auto-rows-fr');
+    // Одна полоса 3.5rem на широком контейнере, сетка 3×2 на узком.
+    expect(profile).toContain('className="profile-stats"');
+    expect(css).toContain('.profile-stats-seg { height:3.5rem; }');
+    expect(css).toContain('@container (min-width: 900px)');
   });
 
   it('top/recent sections do not stretch to the neighbour height', () => {

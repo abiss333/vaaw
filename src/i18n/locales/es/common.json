@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_9": {
+      "headline": "Los bloques de información son más compactos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Las estadísticas del perfil forman ahora una sola banda, el bloque «Acerca de» es más estrecho y las filas de pistas son más bajas y ordenadas.",
+        "i1": "Las tarjetas y filas de ajustes también son más compactas, sin espacio vacío innecesario."
+      }
+    },
     "0_28_8": {
       "headline": "El reproductor ya no toca los bordes",
       "s0": {

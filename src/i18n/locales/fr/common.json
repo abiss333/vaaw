@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_9": {
+      "headline": "Les blocs d’info sont plus compacts",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les statistiques du profil forment désormais une seule bande, le bloc « À propos » est plus mince et les lignes de titres sont plus basses et soignées.",
+        "i1": "Les cartes et lignes des réglages sont aussi plus compactes — sans espace vide inutile."
+      }
+    },
     "0_28_8": {
       "headline": "Le lecteur ne touche plus les bords",
       "s0": {

@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_9": {
+      "headline": "Info blocks are more compact",
+      "s0": {
+        "title": "In this update",
+        "i0": "Profile stats are now a single strip, the About block is slimmer, and track rows are shorter and tidier.",
+        "i1": "Settings cards and rows are more compact too — no wasted empty space."
+      }
+    },
     "0_28_8": {
       "headline": "The player no longer touches the edges",
       "s0": {
