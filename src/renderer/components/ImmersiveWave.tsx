@@ -4,8 +4,6 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
-  Pause,
-  Play,
   RefreshCw,
   SlidersHorizontal,
   X,
@@ -22,6 +20,7 @@ import {
   waveHasCustomFilter,
 } from '../../shared/wave';
 import { WaveInterestsPicker } from './WaveInterestsPicker';
+import { PageHero } from './PageHero';
 import { TrackList } from './TrackList';
 import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
@@ -158,47 +157,15 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
   return (
     <div className="text-zinc-100 @container">
       <div className="space-y-7">
-        {/* ===== Hero: «Моя волна» ===== */}
-        <section
-          className={`relative overflow-hidden rounded-[28px] border border-white/[0.06] px-8 py-10 xl:px-12 xl:py-12${waveBackground === 'cosmos' ? ' wave-hero-cosmos' : ''}`}
+        {/* ===== Hero: «Моя волна» (PageHero, этап 2) ===== */}
+        <PageHero
+          className={`relative overflow-hidden px-8 py-10${waveBackground === 'cosmos' ? ' wave-hero-cosmos' : ''}`}
           style={waveBackground === 'cosmos' ? undefined : {
             background:
               'radial-gradient(ellipse 70% 110% at 78% 45%, color-mix(in srgb, var(--wc-accent) 22%, transparent), transparent 62%), linear-gradient(115deg, color-mix(in srgb, var(--wc-accent) 9%, var(--bg-elevated)) 0%, var(--bg-elevated) 55%, var(--bg-base) 100%)',
           }}
-        >
-          <div className="wave-hero-grid">
-          <div className="relative z-10 max-w-2xl min-w-0">
-            <p
-              className="text-[11px] font-bold tracking-[0.22em] uppercase"
-              style={{ color: accentColor }}
-            >
-              {t('library.waveKicker')}
-            </p>
-            <h1 className="mt-4 text-6xl xl:text-7xl font-black leading-[1.02] tracking-tight text-white">
-              {t('library.waveTitle')}<span style={{ color: accentColor }}>.</span>
-            </h1>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onStartOrToggleWave}
-                className="h-12 pl-5 pr-7 rounded-full inline-flex items-center gap-2.5 text-[15px] font-extrabold text-[#1a0d00] shadow-lg transition hover:brightness-110 cursor-pointer"
-                style={{ background: ctaGradient, boxShadow: `0 10px 32px -8px ${accentColor}66` }}
-              >
-                {playingWave ? <Pause className="w-5 h-5 fill-[#1a0d00]" /> : <Play className="w-5 h-5 fill-[#1a0d00] ml-0.5" />}
-                {playingWave ? t('library.wavePause') : t('library.waveListen')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTuningOpen(true)}
-                className="h-12 px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
-              >
-                <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-                {t('library.waveTune')}
-              </button>
-            </div>
-          </div>
-          {/* Коллаж из реальных обложек текущей волны (при загрузке — скелетон) */}
-          <div aria-hidden="true" className="wave-hero-art select-none">
+          cover={(
+            <div aria-hidden="true" className="wave-hero-art select-none">
             {collageArts.length > 0 ? (
               <div className="relative w-64 h-44 xl:w-80 xl:h-64">
                 {[
@@ -245,9 +212,32 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </div>
             )}
           </div>
-          </div>
-
-        </section>
+          )}
+          coverPosition="end"
+          kicker={(
+            <span className="tracking-[0.22em]">
+              {t('library.waveKicker')}
+            </span>
+          )}
+          title={(
+            <>
+              {t('library.waveTitle')}<span style={{ color: accentColor }}>.</span>
+            </>
+          )}
+          onPlayAll={onStartOrToggleWave}
+          playing={playingWave}
+          playAllLabel={playingWave ? t('library.wavePause') : t('library.waveListen')}
+          playAllDisabled={false}
+        >
+          <button
+            type="button"
+            onClick={() => setTuningOpen(true)}
+            className="h-[2.75rem] px-6 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold text-zinc-100 border border-white/15 bg-white/[0.04] hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] hover:text-white transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+            {t('library.waveTune')}
+          </button>
+        </PageHero>
 
         {/* ===== Продолжить слушать ===== */}
         {continueListening.length > 0 && (

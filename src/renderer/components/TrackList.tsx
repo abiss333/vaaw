@@ -115,23 +115,21 @@ const TrackRow = memo<TrackRowProps>(
         style={
           isActive
             ? {
-                backgroundColor: `color-mix(in srgb, ${accentColor} 10%, transparent)`,
-                borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)`,
+                backgroundColor: `color-mix(in srgb, ${accentColor} 18%, transparent)`,
+                borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)`,
               }
             : undefined
         }
-        className={`track-row-opt @container group flex items-center gap-3 px-3 ${
-          compact ? 'py-1.5' : 'py-2'
-        } rounded-xl border transition select-none cursor-pointer ${
-          isActive
-            ? ''
-            : 'wc-track-row wc-row-border'
+        className={`track-row-opt @container group grid grid-cols-[2.5rem_minmax(0,1fr)_6rem_4.5rem_5rem_3.25rem_1.75rem] items-center gap-x-4 px-4 ${
+          compact ? 'h-[2.75rem]' : 'h-[3.375rem]'
+        } rounded-[var(--radius-row)] border transition select-none cursor-pointer ${
+          isActive ? '' : 'wc-track-row wc-row-border'
         }`}
       >
         {/* Cover + Play overlay */}
         <div
           className={`track-row-art relative ${
-            compact ? 'w-9 h-9' : 'w-11 h-11'
+            compact ? 'w-9 h-9' : 'w-10 h-10'
           } rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08]`}
         >
           {art ? (
@@ -158,8 +156,8 @@ const TrackRow = memo<TrackRowProps>(
           </button>
         </div>
 
-        {/* Title & Artist */}
-        <div className="track-row-info min-w-0 flex-1">
+        {/* Title & Artist (+ hover-утилиты у правого края ячейки) */}
+        <div className="track-row-info relative min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <Tooltip label={track.title} className="w-full min-w-0">
               {onOpenTrack ? (
@@ -208,110 +206,110 @@ const TrackRow = memo<TrackRowProps>(
             {track.user?.verified && <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />}
 
           </div>
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            {onAddToPlaylist && (
+              <Tooltip label={t('library.addToPlaylist')}><button aria-label={t('library.addToPlaylist')}
+                type="button"
+                onClick={() => onAddToPlaylist(track)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+              </button></Tooltip>
+            )}
+
+            {onRemoveFromPlaylist && (
+              <Tooltip label={t('library.trackRemoveFromPlaylistTitle')}><button aria-label={t('library.trackDeleteFromPlaylistAria')}
+                type="button"
+                onClick={() => onRemoveFromPlaylist(track)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button></Tooltip>
+            )}
+
+            <Tooltip label={t('player.nowPlayingAddToQueueAria')}><button aria-label={t('player.nowPlayingAddToQueueAria')}
+              type="button"
+              onClick={() => onAddToQueue(track)}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
+            >
+              <ListPlus className="w-3.5 h-3.5" />
+            </button></Tooltip>
+          </div>
         </div>
 
-        {/* Plays / Timestamp */}
-        <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-[color:var(--text-secondary)] tabular-nums shrink-0 mr-1">
+        {/* Plays / Timestamp — фиксированная колонка 6rem (ниже 560px контейнера скрыта, но колонка сохраняется) */}
+        <div className="track-row-stats invisible @[560px]:visible min-w-0 text-[11px] text-[color:var(--text-secondary)] tabular-nums">
           {subtitleRight ? (
-            <span className="w-[4.5rem] shrink-0 text-right text-zinc-400 tabular-nums">{subtitleRight}</span>
+            <span className="block text-right whitespace-nowrap truncate text-zinc-400 tabular-nums">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <Tooltip label={t('library.trackListenCountTooltip')}><span className="flex items-center gap-1 w-[4.5rem] shrink-0 justify-end whitespace-nowrap tabular-nums">
+            <Tooltip label={t('library.trackListenCountTooltip')} className="w-full"><span className="flex items-center gap-1 justify-end whitespace-nowrap tabular-nums">
               <Play className="w-3 h-3 shrink-0 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
             </span></Tooltip>
           ) : (
-            <span className="w-[4.5rem] shrink-0" aria-hidden="true" />
+            <span aria-hidden="true" />
           )}
         </div>
 
-        {/* Actions: Repost, Like, Playlist, Queue */}
-        <div className="track-row-actions flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-          {onAddToPlaylist && (
-            <Tooltip label={t('library.addToPlaylist')}><button aria-label={t('library.addToPlaylist')}
-              type="button"
-              onClick={() => onAddToPlaylist(track)}
-             
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
-            >
-              <FolderPlus className="w-3.5 h-3.5" />
-            </button></Tooltip>
-          )}
-
-          {onRemoveFromPlaylist && (
-            <Tooltip label={t('library.trackRemoveFromPlaylistTitle')}><button aria-label={t('library.trackDeleteFromPlaylistAria')}
-              type="button"
-              onClick={() => onRemoveFromPlaylist(track)}
-             
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button></Tooltip>
-          )}
-
-          <Tooltip label={t('player.nowPlayingAddToQueueAria')}><button aria-label={t('player.nowPlayingAddToQueueAria')}
+        {/* Repost */}
+        {onToggleRepost ? (
+          <Tooltip label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')} className="w-full"><button aria-label={track.reposts_count && track.reposts_count > 0
+              ? `${isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}: ${formatCompactNumber(track.reposts_count)}`
+              : isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
             type="button"
-            onClick={() => onAddToQueue(track)}
-           
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-zinc-100 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] opacity-0 group-hover:opacity-100 transition cursor-pointer"
-          >
-            <ListPlus className="w-3.5 h-3.5" />
-          </button></Tooltip>
-
-          {onToggleRepost && (
-            <Tooltip label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}><button aria-label={track.reposts_count && track.reposts_count > 0
-                ? `${isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}: ${formatCompactNumber(track.reposts_count)}`
-                : isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
-              type="button"
-              onClick={() => onToggleRepost(track)}
-             
-              className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer ${
-                isReposted
-                  ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
-                  : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
-              } w-[4.5rem] shrink-0 justify-end tabular-nums whitespace-nowrap`}
-            >
-              <Repeat2 className="w-3.5 h-3.5 shrink-0" />
-              {track.reposts_count !== undefined && track.reposts_count > 0 && (
-                <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
-              )}
-            </button></Tooltip>
-          )}
-
-          <Tooltip label={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}><button aria-label={track.likes_count && track.likes_count > 0
-            ? `${isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}: ${formatCompactNumber(track.likes_count)}`
-            : isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
-            type="button"
-            onClick={() => onToggleLike(track)}
-            data-track-like
-            style={
-              isLiked
-                ? {
-                    color: 'var(--wc-accent-light)',
-                    backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
-                  }
-                : undefined
-            }
-            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-[4.5rem] shrink-0 justify-end whitespace-nowrap ${
-              isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
+            onClick={(e) => { e.stopPropagation(); onToggleRepost(track); }}
+            className={`h-7 w-full px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer justify-end whitespace-nowrap ${
+              isReposted
+                ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
+                : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
-            <PopHeart
-              size={14}
-              liked={isLiked}
-              likedFill={accentColor}
-              className="w-3.5 h-3.5 shrink-0"
-            />
-            {track.likes_count !== undefined && track.likes_count > 0 && (
-              <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
+            <Repeat2 className="w-3.5 h-3.5 shrink-0" />
+            {track.reposts_count !== undefined && track.reposts_count > 0 && (
+              <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
             )}
           </button></Tooltip>
+        ) : (
+          <span aria-hidden="true" />
+        )}
 
-          <Tooltip label={t('library.trackActionsTitle')}><button type="button" aria-label={t('library.trackActionsAria', { title: track.title })} onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button></Tooltip>
+        {/* Like */}
+        <Tooltip label={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')} className="w-full"><button aria-label={track.likes_count && track.likes_count > 0
+          ? `${isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}: ${formatCompactNumber(track.likes_count)}`
+          : isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onToggleLike(track); }}
+          data-track-like
+          style={
+            isLiked
+              ? {
+                  color: 'var(--wc-accent-light)',
+                  backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
+                }
+              : undefined
+          }
+          className={`h-7 w-full px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer justify-end whitespace-nowrap ${
+            isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
+          }`}
+        >
+          <PopHeart
+            size={14}
+            liked={isLiked}
+            likedFill={accentColor}
+            className="w-3.5 h-3.5 shrink-0"
+          />
+          {track.likes_count !== undefined && track.likes_count > 0 && (
+            <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
+          )}
+        </button></Tooltip>
 
-          <span className="track-row-duration w-11 text-right text-xs text-zinc-400 tabular-nums">
-            {formatDuration(track.duration)}
-          </span>
-        </div>
+        {/* Duration */}
+        <span className="track-row-duration text-right text-xs text-zinc-400 tabular-nums" onClick={(e) => e.stopPropagation()}>
+          {formatDuration(track.duration)}
+        </span>
+
+        {/* More */}
+        <Tooltip label={t('library.trackActionsTitle')}><button type="button" aria-label={t('library.trackActionsAria', { title: track.title })} onClick={(e) => onContextMenuTrack(e, track)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><MoreHorizontal className="w-4 h-4" /></button></Tooltip>
       </div>
     );
   }

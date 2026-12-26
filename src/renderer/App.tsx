@@ -10,8 +10,10 @@ import {
   Disc3,
   Filter,
   Heart,
+  History,
   ListMusic,
   Play,
+  Rss,
   Search,
   Shield,
   Shuffle,
@@ -96,6 +98,7 @@ import { createTimeThrottle } from './utils/timeThrottle';
 import { bumpNetworkEpoch } from './utils/networkEpoch';
 import { MessagesView } from './components/MessagesView';
 import { ImmersiveWave } from './components/ImmersiveWave';
+import { PageHero } from './components/PageHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotificationsView } from './components/NotificationsView';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
@@ -4216,11 +4219,25 @@ export const App: React.FC = () => {
               {/* VIEW: FEED */}
               {activeNav.type === 'feed' && (
                 <>
-                  <div className="feed-heading flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <h1 className="text-2xl font-bold text-white">{t('library.feedTitle')}</h1>
-                    </div>
-                  </div>
+                  <PageHero
+                    cover={(
+                      getHighResArtwork(feedRowTracks[0]?.artwork_url) ? (
+                        <ArtworkImage
+                          src={getHighResArtwork(feedRowTracks[0]?.artwork_url)}
+                          alt=""
+                          fallbackText={feedRowTracks[0]?.title ?? ''}
+                          className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
+                        />
+                      ) : (
+                        <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                          <Rss className="w-12 h-12 text-[color:var(--wc-accent)]" />
+                        </div>
+                      )
+                    )}
+                    kicker={t('library.heroFeedKicker')}
+                    title={t('library.feedTitle')}
+                    meta={`${formatStatCount(feedRowTracks.length, 'common.wordsTracks')} · ${formatDuration(feedRowTracks.reduce((sum, tr) => sum + (tr.duration || 0), 0))}`}
+                  />
                   <FeedControls tracks={feedRowTracks} onPlay={(track, list, random) => { setShuffle(random); handlePlayTrackFromList(track, list); }} />
                   {/* Quick Stats Cards */}
                   <div className="grid grid-cols-1 @xl:grid-cols-3 gap-3">
@@ -4558,69 +4575,37 @@ export const App: React.FC = () => {
               {/* VIEW: LIKES (with automatic infinite scroll!) */}
               {activeNav.type === 'likes' && (
                 <>
-                  <div
-                    style={{
-                      background: `linear-gradient(90deg, ${hexToRgba(effectiveAccent, 0.24)} 0%, rgba(159, 43, 104, 0.14) 55%, transparent 100%)`,
-                    }}
-                    className="p-6 rounded-3xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-4">
+                  <PageHero
+                    cover={(
                       <div
                         style={{
-                          background: `linear-gradient(135deg, ${effectiveAccent}, #d92662)`,
-                          boxShadow: `0 12px 28px ${hexToRgba(effectiveAccent, 0.3)}`,
+                          background: 'linear-gradient(135deg, var(--wc-accent), var(--likes-deep))',
+                          boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                         }}
-                        className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"
+                        className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] flex items-center justify-center"
                       >
-                        <Heart className="w-8 h-8 text-white fill-white" />
+                        <Heart className="w-12 h-12 text-white fill-white" />
                       </div>
-                      <div>
-                        <h1 className="text-2xl font-bold text-white">{t('library.myLikesTitle')}</h1>
-                        <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
-                          {formatStatCount(displayLikesCount, 'common.wordsTracks')} ·{' '}
-                          {formatDuration(
-                            likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0)
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={filteredLikes.length === 0}
-                        onClick={() => {
-                          setShuffle(false);
-                          const list = filteredLikes.map(i => i.track);
-                          if (list.length) handlePlayTrackFromList(list[0], list);
-                        }}
-                        style={{
-                          backgroundColor: effectiveAccent,
-                          boxShadow: `0 8px 20px ${effectiveAccent}40`,
-                          color: onAccentColor(effectiveAccent),
-                        }}
-                        className="h-10 px-4 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Play className="w-4 h-4 fill-white" />
-                        {t('library.listenAll')}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={filteredLikes.length === 0}
-                        onClick={() => {
-                          setShuffle(true);
-                          const list = filteredLikes.map((i) => i.track);
-                          const rand = Math.floor(Math.random() * list.length);
-                          if (list[rand]) handlePlayTrackFromList(list[rand], list);
-                        }}
-                        className="h-10 px-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_28%,transparent)] border wc-row-border disabled:opacity-40 text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
-                      >
-                        <Shuffle className="w-4 h-4" />
-                        {t('library.shuffle')}
-                      </button>
-                    </div>
-                  </div>
-
+                    )}
+                    kicker={t('library.heroLikesKicker')}
+                    title={t('library.myLikesTitle')}
+                    meta={`${formatStatCount(displayLikesCount, 'common.wordsTracks')} · ${formatDuration(likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0))}`}
+                    onPlayAll={() => {
+                      setShuffle(false);
+                      const list = filteredLikes.map(i => i.track);
+                      if (list.length) handlePlayTrackFromList(list[0], list);
+                    }}
+                    playAllLabel={t('library.listenAll')}
+                    playAllDisabled={filteredLikes.length === 0}
+                    onShuffle={() => {
+                      setShuffle(true);
+                      const list = filteredLikes.map((i) => i.track);
+                      const rand = Math.floor(Math.random() * list.length);
+                      if (list[rand]) handlePlayTrackFromList(list[rand], list);
+                    }}
+                    shuffleLabel={t('library.shuffle')}
+                    shuffleDisabled={filteredLikes.length === 0}
+                  />
                   <div className="relative max-w-sm">
                     <Filter className="w-3.5 h-3.5 text-[color:var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -4672,11 +4657,16 @@ export const App: React.FC = () => {
               {/* VIEW: HISTORY */}
               {activeNav.type === 'history' && (
                 <>
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <h1 className="text-2xl font-bold text-white">{t('library.historyTitle')}</h1>
-                    </div>
-                  </div>
+                  <PageHero
+                    cover={(
+                      <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                        <History className="w-12 h-12 text-[color:var(--wc-accent)]" />
+                      </div>
+                    )}
+                    kicker={t('library.heroHistoryKicker')}
+                    title={t('library.historyTitle')}
+                    meta={`${formatStatCount(groupedHistory.reduce((n, g) => n + g.rows.length, 0), 'common.wordsTracks')} · ${formatDuration(groupedHistory.reduce((sum, g) => sum + g.rows.reduce((acc, r) => acc + (r.track.duration || 0), 0), 0))}`}
+                  />
 
                   {groupedHistory.length === 0 ? (
                     <TrackList
@@ -4892,63 +4882,48 @@ export const App: React.FC = () => {
                 <>
                   {selectedPlaylist ? (
                     <>
-                      <div className="p-6 rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 min-w-0">
-                          {getHighResArtwork(selectedPlaylist.artwork_url) ? (
+                      <PageHero
+                        cover={(
+                          getHighResArtwork(selectedPlaylist.artwork_url) ? (
                             <ArtworkImage
                               src={getHighResArtwork(selectedPlaylist.artwork_url)}
                               alt=""
                               fallbackText={selectedPlaylist.title}
-                              className="w-20 h-20 rounded-2xl shadow-xl shrink-0 border border-white/10"
+                              className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
                             />
                           ) : (
-                            <div className="w-20 h-20 rounded-2xl bg-zinc-800 flex items-center justify-center shrink-0">
-                              <ListMusic className="w-8 h-8 text-[color:var(--text-muted)]" />
+                            <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                              <ListMusic className="w-12 h-12 text-[color:var(--wc-accent)]" />
                             </div>
-                          )}
-                          <div className="min-w-0">
-                            <div className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
-                              {t('library.playlistLabel')} ·{' '}
-                              {selectedPlaylist.user?.id ? (
-                                <button
-                                  type="button"
-                                  onClick={() => openArtistProfile(selectedPlaylist.user.id)}
-                                  className="hover:text-white hover:underline cursor-pointer"
-                                >
-                                  {selectedPlaylist.user.username}
-                                </button>
-                              ) : (
-                                selectedPlaylist.user?.username || 'SoundCloud'
-                              )}
-                            </div>
-                            <Tooltip label={selectedPlaylist.title} className="w-full min-w-0"><h1 className="text-2xl font-bold text-white truncate">
-                              {selectedPlaylist.title}
-                            </h1></Tooltip>
-                            <p className="text-xs text-zinc-400 mt-1 tabular-nums">
-                              {formatStatCount(selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0, 'common.wordsTracks')} ·{' '}
-                              {formatDuration(selectedPlaylist.duration)}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            disabled={!selectedPlaylist.tracks?.length}
-                            onClick={() =>
-                              selectedPlaylist.tracks?.length &&
-                              handlePlayTrackFromList(selectedPlaylist.tracks[0], selectedPlaylist.tracks)
-                            }
-                            style={{ backgroundColor: effectiveAccent, color: onAccentColor(effectiveAccent) }}
-                            className="h-10 px-5 rounded-xl hover:brightness-110 disabled:opacity-40 text-xs font-semibold flex items-center gap-2 cursor-pointer"
-                          >
-                            <Play className="w-4 h-4 fill-white" />
-                            {t('library.startPlaylist')}
-                          </button>
-                          <Tooltip label={t('library.playlistCommentsAria')}><button aria-label={t('library.playlistCommentsAria')} type="button" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-10 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-xs cursor-pointer">{t('library.commentsButton')}</button></Tooltip>
-                        </div>
-                      </div>
-
+                          )
+                        )}
+                        kicker={(
+                          <>
+                            {t('library.heroPlaylistKicker')} ·{' '}
+                            {selectedPlaylist.user?.id ? (
+                              <button
+                                type="button"
+                                onClick={() => openArtistProfile(selectedPlaylist.user.id)}
+                                className="hover:text-white hover:underline cursor-pointer"
+                              >
+                                {selectedPlaylist.user.username}
+                              </button>
+                            ) : (
+                              selectedPlaylist.user?.username || 'SoundCloud'
+                            )}
+                          </>
+                        )}
+                        title={selectedPlaylist.title}
+                        meta={`${formatStatCount(selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0, 'common.wordsTracks')} · ${formatDuration(selectedPlaylist.duration)}`}
+                        onPlayAll={() =>
+                          selectedPlaylist.tracks?.length &&
+                          handlePlayTrackFromList(selectedPlaylist.tracks[0], selectedPlaylist.tracks)
+                        }
+                        playAllLabel={t('library.startPlaylist')}
+                        playAllDisabled={!selectedPlaylist.tracks?.length}
+                      >
+                        <Tooltip label={t('library.playlistCommentsAria')}><button aria-label={t('library.playlistCommentsAria')} type="button" onClick={() => openTrackComments(selectedPlaylist.tracks || [], selectedPlaylist.title)} className="h-[2.75rem] px-4 rounded-full glass text-xs font-semibold text-white cursor-pointer hover:bg-white/[0.08] transition">{t('library.commentsButton')}</button></Tooltip>
+                      </PageHero>
                       <TrackList
                         onDislike={handleDislikeWaveTrack}
                         rows={playlistRows}
