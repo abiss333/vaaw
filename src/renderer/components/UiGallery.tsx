@@ -31,6 +31,7 @@ import { DEMO_PLAYLISTS, DEMO_TRACKS, DEMO_USER, generateDemoWaveform } from '..
 import { getHighResArtwork } from '../utils/format';
 import { t } from '../../i18n';
 import { TrackList } from './TrackList';
+import { PageHero } from './PageHero';
 import { PlayerBar } from './PlayerBar';
 import { ImmersiveNowPlaying } from './ImmersiveNowPlaying';
 import { QueueDrawer } from './QueueDrawer';
@@ -46,7 +47,7 @@ const noop = () => undefined;
 const FROZEN_NOW = Date.UTC(2026, 11, 17, 15, 0, 0);
 
 const Section: React.FC<{ id: string; title: string; hint?: string; children: React.ReactNode }> = ({ id, title, hint, children }) => (
-  <section data-gallery-section={id} id={`section-${id}`} className="rounded-3xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6 space-y-4">
+  <section data-gallery-section={id} id={`section-${id}`} className="glass rounded-[var(--radius-panel)] p-5 sm:p-6 space-y-4">
     <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.06] pb-3">
       <div>
         <h2 className="text-sm font-bold tracking-tight text-zinc-100">{title}</h2>
@@ -73,16 +74,16 @@ const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; not
       aria-label={`${track.title} — ${note}`}
       data-force-hover={force === 'hover' || undefined}
       data-force-focus={force === 'focus' || undefined}
-      className="track-row-opt wc-track-row wc-row-border @container group flex items-center gap-3 px-3 py-2 rounded-xl border transition select-none cursor-pointer"
+      className="track-row-opt wc-track-row wc-row-border @container group grid grid-cols-[2.5rem_minmax(0,1fr)_6rem_4.5rem_5rem_3.25rem_1.75rem] items-center gap-x-4 px-4 h-[3.375rem] rounded-[var(--radius-row)] border transition select-none cursor-pointer"
     >
-      <div className="track-row-art relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08]">
+      <div className="track-row-art relative w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-zinc-800 border border-white/[0.08]">
         <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" />
       </div>
       <div className="min-w-0 flex-1">
         <Tooltip label={track.title} className="w-full min-w-0"><div className="text-[13px] font-semibold text-zinc-100 truncate">{track.title}</div></Tooltip>
         <Tooltip label={track.user?.username} className="w-full min-w-0"><div className="text-[11px] text-[color:var(--text-muted)] truncate mt-0.5">{track.user?.username}</div></Tooltip>
       </div>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)] w-16 text-center">{note}</span>
+      <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--text-muted)] text-center">{note}</span>
     </div>
   );
 };
@@ -94,7 +95,7 @@ const WaveContinueCard: React.FC<{ track: ScTrack; hovered?: boolean }> = ({ tra
     <button
       type="button"
       data-force-hover={hovered || undefined}
-      className="group text-left flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-4 transition cursor-pointer w-[340px]"
+      className="glass group text-left flex items-center gap-4 rounded-[var(--radius-panel)] hover:border-white/[0.14] p-4 transition cursor-pointer w-[340px]"
     >
       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
       <span className="min-w-0 flex-1">
@@ -113,7 +114,7 @@ const DiscoverCard: React.FC<{ title: string; subtitle: string; hovered?: boolea
   <button
     type="button"
     data-force-hover={hovered || undefined}
-    className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer w-[190px]"
+    className="glass group p-3 rounded-[var(--radius-panel)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left transition cursor-pointer w-[190px]"
   >
     <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
       <ArtworkImage src={DEMO_PLAYLISTS[0].artwork_url ?? null} alt="" fallbackText={title} className="w-full h-full" />
@@ -314,6 +315,24 @@ export const UiGallery: React.FC = () => {
               />
             </div>
           </details>
+        </Section>
+
+        {/* Герой страницы (этапы 2-3): стекло + обложка */}
+        <Section id="page-hero" title={t('demo.gallery.secPageHeroTitle')} hint={t('demo.gallery.secPageHeroHint')}>
+          <PageHero
+            cover={(
+              <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] overflow-hidden shrink-0 border border-white/10 bg-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+                <ArtworkImage src={getHighResArtwork(DEMO_TRACKS[0].artwork_url)} alt="" fallbackText={DEMO_TRACKS[0].title} className="w-full h-full object-cover" />
+              </div>
+            )}
+            kicker={t('library.heroPlaylistKicker')}
+            title={DEMO_TRACKS[0].title}
+            meta="128 · 42:17"
+            onPlayAll={noop}
+            playAllLabel={t('library.listenAll')}
+            onShuffle={noop}
+            shuffleLabel={t('library.shuffle')}
+          />
         </Section>
 
         {/* 4. Карточка трека и волны */}

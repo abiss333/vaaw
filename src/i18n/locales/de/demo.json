@@ -10,6 +10,8 @@
     "secMiniplayerHint": "Dieselbe Komponente und Klassen wie im rechten Cluster der unteren Leiste.",
     "secTrackRowsTitle": "Track-Zeile",
     "secTrackRowsHint": "Die echte TrackList: Standard, läuft (erste Zeile), geliked (zweite und dritte). Unten — erzwungene Hover/Fokus-Zustände.",
+    "secPageHeroTitle": "Seiten-Hero",
+    "secPageHeroHint": "PageHero: Cover 10,5rem, Kicker, großer Titel, Buttons „Alle abspielen“ und Shuffle.",
     "secTrackCardsTitle": "Track- und Wave-Karte",
     "secTrackCardsHint": "Karte „Weiterhören“ aus Mein Wave und Empfehlungskarte.",
     "secPlaylistTilesTitle": "Playlist-Kachel (Sidebar)",

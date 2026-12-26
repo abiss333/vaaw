@@ -176,7 +176,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
       }
       if (items.length === 0) {
         return (
-          <div className="flex flex-col items-center justify-center py-14 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+          <div className="glass flex flex-col items-center justify-center py-14 px-4 text-center rounded-[var(--radius-panel)]">
             <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
               <Users className="w-6 h-6 text-[color:var(--text-muted)]" />
             </div>
@@ -213,7 +213,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
                       onOpenArtist(person.id);
                     }
                   }}
-                  className="track-row-opt p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.07] flex items-center justify-between gap-3 transition cursor-pointer"
+                  className="glass track-row-opt p-3 rounded-[var(--radius-row)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] flex items-center justify-between gap-3 transition cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {pAvatar ? (
@@ -351,7 +351,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
         {profile && section === 'playlists' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {profile.playlists.length === 0 ? (
-              <div className="col-span-full py-12 text-center text-xs text-[color:var(--text-muted)] rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+              <div className="glass col-span-full py-12 text-center text-xs text-[color:var(--text-muted)] rounded-[var(--radius-panel)]">
                 {t('profile.emptyPlaylists')}
               </div>
             ) : (
@@ -362,7 +362,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
                     key={pl.id}
                     type="button"
                     onClick={() => onOpenPlaylist(pl)}
-                    className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border border-white/[0.07] flex items-center gap-3 text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)]"
+                    className="glass group p-3 rounded-[var(--radius-panel)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] flex items-center gap-3 text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)]"
                   >
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0">
                       {cover ? (

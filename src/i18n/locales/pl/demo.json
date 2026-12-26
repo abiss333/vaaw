@@ -10,6 +10,8 @@
     "secMiniplayerHint": "Ten sam komponent i klasy co w prawym klastrze dolnego paska.",
     "secTrackRowsTitle": "Wiersz utworu",
     "secTrackRowsHint": "Prawdziwy TrackList: zwykły, odtwarzany (pierwszy wiersz), polubiony (drugi i trzeci). Niżej — wymuszone hover/focus.",
+    "secPageHeroTitle": "Bohater strony",
+    "secPageHeroHint": "PageHero: okładka 10.5rem, kickerek, duży tytuł, przyciski Odtwórz wszystko i tasowanie.",
     "secTrackCardsTitle": "Karta utworu i fali",
     "secTrackCardsHint": "Karta „słuchaj dalej” z Mojej Fali i karta z rekomendacji.",
     "secPlaylistTilesTitle": "Kafelek playlisty (panel boczny)",

@@ -127,7 +127,7 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
   aside,
   children,
 }) => (
-  <section className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] overflow-hidden">
+  <section className="glass rounded-[var(--radius-panel)] overflow-hidden">
     <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
       <div className="flex items-center gap-2.5 min-w-0">
         <span

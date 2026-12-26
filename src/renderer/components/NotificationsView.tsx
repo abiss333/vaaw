@@ -139,7 +139,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-2xl border border-white/[0.05] bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)]">
+        <div className="glass flex flex-col items-center justify-center py-16 px-4 text-center rounded-[var(--radius-panel)]">
           <div className="w-12 h-12 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] flex items-center justify-center mb-3">
             <Bell className="w-6 h-6 text-[color:var(--text-muted)]" />
           </div>
@@ -184,7 +184,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   else if (item.playlist) onOpenPlaylist(item.playlist.id);
                   else if (item.user?.id) onOpenUser(item.user.id);
                 }}
-                className={`group flex items-center gap-3.5 p-3 rounded-2xl border transition cursor-pointer ${
+                className={`glass group flex items-center gap-3.5 p-3 rounded-[var(--radius-panel)] border transition cursor-pointer ${
                   isUnseen
                     ? 'wc-accent-soft-bg wc-accent-border'
                     : 'bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border-white/[0.06]'

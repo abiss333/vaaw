@@ -11,9 +11,11 @@ export interface PageHeroProps {
   title: React.ReactNode;
   /** Подсказка полного заголовка; для строкового title берётся сам title. */
   titleLabel?: string;
-  meta?: string;
+  meta?: React.ReactNode;
   onPlayAll?: () => void;
   playAllLabel?: string;
+  /** aria-label кнопки действия (по умолчанию — видимая подпись). */
+  playAllAriaLabel?: string;
   playing?: boolean;
   playAllDisabled?: boolean;
   onShuffle?: () => void;
@@ -38,6 +40,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   meta,
   onPlayAll,
   playAllLabel,
+  playAllAriaLabel,
   playing = false,
   playAllDisabled = false,
   onShuffle,
@@ -63,7 +66,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
           heading
         )}
         {meta && (
-          <p className="mt-2.5 text-sm text-[color:var(--text-secondary)] tabular-nums">{meta}</p>
+          <div className="mt-2.5 text-sm text-[color:var(--text-secondary)] tabular-nums">{meta}</div>
         )}
         {(onPlayAll || onShuffle || children) && (
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -72,6 +75,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
                 type="button"
                 onClick={onPlayAll}
                 disabled={playAllDisabled}
+                aria-label={playAllAriaLabel}
                 className="h-[2.75rem] px-6 rounded-full bg-[var(--wc-accent)] text-[color:var(--on-accent)] text-[15px] font-extrabold flex items-center gap-2.5 shadow-lg transition hover:brightness-110 disabled:opacity-40 cursor-pointer"
               >
                 {playing ? (

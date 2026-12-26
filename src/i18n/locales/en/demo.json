@@ -10,6 +10,8 @@
     "secMiniplayerHint": "The same component and classes as the right cluster of the bottom bar.",
     "secTrackRowsTitle": "Track row",
     "secTrackRowsHint": "The real TrackList: default, playing (first row), liked (second and third). Below — forced hover/focus.",
+    "secPageHeroTitle": "Page hero",
+    "secPageHeroHint": "PageHero: 10.5rem cover, kicker, large title, Play all and shuffle buttons.",
     "secTrackCardsTitle": "Track and wave card",
     "secTrackCardsHint": "“Continue listening” card from My Wave and a pick card from recommendations.",
     "secPlaylistTilesTitle": "Playlist tile (sidebar)",

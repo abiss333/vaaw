@@ -4424,7 +4424,7 @@ export const App: React.FC = () => {
                                   onClick={() =>
                                     navigateTo({ type: 'playlist', playlistKey: card.key })
                                   }
-                                  className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
+                                  className="glass group p-3 rounded-[var(--radius-panel)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left transition cursor-pointer"
                                 >
                                   <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                     {art ? (
@@ -4479,7 +4479,7 @@ export const App: React.FC = () => {
                               onClick={() =>
                                 navigateTo({ type: 'playlist', playlistKey: card.key })
                               }
-                              className="group p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] border wc-row-border text-left transition cursor-pointer"
+                              className="glass group p-3 rounded-[var(--radius-panel)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left transition cursor-pointer"
                             >
                               <div className="aspect-square rounded-xl overflow-hidden bg-zinc-800 mb-2.5 relative border border-white/[0.08]">
                                 {art ? (
@@ -4987,13 +4987,13 @@ export const App: React.FC = () => {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder={t('library.searchInputPlaceholder')}
-                          className="w-full h-10 pl-10 pr-4 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] border wc-row-border focus:border-white/30 outline-none text-sm text-white placeholder:text-[color:var(--text-muted)]"
+                          className="glass w-full h-11 pl-10 pr-4 rounded-full focus:border-white/30 outline-none text-sm text-white placeholder:text-[color:var(--text-muted)]"
                         />
                       </div>
                       <button
                         type="submit"
                         style={{ backgroundColor: effectiveAccent, color: onAccentColor(effectiveAccent) }}
-                        className="h-10 px-5 rounded-xl hover:brightness-110 text-xs font-semibold cursor-pointer"
+                        className="h-11 px-5 rounded-full hover:brightness-110 text-xs font-semibold cursor-pointer"
                       >
                         {t('library.findButton')}
                       </button>
@@ -5012,7 +5012,7 @@ export const App: React.FC = () => {
                             key={u.id}
                             type="button"
                             onClick={() => openArtistProfile(u.id)}
-                            className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
+                            className="glass p-3 rounded-[var(--radius-panel)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
                             <ArtworkImage
                               src={getHighResArtwork(u.avatar_url, 300)}
