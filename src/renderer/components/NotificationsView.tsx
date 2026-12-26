@@ -20,6 +20,7 @@ import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 interface NotificationsViewProps {
   items: ScNotificationItem[];
@@ -34,6 +35,8 @@ interface NotificationsViewProps {
   onChangeFilter: (filter: ScNotificationFilter) => void;
   onLoadMore: () => void;
   onOpenUser: (userId: number) => void;
+  /** Открыть страницу трека по названию в уведомлении (этап 6). */
+  onOpenTrack?: (track: ScTrack) => void;
   onPlayTrack: (track: ScTrack, list: ScTrack[]) => void;
   onOpenPlaylist: (playlistKey: string | number) => void;
 }
@@ -58,6 +61,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
   onChangeFilter,
   onLoadMore,
   onOpenUser,
+  onOpenTrack,
   onPlayTrack,
   onOpenPlaylist,
 }) => {
@@ -215,20 +219,13 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                        
                       /></Tooltip>
                     )}
-                    {item.user ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (item.user?.id) onOpenUser(item.user.id);
-                        }}
-                        className="font-semibold text-white hover:underline cursor-pointer"
-                      >
-                        {item.user.username}
-                      </button>
-                    ) : (
-                      <span className="font-semibold text-white">SoundCloud</span>
-                    )}
+                    <UserLink
+                      userId={item.user?.id}
+                      onOpen={onOpenUser}
+                      className="font-semibold text-white"
+                    >
+                      {item.user?.username || 'SoundCloud'}
+                    </UserLink>
                     <span className="text-zinc-400">{badge.label}</span>
                     <span
                       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] ${badge.color}`}
@@ -244,19 +241,14 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   )}
 
                   {item.track && (
-                    <Tooltip label={t('main.notificationsOpenTrackAria')} className="w-full min-w-0"><button aria-label={t('main.notificationsOpenTrackAria')}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const url = item.track?.permalink_url;
-                        if (url) window.open(url, '_blank');
-                        else if (item.track) onPlayTrack(item.track, playableTracks);
-                      }}
-                     
-                      className="notif-track-link text-xs font-medium truncate mt-0.5 block max-w-full text-left cursor-pointer"
+                    <Tooltip label={t('main.notificationsOpenTrackAria')} className="w-full min-w-0"><TrackLink
+                      track={item.track}
+                      onOpenTrack={onOpenTrack}
+                      ariaLabel={t('main.notificationsOpenTrackAria')}
+                      className="notif-track-link text-xs font-medium truncate mt-0.5 block max-w-full"
                     >
                       {item.track.title}
-                    </button></Tooltip>
+                    </TrackLink></Tooltip>
                   )}
                   {!item.track && item.playlist && (
                     <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-xs font-medium text-sky-300 truncate mt-0.5">

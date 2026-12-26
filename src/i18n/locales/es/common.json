@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_10": {
+      "headline": "Los nombres ahora son enlaces",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Al hacer clic en el nombre de un artista se abre su perfil, y en el título de una pista, su página — en el reproductor, la cola, los comentarios, las notificaciones y los mensajes.",
+        "i1": "En la cola y en las conversaciones, los títulos y nombres llevan ahora a sus páginas en lugar de iniciar la reproducción."
+      }
+    },
     "0_28_9": {
       "headline": "Los bloques de información son más compactos",
       "s0": {

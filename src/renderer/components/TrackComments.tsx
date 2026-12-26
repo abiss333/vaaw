@@ -5,11 +5,14 @@ import { formatDate } from '../../i18n/intl';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { Tooltip } from './Tooltip';
+import { UserLink } from './EntityLink';
 import { t } from '../../i18n';
 
 export interface TrackCommentsProps {
   bridge: DriftuneBridge;
   trackId: number;
+  /** Открыть профиль автора комментария по клику на имя (этап 6). */
+  onOpenUser?: (userId: number) => void;
 }
 
 /**
@@ -17,7 +20,7 @@ export interface TrackCommentsProps {
  * подгрузка следующей страницы по кнопке, отправка по Enter и кнопкой,
  * лимит 1000 символов. Генерация (generation-guard) отсекает ответы ушедшего трека.
  */
-export const TrackComments: React.FC<TrackCommentsProps> = ({ bridge, trackId }) => {
+export const TrackComments: React.FC<TrackCommentsProps> = ({ bridge, trackId, onOpenUser }) => {
   const [items, setItems] = useState<ScComment[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [body, setBody] = useState('');
@@ -179,9 +182,13 @@ export const TrackComments: React.FC<TrackCommentsProps> = ({ bridge, trackId })
               )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <strong className="text-xs font-semibold text-zinc-200">
+                  <UserLink
+                    userId={comment.user?.id}
+                    onOpen={onOpenUser}
+                    className="text-xs font-semibold text-zinc-200 hover:text-white"
+                  >
                     {comment.user?.username || 'SoundCloud'}
-                  </strong>
+                  </UserLink>
                   {stamp && (
                     <time className="text-[10px] tabular-nums text-[color:var(--text-muted)]">
                       {stamp}

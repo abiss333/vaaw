@@ -65,6 +65,7 @@
   "invalidHost": "(некоректна адреса)",
   "untrustedUrlRequest": "Недійсна адреса запиту ({host}). Запит з токеном не надіслано.",
   "repostBadge": "Репост · {users}",
+  "repostBadgePrefix": "Репост ·",
   "untrustedIpcSender": "Недовірений відправник IPC ({host})",
   "untrustedExternalUrl": "Недійсна адреса посилання ({host}). Відкривати можна лише https-посилання",
   "untrustedReleaseUrl": "Недійсна адреса сторінки релізу ({host})"

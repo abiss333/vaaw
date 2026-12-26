@@ -65,6 +65,7 @@
   "invalidHost": "(dirección no válida)",
   "untrustedUrlRequest": "Dirección de solicitud no válida ({host}). La solicitud con el token no se ha enviado.",
   "repostBadge": "Repost · {users}",
+  "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Remitente IPC no confiable ({host})",
   "untrustedExternalUrl": "Dirección de enlace no válida ({host}). Solo se pueden abrir enlaces https",
   "untrustedReleaseUrl": "Dirección de página de release no válida ({host})"

@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_10": {
+      "headline": "Names are now links",
+      "s0": {
+        "title": "In this update",
+        "i0": "Clicking an artist name opens their profile and a track title opens the track page — in the player, queue, comments, notifications and messages.",
+        "i1": "In the queue and conversations, titles and names now lead to their pages instead of starting playback."
+      }
+    },
     "0_28_9": {
       "headline": "Info blocks are more compact",
       "s0": {

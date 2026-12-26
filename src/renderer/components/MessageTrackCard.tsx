@@ -7,6 +7,7 @@ import { isTrustedSoundCloudUrl } from '../../shared/soundcloudUrl';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { TrackLink, UserLink } from './EntityLink';
 
 export interface MessageTrackCardProps {
   attachment: ScMessageTrackAttachment;
@@ -15,6 +16,8 @@ export interface MessageTrackCardProps {
   onResolveTrack: (url: string) => Promise<ScTrack | null>;
   /** Открыть внутриприложенную страницу трека по клику на название. */
   onOpenTrack?: (track: ScTrack) => void;
+  /** Открыть профиль артиста по клику на имя (этап 6). */
+  onOpenUser?: (userId: number) => void;
 }
 
 // Одна ссылка трека не резолвится дважды за сессию — кэш промисов на уровне модуля.
@@ -48,6 +51,7 @@ export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
   onPlayTrack,
   onResolveTrack,
   onOpenTrack,
+  onOpenUser,
 }) => {
   const permalink = attachment.permalinkUrl ?? null;
   const [resolved, setResolved] = useState<ScTrack | null>(null);
@@ -171,24 +175,24 @@ export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
         </span>
       </button>
       <div className="min-w-0 flex-1 self-center">
-        {onOpenTrack && track ? (
-          <Tooltip label={title} className="w-full min-w-0">
-            <button
-              type="button"
-              data-track-title
-              onClick={() => onOpenTrack(track)}
-              className="truncate text-left text-xs font-semibold text-white hover:underline hover:text-white cursor-pointer max-w-full"
-            >
-              {title}
-            </button>
-          </Tooltip>
-        ) : (
-          <Tooltip label={title} className="w-full min-w-0">
-            <p className="truncate text-xs font-semibold text-white">{title}</p>
-          </Tooltip>
-        )}
+        <Tooltip label={title} className="w-full min-w-0">
+          <TrackLink
+            track={track}
+            onOpenTrack={onOpenTrack}
+            dataTrackTitle
+            className="block truncate text-xs font-semibold text-white hover:text-white max-w-full"
+          >
+            {title}
+          </TrackLink>
+        </Tooltip>
         <Tooltip label={artist} className="w-full min-w-0">
-          <p className="truncate text-[11px] text-zinc-400">{artist}</p>
+          <UserLink
+            userId={track?.user?.id}
+            onOpen={onOpenUser}
+            className="block truncate text-[11px] text-zinc-400 hover:text-white max-w-full"
+          >
+            {artist}
+          </UserLink>
         </Tooltip>
         {durationMs > 0 && (
           <p className="text-[10px] tabular-nums text-zinc-500">{formatDuration(durationMs)}</p>

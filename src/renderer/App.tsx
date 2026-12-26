@@ -112,6 +112,7 @@ import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
+import { UserLink } from './components/EntityLink';
 import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/TrackMenuProvider';
 import { LogoAccentContext } from './services/logoAccent';
 import { AudioEngine } from './services/audioEngine';
@@ -4008,6 +4009,7 @@ export const App: React.FC = () => {
         messagesActive={activeNav.type === 'messages'}
         onPlayNotificationTrack={(track) => { setNowPlayingOpen(false); handlePlayTrackFromList(track, [track]); }}
         onOpenNotificationArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+        onOpenNotificationTrack={(track) => { setNowPlayingOpen(false); openTrack(track); }}
         onOpenNotificationPlaylist={(pl) => { setNowPlayingOpen(false); navigateTo({ type: 'playlist', playlistKey: pl.id }); }}
         onOpenProfileOrAuth={openMyProfileOrAuth}
         onWindowControl={(action) => void realBridge.windowControl(action)}
@@ -4778,6 +4780,7 @@ export const App: React.FC = () => {
                   onChangeFilter={handleChangeNotificationFilter}
                   onLoadMore={() => void loadMoreNotifications()}
                   onOpenUser={openArtistProfile}
+                  onOpenTrack={openTrack}
                   onPlayTrack={handlePlayTrackFromList}
                   onOpenPlaylist={(playlistKey) =>
                     navigateTo({ type: 'playlist', playlistKey })
@@ -4902,17 +4905,13 @@ export const App: React.FC = () => {
                         kicker={(
                           <>
                             {t('library.heroPlaylistKicker')} ·{' '}
-                            {selectedPlaylist.user?.id ? (
-                              <button
-                                type="button"
-                                onClick={() => openArtistProfile(selectedPlaylist.user.id)}
-                                className="hover:text-white hover:underline cursor-pointer"
-                              >
-                                {selectedPlaylist.user.username}
-                              </button>
-                            ) : (
-                              selectedPlaylist.user?.username || 'SoundCloud'
-                            )}
+                            <UserLink
+                              userId={selectedPlaylist.user?.id}
+                              onOpen={openArtistProfile}
+                              className="hover:text-white"
+                            >
+                              {selectedPlaylist.user?.username || 'SoundCloud'}
+                            </UserLink>
                           </>
                         )}
                         title={selectedPlaylist.title}
@@ -5183,6 +5182,7 @@ export const App: React.FC = () => {
           }}
           onLike={handleToggleLikeSync} onRepost={handleToggleRepostSync} onDislike={handleDislikeWaveTrack}
           onPlaylist={openPlaylistPicker} onArtist={openArtistProfile} onLyrics={openLyricsForTrack}
+          onOpenTrack={openTrack}
           onClose={() => setShowQueue(false)}
           onStartWave={handleStartOrToggleWave}
         />
@@ -5226,6 +5226,7 @@ export const App: React.FC = () => {
         onToggleRepost={() => currentTrack && void handleToggleRepost(currentTrack)}
         onAddToPlaylist={() => currentTrack && openPlaylistPicker(currentTrack)}
         onOpenArtist={openArtistProfile}
+        onOpenTrack={openTrack}
         onToggleQueue={() => setShowQueue((q) => !q)}
         onOpenNowPlaying={() => currentTrack && setNowPlayingOpen(true)}
         onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
@@ -5277,6 +5278,7 @@ export const App: React.FC = () => {
           onAddToPlaylist={() => openPlaylistPicker(currentTrack)}
           onAddToQueue={() => handleAddToQueue(currentTrack)}
           onOpenArtist={(id) => { setNowPlayingOpen(false); openArtistProfile(id); }}
+          onOpenTrack={(track) => { setNowPlayingOpen(false); openTrack(track); }}
         />
 </Suspense>
         </ErrorBoundary>
@@ -5298,11 +5300,13 @@ export const App: React.FC = () => {
           setCurrentMsNow(ms);
         }}
         onClose={() => setLyricsModalOpen(false)}
+        onOpenArtist={openArtistProfile}
+        onOpenTrack={openTrack}
       />
       </Suspense>
       )}
 
-      <CommentsModal bridge={dataBridge} />
+      <CommentsModal bridge={dataBridge} onOpenUser={openArtistProfile} onOpenTrack={openTrack} />
       {/* UI Customization Modal */}
       {customizationOpen && (
       <Suspense fallback={null}>

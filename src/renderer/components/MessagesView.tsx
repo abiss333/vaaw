@@ -18,6 +18,7 @@ import { MessageTrackCard } from './MessageTrackCard';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { UserLink } from './EntityLink';
 
 interface MessagesViewProps {
   myUserId?: number | null;
@@ -238,12 +239,21 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     userSearchResults.map((u) => {
                       const av = getHighResArtwork(u.avatar_url, 300);
                       return (
-                        <button
+                        <div
                           key={u.id}
-                          type="button"
+                          role="button"
+                          tabIndex={0}
                           onClick={() => {
                             setComposeOpen(false);
                             onSelectConversation(u);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.target !== event.currentTarget) return;
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              setComposeOpen(false);
+                              onSelectConversation(u);
+                            }
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] text-left cursor-pointer transition"
                         >
@@ -256,13 +266,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-medium text-white truncate flex items-center gap-1">
-                              <Tooltip label={u.username} className="w-full min-w-0"><span className="truncate">{u.username}</span></Tooltip>
+                              <Tooltip label={u.username} className="w-full min-w-0"><UserLink userId={u.id} onOpen={onOpenUser} className="truncate">{u.username}</UserLink></Tooltip>
                               {(u.verified || u.badges?.verified) && (
                                 <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />
                               )}
                             </div>
                           </div>
-                        </button>
+                        </div>
                       );
                     })
                   )}
@@ -298,11 +308,19 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 const avatar = getHighResArtwork(other?.avatar_url, 300);
 
                 return (
-                  <button
+                  <div
                     key={conv.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => {
                       if (other) onSelectConversation(other);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        if (other) onSelectConversation(other);
+                      }
                     }}
                     className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition cursor-pointer ${
                       selected
@@ -324,13 +342,15 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <Tooltip label={other?.username || t('main.messagesUserFallback')} className="w-full min-w-0"><span
+                        <Tooltip label={other?.username || t('main.messagesUserFallback')} className="w-full min-w-0"><UserLink
+                          userId={other?.id}
+                          onOpen={onOpenUser}
                           className={`text-xs truncate ${
                             unread ? 'font-bold text-white' : 'font-semibold text-zinc-100'
                           }`}
                         >
                           {other?.username || t('main.messagesUserFallback')}
-                        </span></Tooltip>
+                        </UserLink></Tooltip>
                         {conv.last_message?.sent_at && (
                           <span className="text-[10px] text-[color:var(--text-muted)] shrink-0 tabular-nums">
                             {formatHistoryDate(conv.last_message.sent_at)}
@@ -350,7 +370,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         )}
                       </div>
                     </div>
-                  </button>
+                  </div>
                 );
               })
             )}
@@ -373,9 +393,17 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             <>
               {/* Chat Header */}
               <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/75 shrink-0">
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onOpenUser(activeOtherUser.id)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onOpenUser(activeOtherUser.id);
+                    }
+                  }}
                   className="flex items-center gap-3 min-w-0 group cursor-pointer"
                 >
                   <div className="w-9 h-9 rounded-full overflow-hidden bg-zinc-800 border border-white/10 shrink-0">
@@ -394,16 +422,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5">
-                      <Tooltip label={activeOtherUser.username} className="w-full min-w-0"><span className="text-sm font-semibold text-white group-hover:underline truncate">
+                      <Tooltip label={activeOtherUser.username} className="w-full min-w-0"><UserLink userId={activeOtherUser.id} onOpen={onOpenUser} className="text-sm font-semibold text-white group-hover:underline truncate">
                         {activeOtherUser.username}
-                      </span></Tooltip>
+                      </UserLink></Tooltip>
                       {(activeOtherUser.verified || activeOtherUser.badges?.verified) && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       )}
                     </div>
                     <div className="text-[11px] text-zinc-400">{t('main.messagesOpenScProfile')}</div>
                   </div>
-                </button>
+                </div>
 
                 {activeConversation && (
                   <Tooltip label={
@@ -478,6 +506,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             onPlayTrack={onPlayMessageTrack}
                             onResolveTrack={onResolveTrack}
                             onOpenTrack={onOpenTrack}
+                            onOpenUser={onOpenUser}
                           />
                         )}
                         <span className="text-[10px] text-[color:var(--text-muted)] mt-1 px-1 tabular-nums">
