@@ -505,6 +505,15 @@
         "i4": "Messages : le fil défile de façon fluide, sans barres de défilement ni défilement horizontal. Sur les cartes de morceau, Play est directement sur la pochette, et les messages envoyés ne se dupliquent plus.",
         "i5": "Les menus et infobulles près des bords de la fenêtre — au logo, aux boutons de fenêtre et au bord droit — ne sont plus tronqués et restent entièrement visibles."
       }
+    },
+    "0_27_4": {
+      "headline": "Les pochettes finissent de se charger quand le réseau est prêt",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "La fenêtre s'ouvre avant que le réseau soit prêt : les pochettes des listes pouvaient rester en placeholder. Le chargement retente désormais jusqu'à quatre fois avec des pauses de 1 s, 3 s et 8 s, et redémarre automatiquement à la connexion réseau, au retour d'internet ou au retour du focus sur la fenêtre.",
+        "i1": "Sans connexion, une bannière visible propose un bouton de reconnexion. Vos réglages réseau restent inchangés.",
+        "i2": "Lors d'un changement de réseau, les anciennes connexions sont fermées pour ne pas gêner les nouveaux chargements."
+      }
     }
   },
   "cancel": "Annuler"

@@ -505,6 +505,15 @@
         "i4": "Nachrichten: Der Chatverlauf scrollt nahtlos ohne Scrollbalken und ohne horizontales Scrollen. Auf Track-Karten sitzt Play direkt auf dem Cover, und gesendete Nachrichten duplizieren sich nicht mehr.",
         "i5": "Menüs und Tooltips an den Fensterrändern — am Logo, an den Fensterbuttons und am rechten Rand — werden nicht mehr abgeschnitten und bleiben vollständig sichtbar."
       }
+    },
+    "0_27_4": {
+      "headline": "Cover laden fertig, sobald das Netzwerk bereit ist",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Das Fenster öffnet sich vor der Netzwerkbereitschaft, daher konnten Listen-Cover als Platzhalter stehen bleiben. Das Laden wird jetzt bis zu viermal mit Pausen von 1, 3 und 8 Sekunden wiederholt und startet automatisch neu, wenn das Netzwerk verbunden ist, das Internet zurückkehrt oder das Fenster den Fokus erhält.",
+        "i1": "Ohne Verbindung zeigt ein sichtbares Banner eine Schaltfläche zum erneuten Verbinden. Deine Netzwerkeinstellungen bleiben unverändert.",
+        "i2": "Beim Wechsel des Netzwerks werden veraltete Verbindungen geschlossen, damit sie neue Ladevorgänge nicht blockieren."
+      }
     }
   },
   "cancel": "Abbrechen"

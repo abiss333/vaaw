@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNetworkEpoch } from '../utils/networkEpoch';
 
 interface ArtworkImageProps {
   /** Уже подготовленный URL (getHighResArtwork и т.п.). Пустая строка — сразу заглушка. */
@@ -44,8 +45,10 @@ function rememberLoadedArtwork(url: string): void {
 
 /** Максимум ожидания сетевой обложки: инициалы/градиент показываем только после исчерпания попыток и не раньше этого срока. */
 export const ARTWORK_LOAD_TIMEOUT_MS = 15_000;
-/** Паузы перед повторными попытками: после 1-й ошибки — 1 с, после 2-й — 3 с (всего 3 попытки). */
-export const ARTWORK_RETRY_DELAYS_MS = [1_000, 3_000] as const;
+/** Паузы перед повторными попытками: после ошибки — 1 с, 3 с и 8 с (всего до 4 загрузок). */
+export const ARTWORK_RETRY_DELAYS_MS = [1_000, 3_000, 8_000] as const;
+/** Всего попыток загрузки: первая + повторы по ARTWORK_RETRY_DELAYS_MS. */
+export const ARTWORK_MAX_ATTEMPTS = ARTWORK_RETRY_DELAYS_MS.length + 1;
 /** Только для тестов: очистить кэш успешных загрузок сессии. */
 export function clearArtworkSessionCache(): void {
   loadedArtworkCache.clear();
@@ -81,12 +84,15 @@ function logArtwork(event: string, url: string | null | undefined, status: numbe
  * Единая картинка обложки/аватара.
  *
  * Поведение при сетевом URL:
- *  - попытка 1 сразу; после ошибки — повтор через 1 с и через 3 с;
- *  - «зависшая» загрузка отменяется через 15 с (старые 10 с были малы для прокси);
+ *  - попытка 1 сразу; после ошибки — повторы с паузами 1 с, 3 с и 8 с;
+ *  - «зависшая» загрузка прерывается через 15 с и считается неудачной попыткой
+ *    (следующий повтор — по той же лестнице пауз);
  *  - заглушка (инициалы/градиент) показывается только после исчерпания попыток
  *    и не раньше 15 секунд с момента начала загрузки — медленная обложка успевает показаться;
  *  - успешный URL запоминается в памяти сессии: списки не мигают при повторном открытии;
- *  - сброс происходит при смене src и при перемонтировании.
+ *  - сброс происходит при смене src, при перемонтировании и при смене эпохи сети
+ *    (подключение прокси / online / возврат фокуса): обложки, умершие до готовности
+ *    сети, пробуют загрузиться заново, а не остаются заглушками навсегда.
  */
 export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   src,
@@ -146,6 +152,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
     return () => observer.disconnect();
   }, [src, loading]);
 
+  // Полный сброс при смене адреса или появлении в экране: новая загрузка с первой попытки.
   useEffect(() => {
     startRef.current = Date.now();
     const cached = Boolean(src && loadedArtworkCache.has(src));
@@ -154,19 +161,52 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
     setFailed(false);
     setLoaded(cached);
     loadedRef.current = cached;
-    if (!src || src.startsWith('data:') || !inView || cached) return clearTimers;
-    // Страховка от «зависшего» <img> (прокси/VPN не отвечает и не шлёт error):
-    // не раньше 15 секунд уходим в заглушку, а не оставляем плитку пустой навсегда.
+    return clearTimers;
+  }, [src, inView]);
+
+  // Watchdog одной попытки: зависшая загрузка (прокси ещё не подключён, CDN молчит)
+  // прерывается через 15 с и уходит в следующую попытку по лестнице пауз handleError не нужен —
+  // перемонтирование <img> по ключу попытки само отменяет висящий запрос.
+  useEffect(() => {
+    if (!src || src.startsWith('data:') || !inView || loadedArtworkCache.has(src)) return undefined;
     failTimerRef.current = window.setTimeout(() => {
+      if (loadedRef.current) return;
       const status = probeHttpStatus(src);
-      logArtwork('timeout', src, status, `attempt=${attempt + 1}/3 timeout=${ARTWORK_LOAD_TIMEOUT_MS}ms`);
-      // Таймер уже означает «прошло ≥15 с» — уходим в заглушку сразу.
+      if (attempt < ARTWORK_RETRY_DELAYS_MS.length) {
+        logArtwork('timeout-retry', src, status, `attempt=${attempt + 1}/${ARTWORK_MAX_ATTEMPTS} timeout=${ARTWORK_LOAD_TIMEOUT_MS}ms`);
+        setAttempt((value) => value + 1);
+        return;
+      }
+      logArtwork('timeout', src, status, `attempt=${attempt + 1}/${ARTWORK_MAX_ATTEMPTS} timeout=${ARTWORK_LOAD_TIMEOUT_MS}ms exhausted`);
       setFailed(true);
     }, ARTWORK_LOAD_TIMEOUT_MS);
-    return clearTimers;
-    // attempt намеренно не в зависимостях: старт 15-секундного отсчёта — от начала загрузки, не от повтора
+    return () => {
+      if (failTimerRef.current !== null) window.clearTimeout(failTimerRef.current);
+      failTimerRef.current = null;
+    };
+  }, [src, inView, attempt]);
+
+  // Смена эпохи сети (прокси подключился / online / фокус окна): картинки в failed
+  // и незавершённой лестнице повторов сбрасываются и грузятся заново с первой попытки.
+  const networkEpoch = useNetworkEpoch();
+  const seenEpochRef = useRef(networkEpoch);
+  const failedRef = useRef(failed);
+  failedRef.current = failed;
+  const attemptRef = useRef(attempt);
+  attemptRef.current = attempt;
+  useEffect(() => {
+    if (networkEpoch === seenEpochRef.current) return;
+    seenEpochRef.current = networkEpoch;
+    if (!failedRef.current && attemptRef.current === 0) return;
+    if (!src || src.startsWith('data:')) return;
+    startRef.current = Date.now();
+    clearTimers();
+    setAttempt(0);
+    setFailed(false);
+    setLoaded(Boolean(loadedArtworkCache.has(src)));
+    loadedRef.current = Boolean(loadedArtworkCache.has(src));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, inView]);
+  }, [networkEpoch, src]);
 
   const handleLoad = () => {
     loadedRef.current = true;
@@ -178,14 +218,14 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   const handleError = () => {
     const status = probeHttpStatus(src ?? '');
     if (attempt < ARTWORK_RETRY_DELAYS_MS.length) {
-      logArtwork('retry', src, status, `attempt=${attempt + 1}/3 failed, retry in ${ARTWORK_RETRY_DELAYS_MS[attempt]}ms`);
+      logArtwork('retry', src, status, `attempt=${attempt + 1}/${ARTWORK_MAX_ATTEMPTS} failed, retry in ${ARTWORK_RETRY_DELAYS_MS[attempt]}ms`);
       retryTimerRef.current = window.setTimeout(
         () => setAttempt((value) => value + 1),
         ARTWORK_RETRY_DELAYS_MS[attempt]
       );
       return;
     }
-    logArtwork('failed', src, status, `attempt=${attempt + 1}/3 exhausted`);
+    logArtwork('failed', src, status, `attempt=${attempt + 1}/${ARTWORK_MAX_ATTEMPTS} exhausted`);
     exhaustToFailure();
   };
 

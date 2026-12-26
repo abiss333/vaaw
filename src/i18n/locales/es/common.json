@@ -505,6 +505,15 @@
         "i4": "Mensajes: el hilo se desplaza sin costuras, sin barras de desplazamiento ni desplazamiento horizontal. En las tarjetas de canción, Play está directamente sobre la portada, y los mensajes enviados ya no se duplican.",
         "i5": "Los menús y consejos cerca de los bordes de la ventana — en el logo, los botones de ventana y el borde derecho — ya no se recortan y permanecen siempre visibles por completo."
       }
+    },
+    "0_27_4": {
+      "headline": "Las portadas terminan de cargarse cuando la red está lista",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La ventana se abre antes de que la red esté lista, así que las portadas de las listas podían quedar como marcadores. La carga ahora se reintenta hasta cuatro veces con pausas de 1 s, 3 s y 8 s, y se reinicia automáticamente al conectarse la red, al volver internet o al devolver el foco a la ventana.",
+        "i1": "Sin conexión, un banner visible ofrece un botón de reconexión. Tu configuración de red no cambia.",
+        "i2": "Al cambiar de red, las conexiones antiguas se cierran para que no bloqueen las nuevas cargas."
+      }
     }
   },
   "cancel": "Cancelar"

@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArtworkImage } from '../src/renderer/components/ArtworkImage';
+import { bumpNetworkEpoch, resetNetworkEpochForTests } from '../src/renderer/utils/networkEpoch';
 import { InfiniteScrollSentinel } from '../src/renderer/components/InfiniteScrollSentinel';
 import { LoadErrorBanner } from '../src/renderer/components/LoadErrorBanner';
 import { mergeConversations, fetchAllConversations } from '../src/renderer/utils/conversations';
@@ -39,6 +40,7 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
+  resetNetworkEpochForTests();
   vi.useFakeTimers();
 });
 afterEach(() => {
@@ -59,7 +61,7 @@ describe('ArtworkImage', () => {
     expect(host.querySelector('img')).not.toBeNull();
   });
 
-  it('после появления в экране зависшая ленивая обложка переключается на инициалы по таймауту', () => {
+  it('после появления в экране зависшая ленивая обложка проходит все повторы и только потом уходит в инициалы', () => {
     act(() => {
       root.render(createElement(ArtworkImage, { src: 'https://example.com/a.jpg', fallbackText: 'Трек', loading: 'lazy' }));
     });
@@ -67,10 +69,22 @@ describe('ArtworkImage', () => {
     act(() => {
       MockIntersectionObserver.instances[0].trigger(true);
     });
+    // Watchdog каждой попытки — 15 с; повторов три, итого четыре загрузки подряд.
+    // Шаг за шагом: между попытками нужен рендер, чтобы взвёлся следующий таймер.
     act(() => {
       vi.advanceTimersByTime(15_000);
     });
-    expect(host.querySelector('img')).toBeNull();
+    expect(host.querySelector('img')).not.toBeNull(); // попытка 2 уже идёт
+    act(() => {
+      vi.advanceTimersByTime(15_000);
+    });
+    act(() => {
+      vi.advanceTimersByTime(15_000);
+    });
+    act(() => {
+      vi.advanceTimersByTime(15_000);
+    });
+    expect(host.querySelector('img')).toBeNull(); // все попытки исчерпаны — заглушка
   });
 
   it('медленная обложка (2 с) показывается вместо инициалов', () => {
@@ -91,7 +105,7 @@ describe('ArtworkImage', () => {
     expect(host.querySelector('img')).not.toBeNull();
   });
 
-  it('ошибка обложки запускает повтор через 1 с и 3 с, инициалы — не раньше 15 с', () => {
+  it('ошибка обложки запускает повторы через 1 с, 3 с и 8 с, инициалы — не раньше 15 с', () => {
     act(() => {
       root.render(createElement(ArtworkImage, { src: 'https://example.com/err.jpg', fallbackText: 'Ошибка', loading: 'eager' }));
     });
@@ -119,9 +133,18 @@ describe('ArtworkImage', () => {
     act(() => {
       third!.dispatchEvent(new Event('error'));
     });
-    // Все попытки исчерпаны задолго до 15 с — заглушку показываем не раньше 15-й секунды
     act(() => {
-      vi.advanceTimersByTime(10_900);
+      vi.advanceTimersByTime(8_000);
+    });
+    const fourth = host.querySelector('img');
+    expect(fourth).not.toBeNull();
+    expect(fourth).not.toBe(third);
+    act(() => {
+      fourth!.dispatchEvent(new Event('error'));
+    });
+    // Все попытки исчерпаны на 12-й секунде — заглушку показываем не раньше 15-й секунды
+    act(() => {
+      vi.advanceTimersByTime(2_900);
     });
     expect(host.querySelector('img')).not.toBeNull();
     act(() => {
@@ -130,13 +153,57 @@ describe('ArtworkImage', () => {
     expect(host.querySelector('img')).toBeNull();
   });
 
-  it('обложка loading="eager" ждёт таймаут с момента монтирования', () => {
+  it('смена эпохи сети сбрасывает failed: обложка пробует загрузиться заново (часть 1)', () => {
+    act(() => {
+      root.render(createElement(ArtworkImage, { src: 'https://example.com/epoch.jpg', fallbackText: 'Эпоха', loading: 'eager' }));
+    });
+    // Исчерпываем лестницу ошибок: 1 с / 3 с / 8 с, затем последняя ошибка.
+    const errorAndAdvance = (advanceMs: number) => {
+      const img = host.querySelector('img');
+      expect(img).not.toBeNull();
+      act(() => {
+        img!.dispatchEvent(new Event('error'));
+      });
+      act(() => {
+        vi.advanceTimersByTime(advanceMs);
+      });
+    };
+    errorAndAdvance(1_000);
+    errorAndAdvance(3_000);
+    errorAndAdvance(8_000);
+    const last = host.querySelector('img');
+    act(() => {
+      last!.dispatchEvent(new Event('error'));
+    });
+    act(() => {
+      vi.advanceTimersByTime(5_000); // >=15 с от старта — заглушка
+    });
+    expect(host.querySelector('img')).toBeNull();
+    // Сеть подключилась (эпоха выросла) — картинка возвращается к загрузке с первой попытки.
+    act(() => {
+      bumpNetworkEpoch();
+    });
+    const retry = host.querySelector('img');
+    expect(retry).not.toBeNull();
+    act(() => {
+      retry!.dispatchEvent(new Event('load'));
+    });
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(host.querySelector('img')).not.toBeNull();
+  });
+
+  it('обложка loading="eager" проходит watchdog-лестницу с момента монтирования', () => {
     act(() => {
       root.render(createElement(ArtworkImage, { src: 'https://example.com/a.jpg', fallbackText: 'Трек', loading: 'eager' }));
     });
-    act(() => {
-      vi.advanceTimersByTime(15_000);
-    });
+    // Четыре попытки по 15 с watchdog — дальше только заглушка.
+    for (let i = 0; i < 4; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(15_000);
+      });
+    }
     expect(host.querySelector('img')).toBeNull();
   });
 });

@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => {
     persistClearHostResolverCache: vi.fn(async () => undefined),
     defaultSetProxy: vi.fn(async () => undefined),
     persistSetProxy: vi.fn(async () => undefined),
+    defaultCloseAllConnections: vi.fn(),
+    persistCloseAllConnections: vi.fn(),
     online: { value: true },
   };
 });
@@ -37,10 +39,12 @@ vi.mock('electron', () => ({
     defaultSession: {
       setProxy: mocks.defaultSetProxy,
       clearHostResolverCache: mocks.defaultClearHostResolverCache,
+      closeAllConnections: mocks.defaultCloseAllConnections,
     },
     fromPartition: () => ({
       setProxy: mocks.persistSetProxy,
       clearHostResolverCache: mocks.persistClearHostResolverCache,
+      closeAllConnections: mocks.persistCloseAllConnections,
     }),
   },
 }));
@@ -167,6 +171,17 @@ describe('applySettings — полный сброс кэшей на каждый
     expect(mocks.persistClearHostResolverCache).toHaveBeenCalledTimes(1);
     expect(mocks.defaultSetProxy).toHaveBeenCalledWith({ mode: 'direct' });
     expect(mocks.persistSetProxy).toHaveBeenCalledWith({ mode: 'direct' });
+  });
+
+  it('после setProxy обе сессии закрывают висящие соединения (часть 1, п.3)', async () => {
+    const pm = new ProxyManager();
+    await pm.applySettings(settingsWith(directProfile));
+    expect(mocks.defaultCloseAllConnections).toHaveBeenCalledTimes(1);
+    expect(mocks.persistCloseAllConnections).toHaveBeenCalledTimes(1);
+    // Сначала правила прокси, затем разрыв старых соединений.
+    expect(mocks.defaultSetProxy.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.defaultCloseAllConnections.mock.invocationCallOrder[0]
+    );
   });
 
   it('sing-box apply: сброс host-resolver тоже вызывается', async () => {
