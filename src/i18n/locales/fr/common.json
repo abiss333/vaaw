@@ -147,6 +147,15 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_27_5": {
+      "headline": "Une interface nette même dans les fenêtres compactes",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Dans « Ma vague », les titres longs des cartes « Continuer l’écoute » ne chevauchent plus la durée, et la pile de pochettes de l’en-tête n’est plus rognée en bas.",
+        "i1": "Les colonnes écoutes, reposts et mentions J’aime des listes de titres sont alignées et ne bougent plus d’une ligne à l’autre. Les boutons de navigation de la barre supérieure sont désormais identiques sur tous les écrans.",
+        "i2": "La barre supérieure, le contenu et le lecteur partagent désormais une même marge horizontale. Dans les fenêtres étroites — dès 940 pixels — la mise en page s’adapte à la largeur du contenu plutôt qu’à celle de la fenêtre : rien ne se chevauche ni n’est tronqué."
+      }
+    },
     "0_27_1": {
       "headline": "Correctifs : erreurs, listes, réactivité",
       "s0": {

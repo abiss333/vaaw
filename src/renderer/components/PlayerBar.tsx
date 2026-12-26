@@ -140,7 +140,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer data-tooltip-anchor-top="" className="app-playerbar h-[92px] shrink-0 border-t border-white/[0.08] px-4 flex items-center justify-center z-30 select-none">
+      <footer data-tooltip-anchor-top="" className="app-playerbar h-[var(--player-height)] shrink-0 border-t border-white/[0.08] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
         {/* Centered unified cluster: cover + title, transport controls + waveform, and volume/tools */}
         <div className="w-full max-w-[1200px] mx-auto flex items-center justify-center gap-4 lg:gap-6">
           {/* Active Track Info (pulled toward center) */}
@@ -238,7 +238,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 type="button"
                 onClick={onStartMyWave}
                 disabled={!onStartMyWave}
-                className="group flex items-center gap-3 h-16 pl-2 pr-3 rounded-2xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition disabled:opacity-60 cursor-pointer text-left"
+                className="group flex items-center gap-3 h-16 pl-2 pr-3 rounded-2xl hover:bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] transition disabled:opacity-60 cursor-pointer text-left min-w-0 max-w-full overflow-hidden"
               >
                 <div
                   className="w-12 h-12 rounded-xl border border-[color-mix(in_srgb,var(--wc-accent)_40%,transparent)] flex items-center justify-center shrink-0"
@@ -247,8 +247,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   <Play className="w-5 h-5 ml-0.5" style={{ color: accentColor, fill: accentColor }} />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white whitespace-nowrap">{t('library.startWave')}</div>
-                  <div className="text-[11px] text-[color:var(--text-muted)] whitespace-nowrap">{t('library.startWaveSub')}</div>
+                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white truncate">{t('library.startWave')}</div>
+                  <div className="text-[11px] text-[color:var(--text-muted)] truncate">{t('library.startWaveSub')}</div>
                 </div>
               </button>
             )}

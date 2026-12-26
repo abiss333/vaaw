@@ -156,6 +156,15 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_27_5": {
+      "headline": "Zadbany interfejs także w kompaktowych oknach",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "W „Mojej fali” długie tytuły utworów w kartach „Kontynuuj słuchanie” nie nakładają się już na czas trwania, a stos okładek w nagłówku nie jest już ucinany u dołu.",
+        "i1": "Kolumny odtworzeń, repostów i polubień na listach utworów są wyrównane i nie przesuwają się już z wiersza na wiersz. Przyciski nawigacji na górnym pasku wyglądają teraz tak samo na wszystkich ekranach.",
+        "i2": "Górny pasek, treść i odtwarzacz mają teraz wspólne poziome wcięcie. W wąskich oknach — od 940 pikseli — układ dostosowuje się do szerokości treści, a nie okna: nic się nie nakłada ani nie ucina."
+      }
+    },
     "0_27_1": {
       "headline": "Poprawki: błędy, listy, szybkość",
       "s0": {

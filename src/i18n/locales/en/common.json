@@ -147,6 +147,15 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_27_5": {
+      "headline": "A tidy interface even in compact windows",
+      "s0": {
+        "title": "In this update",
+        "i0": "In My Wave, long track titles in the Continue listening cards no longer overlap the duration, and the cover stack in the hero is no longer clipped at the bottom.",
+        "i1": "Play, repost and like columns in track lists are now aligned and no longer shift from row to row. The navigation buttons in the top bar look the same on every screen now.",
+        "i2": "The top bar, content and player now share one horizontal inset. In narrow windows — from 940 pixels — the layout adapts to the content width instead of the window width: nothing overlaps or gets clipped."
+      }
+    },
     "0_27_1": {
       "headline": "Fixes: errors, lists, responsiveness",
       "s0": {
