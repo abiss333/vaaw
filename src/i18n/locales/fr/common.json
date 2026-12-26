@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_27_6": {
+      "headline": "Les paramètres réseau ne sont plus comprimés dans les fenêtres étroites",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Dans une fenêtre étroite, la section « Réseau et proxy » n’est plus comprimée : la liste des connexions et l’éditeur s’adaptent désormais à la largeur du bloc lui-même plutôt qu’à celle de la fenêtre, sans chevauchement ni troncature.",
+        "i1": "La taille de fenêtre minimale (940 px) est désormais couverte par des tests visuels automatisés — les régressions de la mise en page compacte seront détectées avant la sortie."
+      }
+    },
     "0_27_5": {
       "headline": "Une interface nette même dans les fenêtres compactes",
       "s0": {

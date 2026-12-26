@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_27_6": {
+      "headline": "Network settings no longer squeeze in narrow windows",
+      "s0": {
+        "title": "In this update",
+        "i0": "In a narrow window, the Network & proxy settings section no longer gets squeezed: the connection list and editor now adapt to the block’s own width instead of the window’s, so nothing overlaps or gets clipped.",
+        "i1": "The minimum window size (940 px) is now covered by automated visual tests — compact-layout regressions will be caught before release."
+      }
+    },
     "0_27_5": {
       "headline": "A tidy interface even in compact windows",
       "s0": {

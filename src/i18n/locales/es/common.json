@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_27_6": {
+      "headline": "Los ajustes de red ya no se comprimen en ventanas estrechas",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "En una ventana estrecha, la sección «Red y proxy» ya no se comprime: la lista de conexiones y el editor se adaptan ahora al ancho del propio bloque en lugar del de la ventana, sin superposiciones ni recortes.",
+        "i1": "El tamaño mínimo de ventana (940 px) ahora está cubierto por pruebas visuales automatizadas: las regresiones del diseño compacto se detectarán antes del lanzamiento."
+      }
+    },
     "0_27_5": {
       "headline": "Una interfaz cuidada también en ventanas compactas",
       "s0": {

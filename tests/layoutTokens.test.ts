@@ -273,3 +273,23 @@ describe('part 2 item 7: player-height token, container queries, rem widths', ()
     expect(cfg).toContain("{ name: '940x620@1.5x', use: { viewport: { width: 940, height: 620 }, deviceScaleFactor: 1.5 } }");
   });
 });
+
+describe('part 2 item 6 (CI sweep findings at 940x620): settings panel + tooltip spec', () => {
+  it('network settings panel uses container breakpoints, not window widths', () => {
+    const panel = src('src/renderer/components/NetworkSettingsPanel.tsx');
+    expect(panel).toContain('@container');
+    expect(panel).toContain('@[700px]:flex-row');
+    expect(panel).toContain('@[700px]:w-72');
+    expect(panel).toContain('@[640px]:grid-cols-4');
+    expect(panel).not.toContain('md:flex-row');
+    expect(panel).not.toContain('md:w-72');
+    expect(panel).not.toContain('sm:grid-cols-4');
+    expect(panel).not.toContain('sm:flex-row');
+  });
+
+  it('tooltip spec resolves portal tooltips via aria-describedby', () => {
+    const spec = src('tests/ui/tooltip.spec.ts');
+    expect(spec).toContain('aria-describedby');
+    expect(spec).not.toContain('data-tooltip-root]:has(');
+  });
+});

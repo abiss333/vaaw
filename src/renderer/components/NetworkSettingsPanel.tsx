@@ -249,14 +249,15 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   };
 
   return (
-    <div className="flex flex-col md:flex-row gap-5 min-h-0">
+    <div className="@container">
+    <div className="flex flex-col @[700px]:flex-row gap-5 min-h-0">
       {/* Left sidebar: Connections */}
-      <aside className="w-full md:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-4 flex flex-col gap-3">
+      <aside className="w-full @[700px]:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           {t('network.connectionsCount', { count: draft.profiles.length })}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-1.5 max-h-56 md:max-h-[340px] pr-1">
+        <div className="flex-1 overflow-y-auto space-y-1.5 max-h-56 @[700px]:max-h-[340px] pr-1">
           {draft.profiles.map((prof) => {
             const selected = prof.id === activeProfile.id;
             const isLiveActive =
@@ -438,7 +439,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
         {/* Selected Profile Editor */}
         <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex flex-col @[640px]:flex-row @[640px]:items-end justify-between gap-3">
             <div className="flex-1">
               <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="connection-name-input">
                 {t('network.connectionName')}
@@ -680,7 +681,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           </div>
 
           {diagResult && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div className="grid grid-cols-2 @[640px]:grid-cols-4 gap-2 pt-1">
               {[
                 { label: t('network.diagProxyPort'), ok: diagResult.proxyReachable },
                 {
@@ -745,7 +746,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         </div>
 
         {/* Network automation preferences */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 @[640px]:grid-cols-2 gap-3">
           <label className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer">
             <span className="text-xs text-zinc-200">{t('network.autoStartProxy')}</span>
             <input
@@ -771,6 +772,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             />
           </label></Tooltip>
         </div>
+      </div>
       </div>
     </div>
   );
