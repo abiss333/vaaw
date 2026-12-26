@@ -1,81 +1,76 @@
 /**
- * Рендер-смоук студии «Внешний вид» (vitest, node; без браузера):
- * renderToString не выполняет эффекты, но ловит ошибки времени рендера и
- * фиксирует состав секций/ролей в разметке. Полный UI-контракт — tests/ui/appearance.spec.ts.
+ * Рендер-смоук раздела «Внешний вид» (этап C): AppearanceSection вместо бывшей
+ * модальной «Студии» — три карточки одной колонки, без превью и модалки
+ * (vitest, node; без браузера). Полный UI-контракт — tests/ui/appearance.spec.ts.
  */
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { CustomizationModal } from '../src/renderer/components/CustomizationModal';
-import { StudioPreview } from '../src/renderer/components/StudioPreview';
+import { AppearanceSection } from '../src/renderer/components/AppearanceSection';
 import { createDefaultUiCustomization, QUICK_THEME_BUNDLES, SURFACE_THEMES } from '../src/shared/customization';
 
-describe('appearance studio smoke render', () => {
+describe('appearance section smoke render (stage C)', () => {
   const value = createDefaultUiCustomization();
 
-  it('inline: одна карточка, все секции и тумблеры', () => {
-    const html = renderToString(
-      React.createElement(CustomizationModal, { inline: true, open: true, value, onChange: () => {}, onClose: () => {} }),
+  const html = () =>
+    renderToString(
+      React.createElement(AppearanceSection, {
+        value,
+        onChange: () => {},
+        language: undefined,
+        onLanguageChange: () => {},
+      }),
     );
+
+  it('три карточки: все секции, сегменты, тумблеры, язык-выпадашка', () => {
+    const out = html();
     for (const needle of [
-      'appearance-card',
-      'appearance-controls',
-      'appearance-preview-cell',
+      'Стиль',
+      'Интерфейс',
+      'Волна',
       'Готовые стили',
-      'Тема фона',
       'Акцентный цвет',
-      'Стиль волны',
+      'Тема фона',
       'Масштаб',
       'Плотность строк',
       'Обводка строк',
-      'Свечение от обложки',
-      'Матовое стекло',
+      'Язык',
       'Плавающая боковая панель',
-      'Сбросить',
+      'Матовое стекло',
+      'Свечение от обложки',
+      'Стиль волны',
       'role="radiogroup"',
       'role="switch"',
+      '<select',
     ]) {
-      expect(html).toContain(needle);
+      expect(out).toContain(needle);
     }
     for (const bundle of QUICK_THEME_BUNDLES) {
-      expect(html).toContain(bundle.name);
+      expect(out).toContain(bundle.name);
     }
     for (const theme of SURFACE_THEMES) {
-      expect(html).toContain(theme.name);
+      expect(out).toContain(theme.name);
     }
-    expect(html).not.toContain('Всплывающее меню');
-    expect(html).not.toContain('Белая обводка строк');
+    // Подписи-подсказки и тексты бывшей студии удалены (п.9 этапа C).
+    expect(out).not.toContain('Все параметры меняют реальный интерфейс');
+    expect(out).not.toContain('Студия кастомизации');
+    expect(out).not.toContain('Подсветка сцены под трек');
+    expect(out).not.toContain('Размытие панелей и подложек');
+    // Превью-студии больше нет.
+    expect(out).not.toContain('Midnight Drift');
+    expect(out).not.toContain('appearance-preview');
   });
 
-  it('side panel: dialog с aria-label и кнопкой закрытия', () => {
-    const html = renderToString(
-      React.createElement(CustomizationModal, { open: true, value, onChange: () => {}, onClose: () => {} }),
+  it('кастомный акцентный HEX показан рядом с кнопкой «свой цвет»', () => {
+    const custom = { ...value, accentColor: '#123abc' };
+    const out = renderToString(
+      React.createElement(AppearanceSection, {
+        value: custom,
+        onChange: () => {},
+        language: undefined,
+        onLanguageChange: () => {},
+      }),
     );
-    expect(html).toContain('role="dialog"');
-    expect(html).toContain('Студия кастомизации');
-    expect(html).toContain('custom-side-panel');
-    expect(html).toContain('is-side');
-  });
-
-  it('StudioPreview: мини-экран с панелью, строками и плеером', () => {
-    const html = renderToString(React.createElement(StudioPreview, { value }));
-    for (const needle of [
-      'appearance-preview-window',
-      'appearance-preview-titlebar',
-      'appearance-preview-sidebar',
-      'appearance-preview-row',
-      'appearance-preview-player',
-      'Мои лайки',
-      'Midnight Drift',
-      'role="img"',
-    ]) {
-      expect(html).toContain(needle);
-    }
-  });
-
-  it('StudioPreview: компактная плотность показывает 5 строк', () => {
-    const compact = { ...value, density: 'compact' as const };
-    const html = renderToString(React.createElement(StudioPreview, { value: compact }));
-    expect((html.match(/appearance-preview-row wc-row-border/g) ?? []).length).toBe(5);
+    expect(out).toContain('#123ABC');
   });
 });

@@ -11,7 +11,7 @@ const GATE = '1920x1080'; // функциональные проверки — �
 const openAppearance = async (page: Page): Promise<void> => {
   await goToScene(page, 'settings');
   await page.getByRole('button', { name: 'Внешний вид', exact: true }).first().click();
-  await page.waitForSelector('.appearance-card', { timeout: 10_000 });
+  await page.waitForSelector('[data-segmented]', { timeout: 10_000 });
 };
 
 const readStoredUi = (page: Page) =>
@@ -56,7 +56,7 @@ test('акцент: кружок меняет --wc-accent и реальные с
 test('тема фона: OLED Чёрный меняет реальный сайдбар', async ({ page }) => {
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
-  await page.getByRole('button', { name: 'OLED Чёрный' }).click();
+  await page.getByRole('radio', { name: 'OLED Чёрный' }).click();
   const base = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg-base'));
   expect(base).toBe('#000000');
   await railTo(page, 'Мои лайки');
@@ -137,7 +137,7 @@ test('плавающая боковая панель: сайдбар откре�
   // Возвращаемся в настройки и выключаем тумблер
   await railTo(page, 'Настройки');
   await page.getByRole('button', { name: 'Внешний вид', exact: true }).first().click();
-  await page.waitForSelector('.appearance-card', { timeout: 10_000 });
+  await page.waitForSelector('[data-segmented]', { timeout: 10_000 });
   await page.getByRole('switch', { name: 'Плавающая боковая панель' }).click();
   expect(await readStoredUi(page)).toMatchObject({ floatingSidebar: false });
   await railTo(page, 'Моя волна');
@@ -158,7 +158,7 @@ test('пресет «OLED Минимал» применяет всю связк�
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
   await page.getByRole('button', { name: /OLED Минимал/ }).click();
-  await expect(page.getByRole('button', { name: 'OLED Чёрный' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'OLED Чёрный' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: 'Мелкий' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: 'Компактная' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: 'Мягкая' })).toHaveAttribute('aria-checked', 'true');
@@ -202,7 +202,7 @@ test('сохранённое ранее оформление подхватыв�
   await page.waitForSelector('[data-nav="wave"]', { timeout: 30_000 });
   await goToScene(page, 'settings');
   await page.getByRole('button', { name: 'Внешний вид', exact: true }).first().click();
-  await page.waitForSelector('.appearance-card', { timeout: 10_000 });
+  await page.waitForSelector('[data-segmented]', { timeout: 10_000 });
   // Старые сохранённые значения нормализуются, но применяются как есть
   const accent = await page.evaluate(() => document.documentElement.style.getPropertyValue('--wc-accent'));
   expect(accent.toLowerCase()).toBe('#3b82f6');
@@ -212,7 +212,7 @@ test('сохранённое ранее оформление подхватыв�
   await expect(page.getByRole('radio', { name: 'Яркая' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('клавиатура: стрелки двигают сегмент, виден фокус; Esc закрывает боковую панель', async ({ page }) => {
+test('клавиатура: стрелки двигают сегмент, виден фокус; модальной студии больше нет', async ({ page }) => {
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
   const waveGroup = page.getByRole('radiogroup', { name: 'Стиль волны' });
@@ -228,36 +228,31 @@ test('клавиатура: стрелки двигают сегмент, вид
   await expect(waveGroup.getByRole('radio', { name: 'Линия' })).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Home');
   await expect(first).toHaveAttribute('aria-checked', 'true');
-  // Боковая панель (не settings) закрывается по Esc
-  await page.keyboard.press('Escape'); // в inline-режиме Esc ничего не делает
-  await expect(page.locator('.appearance-card')).toBeVisible();
-  await railTo(page, 'Моя волна');
-  await page.locator('button[aria-label="Действия медиатеки"]').click();
-  await page.getByRole('button', { name: 'Кастомизация и кнопки' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Студия кастомизации' });
-  await expect(dialog).toBeVisible();
+  // Модальной «студии» больше нет (этап C): Esc в настройках ничего не закрывает,
+  // раздел остаётся на месте, диалога «Студия кастомизации» не существует.
   await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Стиль' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Студия кастомизации' })).toHaveCount(0);
 });
 
-test('геометрия: нет горизонтальной прокрутки; блоки и сегменты ровные', async ({ page }) => {
+test('геометрия: нет горизонтальной прокрутки; карточки и сегменты ровные', async ({ page }) => {
   await openAppearance(page);
   const scrollDelta = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(scrollDelta).toBeLessThanOrEqual(1);
-  // Левый/правый края всех блоков левой колонки совпадают
-  const edges = await page.locator('.appearance-controls > *').evaluateAll((els) =>
+  // Три карточки «Внешнего вида» — одна ширина и общие левый/правый края (колонка 60rem).
+  const edges = await page.locator('[data-testid="settings-content"] section.glass').evaluateAll((els) =>
     els.map((el) => {
       const r = el.getBoundingClientRect();
-      return { left: Math.round(r.left), right: Math.round(r.right) };
+      return { left: Math.round(r.left), right: Math.round(r.right), width: r.width };
     }),
   );
-  expect(edges.length).toBeGreaterThanOrEqual(6);
+  expect(edges.length).toBe(3);
   for (const box of edges) {
     expect(Math.abs(box.left - edges[0].left)).toBeLessThanOrEqual(1);
     expect(Math.abs(box.right - edges[0].right)).toBeLessThanOrEqual(1);
   }
-  // Все сегменты внутри группы одной ширины и высоты
-  const segs = await page.locator('.appearance-seg').evaluateAll((groups) =>
+  // Все сегменты внутри группы одной ширины и высоты (общий Segmented).
+  const segs = await page.locator('[role="radiogroup"]').evaluateAll((groups) =>
     groups.map((group) =>
       Array.from(group.querySelectorAll('button')).map((btn) => {
         const r = btn.getBoundingClientRect();
@@ -265,14 +260,14 @@ test('геометрия: нет горизонтальной прокрутки
       }),
     ),
   );
+  expect(segs.length).toBeGreaterThanOrEqual(5);
   for (const group of segs) {
     for (const btn of group) {
       expect(Math.abs(btn.w - group[0].w)).toBeLessThanOrEqual(1);
       expect(Math.abs(btn.h - group[0].h)).toBeLessThanOrEqual(1);
     }
   }
-  // Карточка не обрезана по ширине
-  const card = await page.locator('.appearance-card').first().evaluate((el) => el.getBoundingClientRect().width);
-  expect(card).toBeLessThanOrEqual(1361);
-  expect(card).toBeGreaterThan(320);
+  // Карточки не шире колонки 60rem (960px + рамки) и не уже вёрстки
+  expect(edges[0].width).toBeLessThanOrEqual(962);
+  expect(edges[0].width).toBeGreaterThan(320);
 });

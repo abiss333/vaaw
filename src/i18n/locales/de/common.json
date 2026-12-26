@@ -9,7 +9,6 @@
   "closeMediaLibrary": "Mediathek ausblenden",
   "openMediaLibrary": "Mediathek öffnen",
   "driftuneHome": "Driftune — Mein Wave",
-  "customizationAndButtons": "Anpassung & Schaltflächen",
   "notifications": "Benachrichtigungen",
   "notificationsUnread": "Benachrichtigungen, ungelesen: {count}",
   "messagesSoundCloud": "SoundCloud-Nachrichten",
@@ -143,6 +142,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_15": {
+      "headline": "Erscheinungsbild ohne Studio",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Der Bereich „Erscheinungsbild“ ist auf der Einstellungsseite gelandet: Stil, Hintergrund-Thema, Skalierung, Zeilendichte, Sprache und Welle — drei normale Karten, Änderungen sofort aktiv.",
+        "i1": "Das modale „Studio“ samt Vorschau ist entfernt. Die Schaltfläche „Zurücksetzen“ für das Erscheinungsbild sitzt jetzt in der Kopfzeile neben „Gespeichert“."
+      }
+    },
     "0_28_14": {
       "headline": "Kompakte Leiste, mittig ausgerichtet",
       "s0": {

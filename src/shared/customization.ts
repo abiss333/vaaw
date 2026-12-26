@@ -85,7 +85,6 @@ export const SURFACE_THEMES: SurfaceThemeMeta[] = [
 export interface QuickThemeBundle {
   id: string;
   name: string;
-  description: string;
   /** Три точки-превью для карточки пресета: акцент, фон, светлый тон. */
   dots: [string, string, string];
   patch: Partial<UiCustomizationSettings>;
@@ -95,7 +94,6 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'classic',
     get name() { return t('settings.bundle.classic'); },
-    get description() { return t('settings.bundle.classicDescription'); },
     dots: ['#ff5500', '#09090d', '#f2f2f6'],
     patch: {
       accentColor: '#ff5500',
@@ -112,7 +110,6 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'yandex-wave',
     get name() { return t('settings.bundle.yandex-wave'); },
-    get description() { return t('settings.bundle.yandex-waveDescription'); },
     dots: ['#8b5cf6', '#060913', '#ec4899'],
     patch: {
       accentColor: '#8b5cf6',
@@ -129,7 +126,6 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'oled-minimal',
     get name() { return t('settings.bundle.oled-minimal'); },
-    get description() { return t('settings.bundle.oled-minimalDescription'); },
     dots: ['#06b6d4', '#000000', '#10b981'],
     patch: {
       accentColor: '#06b6d4',
@@ -146,7 +142,6 @@ export const QUICK_THEME_BUNDLES: QuickThemeBundle[] = [
   {
     id: 'studio-graphite',
     get name() { return t('settings.bundle.studio-graphite'); },
-    get description() { return t('settings.bundle.studio-graphiteDescription'); },
     dots: ['#10b981', '#14151b', '#f2f2f6'],
     patch: {
       accentColor: '#10b981',

@@ -91,12 +91,13 @@ describe('glass stage 3: screens', () => {
     expect(tc).toContain('className="glass rounded-[var(--radius-panel)] p-4 sm:p-5"');
   });
 
-  it('settings Card and customization side panel are glass (structure kept)', () => {
+  it('settings Card is glass; appearance has no studio side panel anymore (stage C)', () => {
+    const sc = read('src/renderer/components/SectionCard.tsx');
+    expect(sc).toContain('<section className="glass rounded-[var(--radius-panel)] overflow-hidden">');
     const st = read('src/renderer/components/ImmersiveSettings.tsx');
-    expect(st).toContain('<section className="glass rounded-[var(--radius-panel)] overflow-hidden">');
-    const cm = read('src/renderer/components/CustomizationModal.tsx');
-    expect(cm).toContain('glass-strong custom-side-panel is-side');
-    expect(cm).not.toContain('bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border-l');
+    expect(st).toContain('<AppearanceSection');
+    expect(st).not.toContain('CustomizationModal');
+    expect(st).not.toContain('custom-side-panel');
   });
 
   it('search page input/buttons and discover cards are glass', () => {

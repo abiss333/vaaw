@@ -4,7 +4,6 @@ import { NavRow } from './NavRow';
 import {
   AudioWaveform,
   CheckCircle2,
-  ChevronRight,
   Loader2,
   Clock,
   Compass,
@@ -14,6 +13,7 @@ import {
   LogOut,
   Palette,
   RefreshCw,
+  RotateCcw,
   Shield,
   SlidersHorizontal,
   UserRound,
@@ -31,13 +31,14 @@ import { humanizeUpdateError, type UpdateInstallState, type UpdateStatus } from 
 import { getHighResArtwork } from '../utils/format';
 import { getBridge } from '../services/bridge';
 import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { Card, Row } from './SectionCard';
 import { DiagnosticsCard } from './DiagnosticsCard';
 import { AppLogo } from './AppLogo';
 import { version as appVersion } from '../../../package.json';
 import { ArtworkImage } from './ArtworkImage';
-import { CustomizationModal } from './CustomizationModal';
+import { AppearanceSection } from './AppearanceSection';
 import type { UiCustomizationSettings } from '../../shared/customization';
-import { normalizeUiCustomization } from '../../shared/customization';
+import { normalizeUiCustomization, resetUiCustomization } from '../../shared/customization';
 import { normalizeCrossfadeSec } from '../../shared/crossfade';
 import { Download, Upload } from 'lucide-react';
 import {
@@ -53,7 +54,6 @@ import {
   type ShortcutRegistrationStatus,
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
-import { LanguageCard } from '../i18n/LanguageCard';
 import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
 import { t, type TranslationKey } from '../../i18n';
 import { Tooltip } from './Tooltip';
@@ -74,8 +74,6 @@ export interface ImmersiveSettingsProps {
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
   onOpenAuthModal: () => void;
   onOpenMyProfile: () => void;
-  /** Открыть окно кастомизации (первая карточка «Внешнего вида», раньше пункт меню сайдбара). */
-  onOpenCustomization?: () => void;
   /** Выйти из приложения (Electron); в браузере не передаётся — кнопки нет. */
   onQuitApp?: () => void;
   /** Оформление (студия кастомизации) — рендерится прямо в «Внешнем виде», без отдельных окон. */
@@ -129,45 +127,8 @@ const writeLocal = (key: string, value: string): void => {
   }
 };
 
-export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ className?: string }>; accent: string; aside?: React.ReactNode; children: React.ReactNode }> = ({
-  title,
-  Icon,
-  accent,
-  aside,
-  children,
-}) => (
-  <section className="glass rounded-[var(--radius-panel)] overflow-hidden">
-    <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/[0.06]">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span
-          className="glass-inset w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ color: accent }}
-        >
-          <Icon className="w-4 h-4" />
-        </span>
-        <Tooltip label={title} className="w-full min-w-0"><h2 className="text-[15px] font-bold text-zinc-100 truncate">{title}</h2></Tooltip>
-      </div>
-      {aside ? <div className="shrink-0">{aside}</div> : null}
-    </div>
-    <div className="divide-y divide-white/[0.05]">{children}</div>
-  </section>
-);
-
-const Row: React.FC<{ title: string; sub?: string; children: React.ReactNode; info?: string }> = ({ title, sub, children, info }) => (
-  // info — имя из явного списка исключений (информационные строки «О приложении» и статус аккаунта):
-  // интерактивного элемента нет осознанно; см. tests/ui/settings-stubs.spec.ts
-  <div
-    className="flex items-center justify-between gap-6 px-4 py-3 min-h-[3.5rem]"
-    data-settings-row={info ? 'info' : 'interactive'}
-    data-info-row={info}
-  >
-    <div className="min-w-0">
-      <p className="text-[13px] font-semibold text-zinc-100 leading-snug">{title}</p>
-      {sub ? <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{sub}</p> : null}
-    </div>
-    <div className="shrink-0 flex items-center gap-2">{children}</div>
-  </div>
-);
+// Card/Row переехали в SectionCard.tsx (этап C) — здесь только реэкспорт для совместимости (UiGallery).
+export { Card } from './SectionCard';
 
 export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   settings,
@@ -178,7 +139,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onImportFromUrl,
   onOpenAuthModal,
   onOpenMyProfile,
-  onOpenCustomization,
   onQuitApp,
   uiCustomization,
   onUiCustomizationChange,
@@ -195,6 +155,13 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onLanguageChange,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
+  // Двухшаговый сброс оформления: первый клик просит подтверждение, второй — сбрасывает (4 с на раздумье).
+  const [resetArmed, setResetArmed] = useState(false);
+  useEffect(() => {
+    if (!resetArmed) return;
+    const timer = window.setTimeout(() => setResetArmed(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [resetArmed]);
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [lyricsPanelLocal, setLyricsPanelLocal] = useState<boolean>(() => readLocal('driftune-show-lyrics-panel', '1') !== '0');
   const lyricsPanel = lyricsPanelEnabled ?? lyricsPanelLocal;
@@ -517,9 +484,28 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
       {/* ===== Контент ===== */}
       <div className="flex-1 min-w-0 overflow-y-auto" data-testid="settings-content">
         <div className="w-full mx-auto px-6 lg:px-8 py-6 space-y-6 max-w-[60rem]">
-          {/* Шапка + пилюля сохранения */}
+          {/* Шапка + пилюля сохранения (+ «Сбросить» оформления в «Внешнем виде», этап C) */}
           <div className="flex items-end justify-between gap-4">
             <h1 className="text-[34px] leading-none font-black tracking-tight text-white">{section === 'appearance' ? t('settings.navAppearance') : t('common.settings')}</h1>
+            <span className="inline-flex items-center gap-2">
+            {section === 'appearance' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!resetArmed) { setResetArmed(true); return; }
+                  setResetArmed(false);
+                  onUiCustomizationChange(resetUiCustomization(uiCustomization));
+                }}
+                onBlur={() => setResetArmed(false)}
+                aria-label={resetArmed ? t('settings.resetConfirmAria') : t('settings.resetAria')}
+                title={resetArmed ? t('settings.resetArmedTitle') : t('settings.resetAria')}
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[11px] font-semibold text-zinc-300 transition hover:text-white"
+                style={resetArmed ? { borderColor: 'color-mix(in srgb, #f43f5e 45%, transparent)', color: '#fda4af' } : undefined}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {resetArmed ? t('settings.resetConfirmButton') : t('settings.resetButton')}
+              </button>
+            )}
             <span
               className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
               style={
@@ -530,6 +516,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             >
               {uiSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               {uiSaving ? t('settings.savingAppearance') : dirty ? t('settings.unsavedChanges') : t('settings.allSaved')}
+            </span>
             </span>
           </div>
 
@@ -733,34 +720,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             </>
           )}
 
-          {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}
+          {/* ===== Внешний вид: три карточки одной колонки (этап C) ===== */}
           {section === 'appearance' && (
-            <>
-            {onOpenCustomization && (
-              <button
-                type="button"
-                onClick={onOpenCustomization}
-                className="glass rounded-[var(--radius-panel)] w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer transition hover:bg-white/[0.04]"
-              >
-                <span className="glass-inset w-[1.75rem] h-[1.75rem] rounded-lg flex items-center justify-center shrink-0">
-                  <Palette className="w-4 h-4" style={{ color: accent }} />
-                </span>
-                <span className="flex-1 min-w-0 text-[13px] font-semibold text-zinc-100">{t('common.customizationAndButtons')}</span>
-                <ChevronRight className="w-4 h-4 text-[color:var(--text-muted)] shrink-0" />
-              </button>
-            )}
-            <LanguageCard
+            <AppearanceSection
+              value={uiCustomization}
+              onChange={onUiCustomizationChange}
               language={language}
               onLanguageChange={onLanguageChange ?? (() => undefined)}
             />
-            <CustomizationModal
-              inline
-              open
-              value={uiCustomization}
-              onChange={onUiCustomizationChange}
-              onClose={() => { /* inline — окно не открывается */ }}
-            />
-            </>
           )}
 
           {/* ===== Сеть и прокси ===== */}

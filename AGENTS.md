@@ -20,7 +20,7 @@ User-facing copy (UI strings, release notes, docs) follows `.claude/skills/unslo
 - `src/renderer/services/audioEngine.ts`: HTML audio, HLS and demo synthesis.
 - `src/renderer/components/`: UI. There is one design (the former "immersive" one); the old minimal/studio/classic designs are gone.
 - `src/renderer/services/changelog.ts`: in-app «Что нового» articles, one per version.
-- `src/shared/customization.ts`, `CustomizationModal.tsx`: appearance settings (accent, surface theme, font scale, density, waveform style, glass blur, row borders).
+- `src/shared/customization.ts`, `AppearanceSection.tsx` (settings → appearance): appearance settings (accent, surface theme, font scale, density, waveform style, glass blur, row borders).
 - `tests/`: Vitest regressions. `tests/visual/` and `scripts/visual-regression.mjs`: screenshot regression.
 - `legal/`, `LICENSE`, `SECURITY.md`: privacy policy, terms, third-party notices (sing-box is GPL-3.0, shipped as a separate process).
 - `docs/RELEASE.md`: release process. `.github/workflows/`: `checks.yml` (typecheck, tests, visual), `windows-build.yml` (NSIS build, GitHub Release on `v*` tags).

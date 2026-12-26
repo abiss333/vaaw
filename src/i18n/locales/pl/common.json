@@ -9,7 +9,6 @@
   "closeMediaLibrary": "Ukryj bibliotekę",
   "openMediaLibrary": "Otwórz bibliotekę",
   "driftuneHome": "Driftune — Moja Fala",
-  "customizationAndButtons": "Personalizacja i przyciski",
   "notifications": "Powiadomienia",
   "notificationsUnread": "Powiadomienia, nieprzeczytane: {count}",
   "messagesSoundCloud": "Wiadomości SoundCloud",
@@ -152,6 +151,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_15": {
+      "headline": "Wygląd bez studia",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Sekcja „Wygląd” przeniosła się na stronę ustawień: styl, motyw tła, skala, gęstość wierszy, język i fala — trzy zwykłe karty, zmiany działają od razu.",
+        "i1": "Modalne „Studio personalizacji” wraz z podglądem zniknęły. Przycisk resetowania wyglądu jest teraz w nagłówku ustawień, obok „Zapisano”."
+      }
+    },
     "0_28_14": {
       "headline": "Kompaktny panel wyśrodkowany",
       "s0": {
