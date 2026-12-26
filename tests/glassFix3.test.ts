@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
-const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
+// Нормализуем окончания строк: в Windows-чекауте CI файлы с CRLF.
+const read = (rel: string) => readFileSync(join(root, rel), 'utf8').replace(/\r\n/g, '\n');
 const css = read('src/renderer/styles.css');
 const profile = read('src/renderer/components/ProfileView.tsx');
 
