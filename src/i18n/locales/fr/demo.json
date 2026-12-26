@@ -10,6 +10,8 @@
     "secMiniplayerHint": "Le même composant et les mêmes classes que dans le cluster droit de la barre inférieure.",
     "secTrackRowsTitle": "Ligne de titre",
     "secTrackRowsHint": "Vrai TrackList : normale, en lecture (première ligne), likée (deuxième et troisième). Plus bas — survol/focus forcés.",
+    "secPageHeroTitle": "Héros de page",
+    "secPageHeroHint": "PageHero : couverture 10.5rem, surtitre, grand titre, boutons Tout écouter et aléatoire.",
     "secTrackCardsTitle": "Carte de titre et de vague",
     "secTrackCardsHint": "Carte « reprendre l’écoute » de Mon Flux et carte de sélection des recommandations.",
     "secPlaylistTilesTitle": "Tuile de playlist (barre latérale)",

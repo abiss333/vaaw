@@ -379,7 +379,7 @@ export const CustomizationModal: React.FC<CustomizationModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={t('settings.studioTitle')}
-          className="custom-side-panel is-side absolute inset-y-0 right-0 w-[min(440px,100vw)] h-full flex flex-col bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border-l border-white/15 shadow-2xl overflow-hidden"
+          className="glass-strong custom-side-panel is-side absolute inset-y-0 right-0 w-[min(440px,100vw)] h-full flex flex-col border-l shadow-2xl overflow-hidden"
         >
           <div className="px-4 py-3.5 shrink-0 border-b border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">

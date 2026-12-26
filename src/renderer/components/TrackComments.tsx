@@ -91,7 +91,7 @@ export const TrackComments: React.FC<TrackCommentsProps> = ({ bridge, trackId })
   return (
     <section
       aria-label={t('main.commentsTitle')}
-      className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-4 sm:p-5"
+      className="glass rounded-[var(--radius-panel)] p-4 sm:p-5"
     >
       <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
         <MessageSquare className="w-4 h-4 wc-accent-light" />

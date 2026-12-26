@@ -194,7 +194,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         </div>
       </div>
 
-      <div className="h-[calc(100vh-340px)] min-h-[380px] flex rounded-2xl border border-white/[0.08] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/80 overflow-hidden shadow-xl">
+      <div className="glass-strong h-[calc(100vh-340px)] min-h-[380px] flex rounded-[var(--radius-panel)] overflow-hidden shadow-xl">
         {/* Conversations sidebar */}
         <aside className="w-80 shrink-0 border-r border-white/[0.07] flex flex-col bg-black/20">
           <div className="p-3 border-b border-white/[0.07] space-y-2.5">

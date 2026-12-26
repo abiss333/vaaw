@@ -157,7 +157,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
     return (
       <div className="profile-surface @container space-y-5">
         {/* 1. Шапка профиля: баннер + аватар + действия */}
-        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]">
+        <header className="glass relative overflow-hidden rounded-[var(--radius-panel)]">
           <div className="relative h-28 @[560px]:h-36 @[1100px]:h-44">
             {banner ? (
               <ArtworkImage
@@ -290,7 +290,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
         {/* О себе: только с текстом — пустая карточка не рендерится */}
         {user.description?.trim() ? (
-          <section className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-5">
+          <section className="glass rounded-[var(--radius-panel)] p-5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">{t('profile.aboutTitle')}</h2>
             <p className="mt-2 text-sm text-zinc-200 whitespace-pre-line leading-relaxed break-words">
               {user.description}
@@ -315,7 +315,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 type="button"
                 onClick={() => onOpenSection(cell.tab)}
                 aria-label={formatStatCount(cell.count, cell.noun)}
-                className="h-full min-w-0 rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_6%,var(--bg-elevated))] p-3 @[560px]:p-4 flex flex-col items-start justify-center text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,var(--bg-elevated))] hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] transition cursor-pointer"
+                className="glass h-full min-w-0 rounded-[var(--radius-row)] p-3 @[560px]:p-4 flex flex-col items-start justify-center text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] transition cursor-pointer"
               >
                 <span className="block text-lg @[560px]:text-2xl font-bold text-white tabular-nums leading-none">
                   {parts.num}
@@ -330,7 +330,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
         {/* Топ треки и Последние релизы */}
         <div className="grid grid-cols-1 @[980px]:grid-cols-2 gap-4">
-          <section className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-4 @[560px]:p-5">
+          <section className="glass rounded-[var(--radius-panel)] p-4 @[560px]:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
                 <TrendingUp className="w-4 h-4 wc-accent-light" />
@@ -358,7 +358,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
             )}
           </section>
 
-          <section className="rounded-3xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_5%,var(--bg-elevated))] p-4 @[560px]:p-5">
+          <section className="glass rounded-[var(--radius-panel)] p-4 @[560px]:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">
                 <Clock className="w-4 h-4 shrink-0 wc-accent-light" />
