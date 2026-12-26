@@ -586,6 +586,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 @keyframes driftune-toast-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes driftune-panel-right { from { opacity: 0; transform: translateX(44px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes driftune-now-playing-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+/* Блок H: фон «Аврора» большого плеера. Анимация — только без reduced-motion;
+   при reduce пятна остаются статичными (см. медиа-блок ниже). */
+@keyframes player-aurora-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-aurora-blob { animation: player-aurora-drift 26s ease-in-out infinite alternate; }
+  .player-aurora-blob-alt { animation: player-aurora-drift 34s ease-in-out infinite alternate-reverse; }
+}
 
 /* Представления: мягкое проявление при переключении раздела */
 .app-view-fade { animation: driftune-fade var(--anim-med) var(--ease-standard) both; }
@@ -640,6 +650,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   }
   .wc-media-btn, .wc-media-play-btn, .studio-icon { transition: none !important; }
   .eq-bar-1, .eq-bar-2, .eq-bar-3 { animation: none !important; }
+  .player-aurora-blob, .player-aurora-blob-alt { animation: none !important; }
 }
 
 /* ===== Фон «Моей волны»: вариант «Космос» (глубокое пространство, звёзды, туманности) ===== */

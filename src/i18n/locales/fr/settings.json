@@ -171,6 +171,12 @@
   "waveBackground": "Fond de Ma vague",
   "waveBackgroundAurora": "Aurore boréale",
   "waveBackgroundCosmos": "Cosmos",
+  "playerBackgroundTitle": "Fond du grand lecteur",
+  "playerBackgroundBlur": "Pochette floue",
+  "playerBackgroundGradient": "Dégradé de la pochette",
+  "playerBackgroundAurora": "Aurore",
+  "playerBackgroundSolid": "Fond sombre",
+  "playerBackgroundDim": "Assombrissement",
   "quitApp": "Quitter Driftune",
   "resetAllShortcuts": "Réinitialiser tout"
 }

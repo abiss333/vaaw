@@ -171,6 +171,12 @@
   "waveBackground": "Tło Mojej fali",
   "waveBackgroundAurora": "Zorza polarna",
   "waveBackgroundCosmos": "Kosmos",
+  "playerBackgroundTitle": "Tło dużego odtwarzacza",
+  "playerBackgroundBlur": "Rozmyta okładka",
+  "playerBackgroundGradient": "Gradient z okładki",
+  "playerBackgroundAurora": "Zorza",
+  "playerBackgroundSolid": "Ciemne tło",
+  "playerBackgroundDim": "Przyciemnienie",
   "quitApp": "Zamknij Driftune",
   "resetAllShortcuts": "Przywróć wszystkie"
 }

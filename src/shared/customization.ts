@@ -5,6 +5,25 @@ export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
 export type SurfaceThemeId = 'obsidian' | 'midnight' | 'amoled' | 'graphite';
 export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
 export type WaveBackground = 'aurora' | 'cosmos';
+/** Фон большого плеера: размытая обложка / градиент из обложки / аврора / тёмный. */
+export type PlayerBackground = 'blur' | 'gradient' | 'aurora' | 'solid';
+
+export const PLAYER_BACKGROUNDS: readonly PlayerBackground[] = ['blur', 'gradient', 'aurora', 'solid'];
+
+/** Затемнение фона плеера, проценты 0..80. */
+export const PLAYER_BACKGROUND_DIM_DEFAULT = 55;
+export const PLAYER_BACKGROUND_DIM_MAX = 80;
+
+export function normalizePlayerBackground(value: unknown): PlayerBackground {
+  return typeof value === 'string' && (PLAYER_BACKGROUNDS as readonly string[]).includes(value)
+    ? (value as PlayerBackground)
+    : 'blur';
+}
+
+export function normalizePlayerBackgroundDim(value: unknown): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : PLAYER_BACKGROUND_DIM_DEFAULT;
+  return Math.max(0, Math.min(PLAYER_BACKGROUND_DIM_MAX, n));
+}
 export type FontScale = 'compact' | 'normal' | 'large';
 
 export const UI_SETTINGS_TABS = ['account', 'playback', 'appearance', 'network', 'about'] as const;
@@ -27,6 +46,10 @@ export interface UiCustomizationSettings {
   themeMode: SurfaceThemeId;
   waveformStyle: WaveformStyle;
   waveBackground: WaveBackground;
+  /** Фон большого плеера (блок H). */
+  playerBackground: PlayerBackground;
+  /** Затемнение фона плеера, 0..80 процентов. */
+  playerBackgroundDim: number;
   glassBlur: boolean;
   fontScale: FontScale;
   /** Последняя активная вкладка настроек (восстанавливается при входе). */
@@ -201,6 +224,8 @@ export function createDefaultUiCustomization(): UiCustomizationSettings {
     themeMode: 'obsidian',
     waveformStyle: 'mirrored',
     waveBackground: 'aurora',
+    playerBackground: 'blur',
+    playerBackgroundDim: PLAYER_BACKGROUND_DIM_DEFAULT,
     glassBlur: true,
     fontScale: 'normal',
   };
@@ -234,6 +259,8 @@ export function normalizeUiCustomization(
         ? input.waveformStyle
         : 'mirrored',
     waveBackground: input?.waveBackground === 'cosmos' ? 'cosmos' : 'aurora',
+    playerBackground: normalizePlayerBackground(input?.playerBackground),
+    playerBackgroundDim: normalizePlayerBackgroundDim(input?.playerBackgroundDim),
     glassBlur: typeof input?.glassBlur === 'boolean' ? input.glassBlur : defaults.glassBlur,
     fontScale:
       input?.fontScale === 'compact' || input?.fontScale === 'large'

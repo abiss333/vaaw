@@ -171,6 +171,12 @@
   "waveBackground": "My-Wave-Hintergrund",
   "waveBackgroundAurora": "Polarlicht",
   "waveBackgroundCosmos": "Kosmos",
+  "playerBackgroundTitle": "Hintergrund des großen Players",
+  "playerBackgroundBlur": "Verschwommenes Cover",
+  "playerBackgroundGradient": "Cover-Verlauf",
+  "playerBackgroundAurora": "Aurora",
+  "playerBackgroundSolid": "Dunkler Hintergrund",
+  "playerBackgroundDim": "Abdunkelung",
   "quitApp": "Driftune beenden",
   "resetAllShortcuts": "Alle zurücksetzen"
 }

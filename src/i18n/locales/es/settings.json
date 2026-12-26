@@ -171,6 +171,12 @@
   "waveBackground": "Fondo de Mi onda",
   "waveBackgroundAurora": "Aurora boreal",
   "waveBackgroundCosmos": "Cosmos",
+  "playerBackgroundTitle": "Fondo del reproductor grande",
+  "playerBackgroundBlur": "Portada difuminada",
+  "playerBackgroundGradient": "Degradado de la portada",
+  "playerBackgroundAurora": "Aurora",
+  "playerBackgroundSolid": "Fondo oscuro",
+  "playerBackgroundDim": "Oscurecimiento",
   "quitApp": "Salir de Driftune",
   "resetAllShortcuts": "Restablecer todo"
 }

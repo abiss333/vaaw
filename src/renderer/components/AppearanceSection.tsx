@@ -1,13 +1,16 @@
 import React from 'react';
-import { AudioWaveform, Palette, Plus, SlidersHorizontal } from 'lucide-react';
+import { AudioWaveform, Layers, Palette, Plus, SlidersHorizontal } from 'lucide-react';
 import {
   ACCENT_PRESETS,
+  PLAYER_BACKGROUND_DIM_MAX,
   QUICK_THEME_BUNDLES,
   SURFACE_THEMES,
+  type PlayerBackground as PlayerBackgroundVariant,
   type QuickThemeBundle,
   type SurfaceThemeId,
   type UiCustomizationSettings,
 } from '../../shared/customization';
+import { PlayerBackground } from './PlayerBackground';
 import { isPseudoEnabled, nativeLanguageName, sortedSupportedLanguages, PSEUDO_LANGUAGE } from '../../i18n';
 import { t } from '../../i18n';
 import { Card, Row } from './SectionCard';
@@ -24,6 +27,13 @@ export interface AppearanceSectionProps {
   /** Сменить язык: сохраняет настройку и применяет сразу. */
   onLanguageChange: (language: string) => void | Promise<void>;
 }
+
+// Образец обложки для превью фона плеера (SVG вместо внешней картинки).
+const PLAYER_BG_PREVIEW_ART =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#ec4899"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><circle cx="108" cy="112" r="60" fill="#ffffff" opacity="0.85"/><circle cx="202" cy="190" r="42" fill="#111827" opacity="0.5"/></svg>'
+  );
 
 const patchMatches = (value: UiCustomizationSettings, patch: QuickThemeBundle['patch']): boolean =>
   (Object.entries(patch) as Array<[keyof UiCustomizationSettings, UiCustomizationSettings[keyof UiCustomizationSettings]]>)
@@ -242,6 +252,55 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({ value, onC
             ]}
           />
         </Row>
+      </Card>
+
+      {/* ===== Большой плеер ===== */}
+      <Card title={t('settings.playerBackgroundTitle')} Icon={Layers} accent={accent}>
+        <div className="space-y-4 px-4 py-4">
+          <Segmented<PlayerBackgroundVariant>
+            label={t('settings.playerBackgroundTitle')}
+            value={value.playerBackground}
+            onChange={(playerBackground) => update({ playerBackground })}
+            options={[
+              { value: 'blur', label: t('settings.playerBackgroundBlur') },
+              { value: 'gradient', label: t('settings.playerBackgroundGradient') },
+              { value: 'aurora', label: t('settings.playerBackgroundAurora') },
+              { value: 'solid', label: t('settings.playerBackgroundSolid') },
+            ]}
+          />
+          {/* Превью — тот же компонент, что в большом плеере: выбор применяется сразу */}
+          <div className="relative h-32 w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--bg-base)]">
+            <PlayerBackground
+              artworkUrl={PLAYER_BG_PREVIEW_ART}
+              variant={value.playerBackground}
+              dim={value.playerBackgroundDim}
+              accentColor={accent}
+            />
+            <div className="absolute bottom-3 left-3 space-y-1.5" aria-hidden="true">
+              <div className="h-2.5 w-36 rounded bg-white/70" />
+              <div className="h-2 w-24 rounded bg-white/35" />
+            </div>
+          </div>
+          <div className={`flex items-center gap-3 ${value.playerBackground === 'solid' ? 'opacity-40' : ''}`}>
+            <label htmlFor="player-bg-dim" className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--text-muted)]">
+              {t('settings.playerBackgroundDim')}
+            </label>
+            <input
+              id="player-bg-dim"
+              type="range"
+              min={0}
+              max={PLAYER_BACKGROUND_DIM_MAX}
+              step={5}
+              value={value.playerBackgroundDim}
+              disabled={value.playerBackground === 'solid'}
+              onChange={(e) => update({ playerBackgroundDim: Number(e.target.value) })}
+              aria-label={t('settings.playerBackgroundDim')}
+              className="flex-1 cursor-pointer disabled:cursor-default"
+              style={{ accentColor: accent }}
+            />
+            <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-zinc-300">{value.playerBackgroundDim}%</span>
+          </div>
+        </div>
       </Card>
     </div>
   );

@@ -5323,6 +5323,8 @@ export const App: React.FC = () => {
           isReposted={repostedSet.has(currentTrack.id)}
           accentColor={effectiveAccent}
           waveformStyle={uiCustomization.waveformStyle}
+          playerBackground={uiCustomization.playerBackground}
+          playerBackgroundDim={uiCustomization.playerBackgroundDim}
           lyrics={lyricsData}
           lyricsLoading={lyricsLoading}
           showLyrics={lyricsPanelEnabled}

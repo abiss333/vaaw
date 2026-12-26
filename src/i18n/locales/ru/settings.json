@@ -171,6 +171,12 @@
   "waveBackground": "Фон «Моей волны»",
   "waveBackgroundAurora": "Северное сияние",
   "waveBackgroundCosmos": "Космос",
+  "playerBackgroundTitle": "Фон большого плеера",
+  "playerBackgroundBlur": "Размытая обложка",
+  "playerBackgroundGradient": "Градиент из обложки",
+  "playerBackgroundAurora": "Аврора",
+  "playerBackgroundSolid": "Тёмный фон",
+  "playerBackgroundDim": "Затемнение",
   "quitApp": "Выйти из приложения",
   "resetAllShortcuts": "Сбросить все"
 }

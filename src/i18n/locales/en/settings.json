@@ -171,6 +171,12 @@
   "waveBackground": "My Wave background",
   "waveBackgroundAurora": "Aurora",
   "waveBackgroundCosmos": "Cosmos",
+  "playerBackgroundTitle": "Big player background",
+  "playerBackgroundBlur": "Blurred cover",
+  "playerBackgroundGradient": "Cover gradient",
+  "playerBackgroundAurora": "Aurora",
+  "playerBackgroundSolid": "Dark background",
+  "playerBackgroundDim": "Dimming",
   "quitApp": "Quit Driftune",
   "resetAllShortcuts": "Reset all"
 }

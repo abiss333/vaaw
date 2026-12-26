@@ -171,6 +171,12 @@
   "waveBackground": "Фон «Моєї хвилі»",
   "waveBackgroundAurora": "Полярне сяйво",
   "waveBackgroundCosmos": "Космос",
+  "playerBackgroundTitle": "Фон великого плеєра",
+  "playerBackgroundBlur": "Розмита обкладинка",
+  "playerBackgroundGradient": "Градієнт з обкладинки",
+  "playerBackgroundAurora": "Аврора",
+  "playerBackgroundSolid": "Темний фон",
+  "playerBackgroundDim": "Затемнення",
   "quitApp": "Вийти із застосунку",
   "resetAllShortcuts": "Скинути все"
 }
