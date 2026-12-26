@@ -43,7 +43,7 @@
   },
   "waveFilteredTitle": "Brak utworów pod wybrane filtry",
   "waveFilteredSubtitle": "Spróbuj wybrać inny nastrój lub gatunek",
-  "waveEmptyTitle": "Polub kilka utworów — fala dostroi się do Ciebie",
+  "waveEmptyTitle": "Polub kilka utworów. Fala dostroi się do Ciebie",
   "waveEmptySubtitle": "Polubienia synchronizują się z kontem SoundCloud",
   "shortcutToggle": "Pauza / Odtwarzanie",
   "shortcutNext": "Następny utwór",
@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Zatrzymanie odtwarzania i reset pozycji",
   "shortcutErrorEmpty": "Naciśnij skrót klawiszowy",
   "shortcutErrorInvalid": "Nieprawidłowy skrót klawiszowy",
-  "shortcutErrorNoModifier": "Wymagany jest co najmniej jeden klawisz modyfikujący (Ctrl, Alt lub Shift) — oprócz klawiszy F i klawiszy multimedialnych",
+  "shortcutErrorNoModifier": "Skrót wymaga Ctrl, Alt lub Shift. Samodzielny klawisz F jest dozwolony.",
   "shortcutMediaFixed": "Klawisze multimedialne są zawsze aktywne i nie da się ich osobno skonfigurować",
   "shortcutDuplicate": "Ten skrót jest już przypisany do „{action}”",
   "updateErrorCheck": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Udostępniono ·",
   "untrustedIpcSender": "Niezaufany nadawca IPC ({host})",
   "untrustedExternalUrl": "Nieprawidłowy adres linku ({host}). Otwierać można tylko linki https",
-  "untrustedReleaseUrl": "Nieprawidłowy adres strony wydania ({host})"
+  "untrustedReleaseUrl": "Nieprawidłowy adres strony wydania ({host})",
+  "shortcutErrorSystem": "To skrót systemowy Windows. Wybierz inny."
 }

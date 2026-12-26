@@ -191,7 +191,7 @@ describe('part 2 item 3: TitleBar left cluster order and height', () => {
     const { container, unmount } = mount(createElement(TitleBar, props));
     const buttons = Array.from(container.querySelectorAll('button'));
     const byLabel = (label: string) => buttons.find((b) => b.getAttribute('aria-label') === label);
-    const home = byLabel('Driftune — Моя волна');
+    const home = byLabel('Driftune · Моя волна');
     const back = byLabel('Назад (боковая кнопка мыши или Alt+←)');
     const fwd = byLabel('Вперёд (боковая кнопка мыши или Alt+→)');
     const panel = byLabel('Переключить режим панели (обычная / компактная / скрытая)');

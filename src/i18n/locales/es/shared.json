@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Detener la reproducción y reiniciar la posición",
   "shortcutErrorEmpty": "Pulsa una combinación de teclas",
   "shortcutErrorInvalid": "Combinación de teclas no válida",
-  "shortcutErrorNoModifier": "Se necesita al menos una tecla modificadora (Ctrl, Alt o Shift) — excepto las teclas F y las multimedia",
+  "shortcutErrorNoModifier": "Un atajo necesita Ctrl, Alt o Mayús. Una tecla F sola está permitida.",
   "shortcutMediaFixed": "Las teclas multimedia están siempre activas y no se configuran por separado",
   "shortcutDuplicate": "Esta combinación ya está asignada a «{action}»",
   "updateErrorCheck": "No se pudieron comprobar las actualizaciones. Inténtalo de nuevo.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Remitente IPC no confiable ({host})",
   "untrustedExternalUrl": "Dirección de enlace no válida ({host}). Solo se pueden abrir enlaces https",
-  "untrustedReleaseUrl": "Dirección de página de release no válida ({host})"
+  "untrustedReleaseUrl": "Dirección de página de release no válida ({host})",
+  "shortcutErrorSystem": "Este es un atajo del sistema de Windows. Elija otro."
 }

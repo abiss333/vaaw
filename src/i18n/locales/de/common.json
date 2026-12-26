@@ -3,12 +3,12 @@
   "backButton": "Zurück (Seitentaste der Maus oder Alt+←)",
   "forwardButton": "Vor (Seitentaste der Maus oder Alt+→)",
   "cycleSidebarMode": "Panel-Modus umschalten (normal / kompakt / ausgeblendet)",
-  "panelModeExpandedHint": "Panel-Modus: normal. Klicken — kompakt (nur Icons)",
-  "panelModeCompactHint": "Panel-Modus: kompakt. Klicken — ausgeblendet (öffnet sich über die „Driftune“-Schaltfläche)",
-  "panelModeFloatingHint": "Panel-Modus: ausgeblendet. Klicken — normal",
+  "panelModeExpandedHint": "Panel-Modus: normal. Klicken schaltet auf kompakt um (nur Icons)",
+  "panelModeCompactHint": "Panel-Modus: kompakt. Klicken blendet die Panel aus (öffnet sich über die „Driftune“-Schaltfläche)",
+  "panelModeFloatingHint": "Panel-Modus: ausgeblendet. Klicken zeigt die Panel normal",
   "closeMediaLibrary": "Mediathek ausblenden",
   "openMediaLibrary": "Mediathek öffnen",
-  "driftuneHome": "Driftune — Mein Wave",
+  "driftuneHome": "Driftune · Mein Wave",
   "notifications": "Benachrichtigungen",
   "notificationsUnread": "Benachrichtigungen, ungelesen: {count}",
   "messagesSoundCloud": "SoundCloud-Nachrichten",
@@ -61,9 +61,9 @@
   },
   "networkSettings": "Netzwerk- und Proxy-Einstellungen",
   "proxyRuShort": "RU",
-  "proxyRfConnection": "RU-Zugriff über Proxy. Klicken — auf direkte Verbindung umschalten",
-  "proxyRfConnectionNamed": "RU-Zugriff über Proxy: {name}. Klicken — auf direkte Verbindung umschalten",
-  "directConnection": "Direkte Verbindung. Klicken — gespeicherten Proxy aktivieren",
+  "proxyRfConnection": "RU-Zugriff über Proxy. Klicken stellt auf direkte Verbindung um",
+  "proxyRfConnectionNamed": "RU-Zugriff über Proxy: {name}. Klicken stellt auf direkte Verbindung um",
+  "directConnection": "Direkte Verbindung. Klicken aktiviert den gespeicherten Proxy",
   "switching": "Wechsle …",
   "updating": "Aktualisiere …",
   "retry": "Erneut versuchen",
@@ -93,8 +93,8 @@
   "thisWeek": "Diese Woche",
   "earlier": "Früher",
   "close": "Schließen",
-  "toastUpdateAvailable": "Neue Driftune-Version {version} verfügbar — siehe „Einstellungen → Driftune-Update“",
-  "toastUpdateDownloading": "Driftune {version} wird im Hintergrund geladen — die Musik läuft weiter",
+  "toastUpdateAvailable": "Neue Driftune-Version {version} verfügbar. Siehe „Einstellungen → Driftune-Update“",
+  "toastUpdateDownloading": "Driftune {version} wird im Hintergrund geladen. Die Musik läuft weiter",
   "toastMessagesLoadFailed": "Konversation konnte nicht geladen werden",
   "toastMessageSendFailed": "Nachricht konnte nicht gesendet werden",
   "toastLoadSoundCloudFailed": "SoundCloud-Daten konnten nicht geladen werden",
@@ -148,14 +148,14 @@
         "title": "In diesem Update",
         "i0": "Proxy-Profile haben einen Kompatibilitätsmodus: TLS-Fragmentierung und Schalter, die neben DPI-Umgehungstools helfen. Standardmäßig aus, manuell einschaltbar.",
         "i1": "Sieht eine Verbindung nach einem Konflikt mit einem Umgehungstool aus, zeigen die Netzwerkeinstellungen eine Karte mit Aktionen. Die Diagnose benennt jetzt die Ursache: TLS-Abbruch, Zeitüberschreitung, Zurücksetzen oder Proxy-Ablehnung.",
-        "i2": "Der TLS-Fingerabdruck im Profil lässt sich manuell wählen und mit Prüfung anwenden — kein Neustart nötig."
+        "i2": "Der TLS-Fingerabdruck im Profil lässt sich manuell wählen und mit Prüfung anwenden. Kein Neustart nötig."
       }
     },
     "0_28_15": {
       "headline": "Erscheinungsbild ohne Studio",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Der Bereich „Erscheinungsbild“ ist auf der Einstellungsseite gelandet: Stil, Hintergrund-Thema, Skalierung, Zeilendichte, Sprache und Welle — drei normale Karten, Änderungen sofort aktiv.",
+        "i0": "Der Bereich „Erscheinungsbild“ ist auf der Einstellungsseite gelandet: Stil, Hintergrund-Thema, Skalierung, Zeilendichte, Sprache und Welle. Drei normale Karten, Änderungen sofort aktiv.",
         "i1": "Das modale „Studio“ samt Vorschau ist entfernt. Die Schaltfläche „Zurücksetzen“ für das Erscheinungsbild sitzt jetzt in der Kopfzeile neben „Gespeichert“."
       }
     },
@@ -171,7 +171,7 @@
       "headline": "Einstellungen wirken einheitlich",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Alle Bereiche, Karten und Felder in den Einstellungen nutzen jetzt dieselben Materialien — keine akzentgefärbten Füllungen.",
+        "i0": "Alle Bereiche, Karten und Felder in den Einstellungen nutzen jetzt dieselben Materialien. Keine akzentgefärbten Füllungen.",
         "i1": "Schalter, Kontrollkästchen und Regler bleiben auf jedem Akzent lesbar, auch auf Weiß. Alle Einstellungsbereiche sind gleich breit."
       }
     },
@@ -188,14 +188,14 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "Überflüssige Beschriftungen und Wiederholungen sind verschwunden: Überschriften ohne Erklärsätze, Bestätigungen in einem Wort.",
-        "i1": "Weniger Text — schneller zu lesen."
+        "i1": "Weniger Text. Schneller zu lesen."
       }
     },
     "0_28_10": {
       "headline": "Namen sind jetzt Links",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Ein Klick auf einen Künstlernamen öffnet sein Profil, ein Klick auf einen Titel die Titelseite — im Player, in der Warteschlange, in Kommentaren, Benachrichtigungen und Nachrichten.",
+        "i0": "Ein Klick auf einen Künstlernamen öffnet sein Profil, ein Klick auf einen Titel die Titelseite. Im Player, in der Warteschlange, in Kommentaren, Benachrichtigungen und Nachrichten.",
         "i1": "In der Warteschlange und in Gesprächen führen Titel und Namen jetzt zu ihren Seiten, statt die Wiedergabe zu starten."
       }
     },
@@ -204,7 +204,7 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "Profilstatistiken sind jetzt eine einzelne Leiste, der Info-Block schlanker und die Titelzeilen kürzer und aufgeräumter.",
-        "i1": "Auch Einstellungskarten und -zeilen sind kompakter — ohne verschwendeten Leerraum."
+        "i1": "Auch Einstellungskarten und -zeilen sind kompakter. Ohne verschwendeten Leerraum."
       }
     },
     "0_28_8": {
@@ -235,7 +235,7 @@
       "headline": "Seitenleiste ohne überflüssige Kopfzeile",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Die Überschrift der Mediathek und das Drei-Punkte-Menü wurden aus der Seitenleiste entfernt — die Navigation beginnt sofort.",
+        "i0": "Die Überschrift der Mediathek und das Drei-Punkte-Menü wurden aus der Seitenleiste entfernt. Die Navigation beginnt sofort.",
         "i1": "Die Anpassung ist in die Darstellungseinstellungen und die Beenden-Schaltfläche in „Über“ gewandert. Der Mini-Player bleibt in der Wiedergabeleiste."
       }
     },
@@ -276,7 +276,7 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "Eine Glasoberfläche überall: Seitenleiste, Fensterkopf und Playerleiste schweben jetzt ohne Nähte und Rahmen auf gemeinsamem Hintergrund, und das Leuchten des aktuellen Covers fließt darunter hindurch.",
-        "i1": "Sammlungsseiten öffnen jetzt mit großen Covern: Meine Likes, Playlists, Verlauf, Feed und Meine Welle — mit „Alle abspielen“ und Zufallswiedergabe in einem Klick.",
+        "i1": "Sammlungsseiten öffnen jetzt mit großen Covern: Meine Likes, Playlists, Verlauf, Feed und Meine Welle. Mit „Alle abspielen“ und Zufallswiedergabe in einem Klick.",
         "i2": "Titelzeilen sind jetzt Glasplättchen mit festen Spalten: Titel, Zähler und Dauer überlappen sich weder im breiten noch im schmalen Fenster.",
         "i3": "Dasselbe Material auf den übrigen Bildschirmen: Profil, Suche, Nachrichten, Benachrichtigungen, Titelseite, Einstellungen und Dialoge."
       }
@@ -285,8 +285,8 @@
       "headline": "Netzwerkeinstellungen werden in schmalen Fenstern nicht mehr zusammengedrückt",
       "s0": {
         "title": "In diesem Update",
-        "i0": "In einem schmalen Fenster wird der Bereich „Netzwerk & Proxy“ nicht mehr zusammengedrückt: Verbindungsliste und Editor passen sich jetzt an die Breite des Bereichs statt an die des Fensters an — nichts überlappt oder wird abgeschnitten.",
-        "i1": "Die minimale Fenstergröße (940 px) wird nun von automatischen visuellen Tests abgedeckt — Regressionen des kompakten Layouts fallen vor der Veröffentlichung auf."
+        "i0": "In einem schmalen Fenster wird der Bereich „Netzwerk & Proxy“ nicht mehr zusammengedrückt: Verbindungsliste und Editor passen sich jetzt an die Breite des Bereichs statt an die des Fensters an. Nichts überlappt oder wird abgeschnitten.",
+        "i1": "Die minimale Fenstergröße (940 px) wird nun von automatischen visuellen Tests abgedeckt. Regressionen des kompakten Layouts fallen vor der Veröffentlichung auf."
       }
     },
     "0_27_5": {
@@ -295,7 +295,7 @@
         "title": "In diesem Update",
         "i0": "In „Meine Welle“ überlappen lange Titel in den Karten „Weiter hören“ nicht mehr die Dauer, und der Cover-Stapel im Kopfbereich wird unten nicht mehr abgeschnitten.",
         "i1": "Die Spalten für Wiedergaben, Reposts und Likes in Tracklisten sind jetzt ausgerichtet und springen nicht mehr von Zeile zu Zeile. Die Navigationsschaltflächen in der Titelleiste sehen jetzt auf jedem Bildschirm gleich aus.",
-        "i2": "Titelleiste, Inhalt und Player teilen jetzt einen horizontalen Abstand. In schmalen Fenstern — ab 940 Pixeln — passt sich das Layout an die Inhaltsbreite statt an die Fensterbreite an: Nichts überlappt oder wird abgeschnitten."
+        "i2": "Titelleiste, Inhalt und Player teilen jetzt einen horizontalen Abstand. In schmalen Fenstern (ab 940 Pixeln) passt sich das Layout an die Inhaltsbreite statt an die Fensterbreite an: Nichts überlappt oder wird abgeschnitten."
       }
     },
     "0_27_1": {
@@ -303,19 +303,19 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "Ladefehler sehen nicht mehr wie leere Listen aus: statt einer leeren Fläche sehen Sie eine verständliche Meldung und eine Schaltfläche zum Wiederholen.",
-        "i1": "Hintergrundaktualisierungen überschreiben nicht mehr, was Sie gerade lesen, und springen nicht in der Liste — die Liste bleibt an Ort und Stelle.",
+        "i1": "Hintergrundaktualisierungen überschreiben nicht mehr, was Sie gerade lesen, und springen nicht in der Liste. Die Liste bleibt an Ort und Stelle.",
         "i2": "Die App startet und reagiert schneller: weniger unnötige Arbeit bei jedem Abspiel-Tick und beim Öffnen selten genutzter Fenster.",
         "i3": "Netzwerk ist robuster: hängende Anfragen werden mit einem Zeitlimit abgebrochen, und bei vorübergehenden Limits seitens des Dienstes pausiert die App und wiederholt die Anfrage selbst.",
-        "i4": "Überflüssige Tooltips in der Seitenleiste wurden entfernt — es bleiben nur die, die wirklich helfen."
+        "i4": "Überflüssige Tooltips in der Seitenleiste wurden entfernt. Es bleiben nur die, die wirklich helfen."
       }
     },
     "0_27_0": {
       "headline": "Profil in Blöcken und Tracks in Nachrichten",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Ein Klick auf einen Track-Titel öffnet überall dessen Track-Seite: Cover, Wellenform, Aktionen und Kommentare — lesen und selbst schreiben.",
+        "i0": "Ein Klick auf einen Track-Titel öffnet überall dessen Track-Seite: Cover, Wellenform, Aktionen und Kommentare. Lesen und selbst schreiben.",
         "i1": "Tracks lassen sich in Direktnachrichten senden: Im Chat erscheinen sie als Karte mit Cover und Abspielen-Taste.",
-        "i2": "Die Welle hat einen neuen Hero-Hintergrund — „Aurora“ (Standard) und „Kosmos“; umschaltbar unter Einstellungen → Darstellung → Wellen-Hintergrund.",
+        "i2": "Die Welle hat einen neuen Hero-Hintergrund. „Aurora“ (Standard) und „Kosmos“; umschaltbar unter Einstellungen → Darstellung → Wellen-Hintergrund.",
         "i3": "Das Profil besteht jetzt aus Blöcken: Banner und Avatar, Statistikzellen mit Sprung in die Tabs, „Über mich“, „Top-Tracks“ nach Abspielungen und „Zuletzt“ nach Veröffentlichungsdatum.",
         "i4": "Tooltips in der ganzen App sind jetzt einheitlich; die manuelle Korrektur des Lyrics-Versatzes wurde entfernt."
       }
@@ -324,8 +324,8 @@
       "headline": "Prozesse heißen schlicht Driftune",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Im Windows-Task-Manager heißen die App-Gruppe und ihre Kindprozesse jetzt schlicht „Driftune“ — die lange Paketbeschreibung wird nicht mehr angezeigt, und der Fenstertitel lautet ebenfalls nur „Driftune“.",
-        "i1": "Die Live-Vorschau unter Einstellungen → Darstellung zeichnet die Welle mit demselben Renderer wie der Medien-Player und ist an den „Wellenstil“ gebunden — Spiegel, Dicht und Linie schalten synchron um.",
+        "i0": "Im Windows-Task-Manager heißen die App-Gruppe und ihre Kindprozesse jetzt schlicht „Driftune“. Die lange Paketbeschreibung wird nicht mehr angezeigt, und der Fenstertitel lautet ebenfalls nur „Driftune“.",
+        "i1": "Die Live-Vorschau unter Einstellungen → Darstellung zeichnet die Welle mit demselben Renderer wie der Medien-Player und ist an den „Wellenstil“ gebunden. Spiegel, Dicht und Linie schalten synchron um.",
         "i2": "Die Sprachzeilen in der Karte „Sprache“ haben jetzt einen Rahmen, wie der „Zeilenrand“ in Listen."
       }
     },
@@ -333,16 +333,16 @@
       "headline": "Studio-Vorschau: echte Welle statt Punkten",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Der Mini-Player in der Live-Vorschau zeigt jetzt eine statische Welle mit unterschiedlichen Balkenhöhen, auch wenn das Demo gestoppt ist — statt einer „gepunkteten“ Reihe aus Null-Balken.",
+        "i0": "Der Mini-Player in der Live-Vorschau zeigt jetzt eine statische Welle mit unterschiedlichen Balkenhöhen, auch wenn das Demo gestoppt ist. Statt einer „gepunkteten“ Reihe aus Null-Balken.",
         "i1": "Bei Wiedergabe pulsiert die Welle weiterhin im Takt des synthetisierten Klangs; bei Pause bleiben dieselben gleichmäßigen Balken.",
-        "i2": "Die Form der Welle im Ruhezustand ist deterministisch — kein Flackern zwischen Render-Frames."
+        "i2": "Die Form der Welle im Ruhezustand ist deterministisch. Kein Flackern zwischen Render-Frames."
       }
     },
     "0_26_8": {
       "headline": "Karte „Audioausgabe“ zeigt jetzt echte Namen",
       "s0": {
         "title": "In diesem Update",
-        "i0": "„Einstellungen → Wiedergabe → Audioausgabegerät“ erhält die Schaltfläche „Gerätenamen anzeigen“: Die App fordert für den Bruchteil einer Sekunde den Zugriff auf Audiogeräte an (es wird nicht aufgenommen) — statt „Gerät N“ erscheinen die Namen des Systems.",
+        "i0": "„Einstellungen → Wiedergabe → Audioausgabegerät“ erhält die Schaltfläche „Gerätenamen anzeigen“: Die App fordert für den Bruchteil einer Sekunde den Zugriff auf Audiogeräte an (es wird nicht aufgenommen). Statt „Gerät N“ erscheinen die Namen des Systems.",
         "i1": "Geräte ohne Adresse/Label lassen sich nicht mehr auswählen (sie wirkten ohnehin wie die Systemvorgabe), und das doppelte Häkchen in der Liste ist behoben.",
         "i2": "Es wird nur der Audiozugriff erteilt: Melden Systeme Medientypen, wird der Video-Typ immer abgelehnt."
       }
@@ -351,17 +351,17 @@
       "headline": "Der Ton läuft wieder: SoundCloud nutzt ein neues CDN",
       "s0": {
         "title": "In diesem Update",
-        "i0": "SoundCloud liefert Medien jetzt von playback.media-streaming.soundcloud.cloud — der Host war von der Fenster-Sicherheitsrichtlinie nicht freigegeben, daher schlug HLS mit „manifestLoadError · HTTP 0“ fehl, noch vor jeder Netzwerkanfrage. Die Domain ist jetzt (CSP) für Manifeste, Segmente, Cover und <audio> freigegeben — über Ihren Proxy, wie vorgesehen.",
-        "i1": "Dieselbe Domain ist von der CORS-Header-Umschreibung abgedeckt — hls.js-XHR erhält Access-Control-Allow-Origin:*.",
-        "i2": "CDN-Diagnose prüft jetzt sndcdn und soundcloud.cloud — ein erreichbarer CDN genügt für den grünen Status."
+        "i0": "SoundCloud liefert Medien jetzt von playback.media-streaming.soundcloud.cloud (der Host war von der Fenster-Sicherheitsrichtlinie nicht freigegeben, daher schlug HLS mit „manifestLoadError · HTTP 0“ fehl, noch vor jeder Netzwerkanfrage. Die Domain ist jetzt (CSP) für Manifeste, Segmente, Cover und <audio> freigegeben) über Ihren Proxy, wie vorgesehen.",
+        "i1": "Dieselbe Domain ist von der CORS-Header-Umschreibung abgedeckt. Hls.js-XHR erhält Access-Control-Allow-Origin:*.",
+        "i2": "CDN-Diagnose prüft jetzt sndcdn und soundcloud.cloud. Ein erreichbarer CDN genügt für den grünen Status."
       }
     },
     "0_26_6": {
       "headline": "Der Fallback greift immer; Fehler zeigen die Ursache",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Öffnet sich das HLS-Manifest nicht über den Proxy (z. B. „manifestLoadError“), wiederholt die App den Stream automatisch über den lokalen Fallback — und auch Medienelement-Fehler lösen jetzt diese Kette aus, statt still zu hängen.",
-        "i1": "Der HLS-Fehlertext enthält jetzt HTTP-Code und Host (z. B. „403 · cf-media.sndcdn.com“) — Netzwerkblock oder Serverantwort ist sofort erkennbar.",
+        "i0": "Öffnet sich das HLS-Manifest nicht über den Proxy (z. B. „manifestLoadError“), wiederholt die App den Stream automatisch über den lokalen Fallback. Und auch Medienelement-Fehler lösen jetzt diese Kette aus, statt still zu hängen.",
+        "i1": "Der HLS-Fehlertext enthält jetzt HTTP-Code und Host (z. B. „403 · cf-media.sndcdn.com“). Netzwerkblock oder Serverantwort ist sofort erkennbar.",
         "i2": "Scheitert auch der Fallback, nennt die Meldung die Ursache des letzten Versuchs statt des ursprünglichen HLS-Fehlers."
       }
     },
@@ -370,14 +370,14 @@
       "s0": {
         "title": "In diesem Update",
         "i0": "Ist ein Proxy verbunden, laufen Musik, Covers und HLS-Manifeste direkt darüber. Das behebt den „manifestLoadError“ und die Extra-Latenz pro Segment.",
-        "i1": "Spielt ein Stream nicht ab, versucht die App die Wiedergabe automatisch erneut (z. B. beim Wiederholversuch nach einem Abspielfehler) — die Problemlösung, nicht der Hauptweg."
+        "i1": "Spielt ein Stream nicht ab, versucht die App die Wiedergabe automatisch erneut (z. B. beim Wiederholversuch nach einem Abspielfehler). Die Problemlösung, nicht der Hauptweg."
       }
     },
     "0_26_4": {
       "headline": "Sanfte Trackwechsel sind zurück",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Die App bereitet den Stream des nächsten Titels vor, während der aktuelle spielt — weiche Übergänge und Crossfade funktionieren wieder.",
+        "i0": "Die App bereitet den Stream des nächsten Titels vor, während der aktuelle spielt. Weiche Übergänge und Crossfade funktionieren wieder.",
         "i1": "Ist die primäre Stream-Variante nicht direkt erreichbar, probiert die App zuerst alternative Formate (HLS / Progressive) direkt aus, bevor sie auf Ausweichwege umschaltet."
       }
     },
@@ -399,15 +399,15 @@
       "headline": "Ein stilles Update für den Bereichswechsel",
       "s0": {
         "title": "In diesem Update",
-        "i0": "Beim Wechsel der Bereiche wird die Seite nicht mehr neu aufgebaut: Scrollposition, gefilterte Listen und aufgeklappte Bereiche bleiben erhalten — und das Einblenden ist sanfter."
+        "i0": "Beim Wechsel der Bereiche wird die Seite nicht mehr neu aufgebaut: Scrollposition, gefilterte Listen und aufgeklappte Bereiche bleiben erhalten. Und das Einblenden ist sanfter."
       }
     },
     "0_26_0": {
       "headline": "Fünf weitere Sprachen und lebendige Details",
       "s0": {
         "title": "In diesem Release",
-        "i0": "Die App spricht jetzt Deutsch, Ukrainisch, Polnisch, Französisch und Spanisch — Sprachwahl unter «Erscheinungsbild» in den Einstellungen; die gesamte Oberfläche ist übersetzt, inklusive «Was ist neu».",
-        "i1": "Covers in der Warteschlange sind wieder sichtbar (Deckkraft der Kacheln behoben); in dichten Listen werden Bilder kompakt geladen — weniger Speicher- und Datenverbrauch.",
+        "i0": "Die App spricht jetzt Deutsch, Ukrainisch, Polnisch, Französisch und Spanisch. Sprachwahl unter «Erscheinungsbild» in den Einstellungen; die gesamte Oberfläche ist übersetzt, inklusive «Was ist neu».",
+        "i1": "Covers in der Warteschlange sind wieder sichtbar (Deckkraft der Kacheln behoben); in dichten Listen werden Bilder kompakt geladen. Weniger Speicher- und Datenverbrauch.",
         "i2": "Tooltips überlagern sich nicht mehr und werden nicht mehr am Fensterrand abgeschnitten.",
         "i3": "Die App wirkt lebendig: weiche Übergänge zwischen Bereichen, sanftes Erscheinen von Menüs, Toasts und Dialogen und ein dezenter Herz-Pop beim Liken. Die Systemeinstellung «Bewegung reduzieren» wird berücksichtigt.",
         "i4": "Außerdem: Der Puffer für bereits abgespieltes Audio ist begrenzt (der HLS-Puffer wuchs zuvor unbegrenzt), und die Listen gesehener Benachrichtigungen sowie der Lyric-Offsets sind in der Größe begrenzt."
@@ -454,9 +454,9 @@
       "headline": "Dort weitermachen, eigene Tastenkürzel und „Was ist neu“",
       "s0": {
         "title": "In diesem Release",
-        "i0": "Warteschlange und Position werden gemerkt: Nach einem Neustart öffnet der untere Player mit dem aktuellen Track auf Pause an derselben Stelle — die Musik startet nicht von selbst. „Abspielen“ macht an der gespeicherten Position weiter. In „Einstellungen → Wiedergabe“ gibt es das Häkchen „Warteschlange und Position merken“ (standardmäßig aktiv); wenn es deaktiviert wird, wird der gespeicherte Zustand gelöscht.",
-        "i1": "Gespeichert werden: die Warteschlange (bis zu 200 Tracks, Fenster um den aktuellen), der Track-Index, die Position, Wiederhol- und Shuffle-Modi. Die Lautstärke wird separat gespeichert. Stream-Links werden nicht gespeichert — sie werden beim Abspielen neu angefordert. Beim Abmelden wird der gespeicherte Zustand geleert.",
-        "i2": "Ein beim Wiederherstellen nicht verfügbarer Track wird automatisch übersprungen — die Wiedergabe stoppt nicht an einem „toten“ Eintrag. Das Fenster „Was ist neu“ zeigt nach dem Update die Notizen der aktuellen Version: Titel, Veröffentlichungsdatum (falls vorhanden) und Text. Es schließt mit Esc und per Klick außerhalb des Fensters.",
+        "i0": "Warteschlange und Position werden gemerkt: Nach einem Neustart öffnet der untere Player mit dem aktuellen Track auf Pause an derselben Stelle. Die Musik startet nicht von selbst. „Abspielen“ macht an der gespeicherten Position weiter. In „Einstellungen → Wiedergabe“ gibt es das Häkchen „Warteschlange und Position merken“ (standardmäßig aktiv); wenn es deaktiviert wird, wird der gespeicherte Zustand gelöscht.",
+        "i1": "Gespeichert werden: die Warteschlange (bis zu 200 Tracks, Fenster um den aktuellen), der Track-Index, die Position, Wiederhol- und Shuffle-Modi. Die Lautstärke wird separat gespeichert. Stream-Links werden nicht gespeichert. Sie werden beim Abspielen neu angefordert. Beim Abmelden wird der gespeicherte Zustand geleert.",
+        "i2": "Ein beim Wiederherstellen nicht verfügbarer Track wird automatisch übersprungen. Die Wiedergabe stoppt nicht an einem „toten“ Eintrag. Das Fenster „Was ist neu“ zeigt nach dem Update die Notizen der aktuellen Version: Titel, Veröffentlichungsdatum (falls vorhanden) und Text. Es schließt mit Esc und per Klick außerhalb des Fensters.",
         "i3": "„Tastenkürzel“ in „Einstellungen → Wiedergabe“: „Pause / Wiedergabe“, „Nächster Track“, „Voriger Track“, „Stopp“. Bei jeder Aktion ist die aktuelle Kombination sichtbar, die Schaltfläche „Ändern“ zeichnet die neue auf (der nächste Tastendruck), „Auf Standard zurücksetzen“ stellt die ursprüngliche wieder her. Medientasten sind immer aktiv und können nicht gesondert konfiguriert werden. Die Kombination muss Ctrl, Alt oder Shift enthalten (außer einzelnen F-Tasten) und darf keiner anderen Aktion entsprechen; Esc bricht die Aufzeichnung ab. Ist die Kombination in einem anderen Programm belegt, erscheint daneben eine Warnung.",
         "i4": "„Was ist neu“ in „Einstellungen → Über“ öffnet die Notizen der aktuellen Version erneut. Sind keine Notizen vorhanden, wird ein minimaler Platzhalter mit Link zur Release-Seite angezeigt."
       }
@@ -465,9 +465,9 @@
       "headline": "Selbstdiagnose: „Funktioniert etwas nicht?“",
       "s0": {
         "title": "In diesem Release",
-        "i0": "Nach einer Serie gleichartiger Fehler erscheint oben im Hauptbereich ein Banner: eine kurze Ursache und eine Haupt-Schaltfläche — „Erneut anmelden“ / „Proxy prüfen“ / „Erneut versuchen“. Ein einzelner Aussetzer löst keinen Alarm aus.",
+        "i0": "Nach einer Serie gleichartiger Fehler erscheint oben im Hauptbereich ein Banner: eine kurze Ursache und eine Haupt-Schaltfläche. „Erneut anmelden“ / „Proxy prüfen“ / „Erneut versuchen“. Ein einzelner Aussetzer löst keinen Alarm aus.",
         "i1": "Das Banner bietet „Problem melden“: Eine Kopie des Berichts mit der Fehlerkategorie wird in die Zwischenablage gelegt; persönliche Daten sind im Bericht abgedeckt. Nichts wird automatisch irgendwohin gesendet.",
-        "i2": "Schritte zur Behebung für jede Kategorie (Netzwerk, Proxy, Sitzung, SoundCloud-Limit, Änderungen auf der SoundCloud-Seite) — über die Schaltfläche „Was tun“ im Banner.",
+        "i2": "Schritte zur Behebung für jede Kategorie (Netzwerk, Proxy, Sitzung, SoundCloud-Limit, Änderungen auf der SoundCloud-Seite). Über die Schaltfläche „Was tun“ im Banner.",
         "i3": "In „Einstellungen → Über“ gibt es den neuen Abschnitt „Diagnose“: Internet, DNS, Proxy, Sitzung und SoundCloud-Zugriff, Datum der letzten Prüfung sowie die Schaltfläche „Jetzt prüfen“.",
         "i4": "Die Verbindungsprüfung prüft jetzt auch DNS; sie startet über dieselbe Schaltfläche wie zuvor und ist weiterhin unter „Netzwerk und Proxy“ verfügbar."
       }
@@ -476,13 +476,13 @@
       "headline": "Außendesign: eine Karte und ein lebendiger Mini-Bildschirm",
       "s0": {
         "title": "In diesem Release",
-        "i0": "„Darstellung“ in den Einstellungen ist überarbeitet: eine Karte statt verschachtelter, zwei Spalten — links die Einstellungen, rechts die Vorschau, beim Scrollen angeheftet; in einem breiten Fenster ist der Inhalt zentriert.",
+        "i0": "„Darstellung“ in den Einstellungen ist überarbeitet: eine Karte statt verschachtelter, zwei Spalten. Links die Einstellungen, rechts die Vorschau, beim Scrollen angeheftet; in einem breiten Fenster ist der Inhalt zentriert.",
         "i1": "Die Vorschau ist ein Mini-Bildschirm der App: Fenstertitel, Seitenleiste, fünf „Meine Likes“-Zeilen mit einer aktiven, der untere Player mit lebendiger Welle und Leuchten. Sie bildet jede Einstellung ab: Thema, Akzent, Wellenstil, Skalierung, Dichte, Zeilenrand, Leuchten, Milchglas und schwebendes Panel.",
         "i2": "Segmente haben gleiche Breite und lassen sich mit Pfeiltasten umschalten; Schalter sind echte Toggles; der Akzent-Hexcode und die eigene Farbe sind an Ort und Stelle; ein Klick auf ein Preset wendet das ganze Bündel sofort an.",
-        "i3": "Behoben: „Milchglas“ schaltet das Verwischen jetzt überall ab — modale Fenster, Menüs, Seitenleiste, Player.",
+        "i3": "Behoben: „Milchglas“ schaltet das Verwischen jetzt überall ab. Modale Fenster, Menüs, Seitenleiste, Player.",
         "i4": "Vollbild-Player: die Welle folgt der Einstellung „Wellenstil“ (vorher war sie immer spiegelbildlich).",
         "i5": "Das Thema „Graphit“ ist deutlich heller als „Obsidian“ und OLED; Sekundärtext ist auf allen Themes lesbar.",
-        "i6": "„Weißer Zeilenrand“ wurde in „Zeilenrand“ umbenannt; „Aufklappmenü“ präzisiert zu „Schwebende Seitenleiste“ — sie ist vom Fensterrand abgesetzt und öffnet sich über die Driftune-Schaltfläche in der Kopfzeile.",
+        "i6": "„Weißer Zeilenrand“ wurde in „Zeilenrand“ umbenannt; „Aufklappmenü“ präzisiert zu „Schwebende Seitenleiste“. Sie ist vom Fensterrand abgesetzt und öffnet sich über die Driftune-Schaltfläche in der Kopfzeile.",
         "i7": "Gespeicherte Darstellung wird wie zuvor übernommen."
       }
     },
@@ -491,8 +491,8 @@
       "s0": {
         "title": "In diesem Release",
         "i0": "Schaltflächen in der ganzen App im Einstellungen-Stil: sanfte Akzent-Aufhellung beim Darüberfahren statt Grau, neue einheitliche Stile für Chips und Icon-Schaltflächen.",
-        "i1": "„Anpassungsstudio“: Die Vorschau ist jetzt ein lebendiger Demo-Player — Play/Pause schaltet synthetisierte Musik (ohne Netz und Dateien), die Balken bewegen sich im Takt des Sounds, die Zeit läuft richtig, die Schaltflächen wechseln Demo-Tracks, Wiederholen und Mischen steuern den Übergang, Like schaltet um.",
-        "i2": "Vollbild-Player: Das Zahnrad und die Driftune-Schaltfläche in der Kopfzeile öffnen keine Abschnitte mehr unter dem Cover-Bildschirm — der Wechsel schließt ihn.",
+        "i1": "„Anpassungsstudio“: Die Vorschau ist jetzt ein lebendiger Demo-Player. Play/Pause schaltet synthetisierte Musik (ohne Netz und Dateien), die Balken bewegen sich im Takt des Sounds, die Zeit läuft richtig, die Schaltflächen wechseln Demo-Tracks, Wiederholen und Mischen steuern den Übergang, Like schaltet um.",
+        "i2": "Vollbild-Player: Das Zahnrad und die Driftune-Schaltfläche in der Kopfzeile öffnen keine Abschnitte mehr unter dem Cover-Bildschirm. Der Wechsel schließt ihn.",
         "i3": "Das Logo färbt sich automatisch in die Akzentfarbe; der separate Abschnitt „Logo-Akzent“ wurde entfernt."
       }
     },
@@ -500,9 +500,9 @@
       "headline": "Track-Cover im Discord-Status",
       "s0": {
         "title": "In diesem Release",
-        "i0": "Die Discord-Aktivität „Hört …“ zeigt jetzt das große Bild — das Cover des aktuellen Tracks; beim Überfahren — der Titel des Tracks.",
+        "i0": "Die Discord-Aktivität „Hört …“ zeigt jetzt das große Bild (das Cover des aktuellen Tracks; beim Überfahren) der Titel des Tracks.",
         "i1": "Das Cover wird von Discord selbst über einen öffentlichen Link geladen; Demo-Cover werden nicht gesendet (es erscheint das App-Icon).",
-        "i2": "Die Einstellung „Track in Discord anzeigen“ — unverändert; die Schaltfläche „Auf SoundCloud hören“ und der Fortschrittsbalken funktionieren wie bisher.",
+        "i2": "Die Einstellung „Track in Discord anzeigen“. Unverändert; die Schaltfläche „Auf SoundCloud hören“ und der Fortschrittsbalken funktionieren wie bisher.",
         "i3": "Die Datenschutzerklärung wurde präzisiert: Das Cover lädt Discord selbst über einen öffentlichen Link; Discord-Kontodaten werden der App nicht übermittelt."
       }
     },
@@ -514,7 +514,7 @@
         "i1": "Like- und Repost-Schaltflächen stauchen das Symbol auch bei langen Zählern nicht (999.9K / 1.2M).",
         "i2": "Text auf Schaltflächen mit Akzentfüllung ist jetzt kontrastreich: dunkel auf hellem Akzent, weiß auf dunklem.",
         "i3": "„Netzwerk und Proxy“: Die Felder „Verbindungsname“ und „Port“ haben verknüpfte Beschriftungen für Bildschirmleseprogramme; die kleinen Modus-Badges sind lesbar geworden.",
-        "i4": "Der Leerzustand der Warteschlange und die Beschriftungen der Karten „Charakter“ in „Wave anpassen“ — Kontrast nach AA."
+        "i4": "Der Leerzustand der Warteschlange und die Beschriftungen der Karten „Charakter“ in „Wave anpassen“. Kontrast nach AA."
       }
     },
     "0_20_0": {
@@ -523,8 +523,8 @@
         "title": "In diesem Release",
         "i0": "Kleiner grauer Text in der gesamten App ist auf einen lesbaren Kontrast gebracht.",
         "i1": "Alle Icon-Schaltflächen haben Beschriftungen für Bildschirmleseprogramme; Ungelesen-Badges sind vor ihnen verborgen (die Zahl ist im Namen der Schaltflächen „Nachrichten“ und „Benachrichtigungen“ enthalten).",
-        "i2": "Escape schließt: den Sleep-Timer, das Track-Aktionsmenü, die Warteschlange („Warteschlange“), die Fenster „Anmeldung“, „Netzwerk und Proxy“, „Zu Playlist hinzufügen“, „Was ist neu“ — überall, wo es ein „Schließen“ gibt.",
-        "i3": "Bei der Tastaturnavigation ist der Fokus immer sichtbar — auf Schaltflächen, Links, Eingabefeldern, Schaltern, Registerkarten und Menüpunkten.",
+        "i2": "Escape schließt: den Sleep-Timer, das Track-Aktionsmenü, die Warteschlange („Warteschlange“), die Fenster „Anmeldung“, „Netzwerk und Proxy“, „Zu Playlist hinzufügen“, „Was ist neu“. Überall, wo es ein „Schließen“ gibt.",
+        "i3": "Bei der Tastaturnavigation ist der Fokus immer sichtbar. Auf Schaltflächen, Links, Eingabefeldern, Schaltern, Registerkarten und Menüpunkten.",
         "i5": "Behoben: der Fokusrahmen der Playlist-Kacheln wird nicht mehr vom Rand der Seitenleiste abgeschnitten; das Track-Aktionsmenü schließt nicht mehr von selbst; die Listenzeile fängt den Klick auf „Hören/Pause“ nicht ab (das Cover ist eine eigene Schaltfläche für die Tastatur)."
       }
     },
@@ -534,7 +534,7 @@
         "title": "In diesem Release",
         "i0": "„Mein Wave“, Vollbild-Abschnitte („Einstellungen“, „Jetzt läuft“) und die Hülle werden nicht mehr mit reinem Schwarz gefüllt: Hintergrund und Oberflächen kommen aus dem gewählten „Oberflächen“-Thema (Obsidian/Mitternacht/AMOLED/Graphit). AMOLED bleibt absichtlich schwarz.",
         "i1": "Dialoge, Karten, Menüs und die schwebende Seitenleiste nutzen jetzt ein einheitliches Designthema: das Thema gilt ganzheitlich, es gibt keine Farb-„Inseln“ mehr.",
-        "i2": "Player: Der rechte Cluster ist auf die Breite des linken gebracht — der Transportblock mit der Welle sitzt genau in der Fenstermitte.",
+        "i2": "Player: Der rechte Cluster ist auf die Breite des linken gebracht. Der Transportblock mit der Welle sitzt genau in der Fenstermitte.",
         "i3": "Hero „Mein Wave“: Der Untergrund ist jetzt akzent-thematisch und sieht mit jeder Akzentfarbe gleich gut aus."
       }
     },
@@ -544,11 +544,11 @@
         "title": "In diesem Release",
         "i0": "Export und Import der Einstellungen in eine JSON („Über“): Darstellung, Proxy-Profile (inkl. URIs) und Media-Hotkeys. Konto, Verlauf und Likes landen nicht in der Datei.",
         "i1": "Wave: Die Schaltfläche 👎 außerhalb von Wave entfernt den Track aus zukünftigen Warteschlangen-Positionen.",
-        "i2": "Warteschlange: Pfeiltasten ↑/↓ — Auswahl, Enter — abspielen, Delete — Track entfernen (nicht den aktuellen). Mit den Pfeiltasten geht es auch über die Playlist-Kacheln.",
+        "i2": "Warteschlange: Pfeiltasten ↑/↓. Auswahl, Enter, abspielen, Delete, Track entfernen (nicht den aktuellen). Mit den Pfeiltasten geht es auch über die Playlist-Kacheln.",
         "i3": "Die Leerezustände von „Feed“, „Likes“, „Verlauf“ und der leeren Warteschlange haben eine Schaltfläche „Wave hören“ erhalten.",
         "i4": "Der Schutz gespeicherter Proxy-Daten wurde verbessert.",
         "i5": "Solange das Cover lädt, wird ein pulsierender Platzhalter mit Initialen statt eines leeren Quadrats angezeigt.",
-        "i6": "App-Abschnitte sind gegen Abstürze isoliert: Ein Fehler in einem schließt nicht den ganzen Player — „Bericht kopieren“ und ein Neuladen des Abschnitts stehen bereit."
+        "i6": "App-Abschnitte sind gegen Abstürze isoliert: Ein Fehler in einem schließt nicht den ganzen Player. „Bericht kopieren“ und ein Neuladen des Abschnitts stehen bereit."
       }
     },
     "0_17_4": {
@@ -568,9 +568,9 @@
       "headline": "Standard-Logo in Marken-Blau",
       "s0": {
         "title": "In diesem Release",
-        "i0": "Das neue Hauptlogo — „01“: Neon-Welle auf Dunkelblau. App-Icon, Kopfzeile, Mini-Player, „Über“, Onboarding und das Anmeldefenster nutzen es jetzt.",
-        "i1": "In „Darstellung“ gibt es den Abschnitt „Logo-Akzent“: Das Wellen-Neon lässt sich umfärben (Standard ist das Marken-Blau) — unabhängig vom Interface-Akzent; die Schaltfläche „Standard“ stellt das Marken-Blau wieder her.",
-        "i2": "Der „Akzentfarbe“ des Interface ändert das Logo nicht mehr — das sind zwei unabhängige Wahlen."
+        "i0": "Das neue Hauptlogo. „01“: Neon-Welle auf Dunkelblau. App-Icon, Kopfzeile, Mini-Player, „Über“, Onboarding und das Anmeldefenster nutzen es jetzt.",
+        "i1": "In „Darstellung“ gibt es den Abschnitt „Logo-Akzent“: Das Wellen-Neon lässt sich umfärben (Standard ist das Marken-Blau). Unabhängig vom Interface-Akzent; die Schaltfläche „Standard“ stellt das Marken-Blau wieder her.",
+        "i2": "Der „Akzentfarbe“ des Interface ändert das Logo nicht mehr. Das sind zwei unabhängige Wahlen."
       },
       "s1": {
         "title": "Aus 0.17.2 (in diesem Release enthalten)",
@@ -582,7 +582,7 @@
       "s0": {
         "title": "In diesem Release",
         "i0": "Das Hauptlogo wurde ersetzt (Neon-Welle auf dunkelblauem Quadrat): App-Fenster, Mini-Player, „Über“, Onboarding und das Anmeldefenster zeigen es live.",
-        "i1": "Der Logo-Akzent folgt der Interface-Farbe: Ändere die „Akzentfarbe“ in „Darstellung“ — das Logo färbt sich zusammen mit der ganzen App um.",
+        "i1": "Der Logo-Akzent folgt der Interface-Farbe: Ändere die „Akzentfarbe“ in „Darstellung“. Das Logo färbt sich zusammen mit der ganzen App um.",
         "i2": "Das App-Icon (.exe, Installer, Tray) wurde auf das neue Logo umgestellt."
       },
       "s1": {
@@ -595,7 +595,7 @@
       "s0": {
         "title": "In diesem Release",
         "i0": "„Was ist neu“ zeigt nach dem Update jetzt den integrierten Änderungsartikel dieses Patches statt des kurzen Platzhalters.",
-        "i1": "Sonst hat sich nichts geändert — alle Neuerungen aus 0.17.0 sind erhalten und in dessen Artikel beschrieben."
+        "i1": "Sonst hat sich nichts geändert. Alle Neuerungen aus 0.17.0 sind erhalten und in dessen Artikel beschrieben."
       },
       "s1": {
         "title": "Aus 0.17.0 (in diesem Release enthalten)",
@@ -610,7 +610,7 @@
       "headline": "Rechtsklick auf Tracks überall",
       "s0": {
         "title": "Track-Menü (Rechtsklick)",
-        "i0": "Ein Rechtsklick auf jeden Track öffnet das Menü — in allen Abschnitten: Feed, „Mein Wave“, Likes, Verlauf, Suche und Vorschläge, Benachrichtigungen, Nachrichten, Playlists, Warteschlange, „Jetzt läuft“.",
+        "i0": "Ein Rechtsklick auf jeden Track öffnet das Menü. In allen Abschnitten: Feed, „Mein Wave“, Likes, Verlauf, Suche und Vorschläge, Benachrichtigungen, Nachrichten, Playlists, Warteschlange, „Jetzt läuft“.",
         "i1": "Aktionen: Abspielen/Pause, „Als Nächstes abspielen“, „Ans Ende der Warteschlange“, Like/Repost, „In meinem Wave nicht vorschlagen“, „Zu Playlist hinzufügen“, „Kommentare“, „Liedtext“, „Link kopieren“, „Auf SoundCloud öffnen“, „Künstler öffnen“.",
         "i2": "Die untere Media-Leiste hat weiterhin kein Kontextmenü."
       },
@@ -646,7 +646,7 @@
       }
     },
     "0_27_3": {
-      "headline": "Cover, Profil und Nachrichten — nachgebessert",
+      "headline": "Cover, Profil und Nachrichten, nachgebessert",
       "s0": {
         "title": "In diesem Update",
         "i0": "Track-Cover in Listen und Sidebar laden jetzt zuverlässig: Nach einem Fehler wird der Ladevorgang automatisch wiederholt, Initial-Platzhalter erscheinen erst nach allen Versuchen. Ein Track-Cover wird nie wieder durch den Künstler-Avatar ersetzt.",
@@ -654,7 +654,7 @@
         "i2": "Die Sidebar trennt Alben und Playlists jetzt in zwei Bereiche; ein leerer Bereich wird ausgeblendet.",
         "i3": "Das Profil beginnt mit dem About-Text, dann Statistiken, Top-Tracks und Neuerscheinungen. Statistik-Kacheln öffnen eigene Seiten für Tracks, Playlists, Likes, Reposts, Follower und Followings.",
         "i4": "Nachrichten: Der Chatverlauf scrollt nahtlos ohne Scrollbalken und ohne horizontales Scrollen. Auf Track-Karten sitzt Play direkt auf dem Cover, und gesendete Nachrichten duplizieren sich nicht mehr.",
-        "i5": "Menüs und Tooltips an den Fensterrändern — am Logo, an den Fensterbuttons und am rechten Rand — werden nicht mehr abgeschnitten und bleiben vollständig sichtbar."
+        "i5": "Menüs und Tooltips an den Fensterrändern (am Logo, an den Fensterbuttons und am rechten Rand) werden nicht mehr abgeschnitten und bleiben vollständig sichtbar."
       }
     },
     "0_27_4": {

@@ -10,11 +10,11 @@
   "verdict": {
     "network": {
       "headline": "Keine Verbindung zu SoundCloud",
-      "detail": "Es lässt sich keine Verbindung aufbauen — es liegt vermutlich an deiner Internet- oder DNS-Verbindung, nicht an SoundCloud.",
+      "detail": "Es lässt sich keine Verbindung aufbauen. Es liegt vermutlich an deiner Internet- oder DNS-Verbindung, nicht an SoundCloud.",
       "primaryLabel": "Erneut versuchen",
       "hint1": "Prüfe, ob das Internet an ist: Öffne eine beliebige Seite im Browser",
       "hint2": "Prüfe, ob soundcloud.com im Browser geöffnet wird",
-      "hint3": "Falls du ein VPN oder gefiltertes Netz nutzt — versuche, es kurz auszuschalten",
+      "hint3": "Falls du ein VPN oder gefiltertes Netz nutzt, versuche, es kurz auszuschalten",
       "hint4": "Prüfe, ob eine Firewall oder Antivirensoftware die Verbindung blockiert"
     },
     "proxy": {
@@ -28,7 +28,7 @@
     },
     "session": {
       "headline": "SoundCloud-Sitzung abgelaufen",
-      "detail": "SoundCloud hat die gespeicherte Anmeldung abgelehnt — eine erneute Autorisierung ist nötig.",
+      "detail": "SoundCloud hat die gespeicherte Anmeldung abgelehnt. Eine erneute Autorisierung ist nötig.",
       "primaryLabel": "Erneut anmelden",
       "hint1": "Klicke auf „Erneut anmelden“ und melde dich in dem sich öffnenden Fenster an",
       "hint2": "Prüfe, ob SoundCloud im Browser geöffnet wird",
@@ -36,21 +36,21 @@
     },
     "throttle": {
       "headline": "SoundCloud drosselt Anfragen",
-      "detail": "Ein vorübergehender Anti-Bot-Schutz oder ein Limit ist aktiv geworden — er löst sich in der Regel nach ein paar Minuten von selbst.",
+      "detail": "Ein vorübergehender Anti-Bot-Schutz oder ein Limit ist aktiv geworden. Er löst sich in der Regel nach ein paar Minuten von selbst.",
       "primaryLabel": "Erneut versuchen",
       "hint1": "Warte ein paar Minuten und versuche es erneut",
       "hint2": "Öffne SoundCloud im Browser: Zeigt es auch dort eine Prüfung, warte, bis sie abgeschlossen ist",
       "hint3": "Versuche einen anderen Proxy-Knoten",
-      "hint4": "Drücke nicht wiederholt auf Schaltflächen — das Limit zählt Anfragen"
+      "hint4": "Drücke nicht wiederholt auf Schaltflächen. Das Limit zählt Anfragen"
     },
     "upstream": {
       "headline": "Etwas hat sich auf der Seite von SoundCloud geändert",
-      "detail": "Der Client kann keine Antwort im erwarteten Format erhalten — die Seite oder die API wurde möglicherweise aktualisiert.",
+      "detail": "Der Client kann keine Antwort im erwarteten Format erhalten. Die Seite oder die API wurde möglicherweise aktualisiert.",
       "primaryLabel": "Erneut versuchen",
-      "hint1": "Warte und versuche es später noch einmal — das kann vorübergehend sein",
+      "hint1": "Warte und versuche es später noch einmal. Das kann vorübergehend sein",
       "hint2": "Öffne SoundCloud im Browser und prüfe, ob die Seite lädt",
       "hint3": "Prüfe, ob es ein Driftune-Update gibt (Einstellungen → Über)",
-      "hint4": "Falls es wiederholt auftritt — melde das Problem, der Bericht hilft"
+      "hint4": "Falls es wiederholt auftritt, melde das Problem. Der Bericht hilft"
     }
   },
   "row": {
@@ -72,11 +72,11 @@
   "sessionNotSigned": "nicht angemeldet",
   "sessionOk": "angemeldet",
   "sessionDemo": "Demomodus",
-  "sessionRejected": "Sitzung abgelehnt — erneut anmelden",
+  "sessionRejected": "Sitzung abgelehnt. Erneut anmelden",
   "apiOk": "api-v2 antwortet, client_id funktioniert",
   "apiClientIdInvalid": "client_id hat die Prüfung nicht bestanden",
   "apiUnavailable": "api-v2 antwortet nicht",
-  "toastReportCopied": "Bericht in die Zwischenablage kopiert — füge ihn in deine Support-Nachricht ein",
+  "toastReportCopied": "Bericht in die Zwischenablage kopiert. Füge ihn in deine Support-Nachricht ein",
   "toastReportUnavailable": "Die Diagnostik kann nur in der Desktop-App kopiert werden",
   "toastReportFailed": "Bericht konnte nicht kopiert werden",
   "cardTitle": "Diagnose",
@@ -98,13 +98,13 @@
     "timeoutTitle": "Zeitüberschreitung",
     "timeoutText": "Der Server hat nicht rechtzeitig geantwortet: Knoten überlastet oder Netzwerk langsam.",
     "resetTitle": "Verbindung zurückgesetzt",
-    "resetText": "Die Verbindung wurde mitten drin zurückgesetzt — vermutlich Eingriff auf dem Weg zum Server.",
+    "resetText": "Die Verbindung wurde mitten drin zurückgesetzt. Vermutlich ein Eingriff auf dem Weg zum Server.",
     "proxyRefusedTitle": "Proxy lehnt die Verbindung ab",
     "proxyRefusedText": "Der lokale Proxy-Port funktioniert, aber der Server selbst nimmt die Verbindung nicht an.",
     "noRouteTitle": "Keine Route",
     "noRouteText": "Der Computer findet keinen Weg zum Server: Internet prüfen und überflüssige VPNs ausschalten.",
     "dnsTitle": "Adresse nicht gefunden",
-    "dnsText": "Die Server- oder Seitenadresse konnte nicht aufgelöst werden — ein DNS-Problem.",
+    "dnsText": "Die Server- oder Seitenadresse konnte nicht aufgelöst werden. Ein DNS-Problem.",
     "httpTitle": "Fehler in der Serverantwort",
     "httpText": "Der Server hat geantwortet, aber mit einem Fehler. Details stehen im Fehlertext oben.",
     "otherTitle": "Anderer Fehler",
@@ -112,8 +112,8 @@
   },
   "helpDpiTitle": "Ich nutze ein DPI-Umgehungstool (zapret und ähnliche)",
   "helpDpiIntro": "Ein Umgehungstool kann die erste TLS-Handshake-Nachricht an den Proxy-Server zerschneiden. Der Server versteht das nicht: Die ersten Verbindungsversuche hängen bis zur Zeitüberschreitung oder brechen ab.",
-  "helpDpiStep1": "Schließen Sie die Adresse Ihres Proxy-Servers in den Einstellungen des Tools aus — meist eine Ausschlussliste nach Domain oder Adresse.",
+  "helpDpiStep1": "Schließen Sie die Adresse Ihres Proxy-Servers in den Einstellungen des Tools aus. Meist eine Ausschlussliste nach Domain oder Adresse.",
   "helpDpiStep2": "Starten Sie das Tool nicht gleichzeitig mit einem VPN-Client im TUN-Modus: Die beiden Abfangvorrichtungen stören sich gegenseitig.",
   "helpDpiStep3": "Schalten Sie in den Netzwerkeinstellungen den Kompatibilitätsmodus für dieses Profil ein.",
-  "helpDpiStep4": "Wenn das nicht hilft, versuchen Sie einen anderen TLS-Fingerabdruck in diesem Profil — Schaltfläche „Anwenden und prüfen“."
+  "helpDpiStep4": "Wenn das nicht hilft, versuche einen anderen TLS-Fingerabdruck in diesem Profil und klicke auf „Anwenden und prüfen“."
 }

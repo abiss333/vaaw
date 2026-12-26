@@ -19,7 +19,8 @@ import {
 import type { ScTrack, ScWaveformData, TrackLyricsResult } from '../../shared/types';
 import { formatDuration, formatStatCount, getHighResArtwork } from '../utils/format';
 import type { RepeatMode } from './PlayerBar';
-import type { WaveformStyle } from '../../shared/customization';
+import type { PlayerBackground as PlayerBackgroundVariant, WaveformStyle } from '../../shared/customization';
+import { PlayerBackground } from './PlayerBackground';
 import { WaveformBar } from './WaveformBar';
 import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { ArtworkImage } from './ArtworkImage';
@@ -44,6 +45,10 @@ export interface ImmersiveNowPlayingProps {
   accentColor: string;
   /** Стиль волны из настроек оформления — волна в большом плеере такая же, как в нижнем. */
   waveformStyle?: WaveformStyle;
+  /** Фон большого плеера (блок H). По умолчанию размытая обложка. */
+  playerBackground?: PlayerBackgroundVariant;
+  /** Затемнение фона плеера, 0..80 процентов. */
+  playerBackgroundDim?: number;
   lyrics?: TrackLyricsResult | null;
   lyricsLoading?: boolean;
   showLyrics?: boolean;
@@ -85,6 +90,8 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   isReposted,
   accentColor,
   waveformStyle = 'mirrored',
+  playerBackground = 'blur',
+  playerBackgroundDim = 55,
   lyrics = null,
   lyricsLoading = false,
   showLyrics = true,
@@ -166,11 +173,17 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
     <div
       data-testid="immersive-now-playing"
       onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
-      className="wc-anim-now-playing fixed top-12 inset-x-0 bottom-0 z-[70] text-zinc-100 flex overflow-hidden select-none"
-      style={{ backgroundColor: 'var(--bg-base)' }}
+      className="wc-anim-now-playing fixed top-12 inset-x-0 bottom-0 z-[70] bg-[var(--bg-base)] text-zinc-100 flex overflow-hidden select-none"
     >
+      {/* Фон большого плеера: вариант и затемнение задаются в «Настройки → Внешний вид» и применяются сразу */}
+      <PlayerBackground
+        artworkUrl={track.artwork_url}
+        variant={playerBackground}
+        dim={playerBackgroundDim}
+        accentColor={accentColor}
+      />
       {/* ===== Левая колонка: артворк + мета + контролы ===== */}
-      <div className="flex-1 min-w-0 flex flex-col justify-center gap-5 px-6 lg:px-10 xl:px-14 py-6 overflow-y-auto">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col justify-center gap-5 px-6 lg:px-10 xl:px-14 py-6 overflow-y-auto">
         <div className="w-full max-w-4xl 2xl:max-w-5xl mx-auto flex flex-col gap-5">
         <div className="flex items-center gap-8 xl:gap-12 2xl:gap-14">
           {/* Артворк: клик по обложке сворачивает полноэкранный плеер */}
@@ -325,7 +338,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
 
       {/* ===== Правая колонка: текст песни ===== */}
       {showLyrics && (
-        <aside className="hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
+        <aside className="relative z-10 hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
           <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--bg-elevated)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsSection')}</span>

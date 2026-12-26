@@ -79,8 +79,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="app-backdrop fixed inset-0 z-[200] bg-black/75 wc-glass flex items-center justify-center p-4">
-      <div className="app-dialog w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
+      <div className="app-dialog w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] shadow-2xl">
+        <div className="shrink-0 px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl wc-accent-soft-bg border wc-accent-border flex items-center justify-center">
               <User className="w-4 h-4 wc-accent-light" />
@@ -99,7 +99,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto min-h-0 p-6 space-y-5">
           {isElectron && <ChromeBridgePanel />}
           {authState.isAuthenticated && authState.user ? (
             <div className="space-y-4">

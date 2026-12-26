@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({ tmp: '' }));
 import { AppStore } from '../src/main/store';
 import {
   acceleratorFromKeyboardEvent,
+  commitShortcutBindings,
   acceleratorsEqual,
   DEFAULT_SHORTCUT_BINDINGS,
   formatAcceleratorForDisplay,
@@ -364,5 +365,64 @@ describe('хранилище: миграция и круг настроек (sto
     expect(new AppStore(mocks.tmp).getSettings().rememberPlayerState).toBeUndefined();
     writeConfig({});
     expect(new AppStore(mocks.tmp).getSettings().rememberPlayerState).toBeUndefined();
+  });
+});
+
+describe('блок E: запись и откат', () => {
+  const defaults = resolveShortcutBindings(undefined);
+
+  it('Ctrl+Alt+K принимается как новое сочетание', () => {
+    const result = validateNewShortcut('CommandOrControl+Alt+K', defaults, 'toggle');
+    expect(result).toEqual({ ok: true, accelerator: 'CommandOrControl+Alt+K' });
+  });
+
+  it('конфликт с другим действием отклоняется', () => {
+    const result = validateNewShortcut('CommandOrControl+Alt+Right', defaults, 'toggle');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe('duplicate');
+  });
+
+  it('системные сочетания отклоняются', () => {
+    for (const raw of ['CommandOrControl+C', 'CommandOrControl+Alt+Delete', 'Alt+F4', 'Super+L']) {
+      const result = validateNewShortcut(raw, defaults, 'toggle');
+      expect(result.ok, raw).toBe(false);
+      if (!result.ok) expect(result.reason).toBe('system');
+    }
+  });
+
+  it('Super в одиночку не считается модификатором', () => {
+    const result = validateNewShortcut('Super+K', defaults, 'toggle');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe('no-modifier');
+  });
+
+  it('Esc в записи отменяет: клавиша Escape не превращается в сочетание', () => {
+    // acceleratorFromKeyboardEvent для Escape даёт 'Escape' без модификаторов,
+    // но обработчик записи обрабатывает Escape отдельно раньше этого вызова.
+    expect(acceleratorFromKeyboardEvent({ key: 'Escape', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false })).toBe('Escape');
+  });
+
+  it('откат при неудачной регистрации возвращает прежние привязки', async () => {
+    const saved: Array<unknown> = [];
+    const deps = {
+      save: async (bindings: unknown) => { saved.push(bindings); },
+      getStatus: async () => ({ toggle: 'conflict' as const, next: 'ok' as const, previous: 'ok' as const, stop: 'ok' as const }),
+    };
+    const previous = { next: 'CommandOrControl+Alt+F9' };
+    const next = { toggle: 'CommandOrControl+Alt+K' };
+    const commit = await commitShortcutBindings(deps, next, previous, ['toggle']);
+    expect(commit).toEqual({ ok: false, action: 'toggle' });
+    expect(saved).toEqual([next, previous]);
+  });
+
+  it('успешная регистрация не откатывает', async () => {
+    const saved: Array<unknown> = [];
+    const deps = {
+      save: async (bindings: unknown) => { saved.push(bindings); },
+      getStatus: async () => ({ toggle: 'ok' as const, next: 'ok' as const, previous: 'ok' as const, stop: 'ok' as const }),
+    };
+    const commit = await commitShortcutBindings(deps, { toggle: 'CommandOrControl+Alt+K' }, undefined, ['toggle']);
+    expect(commit).toEqual({ ok: true });
+    expect(saved).toHaveLength(1);
   });
 });

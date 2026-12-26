@@ -87,7 +87,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4 overflow-y-auto">
+        <div className="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto">
           {track && (
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -147,8 +147,10 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
               )}
             </div>
           )}
+        </div>
 
-          {/* Create new playlist */}
+        {/* Create new playlist: футер зафиксирован снизу, не уезжает при прокрутке списка */}
+        <div className="shrink-0 border-t border-white/[0.07] px-5 py-4">
           <form
             onSubmit={handleCreate}
             className="p-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3"

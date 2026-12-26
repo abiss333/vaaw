@@ -5,6 +5,7 @@ import type { ScComment, ScTrack, DriftuneBridge } from '../../shared/types';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { Dropdown } from './Dropdown';
 import { TrackLink, UserLink } from './EntityLink';
 
 export function openTrackComments(tracks: ScTrack[], title?: string) {
@@ -60,7 +61,7 @@ export function CommentsModal({ bridge, onOpenUser, onOpenTrack }: { bridge: Dri
 ) : (
   <p className="text-xs text-zinc-400 truncate">{target.title || track?.title}</p>
 )}</Tooltip></div><Tooltip label={t('main.commentsRefresh')}><button aria-label={t('main.commentsRefresh')} onClick={() => void load()} disabled={loading}><RefreshCw className="w-4 h-4" /></button></Tooltip><Tooltip label={t('common.close')}><button aria-label={t('common.close')} onClick={() => setTarget(null)}><X className="w-5 h-5" /></button></Tooltip></header>
-      {target.tracks.length > 1 && <div className="p-3 border-b border-white/10"><p className="text-xs text-zinc-400 mb-2">{t('main.commentsThreadHint')}</p><select value={trackId} onChange={(e) => setTrackId(Number(e.target.value))} className="w-full rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-2 text-sm">{target.tracks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></div>}
+      {target.tracks.length > 1 && <div className="p-3 border-b border-white/10"><p className="text-xs text-zinc-400 mb-2">{t('main.commentsThreadHint')}</p><Dropdown value={String(trackId)} ariaLabel={t('main.commentsThreadHint')} className="w-full" options={target.tracks.map((tr) => ({ value: String(tr.id), label: tr.title }))} onChange={(v) => setTrackId(Number(v))} /></div>}
       <div className="overflow-y-auto flex-1 min-h-32 p-4 space-y-4">{loading && !items.length && <p className="text-sm text-zinc-400">{t('player.loadingShort')}</p>}{!loading && !items.length && !error && <p className="text-sm text-[color:var(--text-muted)]">{t('main.commentsEmpty')}</p>}{items.map((c) => <article key={c.id}><div className="flex gap-2 text-xs text-zinc-400"><UserLink userId={c.user?.id} onOpen={openUser} className="font-bold text-zinc-200 hover:text-white">{c.user?.username || 'SoundCloud'}</UserLink><time>{formatDate(new Date(c.created_at))}</time></div><p className="text-sm whitespace-pre-wrap break-words mt-1">{c.body}</p></article>)}{cursor && <button disabled={loading} className="text-xs text-zinc-300" onClick={() => void load(true)}>{t('profile.loadMore')}</button>}</div>
       {error && <p role="alert" className="px-4 py-2 text-xs text-rose-300 break-words">{error}</p>}
       <form className="p-3 flex gap-2 border-t border-white/10" onSubmit={async (event) => {

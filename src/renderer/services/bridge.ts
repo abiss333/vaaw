@@ -535,8 +535,8 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     getUserTracks: async () => ({ items: [], nextHref: null }),
     getUserLikes: async () => ({ items: [], nextHref: null }),
     getUserReposts: async () => ({ items: [], nextHref: null }),
-    getUserFollowers: async (userId, cursor, limit = 80) => {
-      const clampedLimit = Math.max(50, Math.min(100, Math.round(limit || 80)));
+    getUserFollowers: async (userId, cursor, limit = 24) => {
+      const clampedLimit = Math.max(1, Math.min(100, Math.round(limit || 24)));
       const all = createDemoFollowers(userId, 128);
       const offsetMatch = typeof cursor === 'string' ? cursor.match(/offset=(\d+)/) : null;
       const offset = offsetMatch ? Number(offsetMatch[1]) : 0;
@@ -548,8 +548,8 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       };
     },
 
-    getUserFollowings: async (userId, cursor, limit = 80) => {
-      const clampedLimit = Math.max(50, Math.min(100, Math.round(limit || 80)));
+    getUserFollowings: async (userId, cursor, limit = 24) => {
+      const clampedLimit = Math.max(1, Math.min(100, Math.round(limit || 24)));
       const all = createDemoFollowings(userId, 64);
       const offsetMatch = typeof cursor === 'string' ? cursor.match(/offset=(\d+)/) : null;
       const offset = offsetMatch ? Number(offsetMatch[1]) : 0;

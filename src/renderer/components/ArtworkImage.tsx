@@ -14,6 +14,8 @@ interface ArtworkImageProps {
   fallbackMode?: 'initials' | 'gradient';
   /** object-position для img (например '50% 25%' для баннера). По умолчанию центр. */
   imgObjectPosition?: string;
+  /** object-fit для img: 'cover' по умолчанию; 'contain' показывает картинку целиком (баннер). */
+  imgObjectFit?: 'cover' | 'contain';
 }
 
 function hashString(text: string): number {
@@ -102,6 +104,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   loading = 'lazy',
   fallbackMode = 'initials',
   imgObjectPosition = '50% 50%',
+  imgObjectFit = 'cover',
 }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(() => Boolean(src && loadedArtworkCache.has(src)));
@@ -302,7 +305,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
           style={{ objectPosition: imgObjectPosition }}
-          className="absolute inset-0 w-full h-full object-cover"
+          className={`absolute inset-0 w-full h-full ${imgObjectFit === 'contain' ? 'object-contain' : 'object-cover'}`}
         />
       </span>
     );
@@ -342,7 +345,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
         onLoad={handleLoad}
         onError={handleError}
         style={{ objectPosition: imgObjectPosition }}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 w-full h-full ${imgObjectFit === 'contain' ? 'object-contain' : 'object-cover'} transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </span>
   );

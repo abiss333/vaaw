@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate } from '../../i18n/intl';
 import {
   ChevronDown,
@@ -121,6 +121,43 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tuningOpen]);
   const [showTracks, setShowTracks] = useState(true);
+  const tunePanelRef = useRef<HTMLDivElement | null>(null);
+
+  // Модалка «Настроить волну»: Esc закрывает, Tab не уходит за пределы панели.
+  useEffect(() => {
+    if (!tuningOpen) return;
+    const panel = tunePanelRef.current;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusables = () =>
+      panel
+        ? [...panel.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
+        : [];
+    focusables()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setTuningOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      previouslyFocused?.focus();
+    };
+  }, [tuningOpen]);
 
   const flatTracks = useMemo(() => waveTracks.map((item) => item.track), [waveTracks]);
   const collageArts = useMemo(() => {
@@ -396,14 +433,22 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
       {tuningOpen && (
         <div
           className="app-backdrop fixed inset-0 z-[200] bg-black/70 wc-glass flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('library.waveTuneTitle')}
           onClick={() => setTuningOpen(false)}
         >
+          {/* Блок C: футер с кнопками закреплён снизу и не уезжает при прокрутке. */}
           <div
-            className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[var(--bg-elevated)] p-6 space-y-5 shadow-2xl"
+            ref={tunePanelRef}
+            className="@container w-full max-w-2xl max-h-[80vh] flex flex-col rounded-3xl border border-white/[0.08] bg-[var(--bg-elevated)] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-white">{t('library.waveTuneTitle')}</h3>
+            <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-white/[0.06]">
+              <div className="min-w-0">
+                <h3 className="text-base font-extrabold text-white">{t('library.waveTuneTitle')}</h3>
+                <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('library.waveTuneSub')}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setTuningOpen(false)}
@@ -414,8 +459,9 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </button>
             </div>
 
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 [scroll-padding-bottom:1rem]">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionGenresMoods')}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{t('library.waveSectionGenresMoods')}</p>
               <WaveInterestsPicker
                 genres={draft.genres ?? []}
                 moods={draft.moods ?? []}
@@ -425,8 +471,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionActivity')}</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{t('library.waveSectionActivity')}</p>
+              <div className="flex flex-wrap gap-1.5">
                 {WAVE_ACTIVITIES.map((opt) => {
                   const active = draft.activity === opt.id;
                   return (
@@ -453,8 +499,8 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-2">{t('library.waveSectionCharacter')}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{t('library.waveSectionCharacter')}</p>
+              <div className="grid grid-cols-1 @min-[30rem]:grid-cols-3 gap-2">
                 {WAVE_CHARACTERS.map((opt) => {
                   const active = draft.character === opt.id;
                   return (
@@ -477,7 +523,9 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/[0.06]">
+            </div>
+
+            <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-t border-white/[0.06] bg-[color-mix(in_srgb,var(--bg-elevated)_88%,transparent)] backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setDraft(createDefaultWaveSettings())}

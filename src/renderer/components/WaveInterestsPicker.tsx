@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import {
   WAVE_GENRE_GROUPS,
   WAVE_MAX_GENRES,
@@ -54,6 +54,8 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
   accentColor,
 }) => {
   const [query, setQuery] = useState('');
+  // Ручные переопределения сворачивания групп жанров пользователем.
+  const [groupOverrides, setGroupOverrides] = useState<Partial<Record<string, boolean>>>({});
   const accent = accentColor || 'var(--wc-accent, #ff5500)';
 
   const trimmedQuery = query.trim().toLowerCase();
@@ -92,19 +94,44 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
   const chipClass = (active: boolean, disabled: boolean) => waveChipClass(active, disabled);
   const chipStyle = (active: boolean): React.CSSProperties | undefined => waveChipStyle(active, accent);
 
+  const isGroupOpen = (groupId: string, hasSelected: boolean, isFirst: boolean) => {
+    const override = groupOverrides[groupId];
+    if (override !== undefined) return override;
+    if (trimmedQuery) return true;
+    return hasSelected || isFirst;
+  };
+
   const renderGroups = () => {
     if (trimmedQuery && visibleGenres.length === 0 && visibleMoods.length === 0) {
       return <p className="text-xs text-[color:var(--text-muted)] py-3 text-center">{t('library.waveNotFound', { query: query.trim() })}</p>;
     }
     return (
       <>
-        {WAVE_GENRE_GROUPS.map((group) => {
+        {WAVE_GENRE_GROUPS.map((group, groupIndex) => {
           const inGroup = visibleGenres.filter((g) => g.group === group.id);
           if (inGroup.length === 0) return null;
+          const selectedInGroup = inGroup.filter((g) => genres.includes(g.id)).length;
+          const open = isGroupOpen(group.id, selectedInGroup > 0, groupIndex === 0);
           return (
             <div key={group.id}>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{group.label}</p>
-              <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setGroupOverrides((prev) => ({ ...prev, [group.id]: !open }))}
+                className="w-full flex items-center justify-between gap-2 py-1 text-left cursor-pointer group"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] group-hover:text-zinc-200 transition-colors">{group.label}</span>
+                <span className="inline-flex items-center gap-1.5 shrink-0">
+                  {selectedInGroup > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-[10px] font-bold text-white tabular-nums" style={{ background: `color-mix(in srgb, ${accent} 32%, transparent)` }}>
+                      {selectedInGroup}
+                    </span>
+                  )}
+                  <ChevronDown className={`w-3.5 h-3.5 text-[color:var(--text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} />
+                </span>
+              </button>
+              {open && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {inGroup.map((g) => {
                   const active = genres.includes(g.id);
                   const disabled = !active && genres.length >= WAVE_MAX_GENRES;
@@ -124,12 +151,16 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
                   );
                 })}
               </div>
+              )}
             </div>
           );
         })}
         {visibleMoods.length > 0 && (
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)] mb-1.5">{t('library.waveMoodsSection', { max: WAVE_MAX_MOODS })}</p>
+            <div className="flex items-baseline justify-between gap-2 mb-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">{t('library.waveMoodsSection', { max: WAVE_MAX_MOODS })}</p>
+              <span className="text-[10px] text-[color:var(--text-muted)] tabular-nums">{t('library.waveMoodsSelected', { count: moods.length, max: WAVE_MAX_MOODS })}</span>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {visibleMoods.map((m) => {
                 const active = moods.includes(m.id);
@@ -167,7 +198,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
             {selectedChips.map((chip) => (
               <span
                 key={`${chip.kind}:${chip.id}`}
-                className="inline-flex items-center gap-1.5 h-7 pl-3 pr-1.5 rounded-full text-[11px] font-semibold text-white border"
+                className="inline-flex items-center gap-1.5 h-8 pl-3 pr-1.5 rounded-full text-[11px] font-semibold text-white border"
                 style={{
                   background: `color-mix(in srgb, ${accent} 30%, transparent)`,
                   borderColor: `color-mix(in srgb, ${accent} 60%, transparent)`,
@@ -190,7 +221,7 @@ export const WaveInterestsPicker: React.FC<WaveInterestsPickerProps> = ({
       </div>
 
       {/* Поиск */}
-      <div className="relative">
+      <div className="relative w-full max-w-72">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[color:var(--text-muted)] pointer-events-none" />
         <input
           type="text"

@@ -262,13 +262,26 @@ export function resolveShortcutBindings(input: unknown): Record<MediaShortcutAct
 
 export type ShortcutValidationError =
   | { ok: true; accelerator: string }
-  | { ok: false; reason: 'empty' | 'invalid' | 'no-modifier' | 'duplicate'; message: string };
+  | { ok: false; reason: 'empty' | 'invalid' | 'no-modifier' | 'duplicate' | 'system'; message: string };
 
 const SHORTCUT_ERROR_MESSAGES = {
   get empty() { return t('shared.shortcutErrorEmpty'); },
   get invalid() { return t('shared.shortcutErrorInvalid'); },
   get 'no-modifier'() { return t('shared.shortcutErrorNoModifier'); },
+  get system() { return t('shared.shortcutErrorSystem'); },
 } as const;
+
+/** Модификаторы, которые обязательны в записываемом сочетании (кроме F-клавиш). */
+const REQUIRED_MODIFIERS: readonly string[] = ['CommandOrControl', 'Control', 'Alt', 'Shift'];
+
+/** Системные/общепринятые сочетания, которые нельзя занимать под плеер. */
+const SYSTEM_SHORTCUTS = new Set<string>([
+  ...['C', 'V', 'X', 'Z', 'A', 'S', 'F', 'P', 'W', 'Q', 'R', 'N', 'T', 'Y'].map((key) => `CommandOrControl+${key}`),
+  'CommandOrControl+Alt+Delete',
+  'Alt+F4',
+  'Alt+Tab',
+  ...['L', 'D', 'E', 'R', 'S', 'Tab'].map((key) => `Super+${key}`),
+]);
 
 /**
  * Проверить новое сочетание для действия: формат, правило модификатора
@@ -286,6 +299,17 @@ export function validateNewShortcut(
   // Медиаклавиши регистрируются отдельно и всегда активны — двойная регистрация дала бы ложный «конфликт».
   if (base.parsed.key.startsWith('Media')) {
     return { ok: false, reason: 'invalid', message: t('shared.shortcutMediaFixed') };
+  }
+  // Системные/общепринятые сочетания не занимаем (проверяем до модификаторов:
+  // Super+L должно называться системным, а не «без модификатора»).
+  if (SYSTEM_SHORTCUTS.has(base.accelerator)) {
+    return { ok: false, reason: 'system', message: SHORTCUT_ERROR_MESSAGES.system };
+  }
+  // Записываемое сочетание обязано содержать Ctrl/Alt/Shift (Super и AltGr одни не считаются),
+  // кроме отдельных F1–F24.
+  const isFunctionKey = FUNCTION_KEY.test(base.parsed.key);
+  if (!isFunctionKey && !base.parsed.modifiers.some((mod) => REQUIRED_MODIFIERS.includes(mod))) {
+    return { ok: false, reason: 'no-modifier', message: SHORTCUT_ERROR_MESSAGES['no-modifier'] };
   }
   for (const other of SHORTCUT_ACTIONS) {
     if (other === forAction) continue;
@@ -359,4 +383,41 @@ export function acceleratorFromKeyboardEvent(event: KeyboardEventLike): string |
   if (event.shiftKey) modifiers.push('Shift');
   if (event.metaKey) modifiers.push('Super');
   return joinAccelerator({ modifiers, key: keyToken });
+}
+
+// ---------------------------------------------------------------------------
+// Сохранение с откатом, если сочетание не зарегистрировалось
+// ---------------------------------------------------------------------------
+
+export interface ShortcutCommitDeps {
+  /** Сохранить привязки (уходит в main, где сразу идёт перерегистрация). */
+  save: (bindings: ShortcutBindings | undefined) => Promise<void>;
+  /** Статус регистрации после сохранения. */
+  getStatus: () => Promise<ShortcutRegistrationStatus>;
+}
+
+/**
+ * Сохраняет новые привязки и проверяет регистрацию затронутых действий.
+ * Если главное не смогло зарегистрировать сочетание (занято другой
+ * программой) — откатывает на прежние привязки и возвращает действие.
+ * Статус недоступен (браузерный предпросмотр) — считаем коммит успешным.
+ */
+export async function commitShortcutBindings(
+  deps: ShortcutCommitDeps,
+  next: ShortcutBindings | undefined,
+  previous: ShortcutBindings | undefined,
+  checkActions: readonly MediaShortcutAction[],
+): Promise<{ ok: true } | { ok: false; action: MediaShortcutAction }> {
+  await deps.save(next);
+  let status: ShortcutRegistrationStatus | null = null;
+  try {
+    status = await deps.getStatus();
+  } catch {
+    status = null;
+  }
+  if (!status) return { ok: true };
+  const conflicted = checkActions.find((action) => status?.[action] === 'conflict');
+  if (!conflicted) return { ok: true };
+  await deps.save(previous);
+  return { ok: false, action: conflicted };
 }

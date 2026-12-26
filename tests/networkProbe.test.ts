@@ -4,7 +4,7 @@ import { classifyNetworkProbeFailure } from '../src/shared/networkProbe';
 describe('classifyNetworkProbeFailure', () => {
   it('classifies 401 as token problem', () => {
     expect(classifyNetworkProbeFailure('direct', { status: 401 })).toContain('401');
-    expect(classifyNetworkProbeFailure('proxy', { status: 401 })).toContain('войти');
+    expect(classifyNetworkProbeFailure('proxy', { status: 401 })).toContain('Войдите');
   });
 
   it('classifies 403 without jargon', () => {

@@ -11,8 +11,8 @@ Driftune использует открытые компоненты. Их тек
 | lucide-react (иконки) | 0.468.x | ISC | https://lucide.dev |
 | https-proxy-agent, agent-base | 7.x | MIT | https://github.com/TooTallNate/proxy-agents |
 | socks-proxy-agent | 8.x | MIT | https://github.com/TooTallNate/proxy-agents |
-| socks, ip-address, smart-buffer | — | MIT | https://github.com/JoshGlazebrook/node-socks |
-| debug, ms, loose-envify, js-tokens | — | MIT | npm |
+| socks, ip-address, smart-buffer | n/a | MIT | https://github.com/JoshGlazebrook/node-socks |
+| debug, ms, loose-envify, js-tokens | n/a | MIT | npm |
 | Tailwind CSS (на этапе сборки) | 4.x | MIT | https://tailwindcss.com |
 
 ## sing-box (GPL-3.0-or-later)

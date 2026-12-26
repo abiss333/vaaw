@@ -10,11 +10,11 @@
   "verdict": {
     "network": {
       "headline": "Pas de connexion à SoundCloud",
-      "detail": "Impossible de sortir sur le réseau — c’est probablement la connexion Internet ou le DNS, pas SoundCloud.",
+      "detail": "Impossible de sortir sur le réseau. C’est probablement la connexion Internet ou le DNS, pas SoundCloud.",
       "primaryLabel": "Réessayer",
       "hint1": "Vérifiez que l’Internet fonctionne : ouvrez n’importe quelle page dans le navigateur",
       "hint2": "Vérifiez que soundcloud.com s’ouvre dans le navigateur",
-      "hint3": "Si vous utilisez un VPN ou un filtrage — essayez de le couper un instant",
+      "hint3": "Si vous utilisez un VPN ou un filtrage, essayez de le couper un instant",
       "hint4": "Vérifiez que le pare-feu ou l’antivirus ne bloque pas la connexion"
     },
     "proxy": {
@@ -28,7 +28,7 @@
     },
     "session": {
       "headline": "Votre session SoundCloud a expiré",
-      "detail": "SoundCloud a rejeté la connexion enregistrée — une nouvelle autorisation est nécessaire.",
+      "detail": "SoundCloud a rejeté la connexion enregistrée. Une nouvelle autorisation est nécessaire.",
       "primaryLabel": "Se reconnecter",
       "hint1": "Cliquez sur « Se reconnecter » et authentifiez-vous dans la fenêtre qui s’ouvre",
       "hint2": "Vérifiez que SoundCloud s’ouvre dans le navigateur",
@@ -36,21 +36,21 @@
     },
     "throttle": {
       "headline": "SoundCloud limite les requêtes",
-      "detail": "Une protection anti-robot temporaire ou une limite s’est déclenchée — elle se lève généralement d’elle-même après quelques minutes.",
+      "detail": "Une protection anti-robot temporaire ou une limite s’est déclenchée. Elle se lève généralement d’elle-même après quelques minutes.",
       "primaryLabel": "Réessayer",
       "hint1": "Attendez quelques minutes et réessayez",
       "hint2": "Ouvrez SoundCloud dans le navigateur : s’il affiche aussi une vérification, attendez qu’elle se termine",
       "hint3": "Essayez un autre nœud proxy",
-      "hint4": "N’enchaînez pas les clics — la limite compte les requêtes"
+      "hint4": "N’enchaînez pas les clics. La limite compte les requêtes"
     },
     "upstream": {
       "headline": "Quelque chose a changé côté SoundCloud",
-      "detail": "Le client ne peut pas obtenir de réponse dans le format attendu — le site ou l’API ont peut-être été mis à jour.",
+      "detail": "Le client ne peut pas obtenir de réponse dans le format attendu. Le site ou l’API ont peut-être été mis à jour.",
       "primaryLabel": "Réessayer",
-      "hint1": "Attendez et réessayez plus tard — c’est peut-être temporaire",
+      "hint1": "Attendez et réessayez plus tard. C’est peut-être temporaire",
       "hint2": "Ouvrez SoundCloud dans le navigateur et vérifiez que le site se charge",
       "hint3": "Vérifiez s’il existe une mise à jour de Driftune (Paramètres → À propos)",
-      "hint4": "Si cela se répète — signalez le problème, le rapport aide"
+      "hint4": "Si cela se répète, signalez le problème. Le rapport aide"
     }
   },
   "row": {
@@ -72,11 +72,11 @@
   "sessionNotSigned": "non connecté",
   "sessionOk": "connecté",
   "sessionDemo": "mode démo",
-  "sessionRejected": "session rejetée — reconnectez-vous",
+  "sessionRejected": "session rejetée. Reconnectez-vous",
   "apiOk": "api-v2 répond, le client_id fonctionne",
   "apiClientIdInvalid": "le client_id n’a pas passé la vérification",
   "apiUnavailable": "api-v2 ne répond pas",
-  "toastReportCopied": "Rapport copié dans le presse-papier — collez-le dans votre message au support",
+  "toastReportCopied": "Rapport copié dans le presse-papier. Collez-le dans votre message au support",
   "toastReportUnavailable": "Le diagnostic ne peut être copié que dans l’appli de bureau",
   "toastReportFailed": "Impossible de copier le rapport",
   "cardTitle": "Diagnostic",
@@ -98,13 +98,13 @@
     "timeoutTitle": "Délai dépassé",
     "timeoutText": "Le serveur n’a pas répondu à temps : nœud surchargé ou réseau lent.",
     "resetTitle": "Connexion réinitialisée",
-    "resetText": "La connexion a été réinitialisée en cours de route — on dirait une interférence en chemin vers le serveur.",
+    "resetText": "La connexion a été réinitialisée en cours de route. On dirait une interférence en chemin vers le serveur.",
     "proxyRefusedTitle": "Le proxy refuse la connexion",
     "proxyRefusedText": "Le port proxy local fonctionne, mais le serveur lui-même n’accepte pas la connexion.",
     "noRouteTitle": "Aucune route",
     "noRouteText": "L’ordinateur ne trouve pas de chemin vers le serveur : vérifiez internet et désactivez les VPN superflus.",
     "dnsTitle": "Adresse introuvable",
-    "dnsText": "Impossible de trouver l’adresse du serveur ou du site — un problème DNS.",
+    "dnsText": "Impossible de trouver l’adresse du serveur ou du site. Un problème DNS.",
     "httpTitle": "Erreur dans la réponse du serveur",
     "httpText": "Le serveur a répondu, mais avec une erreur. Les détails sont dans le texte d’erreur ci-dessus.",
     "otherTitle": "Autre erreur",
@@ -112,8 +112,8 @@
   },
   "helpDpiTitle": "J’utilise un outil de contournement DPI (zapret et similaires)",
   "helpDpiIntro": "Un outil de contournement peut découper le premier message de poignée de main TLS vers le serveur proxy. Le serveur ne comprend pas : les premières tentatives restent bloquées jusqu’au délai ou se rompent.",
-  "helpDpiStep1": "Excluez l’adresse de votre serveur proxy dans les réglages de l’outil — généralement une liste d’exceptions par domaine ou adresse.",
+  "helpDpiStep1": "Excluez l’adresse de votre serveur proxy dans les réglages de l’outil. Généralement une liste d’exceptions par domaine ou adresse.",
   "helpDpiStep2": "Ne lancez pas l’outil en même temps qu’un client VPN en mode TUN : les deux intercepteurs se gênent.",
   "helpDpiStep3": "Activez le mode compatibilité pour ce profil dans les réglages réseau.",
-  "helpDpiStep4": "Si cela n’aide pas, essayez une autre empreinte TLS dans ce profil — bouton « Appliquer et vérifier »."
+  "helpDpiStep4": "Si cela n’aide pas, essayez une autre empreinte TLS dans ce profil et cliquez sur « Appliquer et vérifier »."
 }
