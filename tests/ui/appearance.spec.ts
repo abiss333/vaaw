@@ -116,7 +116,7 @@ test('матовое стекло: тумблер управляет размы�
   await openAppearance(page);
   expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(16px)');
   await page.getByRole('switch', { name: 'Матовое стекло' }).click();
-  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(0px)');
+  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('none');
   expect(await readStoredUi(page)).toMatchObject({ glassBlur: false });
 });
 
@@ -162,7 +162,7 @@ test('пресет «OLED Минимал» применяет всю связк�
   await expect(page.getByRole('radio', { name: 'Линия' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('switch', { name: 'Свечение от обложки' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('switch', { name: 'Матовое стекло' })).toHaveAttribute('aria-checked', 'false');
-  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(0px)');
+  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('none');
   await expect(page.locator('.app-playerbar canvas[data-waveform-variant]')).toHaveAttribute('data-waveform-variant', 'minimal');
   expect(await readStoredUi(page)).toMatchObject({ themeMode: 'amoled', density: 'compact', fontScale: 'compact' });
 });
@@ -204,7 +204,7 @@ test('сохранённое ранее оформление подхватыв�
   const accent = await page.evaluate(() => document.documentElement.style.getPropertyValue('--wc-accent'));
   expect(accent.toLowerCase()).toBe('#3b82f6');
   expect(await computed(page, '[data-app-root]', 'zoom')).toBe('1.1');
-  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('blur(0px)');
+  expect(await computed(page, '.app-playerbar', 'backdrop-filter')).toBe('none');
   await expect(page.getByRole('radio', { name: 'Компактная' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: 'Яркая' })).toHaveAttribute('aria-checked', 'true');
 });

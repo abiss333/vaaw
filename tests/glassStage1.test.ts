@@ -1,0 +1,109 @@
+/**
+ * Этап 1 («стекло + обложка»): каркас — шапка без шва, стеклянный сайдбар
+ * (широкий/компактный/плавающий), плавающая капсула плеера.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const src = (rel: string) => readFileSync(join(process.cwd(), rel), 'utf8');
+const css = () => src('src/renderer/styles.css');
+
+describe('stage 1: titlebar without a seam', () => {
+  it('immersive titlebar rule keeps only the inset token (no bg/border/blur)', () => {
+    const rule = css().match(/\.app-immersive \.app-titlebar \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('padding-left:var(--app-inline-pad)');
+    expect(rule).not.toContain('background');
+    expect(rule).not.toContain('border');
+    expect(rule).not.toContain('backdrop-filter');
+  });
+
+  it('search input and user chip are glass pills of 2.125rem', () => {
+    const tb = src('src/renderer/components/TitleBar.tsx');
+    expect(tb).toContain('wc-search-input glass w-full h-[2.125rem]');
+    expect(tb).toContain('glass h-[2.125rem] pl-1 pr-2.5 rounded-full');
+  });
+});
+
+describe('stage 1: sidebar one glass material, three modes', () => {
+  it('docked wide is a floating glass panel 15.5rem, no border-r', () => {
+    const sb = src('src/renderer/components/Sidebar.tsx');
+    expect(sb).toContain("'app-sidebar glass flex flex-col select-none rounded-[var(--radius-panel)] p-[0.5rem] '");
+    expect(sb).toContain("'m-[0.75rem] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]')");
+    expect(sb).not.toContain('border-r');
+    expect(css()).not.toContain('.app-immersive .app-sidebar {');
+  });
+
+  it('floating keeps z-46 layer and clears the player capsule', () => {
+    const sb = src('src/renderer/components/Sidebar.tsx');
+    expect(sb).toContain('sidebar-floating-panel fixed left-3 top-[3.75rem] bottom-[6rem] z-[46]');
+    expect(sb).toContain('sidebar-floating-backdrop fixed inset-0 z-[45]');
+    expect(sb).not.toContain('bottom-[98px]');
+  });
+
+  it('nav items: 2.5rem rows, icon tiles, active accent tile with --on-accent', () => {
+    const sb = src('src/renderer/components/Sidebar.tsx');
+    expect(sb).toContain('h-[2.5rem] rounded-[0.75rem]');
+    expect(sb).toContain('w-[1.75rem] h-[1.75rem] rounded-lg');
+    expect(sb).toContain("color: 'var(--on-accent)'");
+    expect(sb).toContain('backgroundColor: accentColor');
+    expect(sb).toContain('sidebar-nav-label');
+    expect(sb).toContain('sidebar-likes-chip');
+    expect(sb).toContain('tabular-nums');
+  });
+
+  it('playlist rows show cover+name+count and scroll with mask fade', () => {
+    const sb = src('src/renderer/components/Sidebar.tsx');
+    expect(sb).toContain('sidebar-playlist-details min-w-0 flex-1');
+    expect(sb).not.toContain('sidebar-playlist-details hidden');
+    expect(sb).toContain('sidebar-scroll-fade flex-1 min-h-0 overflow-y-auto px-1.5 py-1.5');
+    expect(sb).toContain('className="flex flex-col gap-1"');
+    expect(sb).toContain('data-tile-index={tileIndex}');
+    const styles = css();
+    expect(styles).toContain('.sidebar-scroll-fade {');
+    expect(styles).toContain('-webkit-mask-image: linear-gradient(to bottom, transparent, black 1.25rem');
+    // legacy compact hacks are gone
+    expect(styles).not.toContain('.sidebar-compact { width:');
+    expect(styles).not.toContain('.sidebar-compact > div:nth-child(2)');
+    expect(styles).not.toContain('.sidebar-compact > div:nth-of-type(3)');
+  });
+
+  it('compact hides labels via classes (tools menu stays readable)', () => {
+    const styles = css();
+    expect(styles).toContain('.sidebar-compact .sidebar-nav-label,');
+    expect(styles).toContain('.sidebar-compact .sidebar-playlist-details,');
+    expect(styles).toContain('.sidebar-compact .sidebar-tools button { justify-content:flex-start; }');
+  });
+});
+
+describe('stage 1: player is a floating glass capsule', () => {
+  it('footer capsule: glass, radius-panel, margin, no border-top strip', () => {
+    const pb = src('src/renderer/components/PlayerBar.tsx');
+    expect(pb).toContain('app-playerbar glass h-[var(--player-height)] shrink-0 m-[0.75rem] rounded-[var(--radius-panel)]');
+    const footerClass = pb.match(/className="(app-playerbar[^"]*)"/)?.[1] ?? '';
+    expect(footerClass).not.toContain('border-t');
+    expect(css()).not.toContain('.app-immersive .app-playerbar { background:');
+  });
+
+  it('grid 1fr / center / 1fr with fixed center track bounds', () => {
+    const pb = src('src/renderer/components/PlayerBar.tsx');
+    expect(pb).toContain('grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)]');
+    expect(pb).toContain('player-track justify-self-start');
+    expect(pb).toContain('player-tools justify-self-end');
+    expect(pb).not.toContain('max-w-[1200px]');
+  });
+
+  it('play button 2.375rem accent with --on-accent glyph', () => {
+    const pb = src('src/renderer/components/PlayerBar.tsx');
+    expect(pb).toContain('w-[2.375rem] h-[2.375rem] rounded-full wc-media-play-btn');
+    expect(pb).toContain("color: 'var(--on-accent)'");
+    expect(pb).toContain('fill-current ml-0.5');
+    expect(css()).not.toContain('.wc-media-play-btn { background:#fff;');
+  });
+
+  it('content bottom padding and studio queue clear the capsule footprint', () => {
+    expect(css()).toContain('--player-height: 4.5rem;');
+    expect(css()).toContain('bottom:calc(var(--player-height) + 1.5rem);');
+    expect(src('src/renderer/App.tsx')).toContain('pb-[calc(var(--player-height)_+_0.75rem)]');
+  });
+});

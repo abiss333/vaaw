@@ -228,14 +228,14 @@ describe('part 2 item 4: one horizontal inset token', () => {
 describe('part 2 item 7: player-height token, container queries, rem widths', () => {
   it('--player-height is the single source for player, content padding and studio queue', () => {
     const css = src('src/renderer/styles.css');
-    expect(css).toContain('--player-height: 5.75rem');
-    expect(css).toContain('bottom:var(--player-height)');
+    expect(css).toContain('--player-height: 4.5rem');
+    expect(css).toContain('bottom:calc(var(--player-height) + 1.5rem)');
     expect(css).not.toContain('bottom:92px');
     const player = src('src/renderer/components/PlayerBar.tsx');
     expect(player).toContain('h-[var(--player-height)]');
     expect(player).not.toContain('h-[92px]');
     const app = src('src/renderer/App.tsx');
-    expect(app).toContain('pb-[calc(var(--player-height)_+_1.25rem)]');
+    expect(app).toContain('pb-[calc(var(--player-height)_+_0.75rem)]');
     expect(app).not.toContain('pb-[112px]');
   });
 
@@ -255,8 +255,9 @@ describe('part 2 item 7: player-height token, container queries, rem widths', ()
     const sidebar = src('src/renderer/components/Sidebar.tsx');
     expect(sidebar).toContain('w-[15.5rem]');
     expect(sidebar).not.toContain('w-[248px]');
+    expect(sidebar).toContain('w-[3.5rem]');
     const css = src('src/renderer/styles.css');
-    expect(css).toContain('.sidebar-compact { width:4.25rem !important; }');
+    expect(css).not.toContain('.sidebar-compact { width:4.25rem');
     expect(css).not.toContain('.sidebar-compact { width:68px');
   });
 
