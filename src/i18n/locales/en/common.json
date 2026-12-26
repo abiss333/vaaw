@@ -142,6 +142,15 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_16": {
+      "headline": "Proxy next to a bypass tool",
+      "s0": {
+        "title": "In this update",
+        "i0": "Proxy profiles gained a compatibility mode: TLS fragmentation and switches that help alongside DPI bypass tools. Off by default, enabled manually.",
+        "i1": "When a connection looks like a conflict with a bypass tool, network settings show a card with actions. Diagnostics now names the failure: TLS break, timeout, reset or proxy refusal.",
+        "i2": "The TLS fingerprint in a profile can be picked manually and applied with a check — no app restart needed."
+      }
+    },
     "0_28_15": {
       "headline": "Appearance without the studio",
       "s0": {

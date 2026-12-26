@@ -90,5 +90,30 @@
   "recently": "ostatnio",
   "checking": "Sprawdzam…",
   "checkNow": "Sprawdź teraz",
-  "statusChecksAria": "Status kontroli"
+  "statusChecksAria": "Status kontroli",
+  "reason": {
+    "tlsTitle": "Przerwany uścisk dłoni TLS",
+    "tlsText": "Połączenie zrywa się na samym początku, przy wymianie powitań TLS. Tak bywa przy ingerencji dostawcy lub lokalnego narzędzia DPI.",
+    "tlsOpenCompat": "Otwórz tryb zgodności",
+    "timeoutTitle": "Limit czasu",
+    "timeoutText": "Serwer nie odpowiedział na czas: węzeł przeciążony albo sieć wolna.",
+    "resetTitle": "Reset połączenia",
+    "resetText": "Połączenie zostało zresetowane w połowie — wygląda na ingerencję po drodze do serwera.",
+    "proxyRefusedTitle": "Proxy odrzuca połączenie",
+    "proxyRefusedText": "Lokalny port proxy działa, ale sam serwer nie przyjmuje połączenia.",
+    "noRouteTitle": "Brak trasy",
+    "noRouteText": "Komputer nie znajduje drogi do serwera: sprawdź internet i wyłącz zbędne VPN-y.",
+    "dnsTitle": "Nie można znaleźć adresu",
+    "dnsText": "Nie udało się znaleźć adresu serwera lub strony — problem z DNS.",
+    "httpTitle": "Błąd w odpowiedzi serwera",
+    "httpText": "Serwer odpowiedział, ale błędem. Szczegóły są w tekście błędu powyżej.",
+    "otherTitle": "Inny błąd",
+    "otherText": "Nie udało się dokładnie określić przyczyny. Zobacz tekst błędu powyżej."
+  },
+  "helpDpiTitle": "Używam narzędzia omijania DPI (zapret i podobne)",
+  "helpDpiIntro": "Narzędzie omijania może przeciąć pierwszą wiadomość uścisku dłoni TLS do serwera proxy. Serwer tego nie rozumie: pierwsze próby połączenia wiszą do limitu czasu lub się zrywają.",
+  "helpDpiStep1": "Wyklucz adres serwera swojego proxy w ustawieniach narzędzia — zwykle lista wyjątków według domeny lub adresu.",
+  "helpDpiStep2": "Nie uruchamiaj narzędzia jednocześnie z klientem VPN w trybie TUN: dwa przechwytujące mechanizmy sobie przeszkadzają.",
+  "helpDpiStep3": "W ustawieniach sieci włącz tryb zgodności dla tego profilu.",
+  "helpDpiStep4": "Jeśli to nie pomoże, spróbuj innego odcisku TLS w tym profilu — przycisk „Zastosuj i sprawdź”."
 }

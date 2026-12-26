@@ -131,10 +131,13 @@ export function normalizeProxyUriInput(input: string): string {
  * sing-box accepts browser families, not names such as HelloFirefox_120.
  * Unknown names use chrome; TLS certificate verification is unchanged.
  */
+/** Отпечатки uTLS, которые принимает sing-box 1.14 (единый список для нормализации и выбора в UI). */
+export const UTLS_FINGERPRINTS = ['chrome', 'firefox', 'edge', 'safari', '360', 'qq', 'ios', 'android', 'random', 'randomized'] as const;
+
 export function normalizeUtlsFingerprint(value: string | null | undefined): string | undefined {
   const raw = value?.trim().toLowerCase();
   if (!raw) return undefined;
-  const supported = ['chrome', 'firefox', 'edge', 'safari', '360', 'qq', 'ios', 'android', 'random', 'randomized'];
+  const supported: readonly string[] = UTLS_FINGERPRINTS;
   if (supported.includes(raw)) return raw;
   const alias = raw.replace(/^hello[_ -]?/, '');
   for (const family of supported) {
@@ -420,6 +423,7 @@ export function inspectProxyProfileInput(
         transport: parsed.transport,
         sni: parsed.sni,
         flow: parsed.flow,
+        fp: parsed.fp,
         insecure: Boolean(parsed.allowInsecure),
       };
     }
@@ -433,6 +437,7 @@ export function inspectProxyProfileInput(
         security: parsed.security,
         transport: parsed.transport,
         sni: parsed.sni,
+        fp: parsed.fp,
         insecure: Boolean(parsed.allowInsecure),
       };
     }
@@ -554,6 +559,38 @@ export function parseMultipleProxyLinks(
   return profiles;
 }
 
+/**
+ * Режим совместимости sing-box (поля проверены по документации 1.14.9):
+ * tls.fragment (+fallback delay), tls.record_fragment, outbound.multiplex.enabled,
+ * outbound.tcp_fast_open. Отдельного поля «не переиспользовать соединения» у
+ * outbound нет (disable_tcp_keep_alive — это OS keepalive-пробы, другая семантика),
+ * поэтому оно сюда не маппится: свежие соединения после смены сети обеспечивает
+ * само приложение (destroy агентов при apply и на каждый повтор проверки).
+ */
+export interface SingBoxCompatOptions {
+  tlsFragment?: boolean;
+  recordFragment?: boolean;
+  disableMultiplex?: boolean;
+  disableTcpFastOpen?: boolean;
+  /** Отпечаток uTLS из профиля пользователя; перекрывает fp ссылки, если задан. */
+  utlsFingerprint?: string;
+}
+
+/** Опции генератора из профиля; для direct/proxy sing-box не используется — пусто. */
+export function singBoxOptionsForProfile(
+  profile: Pick<ProxyProfile, 'mode' | 'tlsFragment' | 'recordFragment' | 'disableMultiplex' | 'disableTcpFastOpen' | 'utlsFingerprint'>
+): SingBoxCompatOptions | undefined {
+  if (profile.mode !== 'singbox-uri') return undefined;
+  const options: SingBoxCompatOptions = {
+    ...(profile.tlsFragment ? { tlsFragment: true } : {}),
+    ...(profile.recordFragment ? { recordFragment: true } : {}),
+    ...(profile.disableMultiplex ? { disableMultiplex: true } : {}),
+    ...(profile.disableTcpFastOpen ? { disableTcpFastOpen: true } : {}),
+    ...(profile.utlsFingerprint ? { utlsFingerprint: profile.utlsFingerprint } : {}),
+  };
+  return Object.keys(options).length ? options : undefined;
+}
+
 export function generateSingBoxConfig(
   rawUri: string,
   localPort: number,
@@ -561,9 +598,12 @@ export function generateSingBoxConfig(
   // в outbound.server уходит он, а TLS SNI и WS/HTTP-upgrade Host остаются
   // исходным доменом — иначе сломанный системный DNS убьёт подключение ещё
   // до хэндшейка, а проверка сертификата по IP не пройдёт.
-  resolvedServer?: string
+  resolvedServer?: string,
+  options?: SingBoxCompatOptions
 ): Record<string, unknown> {
   const parsed = parseSingBoxUri(rawUri);
+  // Ручной выбор отпечатка из профиля перекрывает fp ссылки (только по действию пользователя).
+  const fpOverride = options?.utlsFingerprint ? normalizeUtlsFingerprint(options.utlsFingerprint) : undefined;
   const server = resolvedServer || parsed.server;
   const transportHost = ('wsHost' in parsed ? parsed.wsHost : undefined) || (resolvedServer ? parsed.server : undefined);
   let outbound: Record<string, unknown>;
@@ -576,11 +616,11 @@ export function generateSingBoxConfig(
             server_name: parsed.sni || parsed.server,
             insecure: Boolean(parsed.allowInsecure),
             ...(parsed.alpn ? { alpn: parsed.alpn } : {}),
-            ...(parsed.fp
+            ...((fpOverride || parsed.fp)
               ? {
                   utls: {
                     enabled: true,
-                    fingerprint: parsed.fp,
+                    fingerprint: fpOverride || parsed.fp,
                   },
                 }
               : {}),
@@ -714,11 +754,11 @@ export function generateSingBoxConfig(
               server_name: parsed.sni || parsed.server,
               insecure: Boolean(parsed.allowInsecure),
               ...(parsed.alpn ? { alpn: parsed.alpn } : {}),
-              ...(parsed.fp
+              ...((fpOverride || parsed.fp)
                 ? {
                     utls: {
                       enabled: true,
-                      fingerprint: parsed.fp,
+                      fingerprint: fpOverride || parsed.fp,
                     },
                   }
                 : {}),
@@ -727,6 +767,22 @@ export function generateSingBoxConfig(
         : {}),
       ...(transport ? { transport } : {}),
     };
+  }
+
+  // Режим совместимости (только TCP-протоколы; у hysteria2/QUIC фрагментация
+  // TLS-рукопожатия и tcp_fast_open неприменимы). insecureness не трогаем:
+  // проверка сертификата остаётся как была.
+  if (parsed.protocol !== 'hysteria2') {
+    if (options?.disableTcpFastOpen) outbound.tcp_fast_open = false;
+    if (options?.disableMultiplex) outbound.multiplex = { enabled: false };
+    const tlsOut = outbound.tls as Record<string, unknown> | undefined;
+    if (tlsOut) {
+      if (options?.tlsFragment) {
+        tlsOut.fragment = 'segment';
+        tlsOut.fragment_fallback_delay = '500ms';
+      }
+      if (options?.recordFragment) tlsOut.record_fragment = true;
+    }
   }
 
   return {

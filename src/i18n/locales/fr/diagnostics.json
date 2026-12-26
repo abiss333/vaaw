@@ -90,5 +90,30 @@
   "recently": "récemment",
   "checking": "Vérification…",
   "checkNow": "Vérifier maintenant",
-  "statusChecksAria": "Statut des vérifications"
+  "statusChecksAria": "Statut des vérifications",
+  "reason": {
+    "tlsTitle": "Poignée de main TLS interrompue",
+    "tlsText": "La connexion se rompt dès le début, lors de l’échange de salutation TLS. Cela arrive en cas d’ingérence du fournisseur ou d’un outil DPI local.",
+    "tlsOpenCompat": "Ouvrir le mode compatibilité",
+    "timeoutTitle": "Délai dépassé",
+    "timeoutText": "Le serveur n’a pas répondu à temps : nœud surchargé ou réseau lent.",
+    "resetTitle": "Connexion réinitialisée",
+    "resetText": "La connexion a été réinitialisée en cours de route — on dirait une interférence en chemin vers le serveur.",
+    "proxyRefusedTitle": "Le proxy refuse la connexion",
+    "proxyRefusedText": "Le port proxy local fonctionne, mais le serveur lui-même n’accepte pas la connexion.",
+    "noRouteTitle": "Aucune route",
+    "noRouteText": "L’ordinateur ne trouve pas de chemin vers le serveur : vérifiez internet et désactivez les VPN superflus.",
+    "dnsTitle": "Adresse introuvable",
+    "dnsText": "Impossible de trouver l’adresse du serveur ou du site — un problème DNS.",
+    "httpTitle": "Erreur dans la réponse du serveur",
+    "httpText": "Le serveur a répondu, mais avec une erreur. Les détails sont dans le texte d’erreur ci-dessus.",
+    "otherTitle": "Autre erreur",
+    "otherText": "La cause n’a pas pu être déterminée précisément. Voir le texte d’erreur ci-dessus."
+  },
+  "helpDpiTitle": "J’utilise un outil de contournement DPI (zapret et similaires)",
+  "helpDpiIntro": "Un outil de contournement peut découper le premier message de poignée de main TLS vers le serveur proxy. Le serveur ne comprend pas : les premières tentatives restent bloquées jusqu’au délai ou se rompent.",
+  "helpDpiStep1": "Excluez l’adresse de votre serveur proxy dans les réglages de l’outil — généralement une liste d’exceptions par domaine ou adresse.",
+  "helpDpiStep2": "Ne lancez pas l’outil en même temps qu’un client VPN en mode TUN : les deux intercepteurs se gênent.",
+  "helpDpiStep3": "Activez le mode compatibilité pour ce profil dans les réglages réseau.",
+  "helpDpiStep4": "Si cela n’aide pas, essayez une autre empreinte TLS dans ce profil — bouton « Appliquer et vérifier »."
 }

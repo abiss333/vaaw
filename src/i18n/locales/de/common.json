@@ -142,6 +142,15 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_16": {
+      "headline": "Proxy neben Umgehungstool",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Proxy-Profile haben einen Kompatibilitätsmodus: TLS-Fragmentierung und Schalter, die neben DPI-Umgehungstools helfen. Standardmäßig aus, manuell einschaltbar.",
+        "i1": "Sieht eine Verbindung nach einem Konflikt mit einem Umgehungstool aus, zeigen die Netzwerkeinstellungen eine Karte mit Aktionen. Die Diagnose benennt jetzt die Ursache: TLS-Abbruch, Zeitüberschreitung, Zurücksetzen oder Proxy-Ablehnung.",
+        "i2": "Der TLS-Fingerabdruck im Profil lässt sich manuell wählen und mit Prüfung anwenden — kein Neustart nötig."
+      }
+    },
     "0_28_15": {
       "headline": "Erscheinungsbild ohne Studio",
       "s0": {

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { app } from 'electron';
-import { generateSingBoxConfig, parseSingBoxUri } from '../../shared/proxyParser';
+import { generateSingBoxConfig, parseSingBoxUri, type SingBoxCompatOptions } from '../../shared/proxyParser';
 import { t } from '../../i18n';
 import { resolveProxyServer } from './serverResolve';
 
@@ -145,7 +145,7 @@ export class SingBoxManager {
     }
   }
 
-  async start(rawUri: string, localPort: number): Promise<{ endpoint: string; binaryPath: string; version?: string }> {
+  async start(rawUri: string, localPort: number, options?: SingBoxCompatOptions): Promise<{ endpoint: string; binaryPath: string; version?: string }> {
     await this.stop();
     this.logs = [];
 
@@ -169,7 +169,7 @@ export class SingBoxManager {
       }
       resolvedServer = resolution.address;
     }
-    const config = generateSingBoxConfig(rawUri, localPort, resolvedServer);
+    const config = generateSingBoxConfig(rawUri, localPort, resolvedServer, options);
     const configDir = path.join(app.getPath('userData'), 'runtime');
     fs.mkdirSync(configDir, { recursive: true });
     this.configPath = path.join(configDir, `sing-box-${this.instanceId}.json`);

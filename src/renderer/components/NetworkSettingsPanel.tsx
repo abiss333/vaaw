@@ -3,7 +3,9 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
@@ -18,7 +20,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { inspectProxyProfileInput } from '../../shared/proxyParser';
+import { inspectProxyProfileInput, UTLS_FINGERPRINTS } from '../../shared/proxyParser';
+import { profileServerHostForExclusion } from '../../shared/dpiConflict';
 import { t } from '../../i18n';
 import type {
   AppSettings,
@@ -38,6 +41,8 @@ interface NetworkSettingsPanelProps {
   onSaveAndApply: (next: AppSettings) => Promise<void>;
   onRunDiagnostics: () => Promise<NetworkDiagnostics>;
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
+  /** Переход к разделу помощи в диагностике («О приложении»). */
+  onOpenConnectionHelp?: () => void;
 }
 
 const MODE_OPTIONS: Array<{ id: ProxyMode; labelKey: 'network.modeProvider' | 'network.modeSocksHttp' | 'network.modeDirect' }> = [
@@ -53,6 +58,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
   onSaveAndApply,
   onRunDiagnostics,
   onImportFromUrl,
+  onOpenConnectionHelp,
 }) => {
   const [diagnosing, setDiagnosing] = useState(false);
   // Пока проверка идёт (или данных ещё нет), чип нейтральный — не красный/зелёный по старому результату.
@@ -62,6 +68,9 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     connectionStatus?.diagnostics || null
   );
   const [showLogs, setShowLogs] = useState(false);
+  // Черновик выбора отпечатка uTLS: применяется только по кнопке «Применить и проверить».
+  const [fpDraft, setFpDraft] = useState('');
+  const [hostCopied, setHostCopied] = useState(false);
   // Ссылка провайдера — учётные данные: по умолчанию скрыта, как пароль.
   const [uriVisible, setUriVisible] = useState(false);
 
@@ -90,6 +99,34 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     () => (activeProfile ? inspectProxyProfileInput(activeProfile) : { valid: false }),
     [activeProfile]
   );
+
+  React.useEffect(() => {
+    setFpDraft(activeProfile?.utlsFingerprint ?? '');
+  }, [activeProfile?.id, activeProfile?.utlsFingerprint]);
+
+  const fpEffective = activeProfile?.utlsFingerprint ?? (parsedSummary.valid ? parsedSummary.fp : undefined);
+  const showFpPicker = Boolean(
+    parsedSummary.valid && (parsedSummary.protocol === 'vless' || parsedSummary.protocol === 'trojan')
+  );
+  const showRealityHandshakeHint = Boolean(
+    parsedSummary.valid && parsedSummary.security === 'reality' && (connectionStatus?.handshakeFailures ?? 0) >= 2
+  );
+  const exclusionHost = useMemo(
+    () => (activeProfile ? profileServerHostForExclusion(activeProfile) : null),
+    [activeProfile]
+  );
+  const conflictSources = connectionStatus?.dpiConflict?.sources ?? [];
+
+  const handleCopyExclusionHost = async () => {
+    if (!exclusionHost) return;
+    try {
+      await navigator.clipboard.writeText(exclusionHost);
+      setHostCopied(true);
+      window.setTimeout(() => setHostCopied(false), 2000);
+    } catch {
+      // Буфер обмена недоступен — молча оставляем как есть.
+    }
+  };
 
   // Эффективный SNI — это IP-литерал (и проверка сертификата включена): у большинства
   // серверов нет IP SAN, поэтому TLS-рукопожатие заведомо упадёт. Безопаснее домена не выдумать,
@@ -158,6 +195,14 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
       ...prev,
       profiles: prev.profiles.map((p) => (p.id === activeProfile.id ? { ...p, ...patch } : p)),
     }));
+  };
+
+  // Дискретные правки профиля (совместимость, отпечаток) сохраняются и применяются сразу.
+  const persistProfilePatch = (patch: Partial<ProxyProfile>) => {
+    persist({
+      ...draft,
+      profiles: draft.profiles.map((p) => (p.id === activeProfile.id ? { ...p, ...patch } : p)),
+    });
   };
 
   const addProfile = () => {
@@ -623,6 +668,67 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                   </div>
                 </div>
               )}
+              {showFpPicker && (
+                <div className="glass-inset rounded-xl px-3 py-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="utls-fp-select" className="text-[11px] font-medium text-zinc-300">
+                      {t('network.utlsFingerprint')}
+                    </label>
+                    <span className="text-[11px] text-zinc-500">
+                      {t('network.utlsCurrent', { fp: fpEffective ?? t('network.utlsNotSet') })}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      id="utls-fp-select"
+                      value={fpDraft}
+                      onChange={(e) => setFpDraft(e.target.value)}
+                      className="glass-inset h-9 flex-1 px-3 rounded-xl text-xs text-zinc-100 outline-none cursor-pointer"
+                      style={{ colorScheme: 'dark' }}
+                    >
+                      <option value="">{t('network.utlsFromLink')}</option>
+                      {UTLS_FINGERPRINTS.map((fp) => (
+                        <option key={fp} value={fp}>{fp}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => persistProfilePatch({ utlsFingerprint: fpDraft || undefined })}
+                      className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer shrink-0"
+                    >
+                      {t('network.utlsApplyCheck')}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {showRealityHandshakeHint && (
+                <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-200">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{t('network.realityHandshakeHint')}</span>
+                </div>
+              )}
+              <div id="network-compat-card" className="glass-inset rounded-xl p-3 space-y-2 scroll-mt-24">
+                <h4 className="text-xs font-semibold text-white">{t('network.compatTitle')}</h4>
+                {([
+                  { key: 'tlsFragment', titleKey: 'network.compatTlsFragment', subKey: 'network.compatTlsFragmentSub' },
+                  { key: 'recordFragment', titleKey: 'network.compatRecordFragment', subKey: 'network.compatRecordFragmentSub' },
+                  { key: 'disableMultiplex', titleKey: 'network.compatDisableMultiplex', subKey: 'network.compatDisableMultiplexSub' },
+                  { key: 'disableTcpFastOpen', titleKey: 'network.compatDisableTcpFastOpen', subKey: 'network.compatDisableTcpFastOpenSub' },
+                ] as const).map((row) => (
+                  <label key={row.key} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer">
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-zinc-100">{t(row.titleKey)}</span>
+                      <span className="block text-[11px] text-zinc-400 mt-0.5 leading-relaxed">{t(row.subKey)}</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      className="wc-checkbox shrink-0"
+                      checked={Boolean(activeProfile[row.key])}
+                      onChange={(e) => persistProfilePatch({ [row.key]: e.target.checked } as Partial<ProxyProfile>)}
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
           )}
 
@@ -650,6 +756,45 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             </p>
           )}
         </div>
+
+        {conflictSources.length > 0 && activeProfile.mode !== 'direct' && (
+          <div id="network-dpi-conflict-card" className="p-4 rounded-2xl bg-amber-500/[0.08] border border-amber-500/30 space-y-3 scroll-mt-24">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+              <div>
+                <h3 className="text-xs font-semibold text-amber-100">{t('network.dpiConflictTitle')}</h3>
+                <p className="text-[11px] text-amber-200/90 mt-1 leading-relaxed">{t('network.dpiConflictBody')}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => persistProfilePatch({ tlsFragment: true, recordFragment: true, disableMultiplex: true, disableTcpFastOpen: true })}
+                className="h-8 px-3 rounded-xl bg-amber-500/80 hover:bg-amber-500 border border-amber-400/50 text-[11px] font-semibold text-black cursor-pointer"
+              >
+                {t('network.dpiConflictEnableCompat')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyExclusionHost()}
+                disabled={!exclusionHost}
+                className="glass-inset h-8 px-3 rounded-xl hover:bg-[rgba(255,255,255,0.06)] text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              >
+                {hostCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {hostCopied ? t('network.dpiConflictCopied') : t('network.dpiConflictCopyHost')}
+              </button>
+              {onOpenConnectionHelp && (
+                <button
+                  type="button"
+                  onClick={onOpenConnectionHelp}
+                  className="glass-inset h-8 px-3 rounded-xl hover:bg-[rgba(255,255,255,0.06)] text-[11px] font-medium text-zinc-200 cursor-pointer"
+                >
+                  {t('network.dpiConflictOpenHelp')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* 4-Step Diagnostics */}
         <div className="glass p-4 rounded-2xl space-y-3">

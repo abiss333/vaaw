@@ -3,12 +3,16 @@ import { promises as dnsPromises } from 'node:dns';
 import net from 'node:net';
 import { app, session } from 'electron';
 import { HttpsProxyAgent } from 'https-proxy-agent';
-import { classifyNetworkProbeFailure, isTransitionalNetworkCode, networkErrorCode, type NetworkProbeSubject } from '../../shared/networkProbe';
+import { classifyNetworkProbeFailure, classifyNetworkProbeFailureCode, isTransitionalNetworkCode, networkErrorCode, type NetworkProbeSubject } from '../../shared/networkProbe';
+import { detectDpiConflict, isRealityHandshakeFailureLog, type DpiConflictSource } from '../../shared/dpiConflict';
+import { singBoxOptionsForProfile } from '../../shared/proxyParser';
+import { listWindowsProcessNames, listWinDivertServices } from './processScan';
 import { SocksProxyAgent } from 'socks-proxy-agent';
 import type {
   AppSettings,
   ConnectionStatus,
   NetworkDiagnostics,
+  NetworkFailureReason,
   ProxyProfile,
 } from '../../shared/types';
 import { httpRequest } from './httpClient';
@@ -28,6 +32,10 @@ export const TUNNEL_CHECK_RETRY_DELAYS_MS = [400, 800, 1600] as const;
 /** В первые 3 с после apply переходные ошибки сети считаем переключением, а не сбоем. */
 export const TRANSITIONAL_WINDOW_MS = 3000;
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+/** После такого простоя кэшированные keepAlive-агенты сбрасываются: первое соединение — всегда новое. */
+export const AGENT_IDLE_RESET_MS = 180_000;
+/** Как часто можно перечитывать список процессов Windows для детекта конфликта. */
+const DPI_SCAN_TTL_MS = 60_000;
 /** Задержка перед повтором: attempt — номер только что проваленной попытки (1-based). */
 export function tunnelRetryDelayMs(attempt: number): number {
   const index = Math.min(Math.max(attempt - 1, 0), TUNNEL_CHECK_RETRY_DELAYS_MS.length - 1);
@@ -74,6 +82,12 @@ export class ProxyManager {
   private applyStartedAt = 0;
   /** Мутекс применений: apply сериализуются, чтобы watchdog/тумблер/resume не гоняли stop/start sing-box одновременно. */
   private applyChain: Promise<unknown> = Promise.resolve();
+  private lastAgentActivityAt = 0;
+  private consecutiveHandshakeFailures = 0;
+  private dpiSources: DpiConflictSource[] = [];
+  private dpiScanAt = 0;
+  private dpiProcesses: string[] = [];
+  private dpiServices: string[] = [];
 
   constructor() {
     const bin = findSingBoxBinary();
@@ -104,6 +118,8 @@ export class ProxyManager {
     this.status = {
       ...this.status,
       logs: this.singBox.getLogs(),
+      dpiConflict: this.dpiSources.length ? { sources: [...this.dpiSources] } : undefined,
+      handshakeFailures: this.consecutiveHandshakeFailures > 0 ? this.consecutiveHandshakeFailures : undefined,
     };
     for (const cb of this.listeners) {
       cb(this.status);
@@ -114,6 +130,8 @@ export class ProxyManager {
     return {
       ...this.status,
       logs: this.singBox.getLogs(),
+      dpiConflict: this.dpiSources.length ? { sources: [...this.dpiSources] } : undefined,
+      handshakeFailures: this.consecutiveHandshakeFailures > 0 ? this.consecutiveHandshakeFailures : undefined,
     };
   }
 
@@ -131,7 +149,43 @@ export class ProxyManager {
 
   getAgent(): Agent | undefined {
     if (!this.activeProxyEndpoint) return undefined;
+    // Первое соединение после долгого простоя — новым: пул мог держать мёртвые сокеты.
+    const now = Date.now();
+    if (
+      this.agentCache.size > 0 &&
+      this.lastAgentActivityAt > 0 &&
+      now - this.lastAgentActivityAt > AGENT_IDLE_RESET_MS
+    ) {
+      this.destroyAgents();
+    }
+    this.lastAgentActivityAt = now;
     return this.agentFor(this.activeProxyEndpoint);
+  }
+
+  /**
+   * Локальный детект возможного конфликта с DPI-обходчиком: логи sing-box +
+   * (с троттлингом) список процессов Windows и служба WinDivert. Без сети.
+   */
+  private async refreshDpiConflict(): Promise<void> {
+    const now = Date.now();
+    if (this.dpiScanAt === 0 || now - this.dpiScanAt > DPI_SCAN_TTL_MS) {
+      this.dpiScanAt = now;
+      try {
+        this.dpiProcesses = await listWindowsProcessNames();
+      } catch {
+        this.dpiProcesses = [];
+      }
+      try {
+        this.dpiServices = await listWinDivertServices();
+      } catch {
+        this.dpiServices = [];
+      }
+    }
+    this.dpiSources = detectDpiConflict({
+      logs: this.singBox.getLogs(),
+      processes: this.dpiProcesses,
+      services: this.dpiServices,
+    });
   }
 
   private destroyAgents(): void {
@@ -201,7 +255,7 @@ export class ProxyManager {
       candidates.find((p) => p.mode === 'singbox-uri') ||
       candidates[0];
 
-    const sig = `${chosen.id}:${chosen.mode}:${chosen.uri}:${chosen.proxyUrl}`;
+    const sig = `${chosen.id}:${chosen.mode}:${chosen.uri}:${chosen.proxyUrl}:${chosen.tlsFragment}:${chosen.recordFragment}:${chosen.disableMultiplex}:${chosen.disableTcpFastOpen}:${chosen.utlsFingerprint}`;
     if (this.geoBypassEndpoint && this.geoBypassProfileSig === sig) {
       return this.getGeoBypassAgentSync();
     }
@@ -226,7 +280,7 @@ export class ProxyManager {
         }
 
         const auxPort = (chosen.localPort || 17890) + 17;
-        const started = await this.auxSingBox.start(chosen.uri, auxPort);
+        const started = await this.auxSingBox.start(chosen.uri, auxPort, singBoxOptionsForProfile(chosen));
         this.geoBypassEndpoint = started.endpoint;
         this.geoBypassProfileSig = sig;
         return this.getGeoBypassAgentSync();
@@ -473,13 +527,16 @@ export class ProxyManager {
         throw new Error(t('network.error.pasteProviderLinkSettings'));
       }
 
-      const started = await this.singBox.start(profile.uri, profile.localPort || 17890);
+      const started = await this.singBox.start(profile.uri, profile.localPort || 17890, singBoxOptionsForProfile(profile));
       this.activeProxyEndpoint = started.endpoint;
       await this.applyElectronSessionProxy(started.endpoint);
       // (3) Ретраим ТОЛЬКО проверку туннеля; полный перезапуск sing-box — если процесс мёртв или порт пропал.
       const attemptUsed = await this.checkTunnelWithRetry('proxy', async () => {
-        if (this.singBox.getActivePort() === null) {
-          const restarted = await this.singBox.start(profile.uri, profile.localPort || 17890);
+        const localPort = profile.localPort || 17890;
+        const processAlive = this.singBox.getActivePort() !== null;
+        const portAlive = processAlive && (await waitForTcpPort('127.0.0.1', localPort, 700));
+        if (!processAlive || !portAlive) {
+          const restarted = await this.singBox.start(profile.uri, localPort, singBoxOptionsForProfile(profile));
           this.activeProxyEndpoint = restarted.endpoint;
           await this.applyElectronSessionProxy(restarted.endpoint);
           logStartup('sing-box restarted during tunnel retry: process exited or local port is gone');
@@ -487,6 +544,8 @@ export class ProxyManager {
         }
         logStartup('Tunnel check retry without sing-box restart: process and local port are alive');
       });
+      this.consecutiveHandshakeFailures = 0;
+      await this.refreshDpiConflict();
       this.status = {
         ...this.status,
         state: 'connected',
@@ -502,6 +561,10 @@ export class ProxyManager {
       this.emitStatus();
       return this.getStatus();
     } catch (err) {
+      if (profile?.mode === 'singbox-uri' && isRealityHandshakeFailureLog(this.singBox.getLogs())) {
+        this.consecutiveHandshakeFailures += 1;
+      }
+      await this.refreshDpiConflict();
       // Fail closed: a failed proxy must not silently expose requests via a direct route.
       this.activeProxyEndpoint = this.activeProxyEndpoint || 'socks5h://127.0.0.1:1';
       await this.applyElectronSessionProxy(this.activeProxyEndpoint).catch(() => undefined);
@@ -574,6 +637,7 @@ export class ProxyManager {
     let clientIdValid = false;
     let latencyMs: number | undefined;
     let error: string | undefined;
+    let failureReason: NetworkFailureReason | undefined;
 
     if (proxyReachable) {
       try {
@@ -587,9 +651,11 @@ export class ProxyManager {
         webReachable = webRes.status >= 200 && webRes.status < 400;
         if (webRes.status >= 400 && webRes.status !== 404 && !error) {
           error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { status: webRes.status });
+          failureReason = classifyNetworkProbeFailureCode({ status: webRes.status });
         }
       } catch (err) {
         error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
+        failureReason = classifyNetworkProbeFailureCode({ error: err });
       }
 
       try {
@@ -605,10 +671,14 @@ export class ProxyManager {
           apiReachable = apiRes.status > 0 && apiRes.status < 500;
           if (apiRes.status >= 500 && !error) {
             error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { status: apiRes.status });
+            failureReason = classifyNetworkProbeFailureCode({ status: apiRes.status });
           }
         }
       } catch (err) {
-        if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
+        if (!error) {
+          error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
+          failureReason = classifyNetworkProbeFailureCode({ error: err });
+        }
       }
 
       try {
@@ -625,19 +695,25 @@ export class ProxyManager {
         ]);
         cdnReachable = sndcdnOk || cloudOk;
         if (!cdnReachable) {
-          error = error ?? classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', {
-            status: 0,
-          });
+          if (!error) {
+            error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { status: 0 });
+            failureReason = classifyNetworkProbeFailureCode({ status: 0 });
+          }
         }
       } catch (err) {
-        if (!error) error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
+        if (!error) {
+          error = classifyNetworkProbeFailure(this.activeProxyEndpoint ? 'proxy' : 'direct', { error: err });
+          failureReason = classifyNetworkProbeFailureCode({ error: err });
+        }
       }
     } else {
       // Порт недоступен: если причина — DNS сервера, показываем именно её.
       error = proxyDnsError ?? t('network.localProxyPortUnavailable');
+      failureReason = proxyDnsError ? 'dns' : 'proxy-refused';
     }
 
     if (error) error = explainProxyError(error);
+    await this.refreshDpiConflict();
 
     const diagnostics: NetworkDiagnostics = {
       proxyReachable,
@@ -649,6 +725,7 @@ export class ProxyManager {
       proxyDnsResolver,
       proxyDnsHost,
       latencyMs,
+      failureReason,
       clientIdValid,
       error,
       checkedAt: startedAt,

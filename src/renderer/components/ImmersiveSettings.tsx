@@ -155,6 +155,20 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onLanguageChange,
 }) => {
   const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
+  // Переходы из карточек диагностики/сети в соседний раздел с прокруткой к якорю.
+  const scrollToIdSoon = (id: string) => {
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+  const openConnectionHelp = () => {
+    setSection('about');
+    scrollToIdSoon('connection-help');
+  };
+  const openCompatCard = () => {
+    setSection('network');
+    scrollToIdSoon('network-compat-card');
+  };
   // Двухшаговый сброс оформления: первый клик просит подтверждение, второй — сбрасывает (4 с на раздумье).
   const [resetArmed, setResetArmed] = useState(false);
   useEffect(() => {
@@ -741,6 +755,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   onSaveAndApply={onSaveAndApply}
                   onRunDiagnostics={onRunDiagnostics}
                   onImportFromUrl={onImportFromUrl}
+                  onOpenConnectionHelp={openConnectionHelp}
                 />
               </div>
             </Card>
@@ -850,6 +865,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               authState={authState}
               onRunDiagnostics={onRunDiagnostics}
               accent={accent}
+              onOpenCompatCard={openCompatCard}
             />
             <Card title={t('settings.navAbout')} Icon={Info} accent={accent}>
               {authState.storageEncryptionAvailable === false && (

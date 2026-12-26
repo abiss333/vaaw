@@ -90,5 +90,30 @@
   "recently": "vor Kurzem",
   "checking": "Prüfe …",
   "checkNow": "Jetzt prüfen",
-  "statusChecksAria": "Status der Prüfungen"
+  "statusChecksAria": "Status der Prüfungen",
+  "reason": {
+    "tlsTitle": "TLS-Handshake unterbrochen",
+    "tlsText": "Die Verbindung bricht gleich am Anfang ab, beim Austausch der TLS-Begrüßung. Das passiert bei Eingriffen des Anbieters oder eines lokalen DPI-Tools.",
+    "tlsOpenCompat": "Kompatibilitätsmodus öffnen",
+    "timeoutTitle": "Zeitüberschreitung",
+    "timeoutText": "Der Server hat nicht rechtzeitig geantwortet: Knoten überlastet oder Netzwerk langsam.",
+    "resetTitle": "Verbindung zurückgesetzt",
+    "resetText": "Die Verbindung wurde mitten drin zurückgesetzt — vermutlich Eingriff auf dem Weg zum Server.",
+    "proxyRefusedTitle": "Proxy lehnt die Verbindung ab",
+    "proxyRefusedText": "Der lokale Proxy-Port funktioniert, aber der Server selbst nimmt die Verbindung nicht an.",
+    "noRouteTitle": "Keine Route",
+    "noRouteText": "Der Computer findet keinen Weg zum Server: Internet prüfen und überflüssige VPNs ausschalten.",
+    "dnsTitle": "Adresse nicht gefunden",
+    "dnsText": "Die Server- oder Seitenadresse konnte nicht aufgelöst werden — ein DNS-Problem.",
+    "httpTitle": "Fehler in der Serverantwort",
+    "httpText": "Der Server hat geantwortet, aber mit einem Fehler. Details stehen im Fehlertext oben.",
+    "otherTitle": "Anderer Fehler",
+    "otherText": "Die Ursache ließ sich nicht genau bestimmen. Siehe Fehlertext oben."
+  },
+  "helpDpiTitle": "Ich nutze ein DPI-Umgehungstool (zapret und ähnliche)",
+  "helpDpiIntro": "Ein Umgehungstool kann die erste TLS-Handshake-Nachricht an den Proxy-Server zerschneiden. Der Server versteht das nicht: Die ersten Verbindungsversuche hängen bis zur Zeitüberschreitung oder brechen ab.",
+  "helpDpiStep1": "Schließen Sie die Adresse Ihres Proxy-Servers in den Einstellungen des Tools aus — meist eine Ausschlussliste nach Domain oder Adresse.",
+  "helpDpiStep2": "Starten Sie das Tool nicht gleichzeitig mit einem VPN-Client im TUN-Modus: Die beiden Abfangvorrichtungen stören sich gegenseitig.",
+  "helpDpiStep3": "Schalten Sie in den Netzwerkeinstellungen den Kompatibilitätsmodus für dieses Profil ein.",
+  "helpDpiStep4": "Wenn das nicht hilft, versuchen Sie einen anderen TLS-Fingerabdruck in diesem Profil — Schaltfläche „Anwenden und prüfen“."
 }

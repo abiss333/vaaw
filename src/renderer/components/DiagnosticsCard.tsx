@@ -10,10 +10,11 @@ import {
 import type {
   ConnectionStatus,
   NetworkDiagnostics,
+  NetworkFailureReason,
   ScAuthState,
 } from '../../shared/types';
 import { deriveDiagnosisRows, type DiagnosisState } from '../../shared/health';
-import { t } from '../../i18n';
+import { t, type TranslationKey } from '../../i18n';
 import { Tooltip } from './Tooltip';
 
 interface DiagnosticsCardProps {
@@ -22,7 +23,20 @@ interface DiagnosticsCardProps {
   /** Прогоняет реальную диагностику (сеть/прокси/client_id) и возвращает результат. */
   onRunDiagnostics: () => Promise<NetworkDiagnostics>;
   accent: string;
+  /** Переход к режиму совместимости в настройках сети (для обрыва TLS). */
+  onOpenCompatCard?: () => void;
 }
+
+const REASON_KEYS: Record<NetworkFailureReason, { title: TranslationKey; text: TranslationKey }> = {
+  tls: { title: 'diagnostics.reason.tlsTitle', text: 'diagnostics.reason.tlsText' },
+  timeout: { title: 'diagnostics.reason.timeoutTitle', text: 'diagnostics.reason.timeoutText' },
+  reset: { title: 'diagnostics.reason.resetTitle', text: 'diagnostics.reason.resetText' },
+  'proxy-refused': { title: 'diagnostics.reason.proxyRefusedTitle', text: 'diagnostics.reason.proxyRefusedText' },
+  'no-route': { title: 'diagnostics.reason.noRouteTitle', text: 'diagnostics.reason.noRouteText' },
+  dns: { title: 'diagnostics.reason.dnsTitle', text: 'diagnostics.reason.dnsText' },
+  http: { title: 'diagnostics.reason.httpTitle', text: 'diagnostics.reason.httpText' },
+  other: { title: 'diagnostics.reason.otherTitle', text: 'diagnostics.reason.otherText' },
+};
 
 const STATE_ICON: Record<DiagnosisState, { Icon: React.ComponentType<{ className?: string }>; className: string }> = {
   ok: { Icon: CheckCircle2, className: 'text-emerald-400' },
@@ -61,6 +75,7 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
   authState,
   onRunDiagnostics,
   accent,
+  onOpenCompatCard,
 }) => {
   const [running, setRunning] = useState(false);
   const [lastRun, setLastRun] = useState<NetworkDiagnostics | null>(null);
@@ -78,6 +93,8 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
   );
 
   const lastCheckedAt = effectiveDiagnostics?.checkedAt;
+  const failureReason = effectiveDiagnostics?.failureReason;
+  const reasonKeys = failureReason ? REASON_KEYS[failureReason] : null;
   const anyFail = rows.some((row) => row.state === 'fail');
 
   const handleCheck = async () => {
@@ -133,6 +150,21 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           })}
         </ul>
       </div>
+      {reasonKeys && (
+        <div className="mx-5 mb-3 px-3 py-2.5 rounded-xl border text-[11px] bg-amber-500/10 border-amber-500/30 text-amber-100">
+          <p className="font-semibold">{t(reasonKeys.title)}</p>
+          <p className="mt-1 text-amber-200/90 leading-relaxed">{t(reasonKeys.text)}</p>
+          {failureReason === 'tls' && onOpenCompatCard && (
+            <button
+              type="button"
+              onClick={onOpenCompatCard}
+              className="mt-2 h-7 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-semibold cursor-pointer"
+            >
+              {t('diagnostics.reason.tlsOpenCompat')}
+            </button>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <p className="text-[11px] text-[#a2a2b0]" aria-live="polite">
           {t('diagnostics.lastCheckTitle')} <span className="text-zinc-300">{formatLastCheck(lastCheckedAt)}</span>
@@ -146,6 +178,16 @@ export const DiagnosticsCard: React.FC<DiagnosticsCardProps> = ({
           {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Activity className="w-3.5 h-3.5" aria-hidden="true" />}
           {running ? t('diagnostics.checking') : t('diagnostics.checkNow')}
         </button>
+      </div>
+      <div id="connection-help" className="border-t border-white/[0.06] px-5 py-4 scroll-mt-24">
+        <h3 className="text-xs font-semibold text-zinc-100">{t('diagnostics.helpDpiTitle')}</h3>
+        <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{t('diagnostics.helpDpiIntro')}</p>
+        <ol className="mt-2 list-decimal pl-4 space-y-1 text-[11px] text-zinc-300 leading-relaxed">
+          <li>{t('diagnostics.helpDpiStep1')}</li>
+          <li>{t('diagnostics.helpDpiStep2')}</li>
+          <li>{t('diagnostics.helpDpiStep3')}</li>
+          <li>{t('diagnostics.helpDpiStep4')}</li>
+        </ol>
       </div>
     </section>
   );
