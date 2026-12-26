@@ -4,10 +4,13 @@ import { NavRow } from './NavRow';
 import {
   AudioWaveform,
   CheckCircle2,
+  ChevronRight,
   Loader2,
   Clock,
   Compass,
   Heart,
+  LogOut,
+  Palette,
   RefreshCw,
   Shield,
   SlidersHorizontal,
@@ -70,6 +73,10 @@ export interface ImmersiveSettingsProps {
   onImportFromUrl: (urlOrText: string) => Promise<ImportProxyUrlResult>;
   onOpenAuthModal: () => void;
   onOpenMyProfile: () => void;
+  /** Открыть окно кастомизации (первая карточка «Внешнего вида», раньше пункт меню сайдбара). */
+  onOpenCustomization?: () => void;
+  /** Выйти из приложения (Electron); в браузере не передаётся — кнопки нет. */
+  onQuitApp?: () => void;
   /** Оформление (студия кастомизации) — рендерится прямо в «Внешнем виде», без отдельных окон. */
   uiCustomization: UiCustomizationSettings;
   onUiCustomizationChange: (next: UiCustomizationSettings) => void;
@@ -170,6 +177,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   onImportFromUrl,
   onOpenAuthModal,
   onOpenMyProfile,
+  onOpenCustomization,
+  onQuitApp,
   uiCustomization,
   onUiCustomizationChange,
   initialSection,
@@ -723,6 +732,19 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           {/* ===== Внешний вид: одна карточка, две колонки; предпросмотр sticky ===== */}
           {section === 'appearance' && (
             <>
+            {onOpenCustomization && (
+              <button
+                type="button"
+                onClick={onOpenCustomization}
+                className="glass rounded-[var(--radius-panel)] w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer transition hover:bg-white/[0.04]"
+              >
+                <span className="w-[1.75rem] h-[1.75rem] rounded-lg bg-white/[0.05] flex items-center justify-center shrink-0">
+                  <Palette className="w-4 h-4" style={{ color: accent }} />
+                </span>
+                <span className="flex-1 min-w-0 text-[13px] font-semibold text-zinc-100">{t('common.customizationAndButtons')}</span>
+                <ChevronRight className="w-4 h-4 text-[color:var(--text-muted)] shrink-0" />
+              </button>
+            )}
             <LanguageCard
               language={language}
               onLanguageChange={onLanguageChange ?? (() => undefined)}
@@ -938,6 +960,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                     {t('settings.rerunOnboarding')}
                   </button>
                 </Row>
+              )}
+              {onQuitApp && (
+                <div className="px-5 py-4">
+                  <button type="button" onClick={onQuitApp} className="btn-danger">
+                    <LogOut className="w-4 h-4" />
+                    {t('settings.quitApp')}
+                  </button>
+                </div>
               )}
               <div className="px-5 py-4 text-[11px] leading-relaxed text-[color:var(--text-muted)] space-y-1.5" aria-label={t('settings.legalAria')}>
                 <p className="text-zinc-300 font-medium text-[12px]">{t('settings.legalTitle')}</p>

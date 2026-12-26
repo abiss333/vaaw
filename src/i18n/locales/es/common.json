@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Ocultar la mediabiblioteca",
   "openMediaLibrary": "Abrir la mediabiblioteca",
   "driftuneHome": "Driftune — Mi Marea",
-  "mediaLibrary": "Mediabiblioteca",
-  "mediaLibraryActions": "Acciones de la mediabiblioteca",
-  "hidePanel": "Ocultar el panel",
   "customizationAndButtons": "Personalización y botones",
   "notifications": "Notificaciones",
   "notificationsUnread": "Notificaciones, sin leer: {count}",
   "messagesSoundCloud": "Mensajes de SoundCloud",
   "messagesUnread": "Mensajes de SoundCloud, sin leer: {count}",
   "miniPlayer": "Mini-reproductor",
-  "closeApp": "Cerrar Driftune",
   "subscriptionFeed": "Novedades de tus seguidos",
   "history": "Historial",
   "settings": "Configuración",
@@ -147,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_5": {
+      "headline": "Barra lateral sin el encabezado sobrante",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Se eliminaron el encabezado de la biblioteca y el menú de tres puntos de la barra lateral: la navegación empieza de inmediato.",
+        "i1": "La personalización pasó a los ajustes de apariencia y el botón de salida, a «Acerca de». El mini-reproductor sigue en la barra del reproductor."
+      }
+    },
     "0_28_4": {
       "headline": "Ajustes y barra lateral, del mismo material",
       "s0": {

@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Masquer la médiathèque",
   "openMediaLibrary": "Ouvrir la médiathèque",
   "driftuneHome": "Driftune — Mon Flux",
-  "mediaLibrary": "Médiathèque",
-  "mediaLibraryActions": "Actions de la médiathèque",
-  "hidePanel": "Masquer le panneau",
   "customizationAndButtons": "Personnalisation et boutons",
   "notifications": "Notifications",
   "notificationsUnread": "Notifications, non lues : {count}",
   "messagesSoundCloud": "Messages SoundCloud",
   "messagesUnread": "Messages SoundCloud, non lus : {count}",
   "miniPlayer": "Mini-lecteur",
-  "closeApp": "Fermer Driftune",
   "subscriptionFeed": "Fil d’abonnements",
   "history": "Historique",
   "settings": "Paramètres",
@@ -147,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_5": {
+      "headline": "Barre latérale sans en-tête superflu",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L’en-tête de la médiathèque et le menu à trois points ont été retirés de la barre latérale — la navigation commence immédiatement.",
+        "i1": "La personnalisation est passée dans les réglages d’apparence et le bouton de fermeture dans « À propos ». Le mini-lecteur reste dans la barre de lecture."
+      }
+    },
     "0_28_4": {
       "headline": "Réglages et barre latérale, même matière",
       "s0": {

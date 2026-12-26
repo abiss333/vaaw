@@ -9,16 +9,12 @@
   "closeMediaLibrary": "Hide media library",
   "openMediaLibrary": "Show media library",
   "driftuneHome": "Driftune — My Wave",
-  "mediaLibrary": "Media library",
-  "mediaLibraryActions": "Media library actions",
-  "hidePanel": "Hide panel",
   "customizationAndButtons": "Customization & buttons",
   "notifications": "Notifications",
   "notificationsUnread": "Notifications, {count} unread",
   "messagesSoundCloud": "SoundCloud messages",
   "messagesUnread": "SoundCloud messages, {count} unread",
   "miniPlayer": "Mini player",
-  "closeApp": "Close Driftune",
   "subscriptionFeed": "Following feed",
   "history": "History",
   "settings": "Settings",
@@ -147,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_5": {
+      "headline": "Sidebar without the extra header",
+      "s0": {
+        "title": "In this update",
+        "i0": "Removed the media library heading and the three-dot menu from the sidebar — navigation starts right away.",
+        "i1": "Customization moved to appearance settings and the quit button to About. The mini-player stays in the player bar."
+      }
+    },
     "0_28_4": {
       "headline": "Settings and sidebar, made of one material",
       "s0": {

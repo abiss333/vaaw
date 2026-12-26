@@ -185,5 +185,6 @@
   "confirmDownloadButton": "Скачать",
   "waveBackground": "Фон «Моей волны»",
   "waveBackgroundAurora": "Северное сияние",
-  "waveBackgroundCosmos": "Космос"
+  "waveBackgroundCosmos": "Космос",
+  "quitApp": "Выйти из приложения"
 }

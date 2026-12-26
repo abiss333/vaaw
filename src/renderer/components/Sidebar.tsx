@@ -1,19 +1,13 @@
 import { allowTrackDrop, readTrackDrop } from '../utils/trackDrag';
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect } from 'react';
 import {
   AudioWaveform,
-  Bell,
   Clock,
   Compass,
   Heart,
   ListMusic,
-  LogOut,
-  MoreHorizontal,
-  Palette,
-  PictureInPicture2,
   Plus,
   Settings,
-  X,
 } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork, formatCompactNumber } from '../utils/format';
@@ -46,15 +40,9 @@ interface SidebarProps {
   onSelectNav: (nav: NavSection) => void;
   isWavePlaying?: boolean;
   likesCount: number;
-  /** Непрочитанные уведомления (для инструментов в шапке библиотеки). */
-  unreadNotificationsCount: number;
   myUserId?: number | null;
   playlists: ScPlaylist[];
   onCreatePlaylist: () => void;
-  onOpenCustomization: () => void;
-  onEnterMiniPlayer: () => void;
-  onQuitApp?: () => void;
-  isElectron: boolean;
   /** Режим панели: компактная (только иконки). Циклируется одной кнопкой в заголовке окна. */
   compact: boolean;
   /** Плотность интерфейса из настроек оформления (высота строк навигации). */
@@ -72,14 +60,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onSelectNav,
     isWavePlaying = false,
     likesCount,
-    unreadNotificationsCount,
     myUserId,
     playlists,
     onCreatePlaylist,
-      onOpenCustomization,
-      onEnterMiniPlayer,
-    onQuitApp,
-    isElectron,
     compact,
     density = 'comfortable',
     floating,
@@ -88,29 +71,15 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     accentColor,
   }) => {
     const t = useT();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-
+    // Плавающая панель закрывается по Escape и клику по подложке (шапка меню убрана).
     useEffect(() => {
-      if (!menuOpen && !floatingOpen) return;
-      const handleOutside = (e: MouseEvent) => {
-        if (menuOpen && menuRef.current && !menuRef.current.contains(e.target as Node)) {
-          setMenuOpen(false);
-        }
-      };
+      if (!floating || !floatingOpen) return;
       const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setMenuOpen(false);
-          if (floating && floatingOpen) onCloseFloating();
-        }
+        if (e.key === 'Escape') onCloseFloating();
       };
-      document.addEventListener('mousedown', handleOutside);
       window.addEventListener('keydown', handleKey);
-      return () => {
-        document.removeEventListener('mousedown', handleOutside);
-        window.removeEventListener('keydown', handleKey);
-      };
-    }, [menuOpen, floating, floatingOpen, onCloseFloating]);
+      return () => window.removeEventListener('keydown', handleKey);
+    }, [floating, floatingOpen, onCloseFloating]);
 
     useEffect(() => {
       const clear = () => document.querySelectorAll('.track-drop-hover').forEach((el) => el.classList.remove('track-drop-hover'));
@@ -138,7 +107,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
 
     const handleNav = (nav: NavSection) => {
       onSelectNav(nav);
-      setMenuOpen(false);
       if (floating) onCloseFloating();
     };
 
@@ -198,100 +166,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             : 'm-[var(--shell-gap)] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]'))
         }
       >
-        {/* Шапка панели: кикер + «…» действия медиатеки (режим панели циклируется кнопкой в заголовке окна) */}
-        <div
-          ref={menuRef}
-          className="sidebar-header-row relative px-2 pt-2 pb-2 flex items-center justify-between gap-2"
-        >
-          <span className="sidebar-kicker text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('common.mediaLibrary')}</span>
-
-          <div className="sidebar-header-actions flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
-             
-              aria-label={t('common.mediaLibraryActions')}
-              aria-expanded={menuOpen}
-              className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-
-            {floating && (
-              <button
-                type="button"
-                onClick={onCloseFloating}
-               
-                aria-label={t('common.hidePanel')}
-                className="w-7 h-7 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {menuOpen && (
-            <div className="wc-anim-menu sidebar-tools glass-strong absolute left-2 right-2 top-full mt-1.5 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (floating) onCloseFloating();
-                  onOpenCustomization();
-                }}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
-              >
-                <Palette className="w-4 h-4" style={{ color: accentColor }} />
-                {t('common.customizationAndButtons')}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleNav({ type: 'notifications' })}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-between gap-2.5 transition cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Bell className="w-4 h-4 text-[color:var(--text-muted)]" />
-                  {t('common.notifications')}
-                </span>
-                {unreadNotificationsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white tabular-nums" style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}>
-                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onEnterMiniPlayer();
-                }}
-                className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center gap-2.5 transition cursor-pointer"
-              >
-                <PictureInPicture2 className="w-4 h-4 text-[color:var(--text-muted)]" />
-                {t('common.miniPlayer')}
-              </button>
-
-              {isElectron && onQuitApp && (
-                <>
-                  <div className="my-1 border-t border-white/[0.06]" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onQuitApp();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2.5 transition cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    {t('common.closeApp')}
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
         <div className="px-1 py-1 space-y-1">

@@ -4044,14 +4044,9 @@ export const App: React.FC = () => {
           onSelectNav={navigateTo}
           isWavePlaying={waveModeActive && isPlaying}
           likesCount={displayLikesCount}
-          unreadNotificationsCount={unreadNotificationsCount}
           myUserId={canLoadAccountData ? authState.user?.id : null}
           playlists={playlists}
           onCreatePlaylist={() => openPlaylistPicker(null)}
-          onOpenCustomization={() => setCustomizationOpen(true)}
-          onEnterMiniPlayer={() => void handleEnterMiniPlayer()}
-          onQuitApp={() => void realBridge.windowControl('quit')}
-          isElectron={realBridge.isElectron}
           compact={sidebarCompact}
           density={uiCustomization.density}
           floating={uiCustomization.floatingSidebar}
@@ -4091,6 +4086,8 @@ export const App: React.FC = () => {
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
+              onOpenCustomization={() => setCustomizationOpen(true)}
+              onQuitApp={realBridge.isElectron ? () => void realBridge.windowControl('quit') : undefined}
               uiCustomization={uiCustomization}
               onUiCustomizationChange={handleUiCustomizationChange}
               initialSection={settingsInitialSection}
