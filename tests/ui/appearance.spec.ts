@@ -100,13 +100,15 @@ test('обводка строк: «Яркая»/«Мягкая» меняет р
 test('свечение от обложки: тумблер управляет свечением сцены', async ({ page }) => {
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
-  const glow = page.locator('[data-stage-glow]');
-  await expect(glow).toHaveCSS('opacity', '0.42');
+  const bgCover = await computed(page, '[data-stage-glow]', 'background-image');
+  expect(bgCover).toContain('820px 460px');
   await page.getByRole('switch', { name: 'Свечение от обложки' }).click();
-  await expect(glow).toHaveCSS('opacity', '0');
+  const bgAccent = await computed(page, '[data-stage-glow]', 'background-image');
+  expect(bgAccent).toContain('820px 460px');
+  expect(bgAccent, 'без свечения от обложки слой подкрашивается акцентом').not.toBe(bgCover);
   expect(await readStoredUi(page)).toMatchObject({ adaptiveGlow: false });
   await page.getByRole('switch', { name: 'Свечение от обложки' }).click();
-  await expect(glow).toHaveCSS('opacity', '0.42');
+  await expect.poll(async () => computed(page, '[data-stage-glow]', 'background-image')).toBe(bgCover);
 });
 
 test('матовое стекло: тумблер управляет размытием плеера и панелей', async ({ page }) => {

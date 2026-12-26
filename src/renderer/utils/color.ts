@@ -219,6 +219,31 @@ const wcagLuminance = ([r, g, b]: [number, number, number]): number => {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
 
+/** Контраст WCAG между двумя цветами (hex или rgb-строка). */
+export function contrastRatio(a: string, b: string): number {
+  const la = wcagLuminance(parseRgbOrHex(a));
+  const lb = wcagLuminance(parseRgbOrHex(b));
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Текст поверх акцентной заливки (--on-accent): тёплый тёмный #14100d или белый —
+ * whichever даёт больший контраст WCAG; если оба ниже 4.5:1 (например,
+ * фиолетовый акцент: тёмный ≈4.47, белый ≈4.23) — чистый чёрный, у него на таких
+ * акцентах контраст ≥4.5. Гарантирует ≥4.5:1 для любого акцента из пресетов.
+ */
+export function onAccentColor(accent: string): string {
+  const dark = '#14100d';
+  const white = '#ffffff';
+  const ratioDark = contrastRatio(accent, dark);
+  const ratioWhite = contrastRatio(accent, white);
+  const best = ratioDark >= ratioWhite ? dark : white;
+  const bestRatio = Math.max(ratioDark, ratioWhite);
+  return bestRatio >= 4.5 ? best : '#000000';
+}
+
 /** Текст, который заведомо читается на сплошной заливке `bg`: тёмный на светлом акценте, белый на тёмном. */
 export function readableTextOn(bg: string): string {
   const lum = wcagLuminance(parseRgbOrHex(bg));
