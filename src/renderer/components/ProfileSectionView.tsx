@@ -157,21 +157,30 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
       const items = list.items;
       const keys = isFollowers
         ? {
-            loadingNote: t('profile.loadingFollowersNote'),
             emptyTitle: t('profile.noFollowersTitle'),
             emptySubtitle: t('profile.noFollowersSubtitle'),
             shown: t('profile.shownFollowers', { count: items.length }),
           }
         : {
-            loadingNote: t('profile.loadingFollowingsNote'),
             emptyTitle: t('profile.noFollowingsTitle'),
             emptySubtitle: t('profile.noFollowingsSubtitle'),
             shown: t('profile.shownFollowings', { count: items.length }),
           };
 
       if (isLoading && items.length === 0) {
+        // Скелетоны вместо текстовой загрузки: форма карточек сохраняется.
         return (
-          <div className="py-12 text-center text-xs text-zinc-400">{keys.loadingNote}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="glass track-row-opt p-3 rounded-[var(--radius-row)] flex items-center gap-3 animate-pulse">
+                <div className="w-11 h-11 rounded-full bg-white/[0.06] shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-2/3 rounded bg-white/[0.06]" />
+                  <div className="h-2.5 w-1/2 rounded bg-white/[0.04]" />
+                </div>
+              </div>
+            ))}
+          </div>
         );
       }
       if (items.length === 0) {
@@ -189,9 +198,8 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
       }
       return (
         <>
-          <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
+          <div className="flex items-center text-[11px] text-zinc-400 px-1">
             <span>{keys.shown}</span>
-            {list.nextHref && <span>{t('profile.loadMoreNote')}</span>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -270,26 +278,12 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
             })}
           </div>
 
-          {/* Manual-only pagination button (never auto-loads on scroll) */}
-          {list.nextHref && (
-            <div className="pt-2 flex justify-center">
-              <button
-                type="button"
-                disabled={isLoadingMore}
-                onClick={onLoadMore}
-                className="h-9 px-6 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_26%,transparent)] border border-white/10 text-xs font-semibold text-white flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
-              >
-                {isLoadingMore ? (
-                  <>
-                    <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                    {t('profile.loadingShort')}
-                  </>
-                ) : (
-                  t('profile.loadMore')
-                )}
-              </button>
-            </div>
-          )}
+          {/* Дозагрузка по прокрутке, как в треках и лайках. Кнопка сентинела кликабельна вручную. */}
+          <InfiniteScrollSentinel
+            hasMore={Boolean(list.nextHref)}
+            loading={isLoadingMore}
+            onLoadMore={onLoadMore}
+          />
         </>
       );
     };

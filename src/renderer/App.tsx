@@ -321,6 +321,9 @@ function readInitialVolume(): number {
   return 0.85;
 }
 
+// Блок G: первая порция подписчиков/подписок — 24, остальное догружается по прокрутке.
+const PROFILE_PEOPLE_PAGE_SIZE = 24;
+
 function setCappedCache<K, V>(map: Map<K, V>, key: K, value: V, maxEntries: number): void {
   if (map.has(key)) map.delete(key);
   map.set(key, value);
@@ -1678,21 +1681,37 @@ export const App: React.FC = () => {
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
       const token = ++followingsReqSeq.current;
-      if (!bypassCache) {
-        const cached = followingsCacheRef.current.get(userId);
-        if (cached && Date.now() - cached.ts < 60_000) {
-          setProfileFollowings(cached.data);
-          setFollowingsLoadedUserId(userId);
-          return;
+      const cached = followingsCacheRef.current.get(userId);
+      if (!bypassCache && cached) {
+        // Кэш сессии показываем мгновенно, первую страницу тихо обновляем в фоне.
+        setProfileFollowings(cached.data);
+        setFollowingsLoadedUserId(userId);
+        const startedAt = performance.now();
+        try {
+          const res = await dataBridge.getUserFollowings(userId, null, PROFILE_PEOPLE_PAGE_SIZE);
+          if (token !== followingsReqSeq.current) return;
+          const tail = cached.data.items.slice(res.items.length);
+          const data: PaginatedResult<ScUser> = {
+            items: appendUniqueItems(res.items, tail, (u) => u.id),
+            nextHref: cached.data.items.length > res.items.length ? cached.data.nextHref : res.nextHref,
+          };
+          setCappedCache(followingsCacheRef.current, userId, { data, ts: Date.now() }, 10);
+          setProfileFollowings(data);
+          console.debug(`[profile-people] followings refresh user=${userId} ms=${Math.round(performance.now() - startedAt)}`);
+        } catch {
+          // Тихое обновление: ошибку не показываем, остаётся кэш.
         }
+        return;
       }
       setLoadingFollowings(true);
+      const startedAt = performance.now();
       try {
-        const res = await dataBridge.getUserFollowings(userId, null, 80);
+        const res = await dataBridge.getUserFollowings(userId, null, PROFILE_PEOPLE_PAGE_SIZE);
         if (token !== followingsReqSeq.current) return;
         setCappedCache(followingsCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
         setProfileFollowings(res);
         setFollowingsLoadedUserId(userId);
+        console.debug(`[profile-people] followings first-page user=${userId} ms=${Math.round(performance.now() - startedAt)}`);
       } catch (err) {
         if (token !== followingsReqSeq.current) return;
         showToast(
@@ -1713,7 +1732,7 @@ export const App: React.FC = () => {
       const cursor = profileFollowings.nextHref;
       setLoadingMoreFollowings(true);
       try {
-        const res = await dataBridge.getUserFollowings(userId, cursor, 80);
+        const res = await dataBridge.getUserFollowings(userId, cursor, PROFILE_PEOPLE_PAGE_SIZE);
         if (token !== followingsReqSeq.current) return;
         setProfileFollowings((prev) => {
           const next = { items: appendUniqueItems(prev.items, res.items, (u) => u.id), nextHref: res.nextHref };
@@ -1737,21 +1756,37 @@ export const App: React.FC = () => {
     async (userId: number, bypassCache = false) => {
       if (!canLoadAccountData) return;
       const token = ++followersReqSeq.current;
-      if (!bypassCache) {
-        const cached = followersCacheRef.current.get(userId);
-        if (cached && Date.now() - cached.ts < 60_000) {
-          setProfileFollowers(cached.data);
-          setFollowersLoadedUserId(userId);
-          return;
+      const cached = followersCacheRef.current.get(userId);
+      if (!bypassCache && cached) {
+        // Кэш сессии показываем мгновенно, первую страницу тихо обновляем в фоне.
+        setProfileFollowers(cached.data);
+        setFollowersLoadedUserId(userId);
+        const startedAt = performance.now();
+        try {
+          const res = await dataBridge.getUserFollowers(userId, null, PROFILE_PEOPLE_PAGE_SIZE);
+          if (token !== followersReqSeq.current) return;
+          const tail = cached.data.items.slice(res.items.length);
+          const data: PaginatedResult<ScUser> = {
+            items: appendUniqueItems(res.items, tail, (u) => u.id),
+            nextHref: cached.data.items.length > res.items.length ? cached.data.nextHref : res.nextHref,
+          };
+          setCappedCache(followersCacheRef.current, userId, { data, ts: Date.now() }, 10);
+          setProfileFollowers(data);
+          console.debug(`[profile-people] followers refresh user=${userId} ms=${Math.round(performance.now() - startedAt)}`);
+        } catch {
+          // Тихое обновление: ошибку не показываем, остаётся кэш.
         }
+        return;
       }
       setLoadingFollowers(true);
+      const startedAt = performance.now();
       try {
-        const res = await dataBridge.getUserFollowers(userId, null, 80);
+        const res = await dataBridge.getUserFollowers(userId, null, PROFILE_PEOPLE_PAGE_SIZE);
         if (token !== followersReqSeq.current) return;
         setCappedCache(followersCacheRef.current, userId, { data: res, ts: Date.now() }, 10);
         setProfileFollowers(res);
         setFollowersLoadedUserId(userId);
+        console.debug(`[profile-people] followers first-page user=${userId} ms=${Math.round(performance.now() - startedAt)}`);
       } catch (err) {
         if (token !== followersReqSeq.current) return;
         showToast(
@@ -1772,7 +1807,7 @@ export const App: React.FC = () => {
       const cursor = profileFollowers.nextHref;
       setLoadingMoreFollowers(true);
       try {
-        const res = await dataBridge.getUserFollowers(userId, cursor, 80);
+        const res = await dataBridge.getUserFollowers(userId, cursor, PROFILE_PEOPLE_PAGE_SIZE);
         if (token !== followersReqSeq.current) return;
         setProfileFollowers((prev) => {
           const next = { items: appendUniqueItems(prev.items, res.items, (u) => u.id), nextHref: res.nextHref };
@@ -1791,6 +1826,36 @@ export const App: React.FC = () => {
     },
     [loadingMoreFollowers, profileFollowers.nextHref, dataBridge, showToast]
   );
+
+  // Блок G: предзагрузка первых порций подписчиков и подписок, пока открыт профиль.
+  // После неё клик по счётчику в шапке открывает раздел мгновенно (кэш сессии).
+  const prefetchProfilePeople = useCallback(
+    async (userId: number) => {
+      const prefetch = async (kind: 'followers' | 'followings') => {
+        const cache = kind === 'followers' ? followersCacheRef.current : followingsCacheRef.current;
+        if (cache.has(userId)) return;
+        const startedAt = performance.now();
+        try {
+          const res =
+            kind === 'followers'
+              ? await dataBridge.getUserFollowers(userId, null, PROFILE_PEOPLE_PAGE_SIZE)
+              : await dataBridge.getUserFollowings(userId, null, PROFILE_PEOPLE_PAGE_SIZE);
+          setCappedCache(cache, userId, { data: res, ts: Date.now() }, 10);
+          console.debug(`[profile-people] ${kind} prefetch user=${userId} ms=${Math.round(performance.now() - startedAt)}`);
+        } catch {
+          // Тихо: предзагрузка не должна показывать ошибки.
+        }
+      };
+      await Promise.all([prefetch('followers'), prefetch('followings')]);
+    },
+    [dataBridge]
+  );
+
+  useEffect(() => {
+    const userId = profileData?.user?.id;
+    if (!userId || !canLoadAccountData) return;
+    void prefetchProfilePeople(userId);
+  }, [profileData?.user?.id, canLoadAccountData, prefetchProfilePeople]);
 
   // Страница трека: свежие данные + комментарии отдельным компонентом.
   // seq-guard отсекает ответ по уже покинутому треку; сид сохраняется, если id совпал.
