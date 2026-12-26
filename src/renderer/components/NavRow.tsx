@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * Единая строка навигации приложения: основная навигация сайдбара и
@@ -82,16 +83,38 @@ export const NavRow: React.FC<NavRowProps> = ({
   );
 };
 
-/** Подпись раздела навигации («Альбомы», «Плейлисты»): общий кикер сайдбара. */
-export const SectionLabel: React.FC<{ children: React.ReactNode; action?: React.ReactNode; className?: string }> = ({
-  children,
-  action,
-  className = '',
-}) => (
-  <div
-    className={`flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)] ${className}`}
-  >
-    <span>{children}</span>
-    {action}
-  </div>
-);
+/** Подпись раздела навигации («Альбомы», «Плейлисты»): общий кикер сайдбара.
+ * С onToggle заголовок становится кнопкой сворачивания: шеврон, название, счётчик справа. */
+export const SectionLabel: React.FC<{
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+  collapsed?: boolean;
+  onToggle?: () => void;
+  count?: number;
+}> = ({ children, action, className = '', collapsed = false, onToggle, count }) => {
+  const textCls = 'text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]';
+  if (onToggle) {
+    return (
+      <div className={`flex items-center gap-1 ${textCls} ${className}`}>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          className="flex flex-1 min-w-0 items-center gap-1.5 text-left cursor-pointer transition hover:text-white"
+        >
+          <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${collapsed ? '-rotate-90' : ''}`} />
+          <span className="flex-1 min-w-0 truncate">{children}</span>
+          {count !== undefined && <span className="tabular-nums shrink-0">{count}</span>}
+        </button>
+        {action}
+      </div>
+    );
+  }
+  return (
+    <div className={`flex items-center justify-between gap-2 ${textCls} ${className}`}>
+      <span>{children}</span>
+      {action}
+    </div>
+  );
+};

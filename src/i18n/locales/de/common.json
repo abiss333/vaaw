@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_6": {
+      "headline": "Alben nach Künstler gruppiert",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die Bereiche „Alben“ und „Wiedergabelisten“ lassen sich jetzt einklappen und merken sich ihren Zustand. Alben desselben Künstlers bilden eine Gruppe mit gestapelten Covern.",
+        "i1": "Eigene und gespeicherte Alben sind durch Unterüberschriften getrennt, und lange Listen zeigen zuerst die ersten Zeilen mit einer Schaltfläche für mehr. Im kompakten Modus trennen dünne Linien die Bereiche."
+      }
+    },
     "0_28_5": {
       "headline": "Seitenleiste ohne überflüssige Kopfzeile",
       "s0": {

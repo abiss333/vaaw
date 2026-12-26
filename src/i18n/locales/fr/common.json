@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_6": {
+      "headline": "Albums regroupés par artiste",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les sections « Albums » et « Playlists » se replient désormais et gardent leur état. Les albums d’un même artiste forment une ligne de groupe avec des pochettes empilées.",
+        "i1": "Vos albums et les enregistrés sont séparés par des sous-titres, et les longues listes affichent d’abord les premières lignes avec un bouton « Encore ». En mode compact, de fines lignes séparent les sections."
+      }
+    },
     "0_28_5": {
       "headline": "Barre latérale sans en-tête superflu",
       "s0": {

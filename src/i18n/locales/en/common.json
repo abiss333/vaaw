@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_6": {
+      "headline": "Albums grouped by artist",
+      "s0": {
+        "title": "In this update",
+        "i0": "The Albums and Playlists sections now collapse and remember their state. Albums by the same artist form one group row with stacked covers.",
+        "i1": "Your own and saved albums are separated by subheadings, and long lists show the first rows with a «more» button. In compact mode, sections are split by thin dividers."
+      }
+    },
     "0_28_5": {
       "headline": "Sidebar without the extra header",
       "s0": {

@@ -141,5 +141,14 @@
   "waveFindPlaceholder": "Znajdź gatunek…",
   "waveFindAria": "Znajdź gatunek lub nastrój",
   "waveClearSearchAria": "Wyczyść wyszukiwanie",
-  "waveOfMax": "{total} z {max}"
+  "waveOfMax": "{total} z {max}",
+  "albumsCount": {
+    "one": "{count} album",
+    "few": "{count} albumy",
+    "many": "{count} albumów"
+  },
+  "mySection": "Moje",
+  "savedSection": "Zapisane",
+  "moreCount": "Jeszcze {count}",
+  "collapseList": "Zwiń"
 }

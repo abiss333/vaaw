@@ -141,5 +141,13 @@
   "waveFindPlaceholder": "Trouver un genre…",
   "waveFindAria": "Trouver un genre ou une ambiance",
   "waveClearSearchAria": "Effacer la recherche",
-  "waveOfMax": "{total} sur {max}"
+  "waveOfMax": "{total} sur {max}",
+  "albumsCount": {
+    "one": "{count} album",
+    "other": "{count} albums"
+  },
+  "mySection": "Les miens",
+  "savedSection": "Enregistrés",
+  "moreCount": "Encore {count}",
+  "collapseList": "Réduire"
 }

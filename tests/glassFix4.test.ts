@@ -29,7 +29,8 @@ describe('fix stage 4: shared NavRow and SectionLabel', () => {
     expect(sb).not.toContain('const NavIconTile');
     expect(sb).not.toContain('navButtonClass');
     expect(sb).not.toContain('styleFor(');
-    expect(sb).toContain('<SectionLabel className="px-1.5 pt-1.5 pb-1.5">');
+    expect(sb).toContain('<SectionLabel');
+    expect(sb).toContain('className="px-1.5 pt-1.5 pb-1.5"');
     expect(sb).toContain("data-nav=\"wave\"");
     expect(sb).toContain("data-nav=\"likes\"");
   });
@@ -37,7 +38,8 @@ describe('fix stage 4: shared NavRow and SectionLabel', () => {
   it('playlist/album rows are 3rem with 2rem covers (2.5rem in compact density)', () => {
     const sb = src('src/renderer/components/Sidebar.tsx');
     expect(sb).toContain("density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'");
-    expect(sb).toContain('className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"');
+    // Обложка рендерится общим renderCover (0.28.6, этап 2) — класс по умолчанию тот же.
+    expect(sb).toContain("'w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10'");
   });
 
   it('density flows from customization settings into the sidebar', () => {
