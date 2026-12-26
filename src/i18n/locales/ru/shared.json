@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Остановка воспроизведения и сброс позиции",
   "shortcutErrorEmpty": "Нажмите сочетание клавиш",
   "shortcutErrorInvalid": "Недопустимое сочетание клавиш",
-  "shortcutErrorNoModifier": "Нужна хотя бы одна модификаторная клавиша (Ctrl, Alt или Shift) — кроме F-клавиш и медиаклавиш",
+  "shortcutErrorNoModifier": "В сочетании нужен Ctrl, Alt или Shift. Отдельная F-клавиша допустима.",
   "shortcutMediaFixed": "Медиаклавиши всегда активны и отдельно не настраиваются",
   "shortcutDuplicate": "Это сочетание уже назначено на «{action}»",
   "updateErrorCheck": "Не удалось проверить обновления. Попробуйте ещё раз.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Репост ·",
   "untrustedIpcSender": "Недоверенный отправитель IPC ({host})",
   "untrustedExternalUrl": "Недопустимый адрес ссылки ({host}). Открывать можно только https-ссылки",
-  "untrustedReleaseUrl": "Недопустимый адрес страницы релиза ({host})"
+  "untrustedReleaseUrl": "Недопустимый адрес страницы релиза ({host})",
+  "shortcutErrorSystem": "Это системное сочетание Windows. Выберите другое."
 }

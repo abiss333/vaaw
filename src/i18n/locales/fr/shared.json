@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Arrêter la lecture et réinitialiser la position",
   "shortcutErrorEmpty": "Appuyez sur un raccourci",
   "shortcutErrorInvalid": "Raccourci invalide",
-  "shortcutErrorNoModifier": "Au moins une touche modificatrice (Ctrl, Alt ou Shift) est requise — sauf les touches F et les touches multimédias",
+  "shortcutErrorNoModifier": "Un raccourci nécessite Ctrl, Alt ou Maj. Une touche F seule est autorisée.",
   "shortcutMediaFixed": "Les touches multimédias sont toujours actives et ne se configurent pas séparément",
   "shortcutDuplicate": "Ce raccourci est déjà attribué à « {action} »",
   "updateErrorCheck": "Impossible de vérifier les mises à jour. Veuillez réessayer.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Expéditeur IPC non fiable ({host})",
   "untrustedExternalUrl": "Adresse de lien invalide ({host}). Seuls les liens https peuvent être ouverts",
-  "untrustedReleaseUrl": "Adresse de page de release invalide ({host})"
+  "untrustedReleaseUrl": "Adresse de page de release invalide ({host})",
+  "shortcutErrorSystem": "Ceci est un raccourci système Windows. Choisissez-en un autre."
 }

@@ -70,9 +70,8 @@
   "shortcutResetAria": "Réinitialiser le raccourci pour {action} ({shortcut})",
   "resetToDefault": "Réinitialiser par défaut",
   "shortcutConflict": "Déjà utilisé par un autre programme — le raccourci ne fonctionne pas tant qu’il est pris. Choisissez-en un autre.",
-  "shortcutsHint1": "Les touches multimédias (Play/Pause, Next, Previous, Stop) sont toujours actives et ne se configurent pas séparément.",
+  "shortcutsHint1": "Les touches multimédias fonctionnent toujours. Vous ne pouvez pas le modifier ici. Un raccourci doit inclure Ctrl, Alt ou Maj. Les touches F seules sont autorisées.",
   "shortcutsHint2": "Le raccourci doit contenir un modificateur (Ctrl, Alt ou Shift) — sauf les touches F isolées.",
-  "shortcutsHint3": "L’enregistrement se termine après un raccourci valide ; Échap annule.",
   "networkCardTitle": "Réseau et proxy",
   "updatesTitle": "Mises à jour",
   "searchAuto": "Rechercher automatiquement",
@@ -172,5 +171,6 @@
   "waveBackground": "Fond de Ma vague",
   "waveBackgroundAurora": "Aurore boréale",
   "waveBackgroundCosmos": "Cosmos",
-  "quitApp": "Quitter Driftune"
+  "quitApp": "Quitter Driftune",
+  "resetAllShortcuts": "Réinitialiser tout"
 }

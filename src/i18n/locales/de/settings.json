@@ -70,9 +70,8 @@
   "shortcutResetAria": "Kürzel für {action} zurücksetzen ({shortcut})",
   "resetToDefault": "Auf Standard zurücksetzen",
   "shortcutConflict": "Von einem anderen Programm belegt — das Kürzel wirkt nicht, solange es belegt ist. Wähle ein anderes.",
-  "shortcutsHint1": "Medientasten (Play/Pause, Next, Previous, Stop) sind immer aktiv und können nicht gesondert konfiguriert werden.",
+  "shortcutsHint1": "Medientasten funktionieren immer. Sie lassen sich hier nicht ändern. Eine Tastenkombination muss Strg, Alt oder Umschalt enthalten. Einzelne F-Tasten sind erlaubt.",
   "shortcutsHint2": "Das Kürzel muss einen Modifikator enthalten (Ctrl, Alt oder Shift) — außer einzelnen F-Tasten.",
-  "shortcutsHint3": "Die Aufzeichnung endet nach einem gültigen Kürzel; Esc bricht sie ab.",
   "networkCardTitle": "Netzwerk & Proxy",
   "updatesTitle": "Updates",
   "searchAuto": "Automatisch suchen",
@@ -172,5 +171,6 @@
   "waveBackground": "My-Wave-Hintergrund",
   "waveBackgroundAurora": "Polarlicht",
   "waveBackgroundCosmos": "Kosmos",
-  "quitApp": "Driftune beenden"
+  "quitApp": "Driftune beenden",
+  "resetAllShortcuts": "Alle zurücksetzen"
 }

@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Stop playback and reset the position",
   "shortcutErrorEmpty": "Press a shortcut",
   "shortcutErrorInvalid": "Invalid shortcut",
-  "shortcutErrorNoModifier": "At least one modifier key (Ctrl, Alt or Shift) is required — except F-keys and media keys",
+  "shortcutErrorNoModifier": "A shortcut needs Ctrl, Alt or Shift. A standalone F key is allowed.",
   "shortcutMediaFixed": "Media keys are always active and can’t be configured separately",
   "shortcutDuplicate": "This shortcut is already assigned to “{action}”",
   "updateErrorCheck": "Couldn’t check for updates. Please try again.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Untrusted IPC sender ({host})",
   "untrustedExternalUrl": "Invalid link address ({host}). Only https links can be opened",
-  "untrustedReleaseUrl": "Invalid release page address ({host})"
+  "untrustedReleaseUrl": "Invalid release page address ({host})",
+  "shortcutErrorSystem": "This is a Windows system shortcut. Choose a different one."
 }

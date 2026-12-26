@@ -70,9 +70,8 @@
   "shortcutResetAria": "Resetuj skrót dla {action} ({shortcut})",
   "resetToDefault": "Przywróć domyślne",
   "shortcutConflict": "Zajęte przez inny program — skrót nie działa, dopóki jest zajęty. Wybierz inny.",
-  "shortcutsHint1": "Klawisze multimedialne (Play/Pause, Next, Previous, Stop) są zawsze aktywne i nie da się ich osobno skonfigurować.",
+  "shortcutsHint1": "Klawisze multimedialne działają zawsze. Nie można ich tu zmienić. Skrót musi zawierać Ctrl, Alt lub Shift. Samodzielne klawisze F są dozwolone.",
   "shortcutsHint2": "Skrót musi zawierać modyfikator (Ctrl, Alt lub Shift) — oprócz pojedynczych klawiszy F.",
-  "shortcutsHint3": "Nagrywanie zakończy się po prawidłowym skrócie; Esc anuluje nagrywanie.",
   "networkCardTitle": "Sieć i proxy",
   "updatesTitle": "Aktualizacje",
   "searchAuto": "Szukaj automatycznie",
@@ -172,5 +171,6 @@
   "waveBackground": "Tło Mojej fali",
   "waveBackgroundAurora": "Zorza polarna",
   "waveBackgroundCosmos": "Kosmos",
-  "quitApp": "Zamknij Driftune"
+  "quitApp": "Zamknij Driftune",
+  "resetAllShortcuts": "Przywróć wszystkie"
 }

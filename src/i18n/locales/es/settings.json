@@ -70,9 +70,8 @@
   "shortcutResetAria": "Restablecer el atajo para {action} ({shortcut})",
   "resetToDefault": "Restablecer al valor predeterminado",
   "shortcutConflict": "Ocupado por otro programa — el atajo no funcionará mientras esté en uso. Elige otro.",
-  "shortcutsHint1": "Las teclas multimedia (Play/Pause, Next, Previous, Stop) están siempre activas y no se configuran por separado.",
+  "shortcutsHint1": "Las teclas multimedia siempre funcionan. No puede cambiarlas aquí. Un atajo debe incluir Ctrl, Alt o Mayús. Las teclas F individuales están permitidas.",
   "shortcutsHint2": "La combinación debe contener un modificador (Ctrl, Alt o Shift) — salvo las teclas F sueltas.",
-  "shortcutsHint3": "La grabación termina tras una combinación válida; Esc la cancela.",
   "networkCardTitle": "Red y proxy",
   "updatesTitle": "Actualizaciones",
   "searchAuto": "Buscar automáticamente",
@@ -172,5 +171,6 @@
   "waveBackground": "Fondo de Mi onda",
   "waveBackgroundAurora": "Aurora boreal",
   "waveBackgroundCosmos": "Cosmos",
-  "quitApp": "Salir de Driftune"
+  "quitApp": "Salir de Driftune",
+  "resetAllShortcuts": "Restablecer todo"
 }

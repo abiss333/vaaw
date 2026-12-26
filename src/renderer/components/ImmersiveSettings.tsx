@@ -46,6 +46,7 @@ import {
   formatAcceleratorForDisplay,
   resolveShortcutBindings,
   validateNewShortcut,
+  commitShortcutBindings,
   SHORTCUT_ACTIONS,
   SHORTCUT_ACTION_LABELS,
   SHORTCUT_ACTION_DESCRIPTIONS,
@@ -244,6 +245,59 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     if (recordingAction) recordBoxRef.current?.focus();
   }, [recordingAction]);
 
+  // Режим записи ловит клавиши на уровне окна: фокус может уйти из поля записи,
+  // но сочетание всё равно должно записаться. Снимается при завершении записи.
+  useEffect(() => {
+    if (!recordingAction) return;
+    const action = recordingAction;
+    const onWindowKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setRecordingAction(null);
+        setShortcutError(null);
+        return;
+      }
+      if (event.key === 'Tab') {
+        setRecordingAction(null);
+        setShortcutError(null);
+        return;
+      }
+      event.preventDefault();
+      const accel = acceleratorFromKeyboardEvent(event);
+      if (!accel) return;
+      const result = validateNewShortcut(accel, effectiveBindings, action);
+      if (!result.ok) {
+        setShortcutError({ action, message: result.message });
+        return;
+      }
+      setShortcutError(null);
+      setRecordingAction(null);
+      const previous = draft.shortcutBindings;
+      const next: { [K in MediaShortcutAction]?: string } = { ...(previous ?? {}), [action]: result.accelerator };
+      // Сохраняем через save + проверку регистрации: если сочетание занято другой
+      // программой, откатываемся на прежние привязки и показываем причину.
+      void (async () => {
+        const commit = await commitShortcutBindings(
+          {
+            save: (bindings) => onSaveAndApply({ ...settings, shortcutBindings: bindings }),
+            getStatus: () => getBridge().getShortcutRegistrationStatus(),
+          },
+          next,
+          previous,
+          [action],
+        );
+        if (!commit.ok) {
+          setShortcutError({ action: commit.action, message: t('settings.shortcutConflict') });
+          setDraft(settings);
+        } else {
+          setDraft((current) => ({ ...current, shortcutBindings: next }));
+        }
+      })();
+    };
+    window.addEventListener('keydown', onWindowKeyDown, true);
+    return () => window.removeEventListener('keydown', onWindowKeyDown, true);
+  }, [recordingAction, effectiveBindings, draft.shortcutBindings, settings, onSaveAndApply]);
+
   useEffect(() => {
     let mounted = true;
     getBridge()
@@ -263,31 +317,16 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
 
   // --- Горячие клавиши ---
-  const handleRecordKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, action: MediaShortcutAction) => {
+  const handleRecordKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Перехват идёт на уровне окна (см. эффект рядом с recordingAction).
+    // Здесь только на случай, если фокус остался в поле записи.
     event.stopPropagation();
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      setRecordingAction(null);
-      setShortcutError(null);
-      return;
-    }
-    if (event.key === 'Tab') {
-      // Не запираем фокус внутри записи — Tab просто выходит из режима.
-      setRecordingAction(null);
-      setShortcutError(null);
-      return;
-    }
-    event.preventDefault();
-    const accel = acceleratorFromKeyboardEvent(event);
-    if (!accel) return; // ждём клавишу, не являющуюся модификатором
-    const result = validateNewShortcut(accel, effectiveBindings, action);
-    if (!result.ok) {
-      setShortcutError({ action, message: result.message });
-      return;
-    }
-    setShortcutError(null);
-    setRecordingAction(null);
-    apply({ ...draft, shortcutBindings: { ...(draft.shortcutBindings ?? {}), [action]: result.accelerator } });
+  };
+
+  const persistShortcutBindings = (next: { [K in MediaShortcutAction]?: string } | undefined) => {
+    // Сохраняем с проверкой регистрации и откатом при неудаче (блок E).
+    onSaveAndApply({ ...settings, shortcutBindings: next });
+    setDraft((current) => ({ ...current, shortcutBindings: next }));
   };
 
   const resetShortcut = (action: MediaShortcutAction) => {
@@ -295,7 +334,13 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     delete nextCustom[action];
     setShortcutError(null);
     setRecordingAction((current) => (current === action ? null : current));
-    apply({ ...draft, shortcutBindings: Object.keys(nextCustom).length > 0 ? nextCustom : undefined });
+    persistShortcutBindings(Object.keys(nextCustom).length > 0 ? nextCustom : undefined);
+  };
+
+  const resetAllShortcuts = () => {
+    setShortcutError(null);
+    setRecordingAction(null);
+    persistShortcutBindings(undefined);
   };
 
   const accent = settings.ui?.accentColor || '#ff5500';
@@ -695,7 +740,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                             tabIndex={0}
                             role="group"
                             aria-label={t('settings.shortcutRecordAria', { action: label })}
-                            onKeyDown={(event) => handleRecordKeyDown(event, action)}
+                            onKeyDown={handleRecordKeyDown}
                             className="h-9 px-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-[color:var(--wc-accent)] text-[12px] font-semibold text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] whitespace-nowrap"
                           >
                             {t('settings.shortcutPress')}
@@ -744,10 +789,18 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </div>
                 );
               })}
-              <div className="px-4 py-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
-                {t('settings.shortcutsHint1')}
-                {t('settings.shortcutsHint2')}
-                {t('settings.shortcutsHint3')}
+              <div className="px-4 py-3">
+                <button
+                  type="button"
+                  onClick={resetAllShortcuts}
+                  disabled={Object.keys(draft.shortcutBindings ?? {}).length === 0}
+                  className="h-9 px-3 rounded-xl text-[11px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                >
+                  {t('settings.resetAllShortcuts')}
+                </button>
+                <p className="mt-3 text-[11px] leading-snug text-[color:var(--text-muted)]">
+                  {t('settings.shortcutsHint1')} {t('settings.shortcutsHint2')}
+                </p>
               </div>
             </Card>
             </>

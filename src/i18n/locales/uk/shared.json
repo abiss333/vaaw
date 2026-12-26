@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Зупинка відтворення і скидання позиції",
   "shortcutErrorEmpty": "Натисніть сполучення клавіш",
   "shortcutErrorInvalid": "Недійсне сполучення клавіш",
-  "shortcutErrorNoModifier": "Потрібна хоча б одна клавіша-модифікатор (Ctrl, Alt або Shift) — крім F-клавіш і медіаклавіш",
+  "shortcutErrorNoModifier": "У сполученні потрібні Ctrl, Alt або Shift. Окрема F-клавіша дозволена.",
   "shortcutMediaFixed": "Медіаклавіші завжди активні й окремо не налаштовуються",
   "shortcutDuplicate": "Це сполучення вже призначено для «{action}»",
   "updateErrorCheck": "Не вдалося перевірити оновлення. Спробуйте ще раз.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Репост ·",
   "untrustedIpcSender": "Недовірений відправник IPC ({host})",
   "untrustedExternalUrl": "Недійсна адреса посилання ({host}). Відкривати можна лише https-посилання",
-  "untrustedReleaseUrl": "Недійсна адреса сторінки релізу ({host})"
+  "untrustedReleaseUrl": "Недійсна адреса сторінки релізу ({host})",
+  "shortcutErrorSystem": "Це системне сполучення Windows. Виберіть інше."
 }

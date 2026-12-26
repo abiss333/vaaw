@@ -70,9 +70,8 @@
   "shortcutResetAria": "Reset shortcut for {action} ({shortcut})",
   "resetToDefault": "Reset to default",
   "shortcutConflict": "Taken by another program — the shortcut will not work while it is taken. Choose another.",
-  "shortcutsHint1": "Media keys (Play/Pause, Next, Previous, Stop) are always active and cannot be remapped.",
+  "shortcutsHint1": "Media keys always work. You cannot change them here. A shortcut must include Ctrl, Alt or Shift. Standalone F keys are allowed.",
   "shortcutsHint2": "A shortcut must include a modifier (Ctrl, Alt or Shift) — except standalone F keys.",
-  "shortcutsHint3": "Recording finishes after a valid shortcut; Esc cancels recording.",
   "networkCardTitle": "Network & proxy",
   "updatesTitle": "Updates",
   "searchAuto": "Search automatically",
@@ -172,5 +171,6 @@
   "waveBackground": "My Wave background",
   "waveBackgroundAurora": "Aurora",
   "waveBackgroundCosmos": "Cosmos",
-  "quitApp": "Quit Driftune"
+  "quitApp": "Quit Driftune",
+  "resetAllShortcuts": "Reset all"
 }

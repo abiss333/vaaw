@@ -70,9 +70,8 @@
   "shortcutResetAria": "Скинути сполучення для «{action}» ({shortcut})",
   "resetToDefault": "Скинути до стандартного",
   "shortcutConflict": "Зайнято іншою програмою — сполучення не діє, поки воно зайняте. Виберіть інше.",
-  "shortcutsHint1": "Медіаклавіші (Play/Pause, Next, Previous, Stop) завжди активні й окремо не налаштовуються.",
+  "shortcutsHint1": "Медіаклавіші працюють завжди. Їх не можна змінити тут. Сполучення має містити Ctrl, Alt або Shift. Окремі F-клавіші дозволено.",
   "shortcutsHint2": "Сполучення має містити модифікатор (Ctrl, Alt або Shift) — крім окремих F-клавіш.",
-  "shortcutsHint3": "Запис завершиться після дійсного сполучення; Esc скасовує запис.",
   "networkCardTitle": "Мережа й проксі",
   "updatesTitle": "Оновлення",
   "searchAuto": "Шукати автоматично",
@@ -172,5 +171,6 @@
   "waveBackground": "Фон «Моєї хвилі»",
   "waveBackgroundAurora": "Полярне сяйво",
   "waveBackgroundCosmos": "Космос",
-  "quitApp": "Вийти із застосунку"
+  "quitApp": "Вийти із застосунку",
+  "resetAllShortcuts": "Скинути все"
 }

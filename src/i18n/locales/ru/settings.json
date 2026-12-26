@@ -70,9 +70,8 @@
   "shortcutResetAria": "Сбросить сочетание для «{action}» ({shortcut})",
   "resetToDefault": "Сбросить к стандартному",
   "shortcutConflict": "Занято другой программой — сочетание не действует, пока оно занято. Выберите другое.",
-  "shortcutsHint1": "Медиаклавиши (Play/Pause, Next, Previous, Stop) всегда активны и отдельно не настраиваются.",
+  "shortcutsHint1": "Медиаклавиши работают всегда. Их нельзя изменить здесь. Сочетание должно содержать Ctrl, Alt или Shift. Отдельные F-клавиши допустимы.",
   "shortcutsHint2": "Сочетание должно содержать модификатор (Ctrl, Alt или Shift) — кроме отдельных F-клавиш.",
-  "shortcutsHint3": "Запись завершится после действительного сочетания; Esc отменяет запись.",
   "networkCardTitle": "Сеть и прокси",
   "updatesTitle": "Обновления",
   "searchAuto": "Искать автоматически",
@@ -172,5 +171,6 @@
   "waveBackground": "Фон «Моей волны»",
   "waveBackgroundAurora": "Северное сияние",
   "waveBackgroundCosmos": "Космос",
-  "quitApp": "Выйти из приложения"
+  "quitApp": "Выйти из приложения",
+  "resetAllShortcuts": "Сбросить все"
 }

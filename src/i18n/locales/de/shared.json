@@ -55,7 +55,7 @@
   "shortcutStopDescription": "Wiedergabe stoppen und Position zurücksetzen",
   "shortcutErrorEmpty": "Drücke eine Tastenkombination",
   "shortcutErrorInvalid": "Ungültige Tastenkombination",
-  "shortcutErrorNoModifier": "Mindestens eine Modifikatortaste (Ctrl, Alt oder Shift) ist erforderlich — außer F-Tasten und Medientasten",
+  "shortcutErrorNoModifier": "Eine Kombination braucht Strg, Alt oder Umschalt. Eine einzelne F-Taste ist erlaubt.",
   "shortcutMediaFixed": "Medientasten sind immer aktiv und können nicht gesondert konfiguriert werden",
   "shortcutDuplicate": "Diese Tastenkombination ist bereits „{action}“ zugewiesen",
   "updateErrorCheck": "Updates konnten nicht geprüft werden. Bitte versuche es erneut.",
@@ -68,5 +68,6 @@
   "repostBadgePrefix": "Repost ·",
   "untrustedIpcSender": "Nicht vertrauenswürdiger IPC-Absender ({host})",
   "untrustedExternalUrl": "Ungültige Link-Adresse ({host}). Nur https-Links können geöffnet werden",
-  "untrustedReleaseUrl": "Ungültige Release-Seite ({host})"
+  "untrustedReleaseUrl": "Ungültige Release-Seite ({host})",
+  "shortcutErrorSystem": "Dies ist eine Windows-Tastenkombination. Wählen Sie eine andere."
 }
