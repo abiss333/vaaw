@@ -144,7 +144,7 @@ import {
 } from './utils/playbackHistory';
 import { Tooltip } from './components/Tooltip';
 import { TrackPage } from './components/TrackPage';
-import { ImmersiveSettings } from './components/ImmersiveSettings';
+import { ImmersiveSettings, type ImmersiveSettingsSection } from './components/ImmersiveSettings';
 
 // Редкие экраны и окна вынесены в отдельные чанки (Этап 3, п. 13): скачиваются при первом открытии.
 const ProfileTextEditor = lazy(() => import('./components/ProfileTextEditor').then((m) => ({ default: m.ProfileTextEditor })));
@@ -504,7 +504,9 @@ export const App: React.FC = () => {
 
   // Modals & Overlays
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
-  const [settingsInitialSection, setSettingsInitialSection] = useState<'playback' | 'network' | 'appearance'>('playback');
+  // Явный раздел настроек для точечных переходов (баннер → сеть). Без него
+  // настройки открывают запомненную вкладку (ui.settingsTab), а не этот стейт.
+  const [settingsInitialSection, setSettingsInitialSection] = useState<ImmersiveSettingsSection | undefined>(undefined);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -692,6 +694,9 @@ export const App: React.FC = () => {
     // Любой переход (настройки, DRIFTUNE, сайдбар, уведомления…) закрывает полноэкранный плеер —
     // иначе экран «обложки» остаётся поверх нового раздела.
     setNowPlayingOpen(false);
+    // Уходя из настроек — сбрасываем явный раздел: следующий обычный вход
+    // откроет запомненную вкладку, а не устаревший баннерный переход.
+    if (nextNav.type !== 'settings') setSettingsInitialSection(undefined);
     const cur = activeNavRef.current;
     if (isSameNav(cur, nextNav)) return;
     if (mainScrollRef.current) {

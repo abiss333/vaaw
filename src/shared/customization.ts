@@ -7,6 +7,16 @@ export type WaveformStyle = 'mirrored' | 'classic' | 'minimal';
 export type WaveBackground = 'aurora' | 'cosmos';
 export type FontScale = 'compact' | 'normal' | 'large';
 
+export const UI_SETTINGS_TABS = ['account', 'playback', 'appearance', 'network', 'about'] as const;
+export type UiSettingsTab = (typeof UI_SETTINGS_TABS)[number];
+
+/** Вкладка настроек из сохранённых данных; неизвестная (вкладки больше нет) — undefined. */
+export function normalizeSettingsTab(value: unknown): UiSettingsTab | undefined {
+  return typeof value === 'string' && (UI_SETTINGS_TABS as readonly string[]).includes(value)
+    ? (value as UiSettingsTab)
+    : undefined;
+}
+
 export interface UiCustomizationSettings {
   accentColor: string;
   adaptiveGlow: boolean;
@@ -19,6 +29,8 @@ export interface UiCustomizationSettings {
   waveBackground: WaveBackground;
   glassBlur: boolean;
   fontScale: FontScale;
+  /** Последняя активная вкладка настроек (восстанавливается при входе). */
+  settingsTab?: UiSettingsTab;
 }
 
 export interface AccentPreset {
@@ -210,6 +222,7 @@ export function normalizeUiCustomization(
         : 'crisp',
     floatingSidebar: typeof input?.floatingSidebar === 'boolean' ? input.floatingSidebar : defaults.floatingSidebar,
     lastProxyProfileId: normalizeProfileId(input?.lastProxyProfileId, defaults.lastProxyProfileId),
+    settingsTab: normalizeSettingsTab(input?.settingsTab),
     themeMode:
       input?.themeMode === 'midnight' ||
       input?.themeMode === 'amoled' ||
@@ -233,9 +246,10 @@ export function normalizeUiCustomization(
  * «Сбросить оформление»: всё — в дефолт, кроме запомненного профиля прокси
  * (его выбор не должен теряться от сброса темы). Чистая функция.
  */
-export function resetUiCustomization(current: Pick<UiCustomizationSettings, 'lastProxyProfileId'>): UiCustomizationSettings {
+export function resetUiCustomization(current: Pick<UiCustomizationSettings, 'lastProxyProfileId' | 'settingsTab'>): UiCustomizationSettings {
   const remembered = normalizeProfileId(current.lastProxyProfileId, createDefaultUiCustomization().lastProxyProfileId ?? 'singbox-vless');
-  return { ...createDefaultUiCustomization(), lastProxyProfileId: remembered };
+  // Сброс оформления не трогает запомненную вкладку настроек и профиль прокси.
+  return { ...createDefaultUiCustomization(), lastProxyProfileId: remembered, settingsTab: normalizeSettingsTab(current.settingsTab) };
 }
 
 /**

@@ -154,7 +154,18 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   language,
   onLanguageChange,
 }) => {
-  const [section, setSection] = useState<ImmersiveSettingsSection>(initialSection ?? 'playback');
+  // Вход в настройки: явный раздел (баннеры) важнее запомненной вкладки;
+  // без обоих — первая содержательная вкладка, как раньше.
+  const [section, setSection] = useState<ImmersiveSettingsSection>(
+    () => initialSection ?? uiCustomization.settingsTab ?? 'playback',
+  );
+  // Переход по вкладкам запоминается в ui.settingsTab (тихий сейв, сеть не дёргается).
+  const goToSection = (id: ImmersiveSettingsSection) => {
+    setSection(id);
+    if (uiCustomization.settingsTab !== id) {
+      onUiCustomizationChange({ ...uiCustomization, settingsTab: id });
+    }
+  };
   // Переходы из карточек диагностики/сети в соседний раздел с прокруткой к якорю.
   const scrollToIdSoon = (id: string) => {
     window.setTimeout(() => {
@@ -162,11 +173,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
     }, 80);
   };
   const openConnectionHelp = () => {
-    setSection('about');
+    goToSection('about');
     scrollToIdSoon('connection-help');
   };
   const openCompatCard = () => {
-    setSection('network');
+    goToSection('network');
     scrollToIdSoon('network-compat-card');
   };
   // Двухшаговый сброс оформления: первый клик просит подтверждение, второй — сбрасывает (4 с на раздумье).
@@ -207,7 +218,15 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   }, [settings]);
 
   useEffect(() => {
-    if (initialSection) setSection(initialSection);
+    if (initialSection) {
+      setSection(initialSection);
+      // Явный переход (баннер в сеть) становится и запомненной вкладкой.
+      if (uiCustomization.settingsTab !== initialSection) {
+        onUiCustomizationChange({ ...uiCustomization, settingsTab: initialSection });
+      }
+    }
+    // uiCustomization намеренно не в deps: эффект — по смене явного раздела.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSection]);
 
   useEffect(() => {
@@ -482,7 +501,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
           return (
             <NavRow
               key={id}
-              onClick={() => setSection(id)}
+              onClick={() => goToSection(id)}
               aria-current={active ? 'true' : undefined}
               active={active}
               accent={accent}
@@ -543,7 +562,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setSection(id)}
+                  onClick={() => goToSection(id)}
                   className="whitespace-nowrap h-8 px-3.5 rounded-full text-[12px] font-semibold border cursor-pointer"
                   style={active
                     ? { borderColor: accent, color: '#fff', background: `color-mix(in srgb, ${accent} 18%, transparent)` }
