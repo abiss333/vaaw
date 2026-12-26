@@ -3,11 +3,15 @@
 @layer base {
   :root {
     color-scheme: dark;
-    /* Единый горизонтальный отступ приложения (часть 2, п.4): контент, плеер и шапка
-       делят один токен вместо разрозненных 18/16/24px. На узких окнах — меньше. */
-    --app-inline-pad: 1.5rem;
-    /* Высота плеера: единый источник для PlayerBar, отступа контента и очереди студии */
-    --player-height: 4.5rem;
+    /* Единый отступ каркаса (фикс этап 2): шапка, сайдбар, плеер и края окна —
+       один ритм 0.75rem везде, без суммы двух маргинов между панелями. */
+    --shell-gap: 0.75rem;
+    --titlebar-height: 3rem;
+    /* Боковые отступы контента, шапки и плеера — тот же токен каркаса. */
+    --app-inline-pad: var(--shell-gap);
+    /* Высота плеера: единый источник для PlayerBar, отступа контента и очереди студии.
+       5rem — чтобы центр (кнопки 38px + волна 30px) не упирался в края капсулы. */
+    --player-height: 5rem;
     --sc-orange: #ff5500;
     --sc-amber: #ff7700;
     --wc-accent: #ff5500;
@@ -333,7 +337,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .app-immersive .app-now-playing [data-player-artwork] { border-radius:22px; border-color:color-mix(in srgb,var(--wc-accent) 25%,transparent); }
 .app-immersive .app-now-playing button { transition:background-color .2s,filter .2s; }
 @container (max-width: 630px) { .app-immersive .messages-surface > div:nth-child(2) > aside { width: min(42%, 240px); } }
-@container app (max-width: 800px) { .app-titlebar,.app-content,.app-playerbar { --app-inline-pad: 1rem; } .app-immersive .app-playerbar { margin:0.5rem; overflow-x:auto; } .app-immersive .app-playerbar > div { min-width:660px; margin:0; justify-content:space-between; gap:10px; } .app-immersive .player-track { width:160px; } .app-immersive .player-transport { min-width:190px; } .app-immersive .player-tools { gap:3px; } }
+@container app (max-width: 800px) { .app-immersive .app-playerbar { margin:0 0.5rem 0.5rem; overflow-x:auto; } .app-immersive .app-playerbar > div { min-width:660px; margin:0; justify-content:space-between; gap:10px; } .app-immersive .player-track { width:160px; } .app-immersive .player-transport { min-width:190px; } .app-immersive .player-tools { gap:3px; } }
 .app-immersive ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.16); border-radius:8px; }
 .app-immersive ::-webkit-scrollbar-thumb:hover { background:color-mix(in srgb,var(--wc-accent) 55%,#3f3f46); }
 

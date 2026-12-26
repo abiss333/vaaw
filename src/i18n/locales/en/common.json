@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_2": {
+      "headline": "Even shell gaps and the player waveform",
+      "s0": {
+        "title": "In this update",
+        "i0": "One shell rhythm: the gaps between the top bar, sidebar, player and window edges are now uniform (0.75rem), and on wide screens the content sits right next to the sidebar instead of leaving an empty strip on the left.",
+        "i1": "The player is slightly taller, so the waveform is clearly visible again: transport buttons no longer squeeze it against the panel edge, and the track title is separated from the like/repost buttons by a clear gap."
+      }
+    },
     "0_28_1": {
       "headline": "The cover glow now fills the whole window",
       "s0": {

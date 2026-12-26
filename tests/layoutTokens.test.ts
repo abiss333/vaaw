@@ -213,11 +213,10 @@ describe('part 2 item 3: TitleBar left cluster order and height', () => {
 describe('part 2 item 4: one horizontal inset token', () => {
   it('--app-inline-pad is defined once and used by content, player and titlebar', () => {
     const css = src('src/renderer/styles.css');
-    expect(css).toContain('--app-inline-pad: 1.5rem');
-    expect(css.match(/--app-inline-pad:/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(css).toContain('--app-inline-pad: var(--shell-gap)');
+    expect(css.match(/--app-inline-pad:/g)?.length).toBe(1);
     expect(css).toContain('padding-left:var(--app-inline-pad)');
     expect(css).toContain('padding-right:var(--app-inline-pad)');
-    expect(css).toContain('--app-inline-pad: 1rem');
     const app = src('src/renderer/App.tsx');
     expect(app).toContain('px-[var(--app-inline-pad)]');
     const player = src('src/renderer/components/PlayerBar.tsx');
@@ -230,7 +229,7 @@ describe('part 2 item 4: one horizontal inset token', () => {
 describe('part 2 item 7: player-height token, container queries, rem widths', () => {
   it('--player-height is the single source for player, content padding and studio queue', () => {
     const css = src('src/renderer/styles.css');
-    expect(css).toContain('--player-height: 4.5rem');
+    expect(css).toContain('--player-height: 5rem');
     expect(css).toContain('bottom:calc(var(--player-height) + 1.5rem)');
     expect(css).not.toContain('bottom:92px');
     const player = src('src/renderer/components/PlayerBar.tsx');
@@ -248,7 +247,7 @@ describe('part 2 item 7: player-height token, container queries, rem widths', ()
     expect((css.match(/@container app /g) ?? []).length).toBeGreaterThanOrEqual(5);
     expect(css).toContain('.app-shell { container-type: inline-size; container-name: app; }');
     // Narrow-viewport token override is scoped to the chrome elements inside the container.
-    expect(css).toContain('.app-titlebar,.app-content,.app-playerbar { --app-inline-pad: 1rem; }');
+    expect(css).not.toContain('--app-inline-pad: 1rem');
     const app = src('src/renderer/App.tsx');
     expect(app).toContain('app-shell h-screen');
   });

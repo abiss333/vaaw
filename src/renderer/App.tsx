@@ -4166,7 +4166,7 @@ export const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className={immersiveFullBleed ? 'h-full' : 'max-w-[1440px] mx-auto space-y-6 pb-8'}>
+            <div className={immersiveFullBleed ? 'h-full' : 'max-w-[1680px] mx-auto space-y-6 pb-8'}>
               {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">

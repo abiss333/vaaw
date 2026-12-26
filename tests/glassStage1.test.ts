@@ -29,14 +29,14 @@ describe('stage 1: sidebar one glass material, three modes', () => {
   it('docked wide is a floating glass panel 15.5rem, no border-r', () => {
     const sb = src('src/renderer/components/Sidebar.tsx');
     expect(sb).toContain("'app-sidebar glass flex flex-col select-none rounded-[var(--radius-panel)] p-[0.5rem] '");
-    expect(sb).toContain("'m-[0.75rem] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]')");
+    expect(sb).toContain("'m-[var(--shell-gap)] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]')");
     expect(sb).not.toContain('border-r');
     expect(css()).not.toContain('.app-immersive .app-sidebar {');
   });
 
   it('floating keeps z-46 layer and clears the player capsule', () => {
     const sb = src('src/renderer/components/Sidebar.tsx');
-    expect(sb).toContain('sidebar-floating-panel fixed left-3 top-[3.75rem] bottom-[6rem] z-[46]');
+    expect(sb).toContain('sidebar-floating-panel fixed left-[var(--shell-gap)] top-[calc(var(--titlebar-height)_+_var(--shell-gap))] bottom-[calc(var(--player-height)_+_var(--shell-gap)*2)] z-[46]');
     expect(sb).toContain('sidebar-floating-backdrop fixed inset-0 z-[45]');
     expect(sb).not.toContain('bottom-[98px]');
   });
@@ -79,7 +79,7 @@ describe('stage 1: sidebar one glass material, three modes', () => {
 describe('stage 1: player is a floating glass capsule', () => {
   it('footer capsule: glass, radius-panel, margin, no border-top strip', () => {
     const pb = src('src/renderer/components/PlayerBar.tsx');
-    expect(pb).toContain('app-playerbar glass h-[var(--player-height)] shrink-0 m-[0.75rem] rounded-[var(--radius-panel)]');
+    expect(pb).toContain('app-playerbar glass h-[var(--player-height)] shrink-0 mx-[var(--shell-gap)] mb-[var(--shell-gap)] rounded-[var(--radius-panel)]');
     const footerClass = pb.match(/className="(app-playerbar[^"]*)"/)?.[1] ?? '';
     expect(footerClass).not.toContain('border-t');
     expect(css()).not.toContain('.app-immersive .app-playerbar { background:');
@@ -102,7 +102,7 @@ describe('stage 1: player is a floating glass capsule', () => {
   });
 
   it('content bottom padding and studio queue clear the capsule footprint', () => {
-    expect(css()).toContain('--player-height: 4.5rem;');
+    expect(css()).toContain('--player-height: 5rem;');
     expect(css()).toContain('bottom:calc(var(--player-height) + 1.5rem);');
     expect(src('src/renderer/App.tsx')).toContain('pb-[calc(var(--player-height)_+_0.75rem)]');
   });

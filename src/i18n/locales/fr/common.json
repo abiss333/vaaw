@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_2": {
+      "headline": "Marges du cadre uniformes et forme d'onde du lecteur",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Un seul rythme pour le cadre : les écarts entre la barre supérieure, la barre latérale, le lecteur et les bords de la fenêtre sont désormais uniformes (0.75rem), et sur les écrans larges le contenu touche la barre latérale au lieu d'une bande vide à gauche.",
+        "i1": "Le lecteur est légèrement plus haut, la forme d'onde est de nouveau bien visible : les boutons de transport ne l'écrasent plus contre le bord, et le titre est séparé des boutons d'appréciation et de repost par un écart net."
+      }
+    },
     "0_28_1": {
       "headline": "La lueur de la pochette remplit toute la fenêtre",
       "s0": {
