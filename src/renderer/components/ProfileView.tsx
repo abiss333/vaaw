@@ -188,11 +188,6 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 <div className="flex flex-wrap items-center gap-2">
                   <Tooltip label={user.username} className="w-full min-w-0"><h1 className="text-xl @[560px]:text-2xl @[1100px]:text-[2.5rem] font-bold text-white truncate">{user.username}</h1></Tooltip>
                   {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
-                  {isOwnProfile && (
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full wc-accent-pill border font-semibold">
-                      {t('profile.yourProfile')}
-                    </span>
-                  )}
                 </div>
 
                 {user.full_name && user.full_name !== user.username && (
@@ -379,10 +374,6 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 </button>
               )}
             </div>
-            <p className="mt-1.5 flex items-center gap-1 text-[10px] text-[color:var(--text-muted)]">
-              <CalendarDays className="w-3 h-3 shrink-0" />
-              {t('profile.recentDateRule')}
-            </p>
             {recentTracks.length === 0 ? (
               <div className="py-8 flex flex-col items-center text-center gap-2">
                 <Clock className="w-6 h-6 text-[color:var(--text-muted)]" />

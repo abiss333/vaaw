@@ -23,7 +23,7 @@
   "myLikes": "Mes likes",
   "playlists": "Playlists",
   "createPlaylist": "Créer une playlist",
-  "playlistsEmpty": "Vos playlists s’afficheront ici",
+  "playlistsEmpty": "Les playlists s’afficheront ici",
   "tracksCount": {
     "one": "{count} titre",
     "other": "{count} titres"
@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_11": {
+      "headline": "Les textes sont plus courts et plus directs",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les légendes redondantes et les répétitions ont disparu : des titres sans phrases d’explication, des confirmations en un mot.",
+        "i1": "Moins de texte — lecture plus rapide."
+      }
+    },
     "0_28_10": {
       "headline": "Les noms sont désormais des liens",
       "s0": {

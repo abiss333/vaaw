@@ -23,7 +23,7 @@
   "myLikes": "Meine Likes",
   "playlists": "Playlists",
   "createPlaylist": "Playlist erstellen",
-  "playlistsEmpty": "Hier erscheinen deine Playlists",
+  "playlistsEmpty": "Playlists erscheinen hier",
   "tracksCount": {
     "one": "{count} Track",
     "other": "{count} Tracks"
@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_11": {
+      "headline": "Texte sind kürzer und klarer",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Überflüssige Beschriftungen und Wiederholungen sind verschwunden: Überschriften ohne Erklärsätze, Bestätigungen in einem Wort.",
+        "i1": "Weniger Text — schneller zu lesen."
+      }
+    },
     "0_28_10": {
       "headline": "Namen sind jetzt Links",
       "s0": {

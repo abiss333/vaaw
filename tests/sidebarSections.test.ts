@@ -77,7 +77,7 @@ describe('Sidebar — разделы «Альбомы»/«Плейлисты» (
 
   it('полностью пустая медиатека показывает одно пустое состояние', () => {
     const html = renderSidebar([]);
-    expect(html).toContain('Здесь появятся ваши плейлисты');
+    expect(html).toContain('Здесь появятся плейлисты');
     expect(html).not.toContain('>Альбомы<');
   });
 });

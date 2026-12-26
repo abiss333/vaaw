@@ -90,7 +90,7 @@ export function QueueStudio(p: QueueDrawerProps) {
   const art = current ? getHighResArtwork(current.artwork_url) : '';
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
   return <aside className="studio-queue" style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
-    <header className="studio-queue-header"><div className="studio-queue-header-text"><div className="studio-queue-kicker">{t('main.queueKicker')}</div><h2>{t('main.queueTitle')}<span>.</span></h2></div><div className="studio-queue-tools">
+    <header className="studio-queue-header"><div className="studio-queue-header-text"><h2>{t('main.queueTitle')}<span>.</span></h2></div><div className="studio-queue-tools">
       <Tooltip label={t('main.queueCloseAria')}><button type="button" onClick={p.onClose} aria-label={t('main.queueCloseAria')}><X size={18} /></button></Tooltip>
     </div></header>
     <div className="studio-queue-scroll" ref={scrollRef}>
