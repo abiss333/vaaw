@@ -1,5 +1,7 @@
 # Release process
 
+> **A merge is not the end of a task.** Every merged pull request that changes the app ships a release in the same session: version bump, in-app changelog article, release notes, tag, CI build, asset verification. Stopping after the merge is a process error (it happened at 0.28.12 and must not repeat). Skip the release only when the user explicitly says not to release.
+
 Releases are produced by CI; manual steps are only packaging and publishing.
 
 Release notes (`.github/release-notes/vX.Y.Z.md`, used by the release workflow as the GitHub Release body), the in-app «Что нового» article (`src/renderer/services/changelog.ts` + `locales/{ru,en}/common.json` under `changelog.*`) and `.github/RELEASE_TEMPLATE.md` are user-facing public text. They are written for users, not for developers:

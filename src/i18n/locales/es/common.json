@@ -151,6 +151,18 @@
         "i2": "La huella TLS del perfil se puede elegir manualmente y aplicar con comprobación, sin reiniciar la aplicación."
       }
     },
+    "0_28_17": {
+      "headline": "Los ajustes recuerdan la última pestaña",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los ajustes ahora recuerdan la última pestaña y se abren en ella la próxima vez.",
+        "i1": "La grabación de atajos de teclado funciona. Pulsa Cambiar y luego la combinación de teclas. La aplicación no intercepta los atajos del sistema.",
+        "i2": "Las listas en los ajustes se ven igual en todas partes. El dispositivo de salida cambia al instante, sin reiniciar.",
+        "i3": "En la ventana de ajuste de la marea, los botones Restablecer y Aplicar se ven siempre abajo, incluso en una ventana pequeña. Los géneros se pliegan en grupos y eliges hasta tres ambientes.",
+        "i4": "El banner del perfil muestra ahora la imagen completa y sin costura. Las suscripciones y los seguidores se abren más rápido: las primeras tarjetas aparecen al instante y el resto carga al desplazarte.",
+        "i5": "El fondo del reproductor grande se elige en Ajustes, Apariencia: portada difuminada, degradado, Aurora o un solo color. Un control deslizante ajusta el oscurecimiento del fondo."
+      }
+    },
     "0_28_15": {
       "headline": "Apariencia sin estudio",
       "s0": {

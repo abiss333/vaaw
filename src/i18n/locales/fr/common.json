@@ -151,6 +151,18 @@
         "i2": "L’empreinte TLS du profil se choisit manuellement et s’applique avec vérification. Sans redémarrer l’application."
       }
     },
+    "0_28_17": {
+      "headline": "Les réglages retiennent le dernier onglet",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les réglages retiennent maintenant le dernier onglet et s’ouvrent dessus la prochaine fois.",
+        "i1": "L’enregistrement des raccourcis fonctionne. Cliquez sur Modifier, puis sur la combinaison de touches. L’application n’intercepte pas les raccourcis système.",
+        "i2": "Les listes dans les réglages se ressemblent partout. Le périphérique de sortie change immédiatement, sans redémarrage.",
+        "i3": "Dans la fenêtre de réglage du flux, les boutons Réinitialiser et Appliquer restent visibles en bas, même dans une petite fenêtre. Les genres se replient en groupes, et vous choisissez jusqu’à trois ambiances.",
+        "i4": "La bannière du profil affiche maintenant l’image entière, sans couture. Les abonnements et les abonnés s’ouvrent plus vite : les premières cartes apparaissent tout de suite, la suite charge au défilement.",
+        "i5": "Vous choisissez le fond du grand lecteur dans Réglages, Apparence : pochette floue, dégradé, Aurora ou une seule couleur. Un curseur règle l’assombrissement du fond."
+      }
+    },
     "0_28_15": {
       "headline": "Apparence sans studio",
       "s0": {

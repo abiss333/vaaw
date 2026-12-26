@@ -160,6 +160,18 @@
         "i2": "Odcisk TLS w profilu można wybrać ręcznie i zastosować ze sprawdzeniem. Bez restartu aplikacji."
       }
     },
+    "0_28_17": {
+      "headline": "Ustawienia pamiętają ostatnią kartę",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Ustawienia pamiętają teraz ostatnią kartę i otwierają się na niej następnym razem.",
+        "i1": "Nagrywanie skrótów klawiszowych działa. Kliknij Zmień, a potem naciśnij kombinację klawiszy. Aplikacja nie przechwytuje skrótów systemowych.",
+        "i2": "Listy w ustawieniach wyglądają wszędzie tak samo. Urządzenie wyjściowe zmienia się od razu, bez restartu.",
+        "i3": "W oknie strojenia fali przyciski Resetuj i Zastosuj są zawsze widoczne na dole, także w małym oknie. Gatunki zwijają się w grupy, nastrój wybierasz maksymalnie trzy.",
+        "i4": "Baner profilu pokazuje teraz cały obraz bez szwu. Subskrypcje i obserwujący otwierają się szybciej: pierwsze karty widać od razu, reszta ładuje się przy przewijaniu.",
+        "i5": "Tło dużego odtwarzacza wybierzesz w Ustawienia, Wygląd: rozmyta okładka, gradient, Zorza polarna albo jeden kolor. Przyciemnienie tła ustawisz suwakiem."
+      }
+    },
     "0_28_15": {
       "headline": "Wygląd bez studia",
       "s0": {

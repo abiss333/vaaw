@@ -151,6 +151,18 @@
         "i2": "Der TLS-Fingerabdruck im Profil lässt sich manuell wählen und mit Prüfung anwenden. Kein Neustart nötig."
       }
     },
+    "0_28_17": {
+      "headline": "Einstellungen merken sich den letzten Tab",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Die Einstellungen merken sich jetzt den letzten Tab und öffnen sich beim nächsten Mal dort.",
+        "i1": "Die Aufnahme von Tastenkürzeln funktioniert jetzt. Klicke auf Ändern und dann auf die Tastenkombination. Systemkürzel fängt die App nicht ab.",
+        "i2": "Listen in den Einstellungen sehen überall gleich aus. Das Ausgabegerät wechselt sofort, ohne Neustart.",
+        "i3": "Im Fenster zur Wellenabstimmung bleiben Zurücksetzen und Übernehmen unten sichtbar, auch in kleinen Fenstern. Genres lassen sich zu Gruppen falten, Stimmungen wählst du bis zu drei.",
+        "i4": "Das Profilbanner zeigt jetzt das ganze Bild ohne Naht. Abos und Abonnenten öffnen sich schneller: Die ersten Karten erscheinen sofort, der Rest lädt beim Scrollen nach.",
+        "i5": "Den Hintergrund des großen Players wählst du unter Einstellungen, Erscheinungsbild: verschwommenes Artwork, Verlauf, Aurora oder eine Farbe. Ein Regler stellt die Abdunklung ein."
+      }
+    },
     "0_28_15": {
       "headline": "Erscheinungsbild ohne Studio",
       "s0": {

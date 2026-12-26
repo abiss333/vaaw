@@ -151,6 +151,18 @@
         "i2": "The TLS fingerprint in a profile can be picked manually and applied with a check. No app restart needed."
       }
     },
+    "0_28_17": {
+      "headline": "Settings remember the last tab",
+      "s0": {
+        "title": "In this update",
+        "i0": "Settings now remember the last tab and open on it next time.",
+        "i1": "Shortcut recording now works. Click Change, then press the key combination. The app does not intercept system shortcuts.",
+        "i2": "Lists in settings look the same everywhere. The audio output device switches immediately, without a restart.",
+        "i3": "In the wave tuning window the Reset and Apply buttons stay visible at the bottom, even in a small window. Genres collapse into groups, and you can pick up to three moods.",
+        "i4": "The profile banner now shows the whole image with no seam. Subscriptions and subscribers open faster: the first cards appear right away, the rest loads while you scroll.",
+        "i5": "You can pick the big player background in Settings, Appearance: blurred artwork, gradient, Aurora or a single color. A slider controls how dim the background is."
+      }
+    },
     "0_28_15": {
       "headline": "Appearance without the studio",
       "s0": {
