@@ -319,7 +319,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 onKeyDown={(event) => { if (event.key === 'Escape') setSuggestionsOpen(false); }}
                 onChange={(e) => { onSearchChange(e.target.value); setSuggestionsOpen(true); }}
                 placeholder={t('common.searchPlaceholder')}
-                className="wc-search-input w-full h-8 pl-9 pr-3.5 rounded-full outline-none text-xs transition"
+                className="wc-search-input glass w-full h-[2.125rem] pl-9 pr-3.5 rounded-full outline-none text-xs transition placeholder:text-zinc-500"
               />
               {suggestionsOpen && (searchQuery.trim().length >= 2
                 ? <SearchSuggestions query={searchQuery} search={onSearchSuggest} onTrack={onPlayNotificationTrack} onArtist={onOpenNotificationArtist} onPlaylist={onOpenNotificationPlaylist} onClose={() => setSuggestionsOpen(false)} />
@@ -602,7 +602,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
            
-            className="h-7 pl-1 pr-2.5 rounded-full bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] border border-white/[0.09] flex items-center gap-2 transition cursor-pointer"
+            className="glass h-[2.125rem] pl-1 pr-2.5 rounded-full flex items-center gap-2 transition cursor-pointer hover:bg-white/[0.08]"
           >
             {authState.user?.avatar_url ? (
               <ArtworkImage

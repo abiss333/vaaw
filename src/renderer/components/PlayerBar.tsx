@@ -140,11 +140,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer data-tooltip-anchor-top="" className="app-playerbar h-[var(--player-height)] shrink-0 border-t border-white/[0.08] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
-        {/* Centered unified cluster: cover + title, transport controls + waveform, and volume/tools */}
-        <div className="w-full max-w-[1200px] mx-auto flex items-center justify-center gap-4 lg:gap-6">
+      <footer data-tooltip-anchor-top="" className="app-playerbar glass h-[var(--player-height)] shrink-0 m-[0.75rem] rounded-[var(--radius-panel)] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
+        {/* Сетка капсулы: трек / транспорт+волна / громкость и кнопки (этап 1) */}
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)] items-center gap-4 lg:gap-6 w-full min-w-0">
           {/* Active Track Info (pulled toward center) */}
-          <div className="player-track w-[250px] lg:w-[330px] shrink-0 flex items-center gap-2.5 min-w-0">
+          <div className="player-track justify-self-start flex items-center gap-2.5 min-w-0">
             {track ? (
               <>
                 <Tooltip label={t('player.expandPlayerTitle')}><button aria-label={t('player.expandPlayerTitle')}
@@ -255,7 +255,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Center: Controls + SoundCloud Waveform */}
-          <div className="player-transport flex-1 max-w-[440px] flex flex-col items-center gap-1 min-w-[260px]">
+          <div className="player-transport min-w-0 flex flex-col items-center gap-1">
             <div className="flex items-center gap-3">
               <Tooltip label={t('library.shuffle')}><button aria-label={t('library.shuffle')}
                 type="button"
@@ -284,15 +284,15 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 onClick={onTogglePlay}
                 disabled={!track || isLoadingStream}
                
-                style={{ backgroundColor: accentColor }}
-                className="w-9 h-9 rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 text-white flex items-center justify-center active:scale-95 cursor-pointer"
+                style={{ backgroundColor: accentColor, color: 'var(--on-accent)' }}
+                className="w-[2.375rem] h-[2.375rem] rounded-full wc-media-play-btn hover:brightness-110 disabled:opacity-40 flex items-center justify-center active:scale-95 cursor-pointer"
               >
                 {isLoadingStream ? (
-                  <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-current opacity-40 border-t-current rounded-full animate-spin" />
                 ) : isPlaying ? (
-                  <Pause className="w-4 h-4 fill-white" />
+                  <Pause className="w-4 h-4 fill-current" />
                 ) : (
-                  <Play className="w-4 h-4 fill-white ml-0.5" />
+                  <Play className="w-4 h-4 fill-current ml-0.5" />
                 )}
               </button></Tooltip>
 
@@ -348,7 +348,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Right cluster (pulled toward center): Volume, Lyrics, Mini-player, Queue */}
-          <div className="player-tools min-w-[250px] lg:min-w-[330px] shrink-0 flex items-center justify-end gap-1.5">
+          <div className="player-tools justify-self-end min-w-0 flex items-center gap-1.5">
             <VolumeSlider
               volume={volume}
               isMuted={volume === 0}
