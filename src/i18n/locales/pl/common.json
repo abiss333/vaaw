@@ -156,6 +156,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_1": {
+      "headline": "Poświata okładki wypełnia teraz całe okno",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Naprawiono tło głównego obszaru: zasłaniało poświatę płaskim wypełnieniem, więc światło okładki bieżącego utworu urywało się pod górnym paskiem. Teraz rozlewa się miękko pod paskiem bocznym, kartami i odtwarzaczem.",
+        "i1": "Szklane panele znów wyglądają jak szkło: przez pasek boczny, karty i okna dialogowe widać podświetlone tło i rozmycie. Przy wyłączonym rozmyciu, jak wcześniej, pozostaje kryte wypełnienie."
+      }
+    },
     "0_28_0": {
       "headline": "Szkło i okładki: jedna ciągła powierzchnia",
       "s0": {
