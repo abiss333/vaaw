@@ -58,7 +58,7 @@ describe('пункт 13: редкие экраны и окна — в ленив
   // (goToScene ждёт всего 700 мс) — ленивая подгрузка ломала бы эталонные скриншоты.
   const LAZY = [
     'MiniPlayerView', 'ImmersiveNowPlaying',
-    'OnboardingWizard', 'AuthModal', 'LyricsModal', 'CustomizationModal',
+    'OnboardingWizard', 'AuthModal', 'LyricsModal',
     'NetworkModal', 'PlaylistPickerModal', 'SendTrackModal', 'ProfileImageEditor', 'ProfileTextEditor',
   ];
 

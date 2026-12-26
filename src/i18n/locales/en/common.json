@@ -9,7 +9,6 @@
   "closeMediaLibrary": "Hide media library",
   "openMediaLibrary": "Show media library",
   "driftuneHome": "Driftune — My Wave",
-  "customizationAndButtons": "Customization & buttons",
   "notifications": "Notifications",
   "notificationsUnread": "Notifications, {count} unread",
   "messagesSoundCloud": "SoundCloud messages",
@@ -143,6 +142,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_15": {
+      "headline": "Appearance without the studio",
+      "s0": {
+        "title": "In this update",
+        "i0": "The “Appearance” section moved to the Settings page: style, background theme, scale, row density, language and wave — three plain cards, changes apply instantly.",
+        "i1": "The modal “Customization Studio” and its preview are gone. The appearance reset button now sits in the settings header, next to “Saved”."
+      }
+    },
     "0_28_14": {
       "headline": "Compact panel, neatly centered",
       "s0": {

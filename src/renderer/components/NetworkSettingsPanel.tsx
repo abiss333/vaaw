@@ -29,6 +29,7 @@ import type {
   ProxyProfile,
 } from '../../shared/types';
 import { Tooltip } from './Tooltip';
+import { Segmented } from './Segmented';
 
 interface NetworkSettingsPanelProps {
   draft: AppSettings;
@@ -473,30 +474,17 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
               {t('network.routingType')}
             </label>
-            <div className="glass-inset grid grid-cols-3 gap-1 p-1 rounded-xl">
-              {MODE_OPTIONS.map((opt) => {
-                const active = activeProfile.mode === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() =>
-                      persist({
-                        ...draft,
-                        profiles: draft.profiles.map((p) => (p.id === activeProfile.id ? { ...p, mode: opt.id } : p)),
-                      })
-                    }
-                    className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] shadow'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    {t(opt.labelKey)}
-                  </button>
-                );
-              })}
-            </div>
+            <Segmented
+              label={t('network.routingType')}
+              value={activeProfile.mode}
+              onChange={(mode) =>
+                persist({
+                  ...draft,
+                  profiles: draft.profiles.map((p) => (p.id === activeProfile.id ? { ...p, mode } : p)),
+                })
+              }
+              options={MODE_OPTIONS.map((opt) => ({ value: opt.id, label: t(opt.labelKey) }))}
+            />
           </div>
 
           {activeProfile.mode === 'singbox-uri' && (

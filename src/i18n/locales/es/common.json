@@ -9,7 +9,6 @@
   "closeMediaLibrary": "Ocultar la mediabiblioteca",
   "openMediaLibrary": "Abrir la mediabiblioteca",
   "driftuneHome": "Driftune — Mi Marea",
-  "customizationAndButtons": "Personalización y botones",
   "notifications": "Notificaciones",
   "notificationsUnread": "Notificaciones, sin leer: {count}",
   "messagesSoundCloud": "Mensajes de SoundCloud",
@@ -143,6 +142,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_15": {
+      "headline": "Apariencia sin estudio",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "La sección «Apariencia» se ha mudado a la página de ajustes: estilo, tema de fondo, escala, densidad de filas, idioma y onda — tres tarjetas normales, los cambios se aplican al instante.",
+        "i1": "El «Estudio» modal y su vista previa han desaparecido. El botón de restablecer la apariencia está ahora en el encabezado de ajustes, junto a «Guardado»."
+      }
+    },
     "0_28_14": {
       "headline": "Panel compacto centrado",
       "s0": {

@@ -41,16 +41,14 @@ describe('stage 1: sidebar header and tools menu removed', () => {
 });
 
 describe('stage 1: relocated actions in settings', () => {
-  it('appearance opens customization as the first card', () => {
+  it('appearance is AppearanceSection cards; no modal opener remains (stage C)', () => {
     const st = src('src/renderer/components/ImmersiveSettings.tsx');
-    expect(st).toContain('onOpenCustomization?: () => void');
-    expect(st).toContain("t('common.customizationAndButtons')");
-    const appearanceIdx = st.indexOf("section === 'appearance'");
-    const buttonIdx = st.indexOf("t('common.customizationAndButtons')");
-    const langIdx = st.indexOf('<LanguageCard');
-    expect(appearanceIdx).toBeGreaterThan(0);
-    expect(buttonIdx).toBeGreaterThan(appearanceIdx);
-    expect(buttonIdx).toBeLessThan(langIdx);
+    expect(st).toContain('<AppearanceSection');
+    expect(st).not.toContain('CustomizationModal');
+    expect(st).not.toContain('onOpenCustomization');
+    expect(st).not.toContain('<LanguageCard');
+    const app = src('src/renderer/App.tsx');
+    expect(app).not.toContain('CustomizationModal');
   });
 
   it('quit button with .btn-danger lives in About and is Electron-gated via App', () => {
@@ -60,7 +58,7 @@ describe('stage 1: relocated actions in settings', () => {
     expect(st).toContain("t('settings.quitApp')");
     const app = src('src/renderer/App.tsx');
     expect(app).toContain('onQuitApp={realBridge.isElectron ?');
-    expect(app).toContain('onOpenCustomization={() => setCustomizationOpen(true)}');
+    expect(app).not.toContain('setCustomizationOpen');
   });
 
   it('mini-player button already exists in the player bar (nothing to add)', () => {

@@ -151,7 +151,6 @@ const ProfileTextEditor = lazy(() => import('./components/ProfileTextEditor').th
 const ProfileImageEditor = lazy(() => import('./components/ProfileImageEditor').then((m) => ({ default: m.ProfileImageEditor })));
 const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
 const OnboardingWizard = lazy(() => import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
-const CustomizationModal = lazy(() => import('./components/CustomizationModal').then((m) => ({ default: m.CustomizationModal })));
 const LyricsModal = lazy(() => import('./components/LyricsModal').then((m) => ({ default: m.LyricsModal })));
 const MiniPlayerView = lazy(() => import('./components/MiniPlayerView').then((m) => ({ default: m.MiniPlayerView })));
 const ImmersiveNowPlaying = lazy(() => import('./components/ImmersiveNowPlaying').then((m) => ({ default: m.ImmersiveNowPlaying })));
@@ -505,7 +504,7 @@ export const App: React.FC = () => {
 
   // Modals & Overlays
   const [networkModalOpen, setNetworkModalOpen] = useState(false);
-  const [settingsInitialSection, setSettingsInitialSection] = useState<'playback' | 'network'>('playback');
+  const [settingsInitialSection, setSettingsInitialSection] = useState<'playback' | 'network' | 'appearance'>('playback');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -514,7 +513,6 @@ export const App: React.FC = () => {
   const [sleepDeadline, setSleepDeadline] = useState<number | null>(null);
   const [sleepNow, setSleepNow] = useState(() => Date.now());
   const sleepSettingRef = useRef<SleepTimerSetting>(null);
-  const [customizationOpen, setCustomizationOpen] = useState(false);
   const [floatingSidebarOpen, setFloatingSidebarOpen] = useState(false);
   const [sidebarCompact, setSidebarCompact] = useState<boolean>(() => {
     try {
@@ -4088,7 +4086,6 @@ export const App: React.FC = () => {
               onImportFromUrl={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
               onOpenAuthModal={() => setAuthModalOpen(true)}
               onOpenMyProfile={openMyProfileOrAuth}
-              onOpenCustomization={() => setCustomizationOpen(true)}
               onQuitApp={realBridge.isElectron ? () => void realBridge.windowControl('quit') : undefined}
               uiCustomization={uiCustomization}
               onUiCustomizationChange={handleUiCustomizationChange}
@@ -5307,18 +5304,6 @@ export const App: React.FC = () => {
       )}
 
       <CommentsModal bridge={dataBridge} onOpenUser={openArtistProfile} onOpenTrack={openTrack} />
-      {/* UI Customization Modal */}
-      {customizationOpen && (
-      <Suspense fallback={null}>
-      <CustomizationModal
-        open={customizationOpen}
-        value={uiCustomization}
-        onChange={handleUiCustomizationChange}
-        onClose={() => setCustomizationOpen(false)}
-      />
-      </Suspense>
-      )}
-
       {/* «Отправить трек в личные сообщения» */}
       {trackToSend && (
         <Suspense fallback={null}>

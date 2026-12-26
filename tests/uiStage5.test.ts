@@ -47,7 +47,7 @@ describe('stage 5: profile blocks are compact', () => {
 
 describe('stage 5: settings cards and rows are compact', () => {
   it('card header is py-3 and rows are at least 3.5rem with 1rem panel padding', () => {
-    const st = src('src/renderer/components/ImmersiveSettings.tsx');
+    const st = src('src/renderer/components/SectionCard.tsx');
     expect(st).toContain('gap-4 px-4 py-3 border-b border-white/[0.06]');
     expect(st).toContain('gap-6 px-4 py-3 min-h-[3.5rem]');
     expect(st).not.toContain('px-5');

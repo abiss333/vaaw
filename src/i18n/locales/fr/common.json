@@ -9,7 +9,6 @@
   "closeMediaLibrary": "Masquer la médiathèque",
   "openMediaLibrary": "Ouvrir la médiathèque",
   "driftuneHome": "Driftune — Mon Flux",
-  "customizationAndButtons": "Personnalisation et boutons",
   "notifications": "Notifications",
   "notificationsUnread": "Notifications, non lues : {count}",
   "messagesSoundCloud": "Messages SoundCloud",
@@ -143,6 +142,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_15": {
+      "headline": "Apparence sans studio",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "La section « Apparence » a rejoint la page des réglages : style, thème de fond, échelle, densité des lignes, langue et onde — trois cartes simples, appliquées immédiatement.",
+        "i1": "Le « Studio » modal et son aperçu ont disparu. Le bouton de réinitialisation de l’apparence est désormais dans l’en-tête des réglages, près de « Enregistré »."
+      }
+    },
     "0_28_14": {
       "headline": "Panneau compact centré",
       "s0": {
