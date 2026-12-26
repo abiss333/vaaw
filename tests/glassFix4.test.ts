@@ -8,7 +8,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const src = (rel: string) => readFileSync(join(process.cwd(), rel), 'utf8');
+// Нормализуем окончания строк: в Windows-чекауте CI файлы с CRLF.
+const src = (rel: string) => readFileSync(join(process.cwd(), rel), 'utf8').replace(/\r\n/g, '\n');
 
 describe('fix stage 4: shared NavRow and SectionLabel', () => {
   it('NavRow: density heights, accent active states, is-active-nav, label class', () => {
