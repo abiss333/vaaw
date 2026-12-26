@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Toggle } from './Toggle';
+import { NavRow } from './NavRow';
 import {
   AudioWaveform,
   CheckCircle2,
@@ -473,32 +474,31 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
   };
 
   return (
-    <div className="h-full flex text-zinc-100 overflow-hidden" style={{ backgroundColor: 'var(--bg-base)' }}>
-      {/* ===== Утилитарная рейка (иконки) ===== */}
-      <nav aria-label={t('settings.sectionsAppAria')} className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 border-r border-white/[0.05]">
-        {RAIL.map(({ id, labelKey, Icon }) => railButton(id, t(labelKey), Icon))}
-      </nav>
+    <div className="h-full flex text-zinc-100 overflow-hidden">
+      {/* ===== Утилитарная рейка (иконки): нужна только при плавающем сайдбаре.
+        Закреплённый сайдбар виден рядом и дублировать его рейкой не нужно (фикс этап 4). ===== */}
+      {uiCustomization.floatingSidebar && (
+        <nav aria-label={t('settings.sectionsAppAria')} className="w-16 shrink-0 flex flex-col items-center py-4 gap-2 ml-[var(--shell-gap)] mt-[var(--shell-gap)] mb-[var(--shell-gap)]">
+          {RAIL.map(({ id, labelKey, Icon }) => railButton(id, t(labelKey), Icon))}
+        </nav>
+      )}
 
-      {/* ===== Список разделов настроек ===== */}
-      <nav aria-label={t('settings.sectionsSettingsAria')} className="w-56 shrink-0 hidden md:block border-r border-white/[0.05] p-4 space-y-1 overflow-y-auto">
+      {/* ===== Список разделов настроек: плавающая стеклянная панель в материале сайдбара ===== */}
+      <nav aria-label={t('settings.sectionsSettingsAria')} className="w-56 shrink-0 hidden md:flex flex-col glass rounded-[var(--radius-panel)] mx-[var(--shell-gap)] my-[var(--shell-gap)] p-2 space-y-1 overflow-y-auto">
         {SECTIONS.map(({ id, labelKey }) => {
           const label = t(labelKey);
           const active = section === id;
           return (
-            <button
+            <NavRow
               key={id}
-              type="button"
               onClick={() => setSection(id)}
               aria-current={active ? 'true' : undefined}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-[13px] font-semibold transition cursor-pointer"
-              style={
-                active
-                  ? { background: `color-mix(in srgb, ${accent} 15%, transparent)`, color: `color-mix(in srgb, ${accent} 68%, white)` }
-                  : { color: '#8e8e96' }
-              }
+              active={active}
+              accent={accent}
+              density={uiCustomization.density}
             >
               {label}
-            </button>
+            </NavRow>
           );
         })}
       </nav>
@@ -563,7 +563,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer">
                   {t('settings.openProfile')}
                 </button>
-                <button type="button" onClick={onOpenAuthModal} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-[#1a0d00] transition cursor-pointer hover:brightness-110" style={{ background: accent }}>
+                <button type="button" onClick={onOpenAuthModal} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-[color:var(--on-accent)] transition cursor-pointer hover:brightness-110" style={{ background: accent }}>
                   {isSignedIn ? t('settings.switchAccount') : t('common.signIn')}
                 </button>
               </Row>
@@ -803,7 +803,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                       type="button"
                       onClick={() => void handleConfirmDownload()}
                       disabled={startingDownload}
-                      className="h-9 px-4 rounded-xl text-[12px] font-bold text-[#1a0d00] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-default"
+                      className="h-9 px-4 rounded-xl text-[12px] font-bold text-[color:var(--on-accent)] transition cursor-pointer hover:brightness-110 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-default"
                       style={{ background: accent }}
                     >
                       <Download className="w-4 h-4" />

@@ -107,7 +107,9 @@
     "demoToggleA": "Demo setting row",
     "demoToggleAHint": "An example of a settings row with a toggle",
     "demoToggleB": "Second setting row",
-    "demoToggleBHint": "Looks the same with the option enabled"
+    "demoToggleBHint": "Looks the same with the option enabled",
+    "secNavRowsTitle": "Navigation rows",
+    "secNavRowsHint": "One row for the sidebar and the settings submenu: states, density and section labels."
   },
   "dataUserFullName": "Mikhail (Demo account)",
   "dataTrackNightSadovoeDescription": "Lyrics:\n[Verse 1]\nHeadlights cutting through the wet asphalt on Sadovoe,\nNight air catching the pulse of the metropolis again.\nReflections in the glass, neon on the water,\nWe leave our doubts somewhere in the darkness.\n\n[Chorus]\nNight drive till dawn, bass thumping in the chest,\nThis wave won't let us get any sleep.\nThrough the lights of the flyovers we fly forward,\nWhile the city sleeps — music lives.\n\nSoundCloud: https://soundcloud.com",

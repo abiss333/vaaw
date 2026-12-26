@@ -42,12 +42,15 @@ describe('stage 1: sidebar one glass material, three modes', () => {
   });
 
   it('nav items: 2.5rem rows, icon tiles, active accent tile with --on-accent', () => {
+    // Строка навигации вынесена в общий NavRow (фикс этап 4) — проверяем там.
+    const nr = src('src/renderer/components/NavRow.tsx');
+    expect(nr).toContain('h-[2.5rem]');
+    expect(nr).toContain('rounded-[0.75rem]');
+    expect(nr).toContain('w-[1.75rem] h-[1.75rem] rounded-lg');
+    expect(nr).toContain("color: 'var(--on-accent)'");
+    expect(nr).toContain('backgroundColor: accentColor ??');
     const sb = src('src/renderer/components/Sidebar.tsx');
-    expect(sb).toContain('h-[2.5rem] rounded-[0.75rem]');
-    expect(sb).toContain('w-[1.75rem] h-[1.75rem] rounded-lg');
-    expect(sb).toContain("color: 'var(--on-accent)'");
-    expect(sb).toContain('backgroundColor: accentColor');
-    expect(sb).toContain('sidebar-nav-label');
+    expect(sb).toContain("from './NavRow'");
     expect(sb).toContain('sidebar-likes-chip');
     expect(sb).toContain('tabular-nums');
   });

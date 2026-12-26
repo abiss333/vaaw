@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_4": {
+      "headline": "Settings and sidebar, made of one material",
+      "s0": {
+        "title": "One navigation style",
+        "i0": "Menu rows in the sidebar and the settings submenu are now the same component, and the settings sections panel is a floating glass surface in the same material as the sidebar.",
+        "i1": "The separate icon rail in settings no longer duplicates the docked sidebar: it remains only in floating panel mode. Row density now follows the appearance setting automatically."
+      }
+    },
     "0_28_3": {
       "headline": "Profile banner without the seam",
       "s0": {

@@ -18,6 +18,7 @@ import {
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork, formatCompactNumber } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
+import { NavRow, SectionLabel } from './NavRow';
 import { useT } from '../i18n';
 
 export type NavSection =
@@ -56,27 +57,13 @@ interface SidebarProps {
   isElectron: boolean;
   /** Режим панели: компактная (только иконки). Циклируется одной кнопкой в заголовке окна. */
   compact: boolean;
+  /** Плотность интерфейса из настроек оформления (высота строк навигации). */
+  density?: 'comfortable' | 'compact';
   floating: boolean;
   floatingOpen: boolean;
   onCloseFloating: () => void;
   accentColor: string;
 }
-
-/** Плашка иконки пункта меню (как в экране настроек): у активного — акцентная заливка. */
-const NavIconTile: React.FC<{ active: boolean; accentColor: string; children: React.ReactNode }> = ({
-  active,
-  accentColor,
-  children,
-}) => (
-  <span
-    className={`w-[1.75rem] h-[1.75rem] rounded-lg flex items-center justify-center shrink-0 ${
-      active ? '' : 'bg-white/[0.05] text-[color:var(--text-muted)]'
-    }`}
-    style={active ? { backgroundColor: accentColor, color: 'var(--on-accent)' } : undefined}
-  >
-    {children}
-  </span>
-);
 
 export const Sidebar: React.FC<SidebarProps> = memo(
   ({
@@ -94,6 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     onQuitApp,
     isElectron,
     compact,
+    density = 'comfortable',
     floating,
     floatingOpen,
     onCloseFloating,
@@ -154,21 +142,6 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       if (floating) onCloseFloating();
     };
 
-    const activeStyle: React.CSSProperties = {
-      background: `color-mix(in srgb, ${accentColor} 14%, transparent)`,
-      color: `color-mix(in srgb, ${accentColor} 70%, white)`,
-    };
-    const compactActiveStyle: React.CSSProperties = {
-      backgroundColor: accentColor,
-      color: 'var(--on-accent)',
-    };
-    const styleFor = (active: boolean) => (active ? (compact ? compactActiveStyle : activeStyle) : undefined);
-
-    const navButtonClass = (active: boolean) =>
-      `w-full flex items-center justify-between gap-2 px-2.5 h-[2.5rem] rounded-[0.75rem] text-[13px] font-semibold transition cursor-pointer ${
-        active ? 'is-active-nav' : 'text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.06]'
-      }`;
-
     // Блок C: альбомы и плейлисты — отдельные разделы сайдбара по is_album
     const albums = playlists.filter((pl) => Boolean(pl.is_album));
     const userPlaylists = playlists.filter((pl) => !pl.is_album);
@@ -188,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           type="button"
           onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
           style={active ? { background: `color-mix(in srgb, ${accentColor} 14%, transparent)` } : undefined}
-          className={`w-full flex items-center gap-2.5 px-1.5 h-[2.5rem] rounded-[0.75rem] text-left transition cursor-pointer ${
+          className={`w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] text-left transition cursor-pointer ${
             active ? 'is-active-nav' : 'hover:bg-white/[0.06]'
           }`}
         >
@@ -323,84 +296,85 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
         <div className="px-1 py-1 space-y-1">
           {/* Моя волна */}
-          <button aria-label={t('common.myWave')}
-            type="button"
+          <NavRow
+            aria-label={t('common.myWave')}
             data-nav="wave"
             onClick={() => handleNav({ type: 'wave' })}
-            style={styleFor(isWaveActive)}
-            className={navButtonClass(isWaveActive) + ' justify-between'}
-          >
-            <span className="sidebar-nav-iconwrap flex items-center gap-2.5 min-w-0">
-              <NavIconTile active={isWaveActive} accentColor={accentColor}>
-                <AudioWaveform
-                  className="w-4 h-4"
-                  style={isWavePlaying && !isWaveActive ? { color: accentColor } : undefined}
-                />
-              </NavIconTile>
-              <span className="sidebar-nav-label truncate">{t('common.myWave')}</span>
-            </span>
-            {isWavePlaying && (
-              <span
-                style={{ backgroundColor: accentColor }}
-                className="w-2 h-2 rounded-full animate-pulse"
-                aria-hidden="true"
+            active={isWaveActive}
+            compact={compact}
+            density={density}
+            accent={accentColor}
+            icon={
+              <AudioWaveform
+                className="w-4 h-4"
+                style={isWavePlaying && !isWaveActive ? { color: accentColor } : undefined}
               />
-            )}
-          </button>
+            }
+            trailing={
+              isWavePlaying ? (
+                <span
+                  style={{ backgroundColor: accentColor }}
+                  className="w-2 h-2 rounded-full animate-pulse"
+                  aria-hidden="true"
+                />
+              ) : undefined
+            }
+          >
+            {t('common.myWave')}
+          </NavRow>
 
           {/* Мои лайки */}
-          <button aria-label={t('common.myLikes')}
-            type="button"
+          <NavRow
+            aria-label={t('common.myLikes')}
             onDragOver={allowTrackDrop}
             onDragEnter={(event) => { if (event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
             onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track) onDropTrack?.(track); }}
             data-nav="likes"
             onClick={() => handleNav({ type: 'likes' })}
-            style={styleFor(isLikesActive)}
-            className={navButtonClass(isLikesActive) + ' justify-between'}
+            active={isLikesActive}
+            compact={compact}
+            density={density}
+            accent={accentColor}
+            icon={<Heart className="w-4 h-4" />}
+            trailing={
+              likesCount > 0 ? (
+                <span className="sidebar-likes-chip text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400">
+                  {formatCompactNumber(likesCount)}
+                </span>
+              ) : undefined
+            }
           >
-            <span className="sidebar-nav-iconwrap flex items-center gap-2.5 min-w-0">
-              <NavIconTile active={isLikesActive} accentColor={accentColor}>
-                <Heart className="w-4 h-4" />
-              </NavIconTile>
-              <span className="sidebar-nav-label truncate">{t('common.myLikes')}</span>
-            </span>
-            {likesCount > 0 && (
-              <span className="sidebar-likes-chip text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400">
-                {formatCompactNumber(likesCount)}
-              </span>
-            )}
-          </button>
+            {t('common.myLikes')}
+          </NavRow>
 
           {secondaryNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeNav.type === item.id;
             return (
-              <button aria-label={item.label}
+              <NavRow
+                aria-label={item.label}
                 key={item.id}
                 data-nav={item.id}
-               
-                type="button"
                 onClick={() => handleNav({ type: item.id })}
-                style={styleFor(active)}
-                className={navButtonClass(active)}
+                active={active}
+                compact={compact}
+                density={density}
+                accent={accentColor}
+                icon={<Icon className="w-4 h-4" />}
+                trailing={
+                  item.badge !== undefined && item.badge > 0 ? (
+                    <span
+                      style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}
+                      className="sidebar-likes-chip text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-full text-white"
+                    >
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </span>
+                  ) : undefined
+                }
               >
-                <span className="sidebar-nav-iconwrap flex items-center gap-2.5 min-w-0">
-                  <NavIconTile active={active} accentColor={accentColor}>
-                    <Icon className="w-4 h-4" />
-                  </NavIconTile>
-                  <span className="sidebar-nav-label truncate">{item.label}</span>
-                </span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span
-                    style={{ background: `color-mix(in srgb, ${accentColor} 45%, transparent)` }}
-                    className="sidebar-likes-chip text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-full text-white"
-                  >
-                    {item.badge > 99 ? '99+' : item.badge}
-                  </span>
-                )}
-              </button>
+                {item.label}
+              </NavRow>
             );
           })}
         </div>
@@ -440,9 +414,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               <>
                 {albums.length > 0 && (
                   <>
-                    <div className="px-1.5 pt-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
-                      {t('library.albumsSection')}
-                    </div>
+                    <SectionLabel className="px-1.5 pt-1.5 pb-1.5">{t('library.albumsSection')}</SectionLabel>
                     <div
                       data-tile-grid
                       className="flex flex-col gap-1 pb-1"
@@ -455,17 +427,21 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                 )}
                 {userPlaylists.length > 0 && (
                   <>
-                    <div className="px-1.5 pt-1.5 pb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
-                      <span>{t('common.playlists')}</span>
-                      <button
-                        type="button"
-                        onClick={onCreatePlaylist}
-                        aria-label={t('common.createPlaylist')}
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <SectionLabel
+                      className="px-1.5 pt-1.5 pb-1.5"
+                      action={
+                        <button
+                          type="button"
+                          onClick={onCreatePlaylist}
+                          aria-label={t('common.createPlaylist')}
+                          className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      }
+                    >
+                      {t('common.playlists')}
+                    </SectionLabel>
                     <div
                       data-tile-grid
                       className="flex flex-col gap-1"

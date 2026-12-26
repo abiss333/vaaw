@@ -163,7 +163,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
             maxWidth: MAX_WIDTH,
             visibility: visible ? 'visible' : 'hidden',
           }}
-          className={`pointer-events-none fixed z-[80] w-max whitespace-normal break-words rounded-lg border border-white/12 bg-[#15151d] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${visible ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-none fixed z-[80] w-max whitespace-normal break-words rounded-lg glass-strong px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${visible ? 'opacity-100' : 'opacity-0'}`}
         >
           {label}
         </span>
