@@ -3965,10 +3965,14 @@ export const App: React.FC = () => {
         className="pointer-events-none fixed inset-0 z-0"
         data-stage-glow
         style={{
-          background: `radial-gradient(820px 460px at 22% 0%, ${
+          background: `radial-gradient(900px 520px at 20% -4%, ${
             uiCustomization.adaptiveGlow
-              ? `color-mix(in srgb, ${ambientGlowColor} 55%, transparent)`
-              : 'color-mix(in srgb, var(--wc-accent) 30%, transparent)'
+              ? `color-mix(in srgb, ${ambientGlowColor} 34%, transparent)`
+              : 'color-mix(in srgb, var(--wc-accent) 34%, transparent)'
+          } 0%, transparent 70%), radial-gradient(700px 420px at 88% 0%, ${
+            uiCustomization.adaptiveGlow
+              ? `color-mix(in srgb, ${ambientGlowColor} 14%, transparent)`
+              : 'color-mix(in srgb, var(--wc-accent) 14%, transparent)'
           } 0%, transparent 70%)`,
         }}
       />

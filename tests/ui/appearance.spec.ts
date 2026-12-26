@@ -104,10 +104,10 @@ test('свечение от обложки: тумблер управляет с
   test.skip(test.info().project.name !== GATE, 'функциональная проверка в одном разрешении');
   await openAppearance(page);
   const bgCover = await computed(page, '[data-stage-glow]', 'background-image');
-  expect(bgCover).toContain('820px 460px');
+  expect(bgCover).toContain('900px 520px');
   await page.getByRole('switch', { name: 'Свечение от обложки' }).click();
   const bgAccent = await computed(page, '[data-stage-glow]', 'background-image');
-  expect(bgAccent).toContain('820px 460px');
+  expect(bgAccent).toContain('900px 520px');
   expect(bgAccent, 'без свечения от обложки слой подкрашивается акцентом').not.toBe(bgCover);
   expect(await readStoredUi(page)).toMatchObject({ adaptiveGlow: false });
   await page.getByRole('switch', { name: 'Свечение от обложки' }).click();

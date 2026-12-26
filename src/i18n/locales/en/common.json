@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_1": {
+      "headline": "The cover glow now fills the whole window",
+      "s0": {
+        "title": "In this update",
+        "i0": "Fixed the main area background: it used to cover the glow with a flat fill, so the current track's cover light cut off under the top bar. The light now spreads softly under the sidebar, cards and player.",
+        "i1": "Glass panels look like glass again: the lit background and blur show through the sidebar, cards and dialogs. With blur off, the opaque fallback remains as before."
+      }
+    },
     "0_28_0": {
       "headline": "Glass and covers: one continuous surface",
       "s0": {

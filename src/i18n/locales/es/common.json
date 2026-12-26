@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_1": {
+      "headline": "El resplandor de la portada llena toda la ventana",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Fondo del área principal corregido: tapaba el resplandor con un relleno plano, así que la luz de la portada del tema actual se cortaba bajo la barra superior. Ahora se extiende suavemente bajo la barra lateral, las tarjetas y el reproductor.",
+        "i1": "Los paneles de cristal vuelven a parecer cristal: el fondo iluminado y el desenfoque se ven a través de la barra lateral, las tarjetas y los diálogos. Con el desenfoque desactivado, se mantiene el relleno opaco como antes."
+      }
+    },
     "0_28_0": {
       "headline": "Cristal y portadas: una superficie continua",
       "s0": {

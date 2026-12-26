@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_1": {
+      "headline": "La lueur de la pochette remplit toute la fenêtre",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Fond de la zone principale corrigé : il recouvrait la lueur d'un remplissage plat, si bien que la lumière de la pochette du titre en cours s'arrêtait net sous la barre supérieure. Elle se répand désormais en douceur sous la barre latérale, les cartes et le lecteur.",
+        "i1": "Les panneaux en verre ressemblent de nouveau à du verre : le fond éclairé et le flou transparaissent à travers la barre latérale, les cartes et les dialogues. Avec le flou désactivé, le remplissage opaque reste comme avant."
+      }
+    },
     "0_28_0": {
       "headline": "Verre et pochettes : une surface continue",
       "s0": {

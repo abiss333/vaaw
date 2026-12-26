@@ -66,8 +66,9 @@ describe('stage 0: glass material tokens and classes', () => {
     const app = src('src/renderer/App.tsx');
     expect(app).toContain('className="pointer-events-none fixed inset-0 z-0"');
     expect(app).toContain('data-stage-glow');
-    expect(app).toContain('radial-gradient(820px 460px at 22% 0%');
-    expect(app).toContain('color-mix(in srgb, var(--wc-accent) 30%, transparent)');
+    expect(app).toContain('radial-gradient(900px 520px at 20% -4%');
+    expect(app).toContain('color-mix(in srgb, var(--wc-accent) 34%, transparent)');
+    expect(app).toContain('radial-gradient(700px 420px at 88% 0%');
     expect(app).toContain('ambientGlowColor');
   });
 });
