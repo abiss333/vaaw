@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_13": {
+      "headline": "Settings look consistent",
+      "s0": {
+        "title": "In this update",
+        "i0": "All panels, cards and fields in Settings now share the same few materials — no accent-tinted fills.",
+        "i1": "Switches, checkboxes and sliders stay readable on every accent, including white. Every settings section is the same width."
+      }
+    },
     "0_28_12": {
       "headline": "Proxy connections are more reliable",
       "s0": {

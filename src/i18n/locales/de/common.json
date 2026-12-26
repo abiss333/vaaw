@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_13": {
+      "headline": "Einstellungen wirken einheitlich",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Alle Bereiche, Karten und Felder in den Einstellungen nutzen jetzt dieselben Materialien — keine akzentgefärbten Füllungen.",
+        "i1": "Schalter, Kontrollkästchen und Regler bleiben auf jedem Akzent lesbar, auch auf Weiß. Alle Einstellungsbereiche sind gleich breit."
+      }
+    },
     "0_28_12": {
       "headline": "Proxy-Verbindungen werden zuverlässiger",
       "s0": {

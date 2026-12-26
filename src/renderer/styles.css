@@ -55,6 +55,69 @@
     accent-color: var(--wc-accent);
   }
 
+/* Флажок (этап A): галочка цветом --wc-on-accent — на белом акценте белый глиф не виден.
+   Маска из SVG-галочки: цвет задаёт background, поэтому работает с любым акцентом. */
+.wc-checkbox {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex: none;
+  border-radius: 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, #000 22%, transparent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.wc-checkbox:hover { border-color: rgba(255, 255, 255, 0.45); }
+.wc-checkbox:checked { background: var(--wc-accent); border-color: var(--wc-accent); }
+.wc-checkbox:checked::after {
+  content: "";
+  width: 0.6875rem;
+  height: 0.6875rem;
+  background: var(--wc-on-accent, #160b02);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.6l3.1 3L13.2 4.4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.6l3.1 3L13.2 4.4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.wc-checkbox:focus-visible { outline: 2px solid var(--wc-accent); outline-offset: 2px; }
+.wc-checkbox:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Ползунок (этап A): бегунок цветом --wc-on-accent поверх акцентной дорожки.
+   Заполнение дорожки до бегунка задаёт инлайн-градиент на самом input. */
+.wc-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, #000 22%, transparent);
+  outline-offset: 3px;
+  cursor: pointer;
+}
+.wc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--wc-on-accent, #160b02);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.wc-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--wc-on-accent, #160b02);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.wc-range::-moz-range-track { height: 6px; border-radius: 99px; background: transparent; }
+.wc-range::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--wc-accent); }
+
   * {
     box-sizing: border-box;
   }
@@ -139,9 +202,15 @@ button:active:not(:disabled), [role='button']:active:not([aria-disabled='true'])
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
 }
+/* Вставка внутри панели (этап A): затемнение 22% поверх стекла панели, без собственного blur.
+   Один материал для полей, сегментов, подложек кнопок внутри панелей — вместо bg-black/* и акцентных заливок. */
+.glass-inset {
+  background: color-mix(in srgb, #000 22%, transparent);
+  border: 1px solid var(--glass-border);
+}
 html[data-glass="off"] .glass,
 html[data-glass="off"] .glass-strong {
-  background: color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%);
+  background: color-mix(in srgb, var(--bg-elevated), #ffffff 4%);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -149,7 +218,7 @@ html[data-glass="off"] .glass-strong {
 /* Этап 3: непрозрачный фолбэк для стеклянных поверхностей вне слоёв (.app-dialog, студийная очередь). */
 html[data-glass="off"] .app-dialog,
 html[data-glass="off"] .studio-queue {
-  background: color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%);
+  background: color-mix(in srgb, var(--bg-elevated), #ffffff 4%);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -312,7 +381,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
     background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:var(--radius-panel);
     -webkit-backdrop-filter:blur(var(--glass-blur)); backdrop-filter:blur(var(--glass-blur));
   }
-  html[data-glass="off"] .profile-stats { background:color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  html[data-glass="off"] .profile-stats { background:color-mix(in srgb, var(--bg-elevated), #ffffff 4%); -webkit-backdrop-filter:none; backdrop-filter:none; }
   .profile-stats-seg { flex:1 1 0; min-width:0; height:auto; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; border-width:0 0 0 1px; border-radius:0; }
   .profile-stats-seg:first-child { border-left-width:0; }
 }
@@ -435,9 +504,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 
 /* ===== Студия кастомизации «Внешний вид» ===== */
 .appearance-card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
   border-radius: 20px;
-  background: var(--bg-elevated);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
   overflow: hidden;
 }
 .appearance-card-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -460,7 +531,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .appearance-preview-cell {
   min-width: 0;
   padding: 20px;
-  background: var(--bg-base);
+  background: color-mix(in srgb, #000 22%, transparent);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -499,16 +570,15 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   padding: 10px 12px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, #000 22%, transparent);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.appearance-preset:hover { background: color-mix(in srgb, var(--wc-accent) 9%, transparent); }
+.appearance-preset:hover { background: color-mix(in srgb, #000 32%, transparent); }
 .appearance-preset:focus-visible { outline: 2px solid var(--wc-accent); outline-offset: 2px; }
 .appearance-preset[aria-pressed="true"] {
   border-color: var(--wc-accent-border);
-  background: color-mix(in srgb, var(--wc-accent) 13%, transparent);
   box-shadow: inset 0 0 0 1px var(--wc-accent-border);
 }
 .appearance-dots { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -579,7 +649,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .appearance-swatch:focus-visible { outline: 2px solid var(--wc-accent); outline-offset: 2px; }
 .appearance-swatch[aria-pressed="true"] {
   border-color: var(--wc-accent-border);
-  background: color-mix(in srgb, var(--wc-accent) 12%, transparent);
 }
 .appearance-swatch i {
   width: 20px;
@@ -618,8 +687,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   gap: 3px;
   padding: 3px;
   border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, #000 22%, transparent);
 }
 .appearance-seg button {
   flex: 1 1 0;
@@ -657,12 +726,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, #000 22%, transparent);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.15s ease;
 }
-.appearance-switch:hover { background: rgba(255, 255, 255, 0.055); }
+.appearance-switch:hover { background: color-mix(in srgb, #000 32%, transparent); }
 .appearance-switch:focus-visible { outline: 2px solid var(--wc-accent); outline-offset: 2px; }
 .appearance-switch-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .appearance-switch-text b {

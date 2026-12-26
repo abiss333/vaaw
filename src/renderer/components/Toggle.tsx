@@ -1,4 +1,5 @@
 import React from 'react';
+import { onAccentColor } from '../utils/color';
 
 export interface ToggleProps {
   on: boolean;
@@ -25,9 +26,11 @@ export const Toggle: React.FC<ToggleProps> = ({ on, onChange, label, accent, dis
     className="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
     style={{ background: on ? accent : 'color-mix(in srgb, var(--text-muted) 38%, transparent)' }}
   >
+    {/* Бегунок: включён — цветом поверх акцента (--on-accent), иначе белый;
+        на белом акценте белый бегунок не виден (этап A). */}
     <span
-      className="absolute top-[2px] w-5 h-5 rounded-full bg-white shadow transition-all duration-200"
-      style={{ left: on ? 22 : 2 }}
+      className="absolute top-[2px] w-5 h-5 rounded-full shadow transition-all duration-200"
+      style={{ left: on ? 22 : 2, background: on ? onAccentColor(accent) : '#ffffff' }}
     />
   </button>
 );
