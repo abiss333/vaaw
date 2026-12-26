@@ -53,10 +53,15 @@ export const NavRow: React.FC<NavRowProps> = ({
   const accentVar = accent ?? 'var(--wc-accent)';
   const activeStyle: React.CSSProperties | undefined = active
     ? compact
-      ? { backgroundColor: accentVar, color: 'var(--on-accent)' }
+      ? {
+          backgroundColor: accentVar,
+          color: 'var(--on-accent)',
+          borderColor: `color-mix(in srgb, ${accentVar} 45%, transparent)`,
+        }
       : {
           background: `color-mix(in srgb, ${accentVar} 14%, transparent)`,
           color: `color-mix(in srgb, ${accentVar} 70%, white)`,
+          borderColor: `color-mix(in srgb, ${accentVar} 45%, transparent)`,
         }
     : undefined;
   return (
@@ -65,7 +70,7 @@ export const NavRow: React.FC<NavRowProps> = ({
       {...rest}
       style={{ ...activeStyle, ...style }}
       className={
-        `w-full flex items-center justify-between gap-2 px-2.5 ${density === 'compact' ? 'h-8' : 'h-[2.5rem]'} rounded-[0.75rem] text-[13px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ` +
+        `nav-row w-full flex items-center justify-between gap-2 px-2.5 ${density === 'compact' ? 'h-8' : 'h-[2.5rem]'} rounded-[0.75rem] text-[13px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ` +
         (active ? 'is-active-nav' : 'text-[color:var(--text-secondary)] hover:text-white hover:bg-white/[0.06]') +
         (className ? ` ${className}` : '')
       }

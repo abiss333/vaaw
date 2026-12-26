@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_7": {
+      "headline": "Przyciski menu mają widoczną ramkę",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Wiersze nawigacji w pasku bocznym i ustawieniach mają teraz widoczną ramkę; ramka aktywnego wiersza podąża za akcentem.",
+        "i1": "Do podmenu ustawień dodano ikony sekcji, a sam panel nie rozciąga się już na całą wysokość okna."
+      }
+    },
     "0_28_6": {
       "headline": "Albumy pogrupowane według artystów",
       "s0": {

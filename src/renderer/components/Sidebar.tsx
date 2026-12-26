@@ -189,8 +189,8 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
           type="button"
           onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
-          style={active ? { background: `color-mix(in srgb, ${accentColor} 14%, transparent)` } : undefined}
-          className={`w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] text-left transition cursor-pointer ${
+          style={active ? { background: `color-mix(in srgb, ${accentColor} 14%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)` } : undefined}
+          className={`w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] border border-transparent text-left transition cursor-pointer ${
             active ? 'is-active-nav' : 'hover:bg-white/[0.06]'
           }`}
         >

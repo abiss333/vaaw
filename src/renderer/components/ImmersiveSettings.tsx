@@ -8,14 +8,15 @@ import {
   Loader2,
   Clock,
   Compass,
+  Globe,
+  Headphones,
   Heart,
   LogOut,
   Palette,
   RefreshCw,
   Shield,
   SlidersHorizontal,
-  User,
-  Volume2,
+  UserRound,
   Info,
   Keyboard,
 } from 'lucide-react';
@@ -97,12 +98,12 @@ export interface ImmersiveSettingsProps {
   onOpenWhatsNew?: () => void;
 }
 
-const SECTIONS: Array<{ id: ImmersiveSettingsSection; labelKey: TranslationKey }> = [
-  { id: 'account', labelKey: 'settings.navAccount' },
-  { id: 'playback', labelKey: 'settings.navPlayback' },
-  { id: 'appearance', labelKey: 'settings.navAppearance' },
-  { id: 'network', labelKey: 'settings.navNetwork' },
-  { id: 'about', labelKey: 'settings.navAbout' },
+const SECTIONS: Array<{ id: ImmersiveSettingsSection; labelKey: TranslationKey; Icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'account', labelKey: 'settings.navAccount', Icon: UserRound },
+  { id: 'playback', labelKey: 'settings.navPlayback', Icon: Headphones },
+  { id: 'appearance', labelKey: 'settings.navAppearance', Icon: Palette },
+  { id: 'network', labelKey: 'settings.navNetwork', Icon: Globe },
+  { id: 'about', labelKey: 'settings.navAbout', Icon: Info },
 ];
 
 const RAIL: Array<{ id: ImmersiveNavTarget; labelKey: TranslationKey; Icon: React.ComponentType<{ className?: string }> }> = [
@@ -493,8 +494,8 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
       )}
 
       {/* ===== Список разделов настроек: плавающая стеклянная панель в материале сайдбара ===== */}
-      <nav aria-label={t('settings.sectionsSettingsAria')} className="w-56 shrink-0 hidden md:flex flex-col glass rounded-[var(--radius-panel)] mx-[var(--shell-gap)] my-[var(--shell-gap)] p-2 space-y-1 overflow-y-auto">
-        {SECTIONS.map(({ id, labelKey }) => {
+      <nav aria-label={t('settings.sectionsSettingsAria')} className="w-56 shrink-0 self-start max-h-[calc(100%-1.5rem)] hidden md:flex flex-col glass rounded-[var(--radius-panel)] mx-[var(--shell-gap)] my-[var(--shell-gap)] p-2 space-y-1 overflow-y-auto">
+        {SECTIONS.map(({ id, labelKey, Icon }) => {
           const label = t(labelKey);
           const active = section === id;
           return (
@@ -505,6 +506,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               active={active}
               accent={accent}
               density={uiCustomization.density}
+              icon={<Icon className="w-4 h-4" />}
             >
               {label}
             </NavRow>
@@ -554,7 +556,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Аккаунт ===== */}
           {section === 'account' && (
-            <Card title={t('settings.navAccount')} Icon={User} accent={accent}>
+            <Card title={t('settings.navAccount')} Icon={UserRound} accent={accent}>
               <Row
                 info="accountStatus"
                 title={isSignedIn ? authState.user?.username || t('settings.accountSignedIn') : t('settings.accountNotSignedIn')}
@@ -598,7 +600,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               accent={accent}
               onSelect={(deviceId) => apply({ ...draft, outputDeviceId: deviceId })}
             />
-            <Card title={t('settings.navPlayback')} Icon={Volume2} accent={accent}>
+            <Card title={t('settings.navPlayback')} Icon={Headphones} accent={accent}>
               <Row
                 title={t('settings.crossfadeTitle')}
                 sub={t('settings.crossfadeSub')}
@@ -761,7 +763,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
           {/* ===== Сеть и прокси ===== */}
           {section === 'network' && (
-            <Card title={t('settings.networkCardTitle')} Icon={Shield} accent={accent}>
+            <Card title={t('settings.networkCardTitle')} Icon={Globe} accent={accent}>
               <div className="p-4">
                 <NetworkSettingsPanel
                   draft={draft}

@@ -923,6 +923,10 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .wc-pill:hover { background: color-mix(in srgb, var(--wc-accent) 12%, transparent); color: #fff; }
+/* Единая строка навигации (NavRow): видимая рамка у каждой кнопки меню.
+   Активная рамка accent 45% задаётся инлайн-стилем компонента. */
+.nav-row { border: 1px solid var(--glass-border); }
+.nav-row:hover { border-color: rgba(255,255,255,0.18); }
 .wc-pill.is-active, .wc-pill[aria-pressed="true"], .wc-pill[aria-current="true"] {
   background: color-mix(in srgb, var(--wc-accent) 15%, transparent);
   color: color-mix(in srgb, var(--wc-accent) 68%, #ffffff);
