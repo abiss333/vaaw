@@ -147,6 +147,16 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_0": {
+      "headline": "Verre et pochettes : une surface continue",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Une surface en verre partout : la barre latérale, le haut de la fenêtre et la barre du lecteur flottent désormais sur un fond commun sans coutures ni cadres, et la lueur de la pochette du titre en cours se répand en dessous.",
+        "i1": "Les pages de collections s'ouvrent désormais avec de grandes pochettes : Mes favoris, playlists, historique, fil et Mon onde — avec Écouter tout et lecture aléatoire en un clic.",
+        "i2": "Les lignes de titres sont devenues des tuiles en verre à colonnes fixes : titre, compteurs et durée ne se chevauchent plus, ni en fenêtre large ni en fenêtre étroite.",
+        "i3": "Le même matériau sur les autres écrans : profil, recherche, messages, notifications, page du titre, réglages et fenêtres de dialogue."
+      }
+    },
     "0_27_6": {
       "headline": "Les paramètres réseau ne sont plus comprimés dans les fenêtres étroites",
       "s0": {

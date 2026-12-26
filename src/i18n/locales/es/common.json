@@ -147,6 +147,16 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_0": {
+      "headline": "Cristal y portadas: una superficie continua",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Una superficie de cristal en toda la aplicación: la barra lateral, la parte superior de la ventana y la barra del reproductor flotan ahora sobre un fondo común sin costuras ni marcos, y el resplandor de la portada del tema actual se extiende por debajo.",
+        "i1": "Las páginas de colecciones se abren ahora con portadas grandes: Mis Me gusta, listas, historial, novedades y Mi onda, con los botones Reproducir todo y aleatorio a un clic.",
+        "i2": "Las filas de temas son ahora fichas de cristal con columnas fijas: el título, los contadores y la duración ya no se solapan ni en ventana ancha ni estrecha.",
+        "i3": "El mismo material en el resto de pantallas: perfil, búsqueda, mensajes, notificaciones, página del tema, ajustes y diálogos."
+      }
+    },
     "0_27_6": {
       "headline": "Los ajustes de red ya no se comprimen en ventanas estrechas",
       "s0": {

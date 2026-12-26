@@ -147,6 +147,16 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_0": {
+      "headline": "Glass and covers: one continuous surface",
+      "s0": {
+        "title": "In this update",
+        "i0": "One glass surface throughout: the sidebar, the top of the window and the player bar now float on a common background with no seams or frames, and the glow of the current track's cover flows underneath.",
+        "i1": "Collection pages now open with large covers: My Likes, playlists, history, the feed and My Wave — with Play all and shuffle one click away.",
+        "i2": "Track rows are now glass tiles with fixed columns: title, counters and duration no longer overlap in wide or narrow windows.",
+        "i3": "The same material on the remaining screens: profile, search, messages, notifications, track page, settings and dialogs."
+      }
+    },
     "0_27_6": {
       "headline": "Network settings no longer squeeze in narrow windows",
       "s0": {
