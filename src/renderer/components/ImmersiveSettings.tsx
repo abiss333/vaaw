@@ -140,8 +140,8 @@ export const Card: React.FC<{ title: string; Icon: React.ComponentType<{ classNa
     <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/[0.06]">
       <div className="flex items-center gap-2.5 min-w-0">
         <span
-          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: `color-mix(in srgb, ${accent} 16%, transparent)`, color: accent }}
+          className="glass-inset w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          style={{ color: accent }}
         >
           <Icon className="w-4 h-4" />
         </span>
@@ -516,7 +516,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
 
       {/* ===== Контент ===== */}
       <div className="flex-1 min-w-0 overflow-y-auto" data-testid="settings-content">
-        <div className={`w-full mx-auto px-6 lg:px-8 py-6 space-y-6 ${section === 'appearance' ? 'max-w-[1360px]' : 'max-w-4xl xl:max-w-5xl'}`}>
+        <div className="w-full mx-auto px-6 lg:px-8 py-6 space-y-6 max-w-[60rem]">
           {/* Шапка + пилюля сохранения */}
           <div className="flex items-end justify-between gap-4">
             <h1 className="text-[34px] leading-none font-black tracking-tight text-white">{section === 'appearance' ? t('settings.navAppearance') : t('common.settings')}</h1>
@@ -613,8 +613,10 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   value={crossfade}
                   onChange={(e) => apply({ ...draft, crossfadeSec: Number(e.target.value) })}
                   aria-label={t('settings.crossfadeAria')}
-                  className="w-40 xl:w-48 cursor-pointer"
-                  style={{ accentColor: accent }}
+                  className="wc-range w-40 xl:w-48"
+                  style={{
+                    background: `linear-gradient(90deg, var(--wc-accent) ${(crossfade / 12) * 100}%, color-mix(in srgb, #000 22%, transparent) ${(crossfade / 12) * 100}%)`,
+                  }}
                 />
                 <span className="text-[12px] text-zinc-300 tabular-nums w-10 text-right">
                   {crossfade === 0 ? t('settings.crossfadeOff') : t('settings.crossfadeSeconds', { seconds: crossfade })}
@@ -681,7 +683,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                           </div>
                         ) : (
                           <kbd
-                            className="h-9 px-3 inline-flex items-center rounded-xl border border-white/10 bg-white/[0.04] text-[11px] font-semibold text-zinc-200 tabular-nums whitespace-nowrap"
+                            className="glass-inset h-9 px-3 inline-flex items-center rounded-xl text-[11px] font-semibold text-zinc-200 tabular-nums whitespace-nowrap"
                           >
                             {formatAcceleratorForDisplay(accel)}
                           </kbd>
@@ -740,7 +742,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 onClick={onOpenCustomization}
                 className="glass rounded-[var(--radius-panel)] w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer transition hover:bg-white/[0.04]"
               >
-                <span className="w-[1.75rem] h-[1.75rem] rounded-lg bg-white/[0.05] flex items-center justify-center shrink-0">
+                <span className="glass-inset w-[1.75rem] h-[1.75rem] rounded-lg flex items-center justify-center shrink-0">
                   <Palette className="w-4 h-4" style={{ color: accent }} />
                 </span>
                 <span className="flex-1 min-w-0 text-[13px] font-semibold text-zinc-100">{t('common.customizationAndButtons')}</span>

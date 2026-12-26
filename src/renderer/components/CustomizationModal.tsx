@@ -17,6 +17,7 @@ import {
 import { StudioPreview } from './StudioPreview';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
+import { onAccentColor } from '../utils/color';
 
 interface CustomizationModalProps {
   inline?: boolean;
@@ -134,7 +135,8 @@ const SwitchCell: React.FC<{
       <small>{sub}</small>
     </span>
     <span className="appearance-track" style={{ background: on ? accent : '#26262c' }} aria-hidden="true">
-      <span className="appearance-thumb" style={{ left: on ? 20 : 3 }} />
+      {/* Бегунок включён — цветом поверх акцента: на белом акценте белый невидим (этап A). */}
+      <span className="appearance-thumb" style={{ left: on ? 20 : 3, background: on ? onAccentColor(accent) : '#fff' }} />
     </span>
   </button>
 );

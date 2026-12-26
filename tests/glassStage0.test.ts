@@ -51,8 +51,13 @@ describe('stage 0: glass material tokens and classes', () => {
     expect(css).toContain('.glass-strong {');
     expect(css).toContain('background: var(--glass-bg-strong);');
     expect(css).toContain('html[data-glass="off"] .glass');
-    expect(css).toContain('color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%)');
+    // Этап A (0.28.13): фолбэк нейтральный — панели одного оттенка на любом акценте.
+    expect(css).toContain('color-mix(in srgb, var(--bg-elevated), #ffffff 4%)');
+    expect(css).not.toContain('color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%)');
     expect(css).toContain('backdrop-filter: none');
+    // .glass-inset — третий материал (затемнение 22% поверх панели) для вставок/полей в настройках.
+    expect(css).toContain('.glass-inset {');
+    expect(css).toContain('background: color-mix(in srgb, #000 22%, transparent);');
   });
 
   it('App applies --on-accent and toggles data-glass from the glassBlur setting', () => {

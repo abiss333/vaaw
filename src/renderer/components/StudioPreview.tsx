@@ -156,7 +156,7 @@ export const StudioPreview: React.FC<{ value: UiCustomizationSettings }> = ({ va
                     className="appearance-preview-row wc-row-border"
                     style={{
                       padding: rowPadding,
-                      background: active ? hexToRgba(accent, 0.16) : 'rgba(255,255,255,0.02)',
+                      background: active ? hexToRgba(accent, 0.16) : 'rgba(0,0,0,0.22)',
                       borderColor: active ? hexToRgba(accent, 0.45) : 'var(--wc-row-border)',
                     }}
                   >

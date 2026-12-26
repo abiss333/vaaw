@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_13": {
+      "headline": "Ustawienia wyglądają spójnie",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Wszystkie panele, karty i pola w ustawieniach używają teraz tych samych materiałów — bez wypełnień w kolorze akcentu.",
+        "i1": "Przełączniki, pola wyboru i suwaki są czytelne na każdym akcencie, także na białym. Wszystkie sekcje ustawień mają tę samą szerokość."
+      }
+    },
     "0_28_12": {
       "headline": "Proxy łączy się niezawodniej",
       "s0": {

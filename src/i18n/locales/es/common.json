@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_13": {
+      "headline": "Los ajustes se ven uniformes",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Todos los paneles, tarjetas y campos de los ajustes usan ahora los mismos materiales, sin rellenos tintados por el acento.",
+        "i1": "Los interruptores, casillas y controles deslizantes se leen bien con cualquier color de acento, incluido el blanco. Todas las secciones tienen el mismo ancho."
+      }
+    },
     "0_28_12": {
       "headline": "El proxy se conecta con más fiabilidad",
       "s0": {

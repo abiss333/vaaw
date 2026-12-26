@@ -89,12 +89,12 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
   const selected = deviceId ?? '';
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] overflow-hidden">
+    <section className="glass rounded-[var(--radius-panel)] overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: `color-mix(in srgb, ${accent} 16%, transparent)`, color: accent }}
+            className="glass-inset w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+            style={{ color: accent }}
           >
             <Speaker className="w-4 h-4" aria-hidden="true" />
           </span>

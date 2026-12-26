@@ -255,7 +255,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
     <div className="@container">
     <div className="flex flex-col @[700px]:flex-row gap-5 min-h-0">
       {/* Left sidebar: Connections */}
-      <aside className="w-full @[700px]:w-72 shrink-0 rounded-2xl border border-white/[0.07] bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] p-4 flex flex-col gap-3">
+      <aside className="glass w-full @[700px]:w-72 shrink-0 rounded-2xl p-4 flex flex-col gap-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
           {t('network.connectionsCount', { count: draft.profiles.length })}
         </div>
@@ -272,7 +272,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 className={`group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
                   selected
                     ? 'wc-accent-soft-bg wc-accent-border text-white'
-                    : 'bg-[color-mix(in_srgb,var(--wc-accent)_4%,transparent)] border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-300'
+                    : 'bg-transparent border-transparent hover:bg-white/[0.05] text-zinc-300'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -324,7 +324,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
           <button
             type="button"
             onClick={addProfile}
-            className="w-full h-8 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            className="glass-inset w-full h-8 px-3 rounded-xl hover:bg-[rgba(255,255,255,0.06)] text-xs font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             {t('network.emptyProfile')}
@@ -360,14 +360,14 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               value={importInput}
               onChange={(e) => setImportInput(e.target.value)}
               placeholder={t('network.importPlaceholder')}
-              className="w-full p-2.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] focus:border-emerald-500/60 outline-none resize-none"
+              className="glass-inset w-full p-2.5 rounded-xl text-xs font-mono text-white placeholder:text-[color:var(--text-muted)] focus:border-emerald-500/60 outline-none resize-none"
             />
 
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => void handlePasteClipboard()}
-                className="h-8 px-3 rounded-lg bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+                className="glass-inset h-8 px-3 rounded-lg hover:bg-[rgba(255,255,255,0.06)] text-[11px] font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 {t('network.pasteFromClipboard')}
@@ -404,7 +404,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setPendingInsecureImport(null)}
-                className="h-8 px-3 rounded-xl bg-black/40 hover:bg-black/60 border border-white/10 text-[11px] font-medium text-zinc-200 cursor-pointer"
+                className="glass-inset h-8 px-3 rounded-xl hover:bg-[rgba(0,0,0,0.34)] text-[11px] font-medium text-zinc-200 cursor-pointer"
               >
                 {t('network.doNotUse')}
               </button>
@@ -441,7 +441,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         )}
 
         {/* Selected Profile Editor */}
-        <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-4">
+        <div className="glass p-4 rounded-2xl space-y-4">
           <div className="flex flex-col @[640px]:flex-row @[640px]:items-end justify-between gap-3">
             <div className="flex-1">
               <label className="block text-[11px] font-medium text-zinc-400 mb-1" htmlFor="connection-name-input">
@@ -452,7 +452,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 type="text"
                 value={activeProfile.name}
                 onChange={(e) => updateActiveProfile({ name: e.target.value })}
-                className="w-full h-9 px-3 rounded-xl bg-black/40 border border-white/10 text-xs text-white wc-accent-focus outline-none"
+                className="glass-inset w-full h-9 px-3 rounded-xl text-xs text-white wc-accent-focus outline-none"
               />
             </div>
 
@@ -461,7 +461,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 type="button"
                 disabled={importing}
                 onClick={() => void handleImportSubmit(activeProfile.subscriptionUrl)}
-                className="h-9 px-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_24%,transparent)] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="glass-inset h-9 px-3 rounded-xl hover:bg-[rgba(255,255,255,0.06)] text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${importing ? 'animate-spin' : ''}`} />
                 {t('network.refreshSubscription')}
@@ -473,7 +473,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
             <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
               {t('network.routingType')}
             </label>
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/45 border border-white/[0.08]">
+            <div className="glass-inset grid grid-cols-3 gap-1 p-1 rounded-xl">
               {MODE_OPTIONS.map((opt) => {
                 const active = activeProfile.mode === opt.id;
                 return (
@@ -489,7 +489,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     className={`h-8 rounded-lg text-xs font-medium transition cursor-pointer ${
                       active
                         ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] shadow'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)]'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]'
                     }`}
                   >
                     {t(opt.labelKey)}
@@ -516,7 +516,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     value={activeProfile.uri}
                     onChange={(e) => updateActiveProfile({ uri: e.target.value })}
                     placeholder={t('network.providerLinkPlaceholder')}
-                    className="w-full h-11 pl-3 pr-11 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-zinc-100 placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
+                    className="glass-inset w-full h-11 pl-3 pr-11 rounded-xl text-xs font-mono text-zinc-100 placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none"
                   />
                   <Tooltip label={uriVisible ? t('network.hideLink') : t('network.showLink')}><button
                     type="button"
@@ -524,7 +524,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     aria-label={uriVisible ? t('network.hideLink') : t('network.showLink')}
                     aria-pressed={uriVisible}
                    
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_17%,transparent)] flex items-center justify-center transition cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition cursor-pointer"
                   >
                     {uriVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button></Tooltip>
@@ -563,7 +563,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     onChange={(e) =>
                       updateActiveProfile({ localPort: Number(e.target.value) || 17890 })
                     }
-                    className="w-16 h-6 px-1.5 rounded bg-black/40 border border-white/10 text-white text-center font-mono"
+                    className="glass-inset w-16 h-6 px-1.5 rounded text-white text-center font-mono"
                   />
                 </div>
               </div>
@@ -594,7 +594,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06]">
+              <div className="glass-inset flex items-center justify-between text-[11px] px-3 py-2 rounded-xl">
                 <span className="flex items-center gap-2 text-zinc-300">
                   <Server className="w-3.5 h-3.5 text-zinc-400" />
                   {t('network.builtinModule')}
@@ -618,7 +618,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
               </div>
 
               {showLogs && (
-                <pre className="p-3 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-zinc-400 max-h-32 overflow-y-auto whitespace-pre-wrap">
+                <pre className="glass-inset p-3 rounded-xl text-[11px] font-mono text-zinc-400 max-h-32 overflow-y-auto whitespace-pre-wrap">
                   {connectionStatus?.logs?.length
                     ? connectionStatus.logs.join('\n')
                     : t('network.noLogs')}
@@ -648,7 +648,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                 value={activeProfile.proxyUrl}
                 onChange={(e) => updateActiveProfile({ proxyUrl: e.target.value })}
                 placeholder="socks5://127.0.0.1:10808"
-                className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs font-mono text-white wc-accent-focus outline-none"
+                className="glass-inset w-full h-9 px-3 rounded-xl text-xs font-mono text-white wc-accent-focus outline-none"
               />
               <p className="text-[11px] text-[color:var(--text-muted)]">
                 {t('network.proxyUrlHint')}
@@ -664,7 +664,7 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
         </div>
 
         {/* 4-Step Diagnostics */}
-        <div className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.07] space-y-3">
+        <div className="glass p-4 rounded-2xl space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-xs font-semibold text-white">{t('network.diagTitle')}</h3>
@@ -763,28 +763,26 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
 
         {/* Network automation preferences */}
         <div className="grid grid-cols-1 @[640px]:grid-cols-2 gap-3">
-          <label className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer">
+          <label className="glass-inset flex items-center justify-between p-3 rounded-xl cursor-pointer">
             <span className="text-xs text-zinc-200">{t('network.autoStartProxy')}</span>
             <input
               type="checkbox"
               checked={draft.autoConnectProxy}
               onChange={(e) => persist({ ...draft, autoConnectProxy: e.target.checked })}
-              className="w-4 h-4"
-              style={{ accentColor: 'var(--wc-accent)' }}
+              className="wc-checkbox"
             />
           </label>
 
           <Tooltip label={t('network.geoBypassTitle')}><label
            
-            className="flex items-center justify-between p-3 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border border-white/[0.06] cursor-pointer"
+            className="glass-inset flex items-center justify-between p-3 rounded-xl cursor-pointer"
           >
             <span className="text-xs text-zinc-200">{t('network.geoBypassLabel')}</span>
             <input
               type="checkbox"
               checked={draft.autoBypassGeoBlocked ?? true}
               onChange={(e) => persist({ ...draft, autoBypassGeoBlocked: e.target.checked })}
-              className="w-4 h-4"
-              style={{ accentColor: 'var(--wc-accent)' }}
+              className="wc-checkbox"
             />
           </label></Tooltip>
         </div>

@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_13": {
+      "headline": "Les réglages sont plus cohérents",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Tous les panneaux, cartes et champs des réglages utilisent désormais les mêmes matériaux — plus de remplissages teintés par l'accent.",
+        "i1": "Les interrupteurs, cases à cocher et curseurs restent lisibles sur toutes les couleurs d'accent, y compris le blanc. Toutes les sections ont la même largeur."
+      }
+    },
     "0_28_12": {
       "headline": "Le proxy se connecte plus fiablement",
       "s0": {

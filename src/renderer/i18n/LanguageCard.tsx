@@ -33,9 +33,9 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onLanguage
   ];
 
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] overflow-hidden mb-4">
+    <div className="glass rounded-[var(--radius-panel)] overflow-hidden mb-4">
       <div className="px-5 pt-4 pb-2 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-xl bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] flex items-center justify-center shrink-0">
+        <div className="glass-inset w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
           <Languages className="w-4 h-4 text-[color:var(--wc-accent-light)]" />
         </div>
         <div className="min-w-0">
@@ -55,7 +55,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({ language, onLanguage
               className={`h-9 px-3 rounded-xl flex items-center justify-between gap-2 text-[12px] font-semibold transition cursor-pointer border ${
                 active
                   ? 'border-[color-mix(in_srgb,var(--wc-accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] text-white'
-                  : 'border-white/[0.10] bg-white/[0.02] text-zinc-400 hover:text-white hover:bg-white/[0.05] hover:border-white/[0.18]'
+                  : 'glass-inset text-zinc-400 hover:text-white hover:bg-[rgba(255,255,255,0.05)]'
               }`}
             >
               <Tooltip label={option.label} className="w-full min-w-0"><span className="truncate text-left">{option.label}</span></Tooltip>
