@@ -30,6 +30,11 @@ export type NavSection =
   | { type: 'notifications' }
   | { type: 'search' }
   | { type: 'profile'; userId: number }
+  | {
+      type: 'profileSection';
+      userId: number;
+      section: 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers' | 'followings';
+    }
   | { type: 'settings' }
   | { type: 'playlist'; playlistKey: string | number }
   | { type: 'track'; trackId: number };
@@ -142,6 +147,53 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       `w-full flex items-center justify-between gap-2 px-4 h-11 rounded-xl text-[13px] font-semibold transition cursor-pointer ${
         active ? 'is-active-nav' : 'text-[#8e8e96] hover:text-white hover:bg-white/[0.04]'
       }`;
+
+    // Блок C: альбомы и плейлисты — отдельные разделы сайдбара по is_album
+    const albums = playlists.filter((pl) => Boolean(pl.is_album));
+    const userPlaylists = playlists.filter((pl) => !pl.is_album);
+
+    const renderTile = (pl: ScPlaylist, tileIndex: number) => {
+      const active =
+        activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
+      const cover = getHighResArtwork(pl.artwork_url, 300) || getHighResArtwork(pl.tracks?.find((track) => track.artwork_url)?.artwork_url, 300);
+      return (
+        <button aria-label={pl.title}
+          key={pl.id}
+          data-tile-index={tileIndex}
+          onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
+          onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
+          onDragOver={(!myUserId || pl.user?.id === myUserId) ? allowTrackDrop : undefined}
+          onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
+          type="button"
+          onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
+          style={active ? { background: `color-mix(in srgb, ${accentColor} 15%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)` } : undefined}
+          className={`w-full flex items-center justify-center p-1.5 rounded-xl text-left border transition cursor-pointer ${
+            active
+              ? 'is-active-nav'
+              : 'border-white/[0.06] hover:bg-white/[0.04]'
+          }`}
+        >
+          {cover ? (
+            <ArtworkImage
+              src={cover}
+              alt=""
+              fallbackText={pl.title}
+              className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
+              <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
+            </div>
+          )}
+          <div className="sidebar-playlist-details hidden">
+            <div className="text-xs font-medium truncate">{pl.title}</div>
+            <div className="text-[11px] text-[color:var(--text-muted)] truncate">
+              {t('common.tracksCount', { count: pl.track_count })}
+            </div>
+          </div>
+        </button>
+      );
+    };
 
     const asideBody = (
       <aside
@@ -328,34 +380,22 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           })}
         </div>
 
-        {/* Плейлисты */}
+        {/* Альбомы и плейлисты — два раздела по is_album; пустой раздел скрыт полностью (блок C) */}
         <div className="flex-1 min-h-0 flex flex-col px-3 pt-2 pb-3">
-          <div className="px-2 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
-            <span>{t('common.playlists')}</span>
-            <button
-              type="button"
-              onClick={onCreatePlaylist}
-             
-              aria-label={t('common.createPlaylist')}
-              className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
           <div
-            className={`sidebar-playlist-icons flex-1 overflow-y-auto gap-2 content-start grid ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
-            role="group"
-            aria-label={t('common.playlists')}
+            className="sidebar-playlist-icons flex-1 overflow-y-auto pb-1"
             onKeyDown={(event) => {
               const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
               if (!keys.includes(event.key)) return;
-              const grid = event.currentTarget;
-              const tiles = Array.from(grid.querySelectorAll<HTMLButtonElement>('button[data-tile-index]'));
+              const scope = event.currentTarget;
+              const tiles = Array.from(scope.querySelectorAll<HTMLButtonElement>('button[data-tile-index]'));
               if (tiles.length === 0) return;
-              const columns = event.key === 'ArrowUp' || event.key === 'ArrowDown'
-                ? Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length)
-                : 1;
               const current = tiles.findIndex((tile) => tile === document.activeElement);
+              const focusedTile = current >= 0 ? tiles[current] : tiles[0];
+              const grid = (focusedTile?.closest('[data-tile-grid]') as HTMLElement | null) ?? focusedTile?.parentElement;
+              const columns = event.key === 'ArrowUp' || event.key === 'ArrowDown'
+                ? Math.max(1, (grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 1))
+                : 1;
               event.preventDefault();
               let next = current < 0 ? 0 : current;
               if (event.key === 'ArrowRight') next = Math.min(tiles.length - 1, current + 1);
@@ -367,54 +407,51 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               tiles[next]?.focus();
             }}
           >
-            {playlists.length === 0 ? (
-              <p className="px-2.5 py-2 text-xs text-[color:var(--text-muted)] col-span-4">
+            {albums.length === 0 && userPlaylists.length === 0 ? (
+              <p className="px-2.5 py-2 text-xs text-[color:var(--text-muted)]">
                 {t('common.playlistsEmpty')}
               </p>
             ) : (
-              playlists.map((pl) => {
-                const active =
-                  activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
-                const cover = getHighResArtwork(pl.artwork_url, null, 300) || getHighResArtwork(pl.tracks?.find((t) => t.artwork_url)?.artwork_url, null, 300);
-                return (
-                  <button aria-label={pl.title}
-                    key={pl.id}
-                    data-tile-index={playlists.indexOf(pl)}
-                   
-                    onDragEnter={(event) => { if ((!myUserId || pl.user?.id === myUserId) && event.dataTransfer.types.includes('application/x-driftune-track')) event.currentTarget.classList.add('track-drop-hover'); }}
-                    onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.classList.remove('track-drop-hover'); }}
-                    onDragOver={(!myUserId || pl.user?.id === myUserId) ? allowTrackDrop : undefined}
-                    onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
-                    type="button"
-                    onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
-                    style={active ? { background: `color-mix(in srgb, ${accentColor} 15%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 40%, transparent)` } : undefined}
-                    className={`w-full flex items-center justify-center p-1.5 rounded-xl text-left border transition cursor-pointer ${
-                      active
-                        ? 'is-active-nav'
-                        : 'border-white/[0.06] hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    {cover ? (
-                      <ArtworkImage
-                        src={cover}
-                        alt=""
-                        fallbackText={pl.title}
-                        className="w-8 h-8 rounded-lg shrink-0 bg-zinc-800 border border-white/10"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center shrink-0">
-                        <ListMusic className="w-3.5 h-3.5 text-[color:var(--text-muted)]" />
-                      </div>
-                    )}
-                    <div className="sidebar-playlist-details hidden">
-                      <div className="text-xs font-medium truncate">{pl.title}</div>
-                      <div className="text-[11px] text-[color:var(--text-muted)] truncate">
-                        {t('common.tracksCount', { count: pl.track_count })}
-                      </div>
+              <>
+                {albums.length > 0 && (
+                  <>
+                    <div className="px-2 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                      {t('library.albumsSection')}
                     </div>
-                  </button>
-                );
-              })
+                    <div
+                      data-tile-grid
+                      className={`grid gap-2 content-start pb-2 ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
+                      role="group"
+                      aria-label={t('library.albumsSection')}
+                    >
+                      {albums.map((pl, index) => renderTile(pl, index))}
+                    </div>
+                  </>
+                )}
+                {userPlaylists.length > 0 && (
+                  <>
+                    <div className="px-2 pt-1 pb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                      <span>{t('common.playlists')}</span>
+                      <button
+                        type="button"
+                        onClick={onCreatePlaylist}
+                        aria-label={t('common.createPlaylist')}
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div
+                      data-tile-grid
+                      className={`grid gap-2 content-start ${compact ? 'grid-cols-1 justify-items-stretch' : 'grid-cols-4'}`}
+                      role="group"
+                      aria-label={t('common.playlists')}
+                    >
+                      {userPlaylists.map((pl, index) => renderTile(pl, albums.length + index))}
+                    </div>
+                  </>
+                )}
+              </>
             )}
           </div>
         </div>

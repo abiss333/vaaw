@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, ListPlus, Loader2, Play } from 'lucide-react';
+import { Check, ExternalLink, Loader2, Play, Share2 } from 'lucide-react';
 import type { ScMessageTrackAttachment, ScTrack } from '../../shared/types';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { isSafeExternalUrl } from '../../shared/externalUrl';
@@ -11,7 +11,6 @@ import { Tooltip } from './Tooltip';
 export interface MessageTrackCardProps {
   attachment: ScMessageTrackAttachment;
   onPlayTrack: (track: ScTrack) => void;
-  onQueueTrack: (track: ScTrack) => void;
   /** Ленивый resolve пермалинка (демо-мост или реальный API). Внедряется для тестов. */
   onResolveTrack: (url: string) => Promise<ScTrack | null>;
   /** Открыть внутриприложенную страницу трека по клику на название. */
@@ -47,7 +46,6 @@ type CardState = 'loading' | 'ready' | 'failed';
 export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
   attachment,
   onPlayTrack,
-  onQueueTrack,
   onResolveTrack,
   onOpenTrack,
 }) => {
@@ -100,8 +98,22 @@ export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
 
   const title = resolved?.title || attachment.title || '';
   const artist = resolved?.user?.username || attachment.artist || '';
-  const artworkUrl = getHighResArtwork(resolved?.artwork_url ?? attachment.artworkUrl ?? null, null, 300);
+  const artworkUrl = getHighResArtwork(resolved?.artwork_url ?? attachment.artworkUrl ?? null, 300);
   const durationMs = resolved?.duration ?? attachment.durationMs ?? 0;
+
+  // «Шеринг» справа (блок E): копируем ссылку на трек; на короткое время показываем галочку.
+  const [copied, setCopied] = useState(false);
+  const shareUrl = permalink || track?.permalink_url || '';
+  const handleShare = async () => {
+    if (!shareUrl || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard недоступен — тихо игнорируем, кнопка остаётся рабочей при следующем клике
+    }
+  };
 
   if (state === 'failed') {
     if (!permalink || !isSafeExternalUrl(permalink) || !isTrustedSoundCloudUrl(permalink)) {
@@ -137,15 +149,27 @@ export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
   }
 
   return (
-    <div className="mt-1 flex w-[280px] max-w-full items-stretch gap-2.5 rounded-2xl border border-white/10 bg-black/25 p-2">
-      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-zinc-800 border border-white/[0.08]">
+    <div className="mt-1 flex w-[280px] max-w-full min-w-0 items-stretch gap-2.5 rounded-2xl border border-white/10 bg-black/25 p-2">
+      {/* Обложка — кнопка Play (блок E): круг на тёмной подложке читается на любой обложке */}
+      <button
+        type="button"
+        aria-label={t('library.playTrack')}
+        disabled={!track}
+        onClick={() => track && onPlayTrack(track)}
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-zinc-800 border border-white/[0.08] cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)]"
+      >
         <ArtworkImage
           src={artworkUrl || null}
           alt=""
           fallbackText={title || artist || 'SC'}
           className="h-full w-full"
         />
-      </div>
+        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/50 shadow-md">
+            <Play className="h-3.5 w-3.5 fill-white text-white ml-0.5" />
+          </span>
+        </span>
+      </button>
       <div className="min-w-0 flex-1 self-center">
         {onOpenTrack && track ? (
           <Tooltip label={title} className="w-full min-w-0">
@@ -170,25 +194,21 @@ export const MessageTrackCard: React.FC<MessageTrackCardProps> = ({
           <p className="text-[10px] tabular-nums text-zinc-500">{formatDuration(durationMs)}</p>
         )}
       </div>
-      <div className="flex shrink-0 flex-col items-center justify-center gap-1.5">
-        <Tooltip label={t('library.playTrack')}>
+      {/* Справа — только шеринг (блок E): play живёт на обложке, дублей нет */}
+      <div className="flex shrink-0 items-center">
+        <Tooltip label={t('library.copyLinkShort')}>
           <button
             type="button"
-            aria-label={t('library.playTrack')}
-            onClick={() => track && onPlayTrack(track)}
-            className="flex h-7 w-7 items-center justify-center rounded-full wc-accent-soft-bg border wc-accent-border wc-accent-light hover:brightness-110 transition cursor-pointer"
+            aria-label={t('library.copyLinkShort')}
+            disabled={!shareUrl}
+            onClick={() => void handleShare()}
+            className={`flex h-8 w-8 items-center justify-center rounded-full border transition cursor-pointer disabled:opacity-40 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] ${
+              copied
+                ? 'wc-accent-soft-bg wc-accent-border text-emerald-300'
+                : 'wc-accent-soft-bg wc-accent-border wc-accent-light hover:brightness-110'
+            }`}
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-          </button>
-        </Tooltip>
-        <Tooltip label={t('library.addToQueueEnd')}>
-          <button
-            type="button"
-            aria-label={t('library.addToQueueEnd')}
-            onClick={() => track && onQueueTrack(track)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition cursor-pointer"
-          >
-            <ListPlus className="h-4 w-4" />
+            {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
           </button>
         </Tooltip>
       </div>

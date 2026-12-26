@@ -493,6 +493,18 @@
         "i3": "L’en-tête du profil affiche la ville et le pays, ainsi que la date d’inscription si SoundCloud la fournit. Le bloc « À propos » vide n’est plus affiché.",
         "i4": "Le basculement réseau est plus robuste. Les anciennes connexions et le DNS sont réinitialisés à chaque application des réglages et lorsque le réseau du système change. Le tunnel est vérifié avec une connexion neuve, 4,5 s d’attente maximum et jusqu’à trois tentatives. Pendant la bascule, vous verrez « Le réseau bascule encore, tentative 2 sur 3 ». Si la connexion réussit à la deuxième ou troisième tentative, vous verrez « Connecté après une nouvelle tentative »."
       }
+    },
+    "0_27_3": {
+      "headline": "Pochettes, profil et messages — peaufinés",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les pochettes des morceaux dans les listes et la barre latérale se chargent désormais de façon fiable : en cas d'échec, le chargement reprend automatiquement, et les initiales n'apparaissent qu'après toutes les tentatives. La pochette d'un morceau n'est plus jamais remplacée par l'avatar de l'artiste.",
+        "i1": "La bannière du profil s'affiche désormais en une seule couche, sans coutures verticales ni lettres tronquées, quelle que soit la largeur de la fenêtre.",
+        "i2": "La barre latérale sépare désormais albums et playlists en deux sections soignées ; une section vide se masque automatiquement.",
+        "i3": "Le profil commence par la description, puis les statistiques, les meilleurs morceaux et les dernières sorties. Les cartes de statistiques ouvrent des pages dédiées : morceaux, playlists, likes, reposts, abonnés et abonnements.",
+        "i4": "Messages : le fil défile de façon fluide, sans barres de défilement ni défilement horizontal. Sur les cartes de morceau, Play est directement sur la pochette, et les messages envoyés ne se dupliquent plus.",
+        "i5": "Les menus et infobulles près des bords de la fenêtre — au logo, aux boutons de fenêtre et au bord droit — ne sont plus tronqués et restent entièrement visibles."
+      }
     }
   },
   "cancel": "Annuler"

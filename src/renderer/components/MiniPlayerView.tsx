@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnchoredPanel } from '../utils/viewportAnchor';
 import {
   Heart,
   Loader2,
@@ -105,8 +107,9 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
   const [showLyrics, setShowLyrics] = useState(false);
   const [topHover, setTopHover] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const miniMenuAnchor = useAnchoredPanel(menuRef, menuOpen, { preferred: 'below', align: 'end', offset: 8 });
 
-  const cover = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url) : '';
+  const cover = track ? getHighResArtwork(track.artwork_url) : '';
   const effectiveDur = duration > 0 ? duration : (track?.duration || 0) / 1000;
   const pct = effectiveDur > 0 ? Math.min(100, (currentTime / effectiveDur) * 100) : 0;
 
@@ -136,7 +139,9 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const insidePanel = Boolean(miniMenuAnchor.panelRef.current?.contains(target));
+      if (menuRef.current && !menuRef.current.contains(target) && !insidePanel) {
         setMenuOpen(false);
       }
     };
@@ -381,8 +386,8 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
           )}
 
           {/* Contextual dropdown menu */}
-          {menuOpen && (
-            <div className="wc-anim-menu absolute right-0 top-8 w-52 p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 border border-white/15 shadow-2xl wc-glass space-y-0.5 text-left z-50">
+          {menuOpen && createPortal(
+            <div ref={miniMenuAnchor.panelRef} style={miniMenuAnchor.style} className="wc-anim-menu fixed w-52 max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] overflow-y-auto p-1.5 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 border border-white/15 shadow-2xl wc-glass space-y-0.5 text-left z-50">
               <button
                 type="button"
                 disabled={!track}
@@ -453,8 +458,7 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
                   </button>
                 </>
               )}
-            </div>
-          )}
+            </div>, document.body)}
         </div>
       </div>
 

@@ -233,3 +233,63 @@ test('регрессия: иконки heart/repost/play ≥14px, счётчик
   for (let i = 0; i < likeCount; i++) await rows.locator('button[data-track-like]').nth(i).click();
   for (let i = 0; i < repostCount; i++) await rows.locator('button[title="Сделать репост"], button[title="Убрать репост"]').nth(i).click();
 });
+
+/** Блок F: общий viewport-anchor механизм — popover целиком внутри окна у любого края. */
+async function expectBoxInsideViewport(
+  page: import('@playwright/test').Page,
+  box: { x: number; y: number; width: number; height: number } | null,
+  label: string
+) {
+  expect(box, `${label}: у элемента нет размеров`).not.toBeNull();
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  expect(box!.x, `${label}: вылезает за левый край окна`).toBeGreaterThanOrEqual(0);
+  expect(box!.y, `${label}: вылезает за верхний край окна`).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width, `${label}: вылезает за правый край окна`).toBeLessThanOrEqual(viewport!.width);
+  expect(box!.y + box!.height, `${label}: вылезает за нижний край окна`).toBeLessThanOrEqual(viewport!.height);
+}
+
+test('bugfix(F): подсказка у логотипа вверху окна переворачивается вниз и целиком в окне', async ({ page }) => {
+  const logo = page.getByRole('button', { name: /Driftune|медиатек/i }).first();
+  await expect(logo).toBeVisible();
+  await logo.focus();
+  const tooltip = page.getByRole('tooltip').first();
+  await expect(tooltip).toBeVisible();
+  const [logoBox, tipBox] = await Promise.all([logo.boundingBox(), tooltip.boundingBox()]);
+  await expectBoxInsideViewport(page, tipBox, 'подсказка логотипа');
+  // Кнопка у самой верхней кромки окна: подсказке сверху места нет — она обязана быть ПОД кнопкой
+  expect(tipBox!.y, 'подсказка у логотипа должна перевернуться под кнопку, а не обрезаться верхом окна').toBeGreaterThanOrEqual(logoBox!.y);
+});
+
+test('bugfix(F): подсказки правого края шапки (кнопки окна) целиком в окне', async ({ page }) => {
+  for (const name of ['Свернуть', 'Развернуть', 'Закрыть']) {
+    const button = page.getByRole('button', { name });
+    await expect(button).toBeVisible();
+    await button.focus();
+    const tooltip = page.getByRole('tooltip', { name }).first();
+    await expect(tooltip).toBeVisible();
+    await expectBoxInsideViewport(page, await tooltip.boundingBox(), `подсказка «${name}»`);
+  }
+});
+
+test('bugfix(F): меню профиля у правого края целиком внутри окна', async ({ page }) => {
+  const profileButton = page.getByRole('button', { name: /Демо-режим|Войти|Пользователь/i }).first();
+  await expect(profileButton).toBeVisible();
+  await profileButton.click({ button: 'right' });
+  const signOut = page.getByRole('button', { name: 'Выйти из аккаунта' });
+  await expect(signOut).toBeVisible();
+  const menuBox = await signOut.locator('..').boundingBox();
+  await expectBoxInsideViewport(page, menuBox, 'меню профиля');
+  await page.keyboard.press('Escape');
+});
+
+test('bugfix(F): панель уведомлений у правого края целиком внутри окна', async ({ page }) => {
+  const bell = page.getByRole('button', { name: /Уведомления/ }).first();
+  await expect(bell).toBeVisible();
+  await bell.click();
+  const panel = page.locator('div.fixed.z-50', { hasText: 'Уведомления' }).first();
+  await expect(panel).toBeVisible();
+  await expectBoxInsideViewport(page, await panel.boundingBox(), 'панель уведомлений');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});

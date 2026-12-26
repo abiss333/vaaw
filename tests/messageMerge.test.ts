@@ -1,7 +1,10 @@
 /** Юнит-тесты слияния первой страницы сообщений и политики опроса открытой переписки. */
 import { describe, expect, it } from 'vitest';
 import {
+  applySentMessage,
+  extractSentMessage,
   isNearBottom,
+  isSameMessage,
   mergeLatestMessages,
   messageSenderId,
   shouldPollMessages,
@@ -129,5 +132,47 @@ describe('messageSenderId', () => {
     expect(messageSenderId({ sender_urn: 'soundcloud:users:1001' })).toBe(1001);
     expect(messageSenderId({ sender: null, sender_urn: 'garbage' })).toBeNull();
     expect(messageSenderId({})).toBeNull();
+  });
+});
+
+describe('дедуп блока E (отправитель + текст + ≤3 с)', () => {
+  const at = (sec: number) => `2026-12-02T12:00:${String(sec).padStart(2, '0')}Z`;
+
+  it('разные id, один отправитель/текст, 2 с разницы — одно сообщение', () => {
+    const a = msg('srv-1', at(10), 'ок', 100);
+    const b = msg('srv-2', at(12), 'ок', 100);
+    expect(isSameMessage(a, b)).toBe(true);
+  });
+
+  it('тот же текст позже 3 с или от другого отправителя — разные сообщения', () => {
+    const a = msg('srv-1', at(10), 'ок', 100);
+    expect(isSameMessage(a, msg('srv-2', at(14), 'ок', 100))).toBe(false);
+    expect(isSameMessage(a, msg('srv-3', at(11), 'ок', 200))).toBe(false);
+    expect(isSameMessage(a, msg('srv-4', at(11), 'не ок', 100))).toBe(false);
+  });
+
+  it('слияние не добавляет второе сообщение по triple (перезагрузка ленты без дублей)', () => {
+    const first = mergeLatestMessages([], [msg('srv-1', at(10), 'привет', 100)], 100);
+    const second = mergeLatestMessages(first.merged, [msg('srv-1', at(10), 'привет', 100), msg('srv-9', at(11), 'привет', 100)], 100);
+    expect(second.merged.map((m) => m.id)).toEqual(['srv-1']);
+  });
+
+  it('extractSentMessage: берёт только реально наше новое сообщение', () => {
+    const now = Date.parse('2026-12-02T12:00:30Z');
+    const sentAfter = now - 30_000;
+    const ours = msg('srv-5', '2026-12-02T12:00:29Z', 'привет', 100);
+    expect(extractSentMessage(ours, 100, 'привет', sentAfter)?.id).toBe('srv-5');
+    // чужое или старое («устаревший» last_message) отклоняем
+    expect(extractSentMessage(msg('srv-6', '2026-12-02T12:00:29Z', 'привет', 200), 100, 'привет', sentAfter)).toBeNull();
+    expect(extractSentMessage(msg('srv-7', '2026-12-02T11:00:00Z', 'привет', 100), 100, 'привет', sentAfter)).toBeNull();
+    expect(extractSentMessage(msg('srv-8', '2026-12-02T12:00:29Z', 'другой текст', 100), 100, 'привет', sentAfter)).toBeNull();
+    expect(extractSentMessage(null, 100, 'привет', sentAfter)).toBeNull();
+  });
+
+  it('applySentMessage заменяет локальный пузырёк серверным без дубля', () => {
+    const local = msg('local-123-abc', at(10), 'привет', 100);
+    const server = msg('srv-77', at(11), 'привет', 100);
+    const out = applySentMessage([msg('a', '2026-12-02T11:59:00Z'), msg('b', '2026-12-02T11:59:30Z'), local], server);
+    expect(out.map((m) => m.id)).toEqual(['a', 'b', 'srv-77']);
   });
 });

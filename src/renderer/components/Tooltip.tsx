@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { computeAnchoredPosition, rectInViewportSpace } from '../utils/viewportAnchor';
 
 export interface TooltipProps {
   /** Текст подсказки (на русском для кнопок Driftune). */
@@ -15,9 +17,8 @@ export interface TooltipProps {
   className?: string;
 }
 
-const sideClass = { top: 'bottom-full mb-2', bottom: 'top-full mt-2' } as const;
-const VIEWPORT_MARGIN = 8;
 const MAX_WIDTH = 240;
+const TOOLTIP_OFFSET = 8;
 
 /**
  * Одновременно видна не более одной «живой» подсказки: при открытии одной остальные
@@ -48,10 +49,11 @@ interface DescribedChildProps {
 }
 
 /**
- * Единая подсказка Driftune: появляется рядом со своей кнопкой при наведении и при фокусе с клавиатуры,
- * скрывается при уходе указателя/фокуса и по Esc. Не занимает места в макете (absolute, pointer-events: none).
- * Длинные строки переносятся (max-width), горизонтальное положение отступается так,
- * чтобы подсказка не выходила за края окна; если с выбранной стороны не помещается — переворачивается.
+ * Единая подсказка Driftune (блок F): портал + общий viewport-anchor механизм —
+ * подсказка всегда целиком в окне: у верхнего края переворачивается вниз,
+ * у боковых краёв прижимается с отступом 8px. Появляется при наведении и при фокусе
+ * с клавиатуры, скрывается при уходе указателя/фокуса и по Esc.
+ * Не занимает места в макете (fixed в portal, pointer-events: none).
  */
 export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top', align = 'center', forceOpen = false, className }) => {
   const id = useId();
@@ -59,12 +61,13 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
   const tipRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(activeTooltipId);
-  const [shift, setShift] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  // Режим «привязка к верхней границе контейнера» (медиа-плеер): подсказка
-  // полностью над разделителем, а не «вполовину внутри» бара.
-  // Всё считается в координатах содержащего блока (absolute), поэтому работает и под CSS zoom.
-  const [anchorBottom, setAnchorBottom] = useState<number | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  // Портал доступен только после монтирования на клиенте: серверный рендер
+  // (renderToString в тестах под jsdom) порталы не поддерживает даже при наличии document.
+  const [clientMounted, setClientMounted] = useState(false);
+  useEffect(() => {
+    setClientMounted(true);
+  }, []);
   const visible = forceOpen || (open && activeId === id);
 
   useEffect(() => {
@@ -79,43 +82,40 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
     };
   }, [id]);
 
-  // Измеряем после рендера (но до отрисовки) и сдвигаем подсказку обратно в окно.
+  // Позиция — из общего механизма (utils/viewportAnchor): якорь в координатах окна,
+  // переворот у краёв и кламп с отступом 8px. Замер до отрисовки (layout effect).
   useLayoutEffect(() => {
     if (!visible) {
-      setShift(0);
-      setFlipped(false);
-      setAnchorBottom(null);
+      setPos(null);
       return;
     }
-    const tip = tipRef.current;
-    const root = rootRef.current;
-    if (!tip || !root) return;
-    // Если кнопка живёт внутри контейнера с data-tooltip-anchor-top (например, медиа-плеер),
-    // крепим нижний край подсказки к верхней границе разделителя: +VIEWPORT_MARGIN выше него.
-    const anchorEl = root.closest('[data-tooltip-anchor-top]') as HTMLElement | null;
-    setAnchorBottom(anchorEl ? root.getBoundingClientRect().bottom - anchorEl.getBoundingClientRect().top + VIEWPORT_MARGIN : null);
-    const rect = tip.getBoundingClientRect();
-    let nextShift = 0;
-    if (rect.left < VIEWPORT_MARGIN) {
-      nextShift = VIEWPORT_MARGIN - rect.left;
-    } else if (rect.right > window.innerWidth - VIEWPORT_MARGIN) {
-      nextShift = window.innerWidth - VIEWPORT_MARGIN - rect.right;
-    }
-    setShift((current) => (Math.abs(current - nextShift) > 0.5 ? nextShift : current));
-    if (!flipped && !anchorEl) {
-      if (side === 'top' && rect.top < VIEWPORT_MARGIN) setFlipped(true);
-      else if (side === 'bottom' && rect.bottom > window.innerHeight - VIEWPORT_MARGIN) setFlipped(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const measure = () => {
+      const tip = tipRef.current;
+      const root = rootRef.current;
+      if (!tip || !root) return;
+      const rootRect = rectInViewportSpace(root);
+      // Медиа-плеер: подсказка крепится к верхней границе контейнера-разделителя
+      // (data-tooltip-anchor-top) — полностью над ним, а не «вполовину внутри» бара.
+      const containerEl = root.closest('[data-tooltip-anchor-top]') as HTMLElement | null;
+      const anchor = containerEl
+        ? { ...rootRect, top: rectInViewportSpace(containerEl).top, height: rectInViewportSpace(containerEl).height }
+        : rootRect;
+      const computed = computeAnchoredPosition(
+        anchor,
+        { width: tip.offsetWidth, height: tip.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight },
+        { preferred: side === 'top' ? 'above' : 'below', align, offset: TOOLTIP_OFFSET, margin: 8 }
+      );
+      setPos((prev) =>
+        prev && Math.abs(prev.left - computed.left) < 0.5 && Math.abs(prev.top - computed.top) < 0.5
+          ? prev
+          : { left: computed.left, top: computed.top }
+      );
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [visible, label, align, side]);
-
-  const effectiveSide = flipped ? (side === 'top' ? 'bottom' : 'top') : side;
-  const alignStyle: React.CSSProperties =
-    align === 'center'
-      ? { left: '50%', transform: `translateX(calc(-50% + ${shift}px))` }
-      : align === 'end'
-        ? { right: 0, transform: `translateX(${shift}px)` }
-        : { left: 0, transform: `translateX(${shift}px)` };
 
   const openTooltip = () => {
     activateTooltip(id);
@@ -150,19 +150,28 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
     },
   });
 
+  const tip = (
+        <span
+          role="tooltip"
+          id={id}
+          aria-hidden={!visible}
+          ref={tipRef}
+          style={{
+            position: 'fixed',
+            left: pos?.left ?? -9999,
+            top: pos?.top ?? -9999,
+            maxWidth: MAX_WIDTH,
+            visibility: visible ? 'visible' : 'hidden',
+          }}
+          className={`pointer-events-none fixed z-[80] w-max whitespace-normal break-words rounded-lg border border-white/12 bg-[#15151d] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${visible ? 'opacity-100' : 'opacity-0'}`}
+        >
+          {label}
+        </span>
+  );
   return (
     <span className={`relative inline-flex ${className ?? ''}`} data-tooltip-root="" ref={rootRef}>
       {child}
-      <span
-        role="tooltip"
-        id={id}
-        aria-hidden={!visible}
-        ref={tipRef}
-        style={{ ...alignStyle, ...(anchorBottom !== null ? { bottom: anchorBottom, top: 'auto' } : {}), maxWidth: MAX_WIDTH }}
-        className={`pointer-events-none absolute z-[80] w-max whitespace-normal break-words rounded-lg border border-white/12 bg-[#15151d] px-2.5 py-1.5 text-[11px] font-medium leading-snug text-zinc-100 text-center shadow-xl transition-opacity duration-150 ${anchorBottom !== null ? '' : sideClass[effectiveSide]} ${visible ? 'opacity-100' : 'opacity-0'}`}
-      >
-        {label}
-      </span>
+      {clientMounted && typeof document !== 'undefined' && document.body ? createPortal(tip, document.body) : tip}
     </span>
   );
 };

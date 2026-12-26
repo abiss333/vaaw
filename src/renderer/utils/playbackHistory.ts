@@ -46,12 +46,16 @@ export interface NavSectionLike {
   userId?: number;
   playlistKey?: string | number;
   trackId?: number;
+  section?: string;
 }
 
 /** Два типа 'track' равны только при совпадении trackId; profile — по userId; playlist — по ключу. */
 export function isSameNav(a: NavSectionLike, b: NavSectionLike): boolean {
   if (a.type !== b.type) return false;
   if (a.type === 'profile' && b.type === 'profile') return a.userId === b.userId;
+  if (a.type === 'profileSection' && b.type === 'profileSection') {
+    return a.userId === b.userId && a.section === b.section;
+  }
   if (a.type === 'playlist' && b.type === 'playlist') {
     return String(a.playlistKey) === String(b.playlistKey);
   }
@@ -61,6 +65,7 @@ export function isSameNav(a: NavSectionLike, b: NavSectionLike): boolean {
 
 /** Ключ раздела для кэша скролла: track/profile/playlist — по идентификатору, остальные — по типу. */
 export function getNavKey(nav: NavSectionLike): string {
+  if (nav.type === 'profileSection') return `profile:${nav.userId}:${nav.section}`;
   if (nav.type === 'profile') return `profile:${nav.userId}`;
   if (nav.type === 'playlist') return `playlist:${nav.playlistKey}`;
   if (nav.type === 'track') return `track:${nav.trackId}`;

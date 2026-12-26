@@ -78,7 +78,7 @@ export const SendTrackModal: React.FC<SendTrackModalProps> = ({
     [conversations]
   );
 
-  const artwork = getHighResArtwork(track.artwork_url, track.user?.avatar_url ?? null, 300);
+  const artwork = getHighResArtwork(track.artwork_url, 300);
 
   const send = (otherUserId: number) => {
     if (sending) return;
@@ -160,7 +160,7 @@ export const SendTrackModal: React.FC<SendTrackModalProps> = ({
           {sortedConversations.map((conv) => {
             const other = conv.otherUser;
             if (!other) return null;
-            const avatar = getHighResArtwork(other.avatar_url, null, 300);
+            const avatar = getHighResArtwork(other.avatar_url, 300);
             return (
               <button
                 key={conv.id}
@@ -205,7 +205,7 @@ export const SendTrackModal: React.FC<SendTrackModalProps> = ({
               <p className="px-2 py-2 text-[11px] text-[color:var(--text-muted)]">{t('main.messagesNotFound')}</p>
             ) : (
               searchResults.map((user) => {
-                const avatar = getHighResArtwork(user.avatar_url, null, 300);
+                const avatar = getHighResArtwork(user.avatar_url, 300);
                 return (
                   <button
                     key={user.id}

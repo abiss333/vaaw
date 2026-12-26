@@ -493,6 +493,18 @@
         "i3": "El encabezado del perfil muestra ciudad y país, además de la fecha de registro si SoundCloud la proporciona. La tarjeta «Sobre mí» vacía ya no se dibuja.",
         "i4": "El cambio de red es más robusto. Las conexiones antiguas y el DNS se reinician en cada aplicación de ajustes y cuando cambia la red del sistema. El túnel se comprueba con una conexión nueva, un límite de 4,5 s y hasta tres intentos. Mientras la red cambia verá «La red aún está cambiando, intento 2 de 3». Si conecta en el segundo o tercer intento, verá «Conectado tras reintento»."
       }
+    },
+    "0_27_3": {
+      "headline": "Portadas, perfil y mensajes — pulidos",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Las portadas de las canciones en las listas y la barra lateral ahora se cargan de forma fiable: si falla, la carga se reintenta automáticamente, y las iniciales solo aparecen tras agotarse todos los intentos. La portada de una canción ya nunca se sustituye por el avatar del artista.",
+        "i1": "El banner del perfil ahora se muestra en una sola capa, sin costuras verticales ni letras recortadas, en cualquier ancho de ventana.",
+        "i2": "La barra lateral ahora separa álbumes y listas en dos secciones ordenadas; una sección vacía se oculta sola.",
+        "i3": "El perfil empieza con la descripción, luego las estadísticas, los temas destacados y los últimos lanzamientos. Las tarjetas de estadísticas abren páginas dedicadas: canciones, listas, me gusta, reposts, seguidores y seguidos.",
+        "i4": "Mensajes: el hilo se desplaza sin costuras, sin barras de desplazamiento ni desplazamiento horizontal. En las tarjetas de canción, Play está directamente sobre la portada, y los mensajes enviados ya no se duplican.",
+        "i5": "Los menús y consejos cerca de los bordes de la ventana — en el logo, los botones de ventana y el borde derecho — ya no se recortan y permanecen siempre visibles por completo."
+      }
     }
   },
   "cancel": "Cancelar"

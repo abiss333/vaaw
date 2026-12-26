@@ -98,8 +98,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotificationsView } from './components/NotificationsView';
 import { PlayerBar, type RepeatMode } from './components/PlayerBar';
 import { attachmentFromTrack, normalizeTrackPermalink, parseMessageTrackAttachment } from '../shared/messageTrack';
-import { mergeLatestMessages, shouldPollMessages } from '../shared/messageMerge';
+import { applySentMessage, extractSentMessage, mergeLatestMessages, shouldPollMessages } from '../shared/messageMerge';
 import { ProfileView } from './components/ProfileView';
+import { ProfileSectionView, profileSectionTitleKey } from './components/ProfileSectionView';
 import { QueueDrawer } from './components/QueueDrawer';
 import { useEscapeKey } from './hooks/useEscapeKey';
 import { Sidebar, type NavSection } from './components/Sidebar';
@@ -426,6 +427,7 @@ export const App: React.FC = () => {
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const [loadingConversations, setLoadingConversations] = useState(false);
   const [selectedOtherUserId, setSelectedOtherUserId] = useState<number | null>(null);
+  const selectedOtherUserIdRef = useRef<number | null>(null);
   const [selectedOtherUserHint, setSelectedOtherUserHint] = useState<ScUser | null>(null);
   const [conversationMessages, setConversationMessages] = useState<ScMessage[]>([]);
   const [messagesCursor, setMessagesCursor] = useState<string | null>(null);
@@ -639,6 +641,7 @@ export const App: React.FC = () => {
   likedSetRef.current = likedSet;
   repostedSetRef.current = repostedSet;
   activeNavRef.current = activeNav;
+  selectedOtherUserIdRef.current = selectedOtherUserId;
   dataBridgeRef.current = dataBridge;
 
   // Apply UI customization theme variables cleanly to :root
@@ -1185,26 +1188,47 @@ export const App: React.FC = () => {
 
   const handleSendMessage = useCallback(
     async (otherUserId: number, contents: string) => {
+      const text = contents.trim();
+      if (!text) return;
+      // Блок E.3: сначала локальный пузырёк с clientId — виден сразу; серверная версия заменит его при подтверждении.
+      const clientId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const isOpenChat = () => Number(selectedOtherUserIdRef.current) === Number(otherUserId);
+      const localMsg: ScMessage = {
+        id: clientId,
+        conversation_id: '',
+        sender: authState.user || undefined,
+        content: text,
+        sent_at: new Date().toISOString(),
+      };
+      if (isOpenChat()) {
+        setConversationMessages((prev) =>
+          prev.some((m) => m.id === clientId) ? prev : applySentMessage(prev, localMsg)
+        );
+      }
       setSendingMessage(true);
       setMessageSendError(null);
+      const sentAfterMs = Date.now() - 30_000;
       try {
         const updatedConv = await dataBridge.sendMessage(otherUserId, contents);
-        const sentMsg: ScMessage = updatedConv.last_message || {
-          id: `local-${Date.now()}`,
-          conversation_id: updatedConv.id,
-          sender: authState.user || undefined,
-          content: contents.trim(),
-          sent_at: new Date().toISOString(),
-        };
-        setConversationMessages((prev) => {
-          if (prev.some((m) => m.id === sentMsg.id)) return prev;
-          return [...prev, sentMsg];
-        });
+        // last_message из POST не гарантирует наше сообщение: валидируем отправителя/текст/время.
+        const serverSent = extractSentMessage(updatedConv.last_message, authState.user?.id, text, sentAfterMs);
+        if (isOpenChat()) {
+          setConversationMessages((prev) => {
+            const stamped = prev.map((m) =>
+              m.id === clientId ? { ...m, conversation_id: updatedConv.id } : m
+            );
+            return serverSent ? applySentMessage(stamped, serverSent) : stamped;
+          });
+        }
         setConversations((prev) => [
           updatedConv,
           ...prev.filter((c) => Number(c.otherUser?.id) !== Number(otherUserId)),
         ]);
       } catch (err) {
+        // Отправка не прошла — локальный пузырёк не должен вводить в заблуждение.
+        if (isOpenChat()) {
+          setConversationMessages((prev) => prev.filter((m) => m.id !== clientId));
+        }
         const msg = err instanceof Error ? err.message : t('common.toastMessageSendFailed');
         setMessageSendError(msg);
         throw err;
@@ -1220,35 +1244,41 @@ export const App: React.FC = () => {
     async (otherUserId: number, caption: string) => {
       const track = trackToSend;
       if (!track) return;
-      setSendingMessage(true);
-      setTrackSendError(null);
       const permalink = normalizeTrackPermalink(track.permalink_url || '');
       const text = caption.trim();
       const contents = permalink ? (text ? `${text}\n${permalink}` : permalink) : text;
       if (!contents.trim()) {
-        setSendingMessage(false);
         setTrackSendError(t('main.apiMessageEmpty'));
         return;
       }
+      const attachment = attachmentFromTrack(track) ?? parseMessageTrackAttachment(contents);
+      // Блок E.3: локальный пузырёк с clientId + вложением, серверная версия заменит при подтверждении.
+      const clientId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const isOpenChat = () => Number(selectedOtherUserIdRef.current) === Number(otherUserId);
+      const localMsg: ScMessage = {
+        id: clientId,
+        conversation_id: '',
+        sender: authState.user || undefined,
+        content: contents.trim(),
+        sent_at: new Date().toISOString(),
+        attachment,
+      };
+      if (isOpenChat()) {
+        setConversationMessages((prev) =>
+          prev.some((m) => m.id === clientId) ? prev : applySentMessage(prev, localMsg)
+        );
+      }
+      setSendingMessage(true);
+      setTrackSendError(null);
+      const sentAfterMs = Date.now() - 30_000;
       try {
         const updatedConv = await dataBridge.sendMessage(otherUserId, contents, track);
-        const attachment = attachmentFromTrack(track) ?? parseMessageTrackAttachment(contents);
-        const sentMsg: ScMessage = {
-          ...(updatedConv.last_message || {
-            id: `local-${Date.now()}`,
-            conversation_id: updatedConv.id,
-            sender: authState.user || undefined,
-            content: contents.trim(),
-            sent_at: new Date().toISOString(),
-          }),
-          content: contents.trim(),
-          attachment,
-        };
-        // Открытая переписка — тот же диалог: дописываем оптимистично, дедуп по id ниже.
-        if (Number(selectedOtherUserId) === Number(otherUserId)) {
-          setConversationMessages((prev) =>
-            prev.some((m) => m.id === sentMsg.id) ? prev : [...prev, sentMsg]
-          );
+        const serverSent = extractSentMessage(updatedConv.last_message, authState.user?.id, contents.trim(), sentAfterMs);
+        const finalMsg: ScMessage = serverSent
+          ? { ...serverSent, content: contents.trim(), attachment }
+          : { ...localMsg, conversation_id: updatedConv.id };
+        if (isOpenChat()) {
+          setConversationMessages((prev) => applySentMessage(prev, finalMsg));
         }
         setConversations((prev) => [
           updatedConv,
@@ -1257,6 +1287,9 @@ export const App: React.FC = () => {
         showToast(t('main.messagesTrackSent'));
         setTrackToSend(null);
       } catch (err) {
+        if (isOpenChat()) {
+          setConversationMessages((prev) => prev.filter((m) => m.id !== clientId));
+        }
         const msg = err instanceof Error ? err.message : t('common.toastMessageSendFailed');
         setTrackSendError(msg);
         // Ошибка уже показана в модалке — наружу не бросаем, чтобы модалка не закрылась.
@@ -1264,7 +1297,7 @@ export const App: React.FC = () => {
         setSendingMessage(false);
       }
     },
-    [trackToSend, dataBridge, authState.user, selectedOtherUserId, showToast]
+    [trackToSend, dataBridge, authState.user, showToast]
   );
 
   const handleMarkConversationRead = useCallback(
@@ -1409,8 +1442,11 @@ export const App: React.FC = () => {
   // Escape закрывает диалог «Что нового»
   useEscapeKey(() => setWhatsNewOpen(false), whatsNewOpen);
 
-  // Escape со страницы трека — вернуться на предыдущий экран (как кнопка «Назад»)
-  useEscapeKey(() => handleNavStep('back'), activeNav.type === 'track' && !whatsNewOpen && !sessionExpiredOpen);
+  // Escape со страницы трека или раздела профиля — вернуться на предыдущий экран (как кнопка «Назад»)
+  useEscapeKey(
+    () => handleNavStep('back'),
+    (activeNav.type === 'track' || activeNav.type === 'profileSection') && !whatsNewOpen && !sessionExpiredOpen
+  );
 
   // Escape закрывает окно «Нужно войти снова» (как «Позже»)
   useEffect(() => {
@@ -1763,7 +1799,7 @@ export const App: React.FC = () => {
   }, [activeNav, dataBridge]);
 
   useEffect(() => {
-    if (activeNav.type === 'profile' && canLoadAccountData) {
+    if ((activeNav.type === 'profile' || activeNav.type === 'profileSection') && canLoadAccountData) {
       // Смена цели профиля гасит незавершённые запросы подписчиков/подписок предыдущего (Этап 2, п. 6).
       followersReqSeq.current += 1;
       followingsReqSeq.current += 1;
@@ -2166,7 +2202,7 @@ export const App: React.FC = () => {
         setBufferedRatio(0);
         setWaveform(null);
 
-        const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+        const art = getHighResArtwork(track.artwork_url);
         void extractArtworkPalette(art, track.demoSynth?.accent).then((pal) => {
           if (requestId !== playRequestRef.current) return;
           setCoverPalette(pal);
@@ -3400,7 +3436,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const update = () => {
       const { currentTrack: track, isPlaying: playing, currentMs: position, durationMs: duration } = discordPlayback.current;
-      const artwork = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url ?? undefined) : '';
+      const artwork = track ? getHighResArtwork(track.artwork_url) : '';
       const artworkUrl = artwork.startsWith('https://') ? artwork : undefined;
       void realBridge.updateDiscordPresence(track ? { title: track.title, artist: track.user?.username || '', playing, position: position / 1000, duration: duration / 1000, url: track.permalink_url, artworkUrl } : null)
         .catch(() => { /* Discord недоступен — presence просто не обновится */ });
@@ -3742,7 +3778,7 @@ export const App: React.FC = () => {
     const arts: Array<{ src: string; title: string; track: ScTrack }> = [];
     for (const item of waveTracks) {
       const track = item?.track;
-      const src = track ? getHighResArtwork(track.artwork_url, null, 300) : '';
+      const src = track ? getHighResArtwork(track.artwork_url, 300) : '';
       if (track && src && !seen.has(src)) {
         seen.add(src);
         arts.push({ src, title: track.title, track });
@@ -3990,7 +4026,7 @@ export const App: React.FC = () => {
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
         <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 pt-5 pb-[112px]'}`}>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack') } as const)[activeNav.type]}</span></div>}
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
               verdict={healthVerdict}
@@ -4692,7 +4728,6 @@ export const App: React.FC = () => {
                   onSearchUsers={handleSearchUsersForMessenger}
                   onOpenUser={openArtistProfile}
                   onPlayMessageTrack={(track) => handlePlayTrackFromList(track, [track])}
-                  onQueueMessageTrack={(track) => handleAddToQueue(track, 'last')}
                   onResolveTrack={(url) => dataBridge.resolveTrackPermalink(url)}
                   onOpenTrack={openTrack}
                 />
@@ -4724,9 +4759,36 @@ export const App: React.FC = () => {
                 </>
               )}
 
-              {/* VIEW: USER PROFILE (own or other artist) */}
+              {/* VIEW: USER PROFILE (own or other artist) — обзор: шапка, «О себе», статистика, топ/последние */}
               {activeNav.type === 'profile' && (
                 <ProfileView
+                  profile={profileData}
+                  loading={profileLoading}
+                  isOwnProfile={Boolean(authState.user && authState.user.id === activeNav.userId)}
+                  isFollowing={followingSet.has(activeNav.userId)}
+                  followBusy={followBusy}
+                  currentTrackId={currentTrack?.id}
+                  isPlaying={isPlaying}
+                  onToggleFollow={(uid, follow) => void handleToggleFollow(uid, follow)}
+                  onOpenAuthModal={() => {
+                    setProfileImageEditorOpen(true);
+
+                  }}
+                  onEditProfile={() => { if (authState.user) setProfileTextEditorUser(authState.user); }}
+                  onPlayTrack={handlePlayTrackFromList}
+                  onTogglePlayPause={handleTogglePlay}
+                  onOpenTrack={openTrack}
+                  onMessageUser={handleOpenMessageWithUser}
+                  onOpenSection={(section) =>
+                    navigateTo({ type: 'profileSection', userId: activeNav.userId, section })
+                  }
+                />
+              )}
+
+              {/* VIEW: PROFILE SECTION (блок D) — отдельная страница раздела: те же списки и пагинация */}
+              {activeNav.type === 'profileSection' && (
+                <ProfileSectionView
+                  section={activeNav.section}
                   profile={profileData}
                   loading={profileLoading}
                   loadingMore={loadingMore}
@@ -4740,33 +4802,24 @@ export const App: React.FC = () => {
                   loadingMoreFollowings={loadingMoreFollowings}
                   followingSet={followingSet}
                   myUserId={authState.user?.id}
-                  isOwnProfile={Boolean(authState.user && authState.user.id === activeNav.userId)}
-                  isFollowing={followingSet.has(activeNav.userId)}
-                  followBusy={followBusy}
                   currentTrackId={currentTrack?.id}
                   isPlaying={isPlaying}
                   likedSet={likedSet}
                   repostedSet={repostedSet}
                   density={uiCustomization.density}
                   accentColor={effectiveAccent}
+                  onBack={() => handleNavStep('back')}
                   onToggleFollow={(uid, follow) => void handleToggleFollow(uid, follow)}
-                  onOpenAuthModal={() => {
-                    setProfileImageEditorOpen(true);
-
-                  }}
-                  onEditProfile={() => { if (authState.user) setProfileTextEditorUser(authState.user); }}
                   onDislike={handleDislikeWaveTrack}
-                  onCreatePlaylist={() => openPlaylistPicker(null)}
                   onPlayTrack={handlePlayTrackFromList}
                   onTogglePlayPause={handleTogglePlay}
                   onToggleLike={handleToggleLikeSync}
                   onToggleRepost={handleToggleRepostSync}
                   onAddToPlaylist={openPlaylistPicker}
                   onAddToQueue={handleAddToQueue}
-                  onOpenTrack={openTrack}
                   onOpenArtist={openArtistProfile}
+                  onOpenTrack={openTrack}
                   onOpenLyrics={openLyricsForTrack}
-                  onMessageUser={handleOpenMessageWithUser}
                   onOpenPlaylist={(pl) => navigateTo({ type: 'playlist', playlistKey: pl.id })}
                   onLoadMoreTracks={() => void loadMoreProfileTracks()}
                   onLoadMoreLikes={() => void loadMoreProfileLikes()}
@@ -4806,15 +4859,9 @@ export const App: React.FC = () => {
                     <>
                       <div className="p-6 rounded-3xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border wc-row-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0">
-                          {getHighResArtwork(
-                            selectedPlaylist.artwork_url,
-                            selectedPlaylist.user?.avatar_url
-                          ) ? (
+                          {getHighResArtwork(selectedPlaylist.artwork_url) ? (
                             <ArtworkImage
-                              src={getHighResArtwork(
-                                selectedPlaylist.artwork_url,
-                                selectedPlaylist.user?.avatar_url
-                              )}
+                              src={getHighResArtwork(selectedPlaylist.artwork_url)}
                               alt=""
                               fallbackText={selectedPlaylist.title}
                               className="w-20 h-20 rounded-2xl shadow-xl shrink-0 border border-white/10"
@@ -4958,7 +5005,7 @@ export const App: React.FC = () => {
                             className="p-3 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border wc-row-border flex items-center gap-2.5 text-left transition cursor-pointer"
                           >
                             <ArtworkImage
-                              src={getHighResArtwork(u.avatar_url, null, 300)}
+                              src={getHighResArtwork(u.avatar_url, 300)}
                               alt=""
                               fallbackText={u.username}
                               className="w-10 h-10 rounded-full bg-zinc-800 shrink-0"
@@ -5013,7 +5060,7 @@ export const App: React.FC = () => {
                       </h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {searchResults.albums.map((alb) => {
-                          const cover = getHighResArtwork(alb.artwork_url, alb.user?.avatar_url);
+                          const cover = getHighResArtwork(alb.artwork_url);
                           return (
                             <button
                               key={`alb-${alb.id}`}

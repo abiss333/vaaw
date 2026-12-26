@@ -502,6 +502,18 @@
         "i3": "Nagłówek profilu pokazuje miasto i kraj, a także datę rejestracji, jeśli SoundCloud ją oddaje. Pusty blok „O mnie” nie jest już renderowany.",
         "i4": "Przełączanie sieci jest bardziej odporne. Stare połączenia i DNS są czyszczone przy każdym zastosowaniu ustawień i przy zmianie sieci systemowej. Tunel jest sprawdzany świeżym połączeniem, z limitem 4,5 s i maksymalnie trzema próbami. Gdy sieć się przełącza, zobaczysz „Sieć wciąż się przełącza, próba 2 z 3”. Jeśli połączenie powiedzie się za drugim lub trzecim razem, zobaczysz „Połączono po ponowieniu”."
       }
+    },
+    "0_27_3": {
+      "headline": "Okładki, profil i wiadomości — poprawione",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Okładki utworów na listach i w pasku bocznym ładują się teraz niezawodnie: po błędzie ładowanie ponawia się automatycznie, a zastępniki z inicjałami pojawiają się dopiero po wszystkich próbach. Okładki utworu nigdy nie zastąpi już awatar artysty.",
+        "i1": "Baner profilu wyświetla się teraz jedną warstwą, bez pionowych szwów i uciętych liter, na każdej szerokości okna.",
+        "i2": "Pasek boczny dzieli teraz albumy i playlisty na dwie sekcje; pusta sekcja ukrywa się sama.",
+        "i3": "Profil zaczyna się od opisu, potem statystyki, top utwory i najnowsze wydania. Karty statystyk otwierają osobne strony: utwory, playlisty, polubienia, reposty, obserwujący i obserwowani.",
+        "i4": "Wiadomości: wątek przewija się płynnie, bez pasków przewijania i poziomego scrolla. Na karcie utworu przycisk Play jest wprost na okładce, a wysłane wiadomości nie duplikują się już.",
+        "i5": "Menu i podpowiedzi przy krawędziach okna — przy logo, przyciskach okna i prawej krawędzi — nie są już ucinane i pozostają w pełni widoczne."
+      }
     }
   },
   "cancel": "Anuluj"

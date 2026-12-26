@@ -68,7 +68,64 @@ describe('ArtworkImage', () => {
       MockIntersectionObserver.instances[0].trigger(true);
     });
     act(() => {
-      vi.advanceTimersByTime(10_000);
+      vi.advanceTimersByTime(15_000);
+    });
+    expect(host.querySelector('img')).toBeNull();
+  });
+
+  it('медленная обложка (2 с) показывается вместо инициалов', () => {
+    act(() => {
+      root.render(createElement(ArtworkImage, { src: 'https://example.com/slow.jpg', fallbackText: 'Прогон', loading: 'eager' }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    const img = host.querySelector('img');
+    expect(img).not.toBeNull();
+    act(() => {
+      img!.dispatchEvent(new Event('load'));
+    });
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(host.querySelector('img')).not.toBeNull();
+  });
+
+  it('ошибка обложки запускает повтор через 1 с и 3 с, инициалы — не раньше 15 с', () => {
+    act(() => {
+      root.render(createElement(ArtworkImage, { src: 'https://example.com/err.jpg', fallbackText: 'Ошибка', loading: 'eager' }));
+    });
+    const first = host.querySelector('img');
+    expect(first).not.toBeNull();
+    act(() => {
+      first!.dispatchEvent(new Event('error'));
+    });
+    expect(host.querySelector('img')).toBe(first);
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    const second = host.querySelector('img');
+    expect(second).not.toBeNull();
+    expect(second).not.toBe(first);
+    act(() => {
+      second!.dispatchEvent(new Event('error'));
+    });
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
+    const third = host.querySelector('img');
+    expect(third).not.toBeNull();
+    expect(third).not.toBe(second);
+    act(() => {
+      third!.dispatchEvent(new Event('error'));
+    });
+    // Все попытки исчерпаны задолго до 15 с — заглушку показываем не раньше 15-й секунды
+    act(() => {
+      vi.advanceTimersByTime(10_900);
+    });
+    expect(host.querySelector('img')).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(300);
     });
     expect(host.querySelector('img')).toBeNull();
   });
@@ -78,7 +135,7 @@ describe('ArtworkImage', () => {
       root.render(createElement(ArtworkImage, { src: 'https://example.com/a.jpg', fallbackText: 'Трек', loading: 'eager' }));
     });
     act(() => {
-      vi.advanceTimersByTime(10_000);
+      vi.advanceTimersByTime(15_000);
     });
     expect(host.querySelector('img')).toBeNull();
   });

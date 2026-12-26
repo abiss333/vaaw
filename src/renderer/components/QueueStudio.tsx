@@ -70,7 +70,7 @@ export function QueueStudio(p: QueueDrawerProps) {
   const activeMenu = menu ? p.queue[menu.index] : null;
   const play = (index: number) => index === p.currentIndex ? p.onTogglePlay() : p.onSelectIndex(index);
   const row = (index: number) => {
-    const track = p.queue[index], liked = p.likedSet.has(track.id), art = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
+    const track = p.queue[index], liked = p.likedSet.has(track.id), art = getHighResArtwork(track.artwork_url, 300);
     const open = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); setMenu({ index, x: e.clientX, y: e.clientY }); };
     return <div key={`${track.id}-${index}`} draggable onDragStart={event => { startTrackDrag(event, track); event.dataTransfer.effectAllowed = 'copyMove'; event.dataTransfer.setData(QUEUE_DRAG, String(index)); }} onDragEnd={() => setDrop(null)}
       onDragOver={event => { if (event.dataTransfer.types.includes(QUEUE_DRAG)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDrop(index); } }}
@@ -86,7 +86,7 @@ export function QueueStudio(p: QueueDrawerProps) {
       {index !== p.currentIndex && <Tooltip label={t('main.queueRemoveTitle')}><button type="button" className="studio-icon studio-remove" onClick={() => p.onRemoveIndex(index)} aria-label={t('main.queueRemoveAria', { title: track.title })}><Trash2 size={16} /></button></Tooltip>}
     </div>;
   };
-  const art = current ? getHighResArtwork(current.artwork_url, current.user?.avatar_url) : '';
+  const art = current ? getHighResArtwork(current.artwork_url) : '';
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
   return <aside className="studio-queue" style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
     <header className="studio-queue-header"><div className="studio-queue-header-text"><div className="studio-queue-kicker">{t('main.queueKicker')}</div><h2>{t('main.queueTitle')}<span>.</span></h2></div><div className="studio-queue-tools">
