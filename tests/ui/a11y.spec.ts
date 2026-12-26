@@ -80,6 +80,18 @@ test.describe('a11y: серьёзные/критичные нарушения о
     });
   }
 
+  test('настройки — открытый дропдаун устройства вывода', async ({ page }) => {
+    test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
+    await openDemoApp(page);
+    await goToScene(page, 'settings');
+    await page.getByRole('button', { name: 'Воспроизведение', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Устройство вывода звука' }).click();
+    await page.getByRole('listbox', { name: 'Устройство вывода звука' }).waitFor();
+    const results = await new AxeBuilder({ page }).analyze();
+    const summary = summarize(results);
+    expect(summary, `серьёзные/критичные нарушения axe:\n${summary}`).toBe('');
+  });
+
   test('большой плеер', async ({ page }) => {
     test.skip(test.info().project.name !== '1920x1080', 'axe-аудит достаточно запускать в одном viewport');
     await openDemoApp(page);

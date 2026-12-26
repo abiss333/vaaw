@@ -11,10 +11,11 @@
  *   обрабатывает App.tsx (возврат на «По умолчанию» + ненавязчивое уведомление).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Speaker, Tag } from 'lucide-react';
+import { Speaker, Tag } from 'lucide-react';
 import { t } from '../../i18n';
-import { enumerateAudioOutputs, type AudioOutputDevice } from '../services/audioOutput';
+import { cleanAudioOutputLabel, enumerateAudioOutputs, type AudioOutputDevice } from '../services/audioOutput';
 import { Tooltip } from './Tooltip';
+import { Dropdown, type DropdownOption } from './Dropdown';
 
 export interface AudioOutputSettingsCardProps {
   /** Текущее значение настройки (deviceId); undefined — «По умолчанию (системное)». */
@@ -26,7 +27,8 @@ export interface AudioOutputSettingsCardProps {
 
 const labelFor = (device: AudioOutputDevice, index: number): string => {
   if (device.isDefault) return t('settings.audioOutputDefault');
-  return device.label || t('settings.audioOutputDeviceNumbered', { n: index });
+  const cleaned = cleanAudioOutputLabel(device.label);
+  return cleaned || t('settings.audioOutputDeviceNumbered', { n: index });
 };
 
 export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = ({
@@ -88,6 +90,26 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
 
   const selected = deviceId ?? '';
 
+  // Один дропдаун: «По умолчанию» первым; скрытые устройства — задизейбленные
+  // пункты с номером (без deviceId их не выбрать и не различить по-другому).
+  // Пропавшее выбранное устройство показываем словами, а не пустотой.
+  const options: DropdownOption[] = [{ value: '', label: t('settings.audioOutputDefault') }];
+  devices.forEach((device, index) => {
+    if (device.isDefault) return;
+    const unavailable = !device.deviceId;
+    options.push({
+      value: unavailable ? `__hidden_${index}` : device.deviceId,
+      label: labelFor(device, index),
+      hint: unavailable
+        ? t('settings.audioOutputRowUnavailable')
+        : device.label || device.deviceId || undefined,
+      disabled: unavailable,
+    });
+  });
+  if (deviceId && !options.some((option) => option.value === deviceId)) {
+    options.splice(1, 0, { value: deviceId, label: t('settings.audioOutputMissing'), disabled: true });
+  }
+
   return (
     <section className="glass rounded-[var(--radius-panel)] overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/[0.06]">
@@ -109,42 +131,13 @@ export const AudioOutputSettingsCard: React.FC<AudioOutputSettingsCardProps> = (
         {!supported ? (
           <p className="text-[12px] leading-snug text-[color:var(--text-muted)]">{t('settings.audioOutputUnsupported')}</p>
         ) : (
-          <div role="radiogroup" aria-label={t('settings.audioOutputTitle')} className="grid grid-cols-1 gap-1.5">
-            {devices.map((device, index) => {
-              // У устройства с пустым deviceId нет отдельного адреса (разрешение не выдано) —
-              // его нельзя ни выбрать, ни отличить от «По умолчанию». Показываем, но блокируем.
-              const unavailable = !device.isDefault && !device.deviceId;
-              const value = device.isDefault ? undefined : device.deviceId;
-              const active = !unavailable && (device.isDefault ? '' : device.deviceId) === selected;
-              const label = labelFor(device, index);
-              const reason = t('settings.audioOutputRowUnavailable');
-              return (
-                <button
-                  key={device.isDefault ? '__default__' : device.deviceId || `hidden-${index}`}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-disabled={unavailable || undefined}
-                  disabled={unavailable}
-                  onClick={unavailable ? undefined : () => onSelect(value)}
-                  className="h-10 px-3 rounded-xl flex items-center justify-between gap-3 text-[12px] font-semibold transition border text-left disabled:opacity-45 disabled:cursor-not-allowed"
-                  style={
-                    active
-                      ? {
-                          borderColor: `color-mix(in srgb, ${accent} 45%, transparent)`,
-                          background: `color-mix(in srgb, ${accent} 13%, transparent)`,
-                          color: '#fff',
-                          cursor: 'pointer',
-                        }
-                      : { borderColor: 'rgba(255,255,255,0.06)', color: '#a1a1aa', background: 'transparent', cursor: unavailable ? 'not-allowed' : 'pointer' }
-                  }
-                >
-                  <Tooltip label={unavailable ? reason : label} className="w-full min-w-0"><span className="truncate">{label}</span></Tooltip>
-                  {active && <Check className="w-4 h-4 shrink-0" style={{ color: accent }} aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
+          <Dropdown
+            value={selected}
+            ariaLabel={t('settings.audioOutputTitle')}
+            className="w-full"
+            options={options}
+            onChange={(v) => onSelect(v === '' ? undefined : v)}
+          />
         )}
         {supported && labelsHidden && (
           <div className="mt-2.5">

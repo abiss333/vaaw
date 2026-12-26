@@ -33,6 +33,7 @@ import type {
 } from '../../shared/types';
 import { Tooltip } from './Tooltip';
 import { Segmented } from './Segmented';
+import { Dropdown } from './Dropdown';
 
 interface NetworkSettingsPanelProps {
   draft: AppSettings;
@@ -679,18 +680,16 @@ export const NetworkSettingsPanel: React.FC<NetworkSettingsPanelProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <select
-                      id="utls-fp-select"
+                    <Dropdown
                       value={fpDraft}
-                      onChange={(e) => setFpDraft(e.target.value)}
-                      className="glass-inset h-9 flex-1 px-3 rounded-xl text-xs text-zinc-100 outline-none cursor-pointer"
-                      style={{ colorScheme: 'dark' }}
-                    >
-                      <option value="">{t('network.utlsFromLink')}</option>
-                      {UTLS_FINGERPRINTS.map((fp) => (
-                        <option key={fp} value={fp}>{fp}</option>
-                      ))}
-                    </select>
+                      ariaLabel={t('network.utlsFingerprint')}
+                      className="h-9 flex-1"
+                      options={[
+                        { value: '', label: t('network.utlsFromLink') },
+                        ...UTLS_FINGERPRINTS.map((fp) => ({ value: fp, label: fp })),
+                      ]}
+                      onChange={setFpDraft}
+                    />
                     <button
                       type="button"
                       onClick={() => persistProfilePatch({ utlsFingerprint: fpDraft || undefined })}

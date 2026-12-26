@@ -41,7 +41,7 @@ describe('appearance section smoke render (stage C)', () => {
       'Стиль волны',
       'role="radiogroup"',
       'role="switch"',
-      '<select',
+      'aria-haspopup="listbox"',
     ]) {
       expect(out).toContain(needle);
     }

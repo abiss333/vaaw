@@ -1,5 +1,5 @@
 /**
- * «Устройство вывода звука» в Настройки → Воспроизведение (демо-режим).
+ * «Устройство вывода звука» в Настройки → Воспроизведение (демо-режим): один кастомный дропдаун.
  * navigator.mediaDevices подменяется детерминированным списком; setSinkId записывается
  * в window.__sinkCalls — реальные аудиоустройства не нужны.
  *
@@ -56,9 +56,8 @@ const openPlayback = async (page: Page) => {
   await openDemoApp(page, { preserveStateOnReload: true });
   await goToScene(page, 'settings');
   await page.getByRole('button', { name: 'Воспроизведение', exact: true }).first().click();
-  await expect(page.getByRole('radiogroup', { name: 'Устройство вывода звука' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Устройство вывода звука' })).toBeVisible();
 };
-
 const storedSettings = (page: Page) =>
   page.evaluate(() => {
     try {
@@ -68,18 +67,31 @@ const storedSettings = (page: Page) =>
     }
   });
 
+const outputTrigger = (page: Page) => page.getByRole('button', { name: 'Устройство вывода звука' });
+
+const openOutputMenu = async (page: Page): Promise<void> => {
+  await outputTrigger(page).click();
+  await expect(page.getByRole('listbox', { name: 'Устройство вывода звука' })).toBeVisible();
+};
+
+const pickOutput = async (page: Page, name: string): Promise<void> => {
+  await openOutputMenu(page);
+  await page.getByRole('option', { name }).click();
+};
+
 test('список: «По умолчанию (системное)» + найденные устройства; выбор применяется и сохраняется', async ({ page }) => {
   await installStub(page);
   await openPlayback(page);
-  const group = page.getByRole('radiogroup', { name: 'Устройство вывода звука' });
-  await expect(group.getByRole('radio', { name: 'По умолчанию (системное)' })).toBeVisible();
-  await expect(group.getByRole('radio', { name: 'Колонки (демо)' })).toBeVisible();
-  await expect(group.getByRole('radio', { name: 'Наушники (демо)' })).toBeVisible();
-  // стартовое значение — системное по умолчанию
-  await expect(group.getByRole('radio', { name: 'По умолчанию (системное)' })).toHaveAttribute('aria-checked', 'true');
+  // стартовое значение — системное по умолчанию (подпись триггера)
+  await expect(outputTrigger(page)).toContainText('По умолчанию (системное)');
+  await openOutputMenu(page);
+  const listbox = page.getByRole('listbox', { name: 'Устройство вывода звука' });
+  await expect(listbox.getByRole('option', { name: 'По умолчанию (системное)' })).toHaveAttribute('aria-selected', 'true');
+  await expect(listbox.getByRole('option', { name: 'Колонки (демо)' })).toBeVisible();
+  await expect(listbox.getByRole('option', { name: 'Наушники (демо)' })).toBeVisible();
+  await listbox.getByRole('option', { name: 'Наушники (демо)' }).click();
 
-  await group.getByRole('radio', { name: 'Наушники (демо)' }).click();
-  await expect(group.getByRole('radio', { name: 'Наушники (демо)' })).toHaveAttribute('aria-checked', 'true');
+  await expect(outputTrigger(page)).toContainText('Наушники (демо)');
   const stored = await storedSettings(page);
   expect(stored.outputDeviceId).toBe('headphones-1');
   // применение дошло до движка: хотя бы один setSinkId('headphones-1') прозвучал
@@ -101,16 +113,13 @@ test('список: «По умолчанию (системное)» + найд�
   await page.reload({ waitUntil: 'load' });
   await goToScene(page, 'settings');
   await page.getByRole('button', { name: 'Воспроизведение', exact: true }).first().click();
-  await expect(
-    page.getByRole('radiogroup', { name: 'Устройство вывода звука' }).getByRole('radio', { name: 'Наушники (демо)' })
-  ).toHaveAttribute('aria-checked', 'true');
+  await expect(outputTrigger(page)).toContainText('Наушники (демо)');
 });
 
 test('устройство исчезло → «По умолчанию (системное)» + ненавязчивое уведомление', async ({ page }) => {
   await installStub(page);
   await openPlayback(page);
-  const group = page.getByRole('radiogroup', { name: 'Устройство вывода звука' });
-  await group.getByRole('radio', { name: 'Колонки (демо)' }).click();
+  await pickOutput(page, 'Колонки (демо)');
   await expect.poll(async () => (await storedSettings(page)).outputDeviceId).toBe('speaker-1');
 
   // Устройство отключили: в списке остаётся только системное
@@ -121,7 +130,7 @@ test('устройство исчезло → «По умолчанию (сис�
     navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
   });
   await expect(page.getByText('Выбранное устройство пропало — звук переключён на системное по умолчанию.')).toBeVisible();
-  await expect(group.getByRole('radio', { name: 'По умолчанию (системное)' })).toHaveAttribute('aria-checked', 'true');
+  await expect(outputTrigger(page)).toContainText('По умолчанию (системное)');
   await expect.poll(async () => (await storedSettings(page)).outputDeviceId ?? null).toBeNull();
 
   // Устройство вернулось — обратно НЕ переключаемся без команды пользователя
@@ -132,15 +141,20 @@ test('устройство исчезло → «По умолчанию (сис�
     ];
     navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
   }, FAKE_DEVICES);
-  await expect(group.getByRole('radio', { name: 'По умолчанию (системное)' })).toHaveAttribute('aria-checked', 'true');
-  await expect(group.getByRole('radio', { name: 'Колонки (демо)' })).toHaveAttribute('aria-checked', 'false');
+  await expect(outputTrigger(page)).toContainText('По умолчанию (системное)');
+  await openOutputMenu(page);
+  const listbox = page.getByRole('listbox', { name: 'Устройство вывода звука' });
+  await expect(listbox.getByRole('option', { name: 'По умолчанию (системное)' })).toHaveAttribute('aria-selected', 'true');
+  await expect(listbox.getByRole('option', { name: 'Колонки (демо)' })).toHaveAttribute('aria-selected', 'false');
 });
 
 test('без разрешения на названия: «Устройство 1, 2…» + пояснение', async ({ page }) => {
   await installStub(page, true);
   await openPlayback(page);
-  const group = page.getByRole('radiogroup', { name: 'Устройство вывода звука' });
-  await expect(group.getByRole('radio', { name: 'Устройство 1' })).toBeVisible();
-  await expect(group.getByRole('radio', { name: 'Устройство 2' })).toBeVisible();
+  await openOutputMenu(page);
+  const listbox = page.getByRole('listbox', { name: 'Устройство вывода звука' });
+  await expect(listbox.getByRole('option', { name: 'Устройство 1' })).toBeVisible();
+  await expect(listbox.getByRole('option', { name: 'Устройство 2' })).toBeVisible();
+  await expect(listbox.getByRole('option', { name: 'Устройство 1' })).toBeDisabled();
   await expect(page.getByText(/аудио-доступ/)).toBeVisible();
 });

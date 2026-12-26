@@ -14,6 +14,7 @@ import { Card, Row } from './SectionCard';
 import { Segmented } from './Segmented';
 import { Toggle } from './Toggle';
 import { Tooltip } from './Tooltip';
+import { Dropdown } from './Dropdown';
 
 export interface AppearanceSectionProps {
   value: UiCustomizationSettings;
@@ -180,19 +181,13 @@ export const AppearanceSection: React.FC<AppearanceSectionProps> = ({ value, onC
           />
         </Row>
         <Row title={t('settings.language')}>
-          <select
+          <Dropdown
             value={languageValue}
-            onChange={(e) => void onLanguageChange(e.target.value)}
-            aria-label={t('settings.language')}
-            className="glass-inset h-[2.25rem] w-64 rounded-xl px-3 text-[12px] font-medium text-zinc-100 outline-none cursor-pointer sm:w-72"
-            style={{ colorScheme: 'dark' }}
-          >
-            {languageOptions.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            ariaLabel={t('settings.language')}
+            className="w-64 sm:w-72"
+            options={languageOptions.map((option) => ({ value: option.code, label: option.label }))}
+            onChange={(code) => void onLanguageChange(code)}
+          />
         </Row>
         <Row title={t('settings.floatingRailTitle')}>
           <Toggle

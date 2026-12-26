@@ -79,6 +79,20 @@ export async function enumerateAudioOutputs(): Promise<AudioOutputEnumeration> {
   return { devices, labelsHidden, supported: true };
 }
 
+/**
+ * Подпись устройства для списка: убирает сырые идентификаторы вида (08bb:2902)
+ * и лишние пробелы. Сам идентификатор остаётся только в подсказке (hint в UI).
+ */
+export function cleanAudioOutputLabel(label: string): string {
+  return label
+    .replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g, '')
+    .replace(/\s*[\(\[]\s*[0-9a-fA-F]{2,4}(?::[0-9a-zA-Z]{1,8}){1,3}\s*[\)\]]/g, '')
+    .replace(/\s+[0-9a-fA-F]{3,4}:[0-9a-fA-F]{2,4}\s*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s,;:]+$/, '')
+    .trim();
+}
+
 /** true — выбранное (непустое) устройство отсутствует в актуальном списке вывода. */
 export function isSelectionMissing(
   selectedId: string | undefined,
