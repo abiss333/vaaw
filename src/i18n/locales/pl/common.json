@@ -151,6 +151,15 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_16": {
+      "headline": "Proxy obok narzędzia omijania",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Profile proxy mają tryb zgodności: fragmentacja TLS i przełączniki, które pomagają obok narzędzi omijania DPI. Wyłączony domyślnie, włączany ręcznie.",
+        "i1": "Gdy połączenie wygląda na konflikt z narzędziem omijania, ustawienia sieci pokażą kartę z działaniami. Diagnostyka nazywa teraz przyczynę odmowy: przerwanie TLS, limit czasu, reset albo odmowa proxy.",
+        "i2": "Odcisk TLS w profilu można wybrać ręcznie i zastosować ze sprawdzeniem — bez restartu aplikacji."
+      }
+    },
     "0_28_15": {
       "headline": "Wygląd bez studia",
       "s0": {

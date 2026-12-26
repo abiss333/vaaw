@@ -3,6 +3,7 @@
  * Никакого сетевого жаргона: пользователь должен понять, что делать дальше.
  */
 import { t } from '../i18n';
+import type { NetworkFailureReason } from './types';
 
 export type NetworkProbeSubject = 'direct' | 'proxy';
 export interface NetworkProbeFailure {
@@ -54,27 +55,12 @@ const messageOf = (error: unknown): string =>
 const PROXY_UNREACHABLE = () => t('network.probe.proxyUnreachable');
 const DIRECT_UNREACHABLE = () => t('network.probe.directUnreachable');
 
-export function classifyNetworkProbeFailure(
-  subject: NetworkProbeSubject,
-  failure: NetworkProbeFailure
-): string {
-  const { status, error, timedOut } = failure;
+type ProbeBranch = NetworkFailureReason | 'proxy-rejected';
 
-  if (typeof status === 'number') {
-    if (status === 401) {
-      return t('network.probe.http401');
-    }
-    if (status === 403) {
-      return t('network.probe.http403');
-    }
-    if (status === 404) {
-      return t('network.probe.http404');
-    }
-    if (status >= 500) {
-      return t('network.probe.http5xx', { status });
-    }
-    return t('network.probe.httpOther', { status });
-  }
+/** Ветка отказа без субъекта: один и тот же разбор используют текст и код причины. */
+const classifyProbeBranch = (failure: NetworkProbeFailure): ProbeBranch => {
+  const { status, error, timedOut } = failure;
+  if (typeof status === 'number') return 'http';
 
   const code = codeOf(error);
   const message = messageOf(error);
@@ -85,45 +71,81 @@ export function classifyNetworkProbeFailure(
     message.includes('timeout') ||
     message.includes('timed out')
   ) {
-    return subject === 'proxy'
-      ? t('network.probe.proxyTimeout')
-      : t('network.probe.directTimeout');
+    return 'timeout';
   }
 
   if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || message.includes('getaddrinfo')) {
-    return subject === 'proxy'
-      ? t('network.probe.proxyDns')
-      : t('network.probe.directDns');
+    return 'dns';
   }
 
   if (/cert|tls|ssl|self.signed|certificate/i.test(code) || message.includes('certificate') || message.includes('ssl') || message.includes('tls')) {
-    return t('network.probe.certError');
+    return 'tls';
   }
 
   if (/socks/i.test(message) || (message.includes('rejected') && message.includes('proxy'))) {
     // SOCKS-туннель отклонён: локальный порт может быть открыт, но сервер не работает. Токен тут ни при чём.
-    return subject === 'proxy'
-      ? t('network.probe.proxyRejected')
-      : t('network.probe.directRejected');
+    return 'proxy-rejected';
   }
 
-  if (
-    code === 'ECONNREFUSED' ||
-    code === 'ECONNRESET' ||
-    code === 'EPIPE' ||
-    code === 'EHOSTUNREACH' ||
-    code === 'ENETUNREACH' ||
-    code === 'UND_ERR_SOCKET' ||
-    message.includes('proxy')
-  ) {
-    return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
+  if (code === 'ECONNRESET' || code === 'EPIPE') {
+    return 'reset';
   }
 
-  const raw = error instanceof Error ? error.message.trim() : String(error ?? '').trim();
-  if (raw) {
-    return subject === 'proxy'
-      ? `${PROXY_UNREACHABLE()} (${raw.slice(0, 120)})`
-      : `${DIRECT_UNREACHABLE()} (${raw.slice(0, 120)})`;
+  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH') {
+    return 'no-route';
   }
-  return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
+
+  if (code === 'ECONNREFUSED' || code === 'UND_ERR_SOCKET' || message.includes('proxy')) {
+    return 'proxy-refused';
+  }
+
+  return 'other';
+};
+
+/**
+ * Причина отказа одним кодом для раздела диагностики и отчёта поддержки:
+ * обрыв TLS, таймаут, reset, отказ прокси, нет маршрута, DNS, HTTP, прочее.
+ */
+export const classifyNetworkProbeFailureCode = (failure: NetworkProbeFailure): NetworkFailureReason => {
+  const branch = classifyProbeBranch(failure);
+  return branch === 'proxy-rejected' ? 'proxy-refused' : branch;
+};
+
+export function classifyNetworkProbeFailure(
+  subject: NetworkProbeSubject,
+  failure: NetworkProbeFailure
+): string {
+  const branch = classifyProbeBranch(failure);
+
+  switch (branch) {
+    case 'http': {
+      const status = failure.status ?? 0;
+      if (status === 401) return t('network.probe.http401');
+      if (status === 403) return t('network.probe.http403');
+      if (status === 404) return t('network.probe.http404');
+      if (status >= 500) return t('network.probe.http5xx', { status });
+      return t('network.probe.httpOther', { status });
+    }
+    case 'timeout':
+      return subject === 'proxy' ? t('network.probe.proxyTimeout') : t('network.probe.directTimeout');
+    case 'dns':
+      return subject === 'proxy' ? t('network.probe.proxyDns') : t('network.probe.directDns');
+    case 'tls':
+      return t('network.probe.certError');
+    case 'proxy-rejected':
+      return subject === 'proxy' ? t('network.probe.proxyRejected') : t('network.probe.directRejected');
+    case 'reset':
+    case 'no-route':
+    case 'proxy-refused':
+      return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
+    default: {
+      const raw = failure.error instanceof Error ? failure.error.message.trim() : String(failure.error ?? '').trim();
+      if (raw) {
+        return subject === 'proxy'
+          ? `${PROXY_UNREACHABLE()} (${raw.slice(0, 120)})`
+          : `${DIRECT_UNREACHABLE()} (${raw.slice(0, 120)})`;
+      }
+      return subject === 'proxy' ? PROXY_UNREACHABLE() : DIRECT_UNREACHABLE();
+    }
+  }
 }

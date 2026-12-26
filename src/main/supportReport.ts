@@ -9,12 +9,14 @@ interface SupportReportOptions {
   logFileName?: string;
 }
 
-function networkSummary(status: ConnectionStatus | null): { mode: string; summary: string } {
+/** Сводка сети для отчёта поддержки: только факт конфликта и коды причин, без имён процессов и адресов. */
+export function networkSummary(status: ConnectionStatus | null): { mode: string; summary: string } {
   if (!status) return { mode: 'неизвестно', summary: 'статус недоступен' };
   const diag = status.diagnostics;
   const mark = (ok: boolean | undefined) => (ok ? 'ок' : 'нет');
+  const conflictPart = status.dpiConflict?.sources?.length ? 'конфликт с обходчиком: да' : '';
   if (!diag) {
-    return { mode: status.activeMode, summary: `состояние: ${status.state}${status.lastError ? `; ${status.lastError}` : ''}` };
+    return { mode: status.activeMode, summary: [`состояние: ${status.state}`, conflictPart, status.lastError ? `ошибка: ${status.lastError}` : ''].filter(Boolean).join('; ') };
   }
   return {
     mode: status.activeMode,
@@ -25,6 +27,8 @@ function networkSummary(status: ConnectionStatus | null): { mode: string; summar
       `api: ${mark(diag.apiReachable)}`,
       `cdn: ${mark(diag.cdnReachable)}`,
       diag.latencyMs ? `задержка: ${diag.latencyMs}мс` : '',
+      diag.failureReason ? `причина: ${diag.failureReason}` : '',
+      conflictPart,
       diag.error ? `ошибка: ${diag.error}` : '',
     ]
       .filter(Boolean)

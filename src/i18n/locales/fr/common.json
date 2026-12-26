@@ -142,6 +142,15 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_16": {
+      "headline": "Proxy à côté d’un contournement",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les profils proxy ont un mode compatibilité : fragmentation TLS et interrupteurs utiles à côté des outils de contournement DPI. Désactivé par défaut, activé manuellement.",
+        "i1": "Si une connexion ressemble à un conflit avec un outil de contournement, les réglages réseau affichent une carte avec des actions. Le diagnostic nomme désormais la cause : rupture TLS, délai dépassé, réinitialisation ou refus du proxy.",
+        "i2": "L’empreinte TLS du profil se choisit manuellement et s’applique avec vérification — sans redémarrer l’application."
+      }
+    },
     "0_28_15": {
       "headline": "Apparence sans studio",
       "s0": {

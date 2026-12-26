@@ -142,6 +142,15 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_16": {
+      "headline": "Proxy junto a una herramienta de evasión",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los perfiles proxy tienen un modo de compatibilidad: fragmentación TLS e interruptores que ayudan junto a las herramientas de evasión DPI. Desactivado por defecto, se activa manualmente.",
+        "i1": "Si una conexión parece un conflicto con una herramienta de evasión, los ajustes de red muestran una tarjeta con acciones. El diagnóstico ahora nombra la causa: corte TLS, tiempo agotado, restablecimiento o rechazo del proxy.",
+        "i2": "La huella TLS del perfil se puede elegir manualmente y aplicar con comprobación, sin reiniciar la aplicación."
+      }
+    },
     "0_28_15": {
       "headline": "Apariencia sin estudio",
       "s0": {

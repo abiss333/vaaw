@@ -90,5 +90,30 @@
   "recently": "hace un momento",
   "checking": "Comprobando…",
   "checkNow": "Comprobar ahora",
-  "statusChecksAria": "Estado de las comprobaciones"
+  "statusChecksAria": "Estado de las comprobaciones",
+  "reason": {
+    "tlsTitle": "Handshake TLS interrumpido",
+    "tlsText": "La conexión se corta al principio, durante el intercambio de saludos TLS. Esto pasa con la interferencia del proveedor o de una herramienta DPI local.",
+    "tlsOpenCompat": "Abrir el modo de compatibilidad",
+    "timeoutTitle": "Tiempo agotado",
+    "timeoutText": "El servidor no respondió a tiempo: nodo sobrecargado o red lenta.",
+    "resetTitle": "Conexión restablecida",
+    "resetText": "La conexión se restableció a mitad de camino: parece una interferencia en la ruta al servidor.",
+    "proxyRefusedTitle": "El proxy rechaza la conexión",
+    "proxyRefusedText": "El puerto proxy local funciona, pero el servidor en sí no acepta la conexión.",
+    "noRouteTitle": "Sin ruta",
+    "noRouteText": "El ordenador no encuentra el camino al servidor: comprueba internet y desactiva los VPN de más.",
+    "dnsTitle": "Dirección no encontrada",
+    "dnsText": "No se pudo encontrar la dirección del servidor o del sitio: un problema de DNS.",
+    "httpTitle": "Error en la respuesta del servidor",
+    "httpText": "El servidor respondió, pero con un error. Los detalles están en el texto de error anterior.",
+    "otherTitle": "Otro error",
+    "otherText": "No se pudo determinar la causa con precisión. Consulta el texto de error anterior."
+  },
+  "helpDpiTitle": "Uso una herramienta de evasión DPI (zapret y similares)",
+  "helpDpiIntro": "Una herramienta de evasión puede cortar el primer mensaje de handshake TLS al servidor proxy. El servidor no lo entiende: los primeros intentos quedan colgados hasta agotar el tiempo o se cortan.",
+  "helpDpiStep1": "Excluye la dirección de tu servidor proxy en los ajustes de la herramienta: normalmente una lista de exclusiones por dominio o dirección.",
+  "helpDpiStep2": "No ejecutes la herramienta al mismo tiempo que un cliente VPN en modo TUN: los dos interceptores se estorban.",
+  "helpDpiStep3": "Activa el modo de compatibilidad para este perfil en los ajustes de red.",
+  "helpDpiStep4": "Si no ayuda, prueba otra huella TLS en este perfil: botón «Aplicar y comprobar»."
 }

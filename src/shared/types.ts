@@ -15,7 +15,27 @@ export interface ProxyProfile {
   uri: string; // e.g., vless://... or ss://... or trojan://... or vmess://...
   localPort: number; // local sing-box socks/http mixed port (default 17890)
   subscriptionUrl?: string; // optional https://... subscription source
+  /** Режим совместимости: фрагментация TLS-рукопожатия в sing-box (fragment + fragment_fallback_delay). Только singbox-uri, по умолчанию выключено. */
+  tlsFragment?: boolean;
+  /** Фрагментация TLS-записи клиента (record_fragment; поле есть в sing-box 1.14). */
+  recordFragment?: boolean;
+  /** Отключить мультиплексирование в outbound sing-box. */
+  disableMultiplex?: boolean;
+  /** Выключить TCP Fast Open в outbound sing-box. */
+  disableTcpFastOpen?: boolean;
+  /** Отпечаток uTLS, выбранный пользователем (перекрывает fp из ссылки). Меняется только вручную. */
+  utlsFingerprint?: string;
 }
+
+export type NetworkFailureReason =
+  | 'tls'
+  | 'timeout'
+  | 'reset'
+  | 'proxy-refused'
+  | 'no-route'
+  | 'dns'
+  | 'http'
+  | 'other';
 
 export interface NetworkDiagnostics {
   proxyReachable: boolean;
@@ -31,6 +51,8 @@ export interface NetworkDiagnostics {
   /** Проверяемый адрес сервера прокси (домен или IP из URI профиля). */
   proxyDnsHost?: string;
   latencyMs?: number;
+  /** Причина отказа одним кодом (обрыв TLS, таймаут, reset, отказ прокси, нет маршрута…) — для раздела диагностики и отчёта поддержки. */
+  failureReason?: NetworkFailureReason;
   clientIdValid?: boolean;
   error?: string;
   checkedAt: number;
@@ -51,6 +73,10 @@ export interface ConnectionStatus {
   phase?: string;
   /** Какой попыткой проверки туннеля завершилось/идёт подключение (1 — сразу, 2/3 — после повтора). */
   attempt?: number;
+  /** Подозрение на конфликт с локальным DPI-обходчиком (детект только локально: логи sing-box, процессы, служба WinDivert). */
+  dpiConflict?: { sources: Array<'logs' | 'process' | 'service'> };
+  /** Сколько раз подряд REALITY-рукопожатие падало при применении этого профиля (подсказка про отпечаток TLS). */
+  handshakeFailures?: number;
 }
 
 export interface ScComment {
@@ -382,6 +408,8 @@ export interface ParsedProxySummary {
   flow?: string;
   /** Ссылка содержит allowInsecure/insecure=1 — проверка сертификата будет отключена. */
   insecure?: boolean;
+  /** Отпечаток uTLS из ссылки (нормализованный), если задан. */
+  fp?: string;
   error?: string;
 }
 

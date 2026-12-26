@@ -90,5 +90,30 @@
   "recently": "recently",
   "checking": "Checking…",
   "checkNow": "Check now",
-  "statusChecksAria": "Check statuses"
+  "statusChecksAria": "Check statuses",
+  "reason": {
+    "tlsTitle": "TLS handshake interrupted",
+    "tlsText": "The connection breaks right at the start, during the TLS greeting exchange. This happens with provider interference or a local DPI bypass tool.",
+    "tlsOpenCompat": "Open compatibility mode",
+    "timeoutTitle": "Timeout",
+    "timeoutText": "The server did not answer in time: the node is overloaded or the network is slow.",
+    "resetTitle": "Connection reset",
+    "resetText": "The connection was reset midway — it looks like interference on the way to the server.",
+    "proxyRefusedTitle": "Proxy refuses the connection",
+    "proxyRefusedText": "The local proxy port works, but the server itself does not accept the connection.",
+    "noRouteTitle": "No route",
+    "noRouteText": "The computer cannot find a path to the server: check the internet and turn off extra VPNs.",
+    "dnsTitle": "Address not found",
+    "dnsText": "Could not resolve the server or site address — a DNS problem.",
+    "httpTitle": "Server response error",
+    "httpText": "The server answered, but with an error. Details are in the error text above.",
+    "otherTitle": "Another error",
+    "otherText": "The cause could not be pinned down. See the error text above."
+  },
+  "helpDpiTitle": "I use a DPI bypass tool (zapret and similar)",
+  "helpDpiIntro": "A bypass tool can cut the first TLS handshake message to the proxy server. The server cannot parse that: the first connection attempts hang until timeout or break.",
+  "helpDpiStep1": "Exclude your proxy server address in the bypass tool settings — usually an exclusion list by domain or address.",
+  "helpDpiStep2": "Do not run the bypass tool at the same time as a VPN client in TUN mode: the two interceptors get in each other’s way.",
+  "helpDpiStep3": "Enable compatibility mode for this profile in network settings.",
+  "helpDpiStep4": "If that does not help, try a different TLS fingerprint in this profile — the “Apply and check” button."
 }

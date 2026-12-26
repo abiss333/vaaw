@@ -225,7 +225,7 @@ describe('applySettings — ретраи проверки туннеля (2, 3, 
     expect(status.lastError).toContain('403');
     expect(status.attempt).toBeUndefined();
     expect(status.phase).toBeUndefined();
-    expect(phases.join('\n')).toContain('Туннель не отвечает, повтор 2 из 3');
+    expect(phases.join('\n')).toContain('Проверяю связь, повтор 2 из 3');
     expect(mocks.clientStart).toHaveBeenCalledTimes(1); // не рестартовали при живом процессе
     expect(mocks.httpRequest).toHaveBeenCalledTimes(3);
   });
