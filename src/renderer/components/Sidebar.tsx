@@ -220,9 +220,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           'app-sidebar glass flex flex-col select-none rounded-[var(--radius-panel)] p-[0.5rem] ' +
           (compact ? 'sidebar-compact ' : '') +
           (floating
-            ? 'sidebar-floating-panel fixed left-3 top-[3.75rem] bottom-[6rem] z-[46] overflow-hidden ' +
+            ? 'sidebar-floating-panel fixed left-[var(--shell-gap)] top-[calc(var(--titlebar-height)_+_var(--shell-gap))] bottom-[calc(var(--player-height)_+_var(--shell-gap)*2)] z-[46] overflow-hidden ' +
               (compact ? 'w-[3.5rem]' : 'w-[16.5rem]')
-            : 'm-[0.75rem] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]'))
+            : 'm-[var(--shell-gap)] shrink-0 ' + (compact ? 'w-[3.5rem]' : 'w-[15.5rem]'))
         }
       >
         {/* Шапка панели: кикер + «…» действия медиатеки (режим панели циклируется кнопкой в заголовке окна) */}

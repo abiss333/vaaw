@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_2": {
+      "headline": "Einheitliche Shell-Abstände und die Player-Wellenform",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Ein einheitlicher Shell-Rhythmus: Die Abstände zwischen Kopfleiste, Seitenleiste, Player und Fensterrändern sind jetzt überall gleich (0,75rem), und auf breiten Bildschirmen sitzt der Inhalt direkt neben der Seitenleiste statt mit leerem Streifen links.",
+        "i1": "Der Player ist etwas höher, sodass die Wellenform wieder gut sichtbar ist: Die Transportknöpfe quetschen sie nicht mehr an den Rand, und der Titel ist von den Like-/Repost-Knöpfen deutlich abgesetzt."
+      }
+    },
     "0_28_1": {
       "headline": "Das Cover-Leuchten füllt jetzt das ganze Fenster",
       "s0": {

@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_2": {
+      "headline": "Espaciados de marco uniformes y la onda del reproductor",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Un solo ritmo para el marco: los huecos entre la barra superior, la barra lateral, el reproductor y los bordes de la ventana son ahora uniformes (0.75rem), y en pantallas anchas el contenido va pegado a la barra lateral en lugar de dejar una franja vacía a la izquierda.",
+        "i1": "El reproductor es un poco más alto y la onda vuelve a verse bien: los botones de transporte ya no la aprietan contra el borde del panel, y el título está separado de los botones de me gusta y repost por un hueco claro."
+      }
+    },
     "0_28_1": {
       "headline": "El resplandor de la portada llena toda la ventana",
       "s0": {

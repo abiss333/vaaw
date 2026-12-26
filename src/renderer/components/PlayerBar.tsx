@@ -140,11 +140,11 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
-      <footer data-tooltip-anchor-top="" className="app-playerbar glass h-[var(--player-height)] shrink-0 m-[0.75rem] rounded-[var(--radius-panel)] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
+      <footer data-tooltip-anchor-top="" className="app-playerbar glass h-[var(--player-height)] shrink-0 mx-[var(--shell-gap)] mb-[var(--shell-gap)] rounded-[var(--radius-panel)] px-[var(--app-inline-pad)] flex items-center justify-center z-30 select-none">
         {/* Сетка капсулы: трек / транспорт+волна / громкость и кнопки (этап 1) */}
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)] items-center gap-4 lg:gap-6 w-full min-w-0">
           {/* Active Track Info (pulled toward center) */}
-          <div className="player-track justify-self-start flex items-center gap-2.5 min-w-0">
+          <div className="player-track justify-self-start flex items-center gap-3 min-w-0">
             {track ? (
               <>
                 <Tooltip label={t('player.expandPlayerTitle')}><button aria-label={t('player.expandPlayerTitle')}
@@ -188,7 +188,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   )}
                 </div>
 
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <Tooltip label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}><button aria-label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                     type="button"
                     onClick={onToggleLike}
@@ -255,7 +255,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           </div>
 
           {/* Center: Controls + SoundCloud Waveform */}
-          <div className="player-transport min-w-0 flex flex-col items-center gap-1">
+          <div className="player-transport min-w-0 flex flex-col items-center gap-1.5">
             <div className="flex items-center gap-3">
               <Tooltip label={t('library.shuffle')}><button aria-label={t('library.shuffle')}
                 type="button"
@@ -335,7 +335,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                   durationMs={effectiveDuration}
                   bufferedRatio={bufferedRatio}
                   accentColor={accentColor}
-                  height={34}
+                  height={30}
                   mirrored={waveformStyle !== 'classic'}
                   variant={waveformStyle}
                   onSeek={onSeek}

@@ -156,6 +156,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_2": {
+      "headline": "Równe odstępy ramki i fala odtwarzacza",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Jeden rytm ramki: odstępy między górnym paskiem, paskiem bocznym, odtwarzaczem i krawędziami okna są teraz jednolite (0.75rem), a na szerokich ekranach zawartość przylega do paska bocznego zamiast pustego pasa po lewej.",
+        "i1": "Odtwarzacz jest nieco wyższy, więc fala znów jest dobrze widoczna: przyciski transportu nie przyciskają jej już do krawędzi panelu, a tytuł utworu jest wyraźnie oddzielony od przycisków polubienia i udostępnienia."
+      }
+    },
     "0_28_1": {
       "headline": "Poświata okładki wypełnia teraz całe okno",
       "s0": {

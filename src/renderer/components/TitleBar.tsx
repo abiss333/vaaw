@@ -198,7 +198,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const phaseText = isConnecting && connectionStatus?.phase ? connectionStatus.phase : null;
 
     return (
-      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-[var(--titlebar-height)] shrink-0 flex items-center justify-between gap-2.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
           {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
