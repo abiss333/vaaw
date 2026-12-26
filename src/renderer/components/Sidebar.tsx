@@ -200,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         className={'app-sidebar ' + (compact ? 'sidebar-compact ' : '') + (
           floating
             ? 'sidebar-floating-panel fixed top-14 left-3 bottom-[98px] w-[264px] z-[46] flex flex-col rounded-2xl border select-none overflow-hidden'
-            : 'w-[248px] shrink-0 flex flex-col border-r border-white/[0.05] select-none'
+            : 'w-[15.5rem] shrink-0 flex flex-col border-r border-white/[0.05] select-none'
         )}
       >
         {/* Шапка панели: кикер + «…» действия медиатеки (режим панели циклируется кнопкой в заголовке окна) */}

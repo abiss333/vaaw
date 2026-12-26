@@ -147,6 +147,15 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_27_5": {
+      "headline": "Una interfaz cuidada también en ventanas compactas",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "En «Mi ola», los títulos largos de las tarjetas «Seguir escuchando» ya no se superponen a la duración, y la pila de portadas del encabezado ya no se recorta por abajo.",
+        "i1": "Las columnas de reproducciones, reposts y Me gusta en las listas de canciones están alineadas y ya no se desplazan de una fila a otra. Los botones de navegación de la barra superior se ven ahora igual en todas las pantallas.",
+        "i2": "La barra superior, el contenido y el reproductor comparten ahora un único margen horizontal. En ventanas estrechas — desde 940 píxeles — el diseño se adapta al ancho del contenido en lugar del de la ventana: nada se superpone ni se recorta."
+      }
+    },
     "0_27_1": {
       "headline": "Correcciones: errores, listas, respuesta",
       "s0": {

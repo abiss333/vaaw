@@ -200,7 +200,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
           {/* Коллаж из реальных обложек текущей волны (при загрузке — скелетон) */}
           <div aria-hidden="true" className="wave-hero-art select-none">
             {collageArts.length > 0 ? (
-              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+              <div className="relative w-64 h-44 xl:w-80 xl:h-64">
                 {[
                   'absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg]',
                   'absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg]',
@@ -228,7 +228,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   })}
               </div>
             ) : loading ? (
-              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+              <div className="relative w-64 h-44 xl:w-80 xl:h-64">
                 {[
                   'absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg]',
                   'absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg]',
@@ -238,7 +238,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="relative w-64 h-40 xl:w-80 xl:h-48">
+              <div className="relative w-64 h-44 xl:w-80 xl:h-64">
                 <div className="absolute left-0 top-6 w-28 h-28 xl:w-36 xl:h-36 rounded-2xl rotate-[-10deg] border border-white/[0.07]" style={{ background: 'linear-gradient(150deg,#2a2140 0%,#181428 100%)' }} />
                 <div className="absolute left-20 xl:left-28 top-2 w-32 h-32 xl:w-40 xl:h-40 rounded-2xl rotate-[6deg] border border-white/[0.07]" style={{ background: 'linear-gradient(160deg,#33202a 0%,#1c1218 100%)' }} />
                 <div className="absolute right-0 top-0 w-36 h-36 xl:w-48 xl:h-48 rounded-[26px] rotate-[2deg] border border-white/[0.07]" style={{ background: 'linear-gradient(155deg,#3a2a12 0%,#201810 100%)' }} />
@@ -259,13 +259,13 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                 const art = getHighResArtwork(track.artwork_url);
                 const pct = Math.round(freshness(entry.played_at) * 100);
                 return (
-                  <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px]"><button
+                  <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px] max-w-full"><button
                     key={track.id}
                     type="button"
                     onClick={() => onPlayTrack(track, continueListening.map((item) => item.track))}
                     onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track, continueListening.map((item) => item.track)) : undefined}
                    
-                    className="group text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
+                    className="group w-full min-w-0 max-w-full text-left flex items-center gap-3 lg:gap-4 rounded-2xl border border-white/[0.06] bg-[var(--bg-elevated)] hover:border-white/[0.14] p-3 lg:p-4 transition cursor-pointer flex-1 basis-[240px] min-w-[240px]"
                   >
                     {art ? (
                       <ArtworkImage src={art} alt="" fallbackText={track.title} className="w-16 h-16 rounded-xl shrink-0" />
@@ -275,10 +275,10 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       </div>
                     )}
                     <span className="min-w-0 flex-1">
-                      <Tooltip label={track.title} className="block"><span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
+                      <Tooltip label={track.title} className="block w-full min-w-0"><span className="block text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
                         {track.title}
                       </span></Tooltip>
-                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block"><span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
+                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block w-full min-w-0"><span className="block mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
                         {track.user?.username || t('library.unknownArtist')}
                       </span></Tooltip>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
@@ -288,7 +288,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                         />
                       </span>
                     </span>
-                    <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 self-start">
+                    <span className="text-[11px] text-[color:var(--text-muted)] tabular-nums shrink-0 self-start whitespace-nowrap select-none">
                       {formatDuration(track.duration)}
                     </span>
                   </button></Tooltip>

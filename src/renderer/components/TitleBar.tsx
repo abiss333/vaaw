@@ -198,45 +198,9 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const phaseText = isConnecting && connectionStatus?.phase ? connectionStatus.phase : null;
 
     return (
-      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 px-3.5 select-none z-[100]">
+      <header className="app-titlebar app-drag relative h-12 shrink-0 flex items-center justify-between gap-2.5 select-none z-[100]">
         {/* Left: Mini-player button + Back/Forward + App Name (active Library trigger left of Search) */}
         <div className="app-no-drag flex items-center gap-1.5 shrink-0">
-          <Tooltip label={t('common.backButton')}><button aria-label={t('common.backButton')}
-            type="button"
-            onClick={onGoBack}
-            disabled={!canGoBack}
-           
-            className="order-2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button></Tooltip>
-          <Tooltip label={t('common.forwardButton')}><button aria-label={t('common.forwardButton')}
-            type="button"
-            onClick={onGoForward}
-            disabled={!canGoForward}
-           
-            className="order-3 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button></Tooltip>
-          <Tooltip label={
-              sidebarPanelMode === 'expanded'
-                ? t('common.panelModeExpandedHint')
-                : sidebarPanelMode === 'compact'
-                  ? t('common.panelModeCompactHint')
-                  : t('common.panelModeFloatingHint')
-            }><button
-            type="button"
-            onClick={onCycleSidebarPanelMode}
-           
-            aria-label={t('common.cycleSidebarMode')}
-            className="order-4 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer"
-          >
-            {sidebarPanelMode === 'expanded' && <PanelLeft className="w-4 h-4" />}
-            {sidebarPanelMode === 'compact' && <PanelLeftClose className="w-4 h-4" />}
-            {sidebarPanelMode === 'floating' && <PanelLeftOpen className="w-4 h-4" />}
-          </button></Tooltip>
-
           {/* App Title directly to the left of Search — active Library button when floating mode is enabled */}
           <Tooltip label={
               floatingSidebar
@@ -267,7 +231,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     }
                 : undefined
             }
-            className={`order-1 h-8 px-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
+            className={`h-8 px-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
               floatingSidebar
                 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white'
                 : 'border-transparent hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] text-zinc-100'
@@ -295,6 +259,43 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               />
             )}
           </button></Tooltip>
+
+          <Tooltip label={t('common.backButton')}><button aria-label={t('common.backButton')}
+            type="button"
+            onClick={onGoBack}
+            disabled={!canGoBack}
+           
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button></Tooltip>
+          <Tooltip label={t('common.forwardButton')}><button aria-label={t('common.forwardButton')}
+            type="button"
+            onClick={onGoForward}
+            disabled={!canGoForward}
+           
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button></Tooltip>
+          <Tooltip label={
+              sidebarPanelMode === 'expanded'
+                ? t('common.panelModeExpandedHint')
+                : sidebarPanelMode === 'compact'
+                  ? t('common.panelModeCompactHint')
+                  : t('common.panelModeFloatingHint')
+            }><button
+            type="button"
+            onClick={onCycleSidebarPanelMode}
+           
+            aria-label={t('common.cycleSidebarMode')}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_16%,transparent)] transition cursor-pointer"
+          >
+            {sidebarPanelMode === 'expanded' && <PanelLeft className="w-4 h-4" />}
+            {sidebarPanelMode === 'compact' && <PanelLeftClose className="w-4 h-4" />}
+            {sidebarPanelMode === 'floating' && <PanelLeftOpen className="w-4 h-4" />}
+          </button></Tooltip>
+
         </div>
 
         {/* Center: Search bar + compact Russia Access popover button right next to Search */}

@@ -147,6 +147,15 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_27_5": {
+      "headline": "Aufgeräumte Oberfläche auch in kompakten Fenstern",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "In „Meine Welle“ überlappen lange Titel in den Karten „Weiter hören“ nicht mehr die Dauer, und der Cover-Stapel im Kopfbereich wird unten nicht mehr abgeschnitten.",
+        "i1": "Die Spalten für Wiedergaben, Reposts und Likes in Tracklisten sind jetzt ausgerichtet und springen nicht mehr von Zeile zu Zeile. Die Navigationsschaltflächen in der Titelleiste sehen jetzt auf jedem Bildschirm gleich aus.",
+        "i2": "Titelleiste, Inhalt und Player teilen jetzt einen horizontalen Abstand. In schmalen Fenstern — ab 940 Pixeln — passt sich das Layout an die Inhaltsbreite statt an die Fensterbreite an: Nichts überlappt oder wird abgeschnitten."
+      }
+    },
     "0_27_1": {
       "headline": "Fehlerbehebungen: Fehler, Listen, Reaktionszeit",
       "s0": {

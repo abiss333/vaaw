@@ -4,7 +4,8 @@ import { defineConfig } from '@playwright/test';
  * Визуальные и интерактивные UI-тесты Driftune (демо-режим, собранный рендерер).
  * Сборка dist выполняется скриптом npm run ui:shots (с VITE_UI_GALLERY=1 — иначе галереи не будет).
  *
- * Проекты = 3 разрешения × 2 deviceScaleFactor (1 и 1.5). Эталоны — в tests/ui/__snapshots__/<project>/…
+ * Проекты = 4 разрешения × 2 deviceScaleFactor (1 и 1.5); 940×620 — минимальное окно (часть 2).
+ * Эталоны — в tests/ui/__snapshots__/<project>/…
  * Обновление эталонов: npm run ui:update (только на CI-раннере Ubuntu, см. checks.yml).
  */
 const port = Number(process.env.DRIFTUNE_UI_PORT ?? 4189);
@@ -33,6 +34,8 @@ export default defineConfig({
     locale: 'ru-RU',
   },
   projects: [
+    { name: '940x620', use: { viewport: { width: 940, height: 620 }, deviceScaleFactor: 1 } },
+    { name: '940x620@1.5x', use: { viewport: { width: 940, height: 620 }, deviceScaleFactor: 1.5 } },
     { name: '1280x720', use: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 } },
     { name: '1280x720@1.5x', use: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 } },
     { name: '1920x1080', use: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 } },

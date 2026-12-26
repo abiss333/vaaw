@@ -213,13 +213,15 @@ const TrackRow = memo<TrackRowProps>(
         {/* Plays / Timestamp */}
         <div className="track-row-stats hidden @[560px]:flex items-center gap-3 text-[11px] text-[color:var(--text-secondary)] tabular-nums shrink-0 mr-1">
           {subtitleRight ? (
-            <span className="text-zinc-400">{subtitleRight}</span>
+            <span className="w-[4.5rem] shrink-0 text-right text-zinc-400 tabular-nums">{subtitleRight}</span>
           ) : track.playback_count ? (
-            <Tooltip label={t('library.trackListenCountTooltip')}><span className="flex items-center gap-1 min-w-16 justify-end whitespace-nowrap">
-              <Play className="w-3 h-3 text-[color:var(--text-muted)]" />
+            <Tooltip label={t('library.trackListenCountTooltip')}><span className="flex items-center gap-1 w-[4.5rem] shrink-0 justify-end whitespace-nowrap tabular-nums">
+              <Play className="w-3 h-3 shrink-0 text-[color:var(--text-muted)]" />
               {formatCompactNumber(track.playback_count)}
             </span></Tooltip>
-          ) : null}
+          ) : (
+            <span className="w-[4.5rem] shrink-0" aria-hidden="true" />
+          )}
         </div>
 
         {/* Actions: Repost, Like, Playlist, Queue */}
@@ -266,7 +268,7 @@ const TrackRow = memo<TrackRowProps>(
                 isReposted
                   ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
-              } min-w-[4.5rem] justify-center tabular-nums whitespace-nowrap`}
+              } w-[4.5rem] shrink-0 justify-end tabular-nums whitespace-nowrap`}
             >
               <Repeat2 className="w-3.5 h-3.5 shrink-0" />
               {track.reposts_count !== undefined && track.reposts_count > 0 && (
@@ -289,7 +291,7 @@ const TrackRow = memo<TrackRowProps>(
                   }
                 : undefined
             }
-            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer min-w-[4.5rem] justify-center whitespace-nowrap ${
+            className={`h-7 px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer w-[4.5rem] shrink-0 justify-end whitespace-nowrap ${
               isLiked ? '' : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
