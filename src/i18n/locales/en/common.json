@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_14": {
+      "headline": "Compact panel, neatly centered",
+      "s0": {
+        "title": "In this update",
+        "i0": "In the narrow sidebar, icons and artwork now align on one vertical axis and are no longer clipped at the edges.",
+        "i1": "The active album or playlist gets an accent ring; album groups show a stacked cover with a count badge."
+      }
+    },
     "0_28_13": {
       "headline": "Settings look consistent",
       "s0": {

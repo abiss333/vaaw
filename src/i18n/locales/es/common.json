@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_14": {
+      "headline": "Panel compacto centrado",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "En el panel lateral estrecho, los iconos y las portadas ahora se alinean en un mismo eje vertical y ya no se recortan en los bordes.",
+        "i1": "El álbum o lista activo recibe un anillo de acento; los grupos de álbumes muestran una pila de portadas con insignia de contador."
+      }
+    },
     "0_28_13": {
       "headline": "Los ajustes se ven uniformes",
       "s0": {

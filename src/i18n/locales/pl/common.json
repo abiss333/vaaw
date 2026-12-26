@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_14": {
+      "headline": "Kompaktny panel wyśrodkowany",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "W wąskim panelu bocznym ikony i okładki są teraz wyrównane wzdłuż jednej osi pionowej i nie są już ścinane na krawędziach.",
+        "i1": "Aktywny album lub playlista mają pierścień akcentu; grupy albumów pokazują stos okładek z odznaką licznika."
+      }
+    },
     "0_28_13": {
       "headline": "Ustawienia wyglądają spójnie",
       "s0": {

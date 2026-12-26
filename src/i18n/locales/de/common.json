@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_14": {
+      "headline": "Kompakte Leiste, mittig ausgerichtet",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "In der schmalen Seitenleiste sitzen Symbole und Cover jetzt auf einer vertikalen Achse und werden nicht mehr an den Rändern abgeschnitten.",
+        "i1": "Aktives Album oder Playlist erhält einen Akzentring; Albumgruppen zeigen gestapelte Cover mit Zähler-Badge."
+      }
+    },
     "0_28_13": {
       "headline": "Einstellungen wirken einheitlich",
       "s0": {

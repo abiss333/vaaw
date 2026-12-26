@@ -5,8 +5,9 @@ import { ChevronDown } from 'lucide-react';
  * Единая строка навигации приложения: основная навигация сайдбара и
  * подменю разделов настроек выглядят одинаково (фикс этап 4).
  * Высота строки берётся из плотности оформления, активная строка —
- * акцентная заливка; в компактном сайдбаре активная строка целиком
- * акцентная, как плашка её иконки.
+ * акцентная заливка; в компактном сайдбаре — квадрат 2.5rem с иконкой
+ * 1.25rem по центру без плашки (этап B), активная строка целиком
+ * акцентная, как плашка её иконки в обычном режиме.
  */
 export interface NavRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
@@ -70,16 +71,24 @@ export const NavRow: React.FC<NavRowProps> = ({
       {...rest}
       style={{ ...activeStyle, ...style }}
       className={
-        `nav-row w-full flex items-center justify-between gap-2 px-2.5 ${density === 'compact' ? 'h-8' : 'h-[2.5rem]'} rounded-[0.75rem] text-[13px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ` +
+        (compact
+          ? 'nav-row relative mx-auto flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-[0.75rem] px-0 '
+          : `nav-row relative w-full flex items-center justify-between gap-2 px-2.5 ${density === 'compact' ? 'h-8' : 'h-[2.5rem]'} rounded-[0.75rem] `) +
+        'text-[13px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ' +
         (active ? 'is-active-nav' : 'text-[color:var(--text-secondary)] hover:text-white hover:bg-white/[0.06]') +
         (className ? ` ${className}` : '')
       }
     >
       <span className="sidebar-nav-iconwrap flex items-center gap-2.5 min-w-0">
         {icon ? (
-          <NavIconTile active={active} accentColor={accent}>
-            {icon}
-          </NavIconTile>
+          compact ? (
+            // Компакт: голый значок 1.25rem по центру квадрата, без плашки (этап B).
+            <span className="flex items-center justify-center [&>svg]:h-[1.25rem] [&>svg]:w-[1.25rem]">{icon}</span>
+          ) : (
+            <NavIconTile active={active} accentColor={accent}>
+              {icon}
+            </NavIconTile>
+          )
         ) : null}
         <span className="sidebar-nav-label truncate">{children}</span>
       </span>

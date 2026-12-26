@@ -363,8 +363,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
   mask-image: linear-gradient(to bottom, transparent, black 1.25rem, black calc(100% - 1.25rem), transparent);
 }
-/* Компактный сайдбар: только иконки. Подписи прячем по классам, а не font-size:0 всем кнопкам. */
-.sidebar-compact { scrollbar-width:thin; }
+/* Компактный сайдбар (этап B): только иконки и обложки по центру одной оси.
+   Подписи прячем по классам, а не font-size:0 всем кнопкам.
+   Полоса прокрутки скрыта (scrollbar-width: none) — не смещает контент,
+   прокрутка колесом и тачем продолжается. */
+.sidebar-compact { scrollbar-width:none; }
+.sidebar-compact .sidebar-playlist-icons { scrollbar-width:none; }
+.sidebar-compact .sidebar-playlist-icons::-webkit-scrollbar { display:none; }
 .sidebar-compact .sidebar-nav-label,
 .sidebar-compact .sidebar-playlist-details,
 .sidebar-compact .sidebar-likes-chip { display:none; }
