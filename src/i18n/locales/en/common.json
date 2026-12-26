@@ -505,6 +505,15 @@
         "i4": "Messages: the thread scrolls seamlessly with no scrollbars or horizontal scrolling. In track cards, Play sits right on the cover, and sent messages no longer duplicate.",
         "i5": "Menus and tooltips near window edges — at the logo, window buttons and the right edge — are no longer clipped and stay fully visible."
       }
+    },
+    "0_27_4": {
+      "headline": "Covers finish loading once the network is up",
+      "s0": {
+        "title": "In this update",
+        "i0": "The window opens before the network is ready, so list covers could stay as placeholders. Loading now retries up to four times with 1s, 3s and 8s pauses, and automatically restarts when the network connects, the internet returns, or the window regains focus.",
+        "i1": "When there is no connection, a visible banner offers a reconnect button. Your network settings stay unchanged.",
+        "i2": "Switching networks now closes stale connections so they don't block new loads."
+      }
     }
   },
   "cancel": "Cancel"

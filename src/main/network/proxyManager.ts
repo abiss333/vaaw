@@ -241,6 +241,19 @@ export class ProxyManager {
 
   private async applyElectronSessionProxy(proxyUrl: string | null): Promise<void> {
     const sessions = [session.defaultSession, session.fromPartition('persist:soundcloud')];
+    // После смены правил прокси рвём висящие соединения: иначе запросы, начатые
+    // до готовности туннеля (окно создано раньше подключения сети), остаются
+    // мёртвыми сокетами и мешают повторным загрузкам. closeAllConnections может
+    // отсутствовать у моков в тестах — вызываем безусловно-безопасно.
+    const closeStaleConnections = () => {
+      sessions.forEach((ses) => {
+        try {
+          ses.closeAllConnections?.();
+        } catch {
+          // Сессия уже закрыта — не критично.
+        }
+      });
+    };
 
     if (!proxyUrl) {
       this.activeCredentials = null;
@@ -251,6 +264,7 @@ export class ProxyManager {
           })
         )
       );
+      closeStaleConnections();
       return;
     }
 
@@ -277,6 +291,7 @@ export class ProxyManager {
         })
       )
     );
+    closeStaleConnections();
   }
 
   private async checkTunnel(

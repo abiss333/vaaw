@@ -514,6 +514,15 @@
         "i4": "Wiadomości: wątek przewija się płynnie, bez pasków przewijania i poziomego scrolla. Na karcie utworu przycisk Play jest wprost na okładce, a wysłane wiadomości nie duplikują się już.",
         "i5": "Menu i podpowiedzi przy krawędziach okna — przy logo, przyciskach okna i prawej krawędzi — nie są już ucinane i pozostają w pełni widoczne."
       }
+    },
+    "0_27_4": {
+      "headline": "Okładki doczytują się po połączeniu sieci",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Okno otwiera się przed gotowością sieci, więc okładki list mogły zostać zastępnikami. Ładowanie ponawia się teraz do czterech razy z pauzami 1 s, 3 s i 8 s oraz automatycznie po połączeniu sieci, powrocie internetu lub focusie okna.",
+        "i1": "Gdy nie ma połączenia, widoczny baner oferuje przycisk ponownego połączenia. Ustawienia sieci pozostają bez zmian.",
+        "i2": "Przy zmianie sieci stare połączenia są zamykane, aby nie blokowały nowych ładowań."
+      }
     }
   },
   "cancel": "Anuluj"

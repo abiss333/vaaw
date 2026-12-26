@@ -28,6 +28,7 @@ import {
   type UiCustomizationSettings,
 } from '../shared/customization';
 import { HealthBanner } from './components/HealthBanner';
+import { NetworkDownBanner } from './components/NetworkDownBanner';
 import {
   clearHealthSignals,
   getHealthVerdict,
@@ -92,6 +93,7 @@ import { LoadErrorBanner } from './components/LoadErrorBanner';
 import { mergeConversations, fetchAllConversations } from './utils/conversations';
 import { mergeFirstPage, keepPagedCursor, appendUniqueItems, appendProfileSection } from './utils/refreshMerge';
 import { createTimeThrottle } from './utils/timeThrottle';
+import { bumpNetworkEpoch } from './utils/networkEpoch';
 import { MessagesView } from './components/MessagesView';
 import { ImmersiveWave } from './components/ImmersiveWave';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -960,6 +962,8 @@ export const App: React.FC = () => {
 
     const unsubStatus = realBridge.onConnectionStatusChange((status) => {
       setConnectionStatus(status);
+      // Эпоха сети: прокси подключился — обложки, умершие до этого, пробуют заново.
+      if (status.state === 'connected') bumpNetworkEpoch();
     });
     const unsubMax = realBridge.onWindowMaximizedChange((max) => {
       setIsMaximized(max);
@@ -969,10 +973,16 @@ export const App: React.FC = () => {
     });
 
     // Сигналы online/offline ОС — best-effort уведомление для watchdog'а сети (main).
-    const reportOnline = () => realBridge.reportOsNetworkChange?.(true);
+    const reportOnline = () => {
+      realBridge.reportOsNetworkChange?.(true);
+      bumpNetworkEpoch();
+    };
     const reportOffline = () => realBridge.reportOsNetworkChange?.(false);
     window.addEventListener('online', reportOnline);
     window.addEventListener('offline', reportOffline);
+    // Возврат фокуса в окно — ещё один повод дать failed-обложкам новый шанс.
+    const bumpOnFocus = () => bumpNetworkEpoch();
+    window.addEventListener('focus', bumpOnFocus);
 
     return () => {
       mounted = false;
@@ -980,6 +990,7 @@ export const App: React.FC = () => {
       window.removeEventListener('beforeunload', flushVolumeOnExit);
       window.removeEventListener('online', reportOnline);
       window.removeEventListener('offline', reportOffline);
+      window.removeEventListener('focus', bumpOnFocus);
       unsubStatus();
       unsubMax();
       unsubNav();
@@ -3631,6 +3642,21 @@ export const App: React.FC = () => {
   };
 
   // Главная кнопка баннера: по категории сбоя
+  const [networkReconnecting, setNetworkReconnecting] = useState(false);
+  // «Переподключиться» из баннера отсутствия сети: повторно применяем сохранённые
+  // сетевые настройки без аргументов — выбранный профиль и маршрутизация не меняются,
+  // прямого обхода прокси нет (fail-closed сохраняется).
+  const handleReconnectNetwork = useCallback(() => {
+    setNetworkReconnecting(true);
+    void realBridge
+      .applyNetworkProfile()
+      .then((status) => {
+        if (status) setConnectionStatus(status);
+      })
+      .catch(() => undefined)
+      .finally(() => setNetworkReconnecting(false));
+  }, [realBridge]);
+
   const handleHealthBannerPrimary = useCallback(() => {
     if (!healthVerdict) return;
     switch (healthVerdict.primaryAction) {
@@ -4027,6 +4053,9 @@ export const App: React.FC = () => {
             Анимация появления перезапускается через effect (см. ниже). */}
         <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-6 pt-5 pb-[112px]'}`}>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
+          {!immersiveFullBleed && connectionStatus?.state === 'error' && (
+            <NetworkDownBanner onReconnect={handleReconnectNetwork} busy={networkReconnecting} />
+          )}
           {!immersiveFullBleed && showHealthBanner && healthVerdict && (
             <HealthBanner
               verdict={healthVerdict}
