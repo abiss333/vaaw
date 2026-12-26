@@ -31,7 +31,8 @@
     "subscriptionNoNodes": "No se encontró ningún servidor de suscripción que funcione en este enlace",
     "pasteSubscriptionLink": "Pega el enlace de suscripción o de nodo de tu proveedor",
     "unrecognizedLinks": "Enlaces no reconocidos: pega el enlace de suscripción o los enlaces de nodo de tu proveedor",
-    "socksRejected": "El proxy SOCKS rechazó la conexión con SoundCloud. El puerto local puede estar abierto, pero el servidor o el túnel no funciona. Reconecta el perfil o actualiza tu enlace de suscripción / elige un servidor que funcione. No es un error de token."
+    "socksRejected": "El proxy SOCKS rechazó la conexión con SoundCloud. El puerto local puede estar abierto, pero el servidor o el túnel no funciona. Reconecta el perfil o actualiza tu enlace de suscripción / elige un servidor que funcione. No es un error de token.",
+    "proxyServerDnsUnresolved": "No se pudo determinar la dirección del servidor {host}: el DNS no responde. Comprueba la configuración DNS del adaptador de red."
   },
   "directConnection": "Conexión directa",
   "proxyName": "Proxy {index}",
@@ -135,6 +136,8 @@
   "checking": "Comprobando…",
   "checkConnection": "Comprobar conexión",
   "diagProxyPort": "Puerto del proxy",
+  "diagProxyDns": "DNS del servidor proxy",
+  "diagResolverSystem": "DNS del sistema",
   "diagCdn": "CDN de audio/portadas",
   "latencyMs": "{ms} ms",
   "immediateHint": "Las casillas y la selección de conexión se aplican al instante; los cambios en campos — con el botón",

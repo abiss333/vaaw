@@ -31,7 +31,8 @@
     "subscriptionNoNodes": "No working subscription nodes were found in that link",
     "pasteSubscriptionLink": "Paste a subscription link or a node link from your provider",
     "unrecognizedLinks": "Couldn’t recognize the links: paste a subscription link or node links from your provider",
-    "socksRejected": "The SOCKS proxy rejected the connection to SoundCloud. The local port may be open, but the server or tunnel isn’t working. Reconnect the profile or update the subscription link / pick a working node. This isn’t a token error."
+    "socksRejected": "The SOCKS proxy rejected the connection to SoundCloud. The local port may be open, but the server or tunnel isn’t working. Reconnect the profile or update the subscription link / pick a working node. This isn’t a token error.",
+    "proxyServerDnsUnresolved": "Could not resolve proxy server address {host}: DNS is not responding. Check the DNS settings of your network adapter."
   },
   "directConnection": "Direct connection",
   "proxyName": "Proxy {index}",
@@ -135,6 +136,8 @@
   "checking": "Checking…",
   "checkConnection": "Check connection",
   "diagProxyPort": "Proxy port",
+  "diagProxyDns": "Proxy server DNS",
+  "diagResolverSystem": "system DNS",
   "diagCdn": "Audio/artwork CDN",
   "latencyMs": "{ms} ms",
   "immediateHint": "Checkboxes and the connection choice apply immediately; field edits apply via the button",

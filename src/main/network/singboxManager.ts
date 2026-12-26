@@ -5,6 +5,12 @@ import path from 'node:path';
 import { app } from 'electron';
 import { generateSingBoxConfig, parseSingBoxUri } from '../../shared/proxyParser';
 import { t } from '../../i18n';
+import { resolveProxyServer } from './serverResolve';
+
+/** Является ли строка IP-адресом (v4/v6) — таким посредник приложения не нужен. */
+function isIpAddress(value: string): boolean {
+  return net.isIP(value) !== 0;
+}
 
 function getBinaryNames(): string[] {
   return process.platform === 'win32' ? ['sing-box.exe'] : ['sing-box'];
@@ -111,12 +117,19 @@ export class SingBoxManager {
   private configPath: string | null = null;
   private logs: string[] = [];
   private activePort: number | null = null;
+  /** Исходный адрес сервера (домен или IP) последнего успешного старта — для диагностики. */
+  private serverHost: string | null = null;
   private readyNotified: { promise: Promise<boolean>; resolve: (value: boolean) => void } | null = null;
 
   constructor(private instanceId = 'client') {}
 
   getLogs(): string[] {
     return [...this.logs];
+  }
+
+  /** Адрес сервера прокси последнего старта (домен как в URI или IP); null — не запущен. */
+  getServerHost(): string | null {
+    return this.serverHost;
   }
 
   getActivePort(): number | null {
@@ -141,7 +154,22 @@ export class SingBoxManager {
       throw new Error(t('network.error.builtinModuleMissing'));
     }
 
-    const config = generateSingBoxConfig(rawUri, localPort);
+    // IP сервера определяет приложение: sing-box не должен зависеть от
+    // системного DNS для разрешения имени своего же сервера (при сломанном
+    // DNS каждое соединение умирало бы по таймауту ещё до хэндшейка).
+    // SNI и Host остаются исходным доменом — их ставит генератор конфига.
+    let resolvedServer: string | undefined;
+    const parsedForResolve = parseSingBoxUri(rawUri);
+    this.serverHost = parsedForResolve.server;
+    if (!isIpAddress(parsedForResolve.server)) {
+      const resolution = await resolveProxyServer(parsedForResolve.server);
+      if (!resolution) {
+        // Не запускаем sing-box вслепую: порт поднялся бы, но туннель мёртв.
+        throw new Error(t('network.error.proxyServerDnsUnresolved', { host: parsedForResolve.server }));
+      }
+      resolvedServer = resolution.address;
+    }
+    const config = generateSingBoxConfig(rawUri, localPort, resolvedServer);
     const configDir = path.join(app.getPath('userData'), 'runtime');
     fs.mkdirSync(configDir, { recursive: true });
     this.configPath = path.join(configDir, `sing-box-${this.instanceId}.json`);
@@ -237,6 +265,7 @@ export class SingBoxManager {
     const proc = this.proc;
     this.proc = null;
     this.activePort = null;
+    this.serverHost = null;
 
     if (proc && !proc.killed && proc.pid) {
       await new Promise<void>((resolve) => {

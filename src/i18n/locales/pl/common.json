@@ -152,6 +152,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_12": {
+      "headline": "Proxy łączy się niezawodniej",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Aplikacja samodzielnie ustala adres serwera proxy i przekazuje go wbudowanemu modułowi, nawet gdy systemowy DNS nie odpowiada.",
+        "i1": "Diagnostyka połączenia zawiera teraz osobny punkt „DNS serwera proxy” ze wskazaniem, który resolver odpowiedział."
+      }
+    },
     "0_28_11": {
       "headline": "Teksty są krótsze i prostsze",
       "s0": {

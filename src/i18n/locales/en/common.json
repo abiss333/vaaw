@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_12": {
+      "headline": "Proxy connections are more reliable",
+      "s0": {
+        "title": "In this update",
+        "i0": "The app now resolves your proxy server address itself and hands it to the built-in module, even when system DNS is not responding.",
+        "i1": "Connection diagnostics now include a separate “Proxy server DNS” check showing which resolver answered."
+      }
+    },
     "0_28_11": {
       "headline": "Texts are shorter and plainer",
       "s0": {

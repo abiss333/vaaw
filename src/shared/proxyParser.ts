@@ -554,8 +554,18 @@ export function parseMultipleProxyLinks(
   return profiles;
 }
 
-export function generateSingBoxConfig(rawUri: string, localPort: number): Record<string, unknown> {
+export function generateSingBoxConfig(
+  rawUri: string,
+  localPort: number,
+  // IP сервера, определённый приложением до запуска sing-box (см. serverResolve):
+  // в outbound.server уходит он, а TLS SNI и WS/HTTP-upgrade Host остаются
+  // исходным доменом — иначе сломанный системный DNS убьёт подключение ещё
+  // до хэндшейка, а проверка сертификата по IP не пройдёт.
+  resolvedServer?: string
+): Record<string, unknown> {
   const parsed = parseSingBoxUri(rawUri);
+  const server = resolvedServer || parsed.server;
+  const transportHost = ('wsHost' in parsed ? parsed.wsHost : undefined) || (resolvedServer ? parsed.server : undefined);
   let outbound: Record<string, unknown>;
 
   if (parsed.protocol === 'vless') {
@@ -591,7 +601,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       transport = {
         type: 'ws',
         path: parsed.wsPath || '/',
-        ...(parsed.wsHost ? { headers: { Host: parsed.wsHost } } : {}),
+        ...(transportHost ? { headers: { Host: transportHost } } : {}),
       };
     } else if (parsed.transport === 'grpc') {
       transport = {
@@ -602,14 +612,14 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       transport = {
         type: 'httpupgrade',
         path: parsed.wsPath || '/',
-        ...(parsed.wsHost ? { host: parsed.wsHost } : {}),
+        ...(transportHost ? { host: transportHost } : {}),
       };
     }
 
     outbound = {
       type: 'vless',
       tag: 'proxy',
-      server: parsed.server,
+      server,
       server_port: parsed.port,
       uuid: parsed.uuid,
       ...(parsed.flow ? { flow: parsed.flow } : {}),
@@ -620,7 +630,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
     outbound = {
       type: 'shadowsocks',
       tag: 'proxy',
-      server: parsed.server,
+      server,
       server_port: parsed.port,
       method: parsed.method,
       password: parsed.password,
@@ -629,7 +639,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
     outbound = {
       type: 'hysteria2',
       tag: 'proxy',
-      server: parsed.server,
+      server,
       server_port: parsed.port,
       password: parsed.password,
       ...(parsed.upMbps ? { up_mbps: parsed.upMbps } : {}),
@@ -650,7 +660,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       transport = {
         type: 'ws',
         path: parsed.wsPath || '/',
-        ...(parsed.wsHost ? { headers: { Host: parsed.wsHost } } : {}),
+        ...(transportHost ? { headers: { Host: transportHost } } : {}),
       };
     } else if (parsed.transport === 'grpc') {
       transport = {
@@ -661,7 +671,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
     outbound = {
       type: 'vmess',
       tag: 'proxy',
-      server: parsed.server,
+      server,
       server_port: parsed.port,
       uuid: parsed.uuid,
       security: parsed.security || 'auto',
@@ -682,7 +692,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       transport = {
         type: 'ws',
         path: parsed.wsPath || '/',
-        ...(parsed.wsHost ? { headers: { Host: parsed.wsHost } } : {}),
+        ...(transportHost ? { headers: { Host: transportHost } } : {}),
       };
     } else if (parsed.transport === 'grpc') {
       transport = {
@@ -694,7 +704,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
     outbound = {
       type: 'trojan',
       tag: 'proxy',
-      server: parsed.server,
+      server,
       server_port: parsed.port,
       password: parsed.password,
       ...(parsed.security !== 'none'
@@ -724,6 +734,17 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
       level: 'warn',
       timestamp: true,
     },
+    // Внутренние разрешения sing-box — не только через молчащий системный DNS:
+    // default_domain_resolver (см. route) смотрит в публичные резолверы.
+    // Домены назначений через прокси локально не разрешаются: resolve-правил
+    // нет, final outbound получает домен как есть (разрешает сервер прокси).
+    dns: {
+      servers: [
+        { type: 'local', tag: 'local-dns' },
+        { type: 'udp', tag: 'remote-dns', server: '1.1.1.1' },
+        { type: 'udp', tag: 'remote-dns-2', server: '8.8.8.8' },
+      ],
+    },
     inbounds: [
       {
         type: 'mixed',
@@ -746,6 +767,7 @@ export function generateSingBoxConfig(rawUri: string, localPort: number): Record
           outbound: 'direct',
         },
       ],
+      default_domain_resolver: 'remote-dns',
       final: 'proxy',
     },
   };
