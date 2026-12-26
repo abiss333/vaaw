@@ -12,6 +12,9 @@
  */
 import React, { useState } from 'react';
 import {
+  AudioWaveform,
+  Compass,
+  Heart,
   ListMusic,
   Moon,
   PictureInPicture2,
@@ -19,6 +22,7 @@ import {
   Quote,
   Repeat1,
   Search,
+  Settings,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -37,6 +41,7 @@ import { ImmersiveNowPlaying } from './ImmersiveNowPlaying';
 import { QueueDrawer } from './QueueDrawer';
 import { ArtworkImage } from './ArtworkImage';
 import { Toggle } from './Toggle';
+import { NavRow, SectionLabel } from './NavRow';
 import { Tooltip } from './Tooltip';
 import { Card as SettingsCard } from './ImmersiveSettings';
 import { waveChipClass, waveChipStyle } from './WaveInterestsPicker';
@@ -434,10 +439,33 @@ export const UiGallery: React.FC = () => {
           </div>
         </Section>
 
+        {/* Навигация: единая строка сайдбара и подменю настроек (фикс этап 4) */}
+        <Section id="nav-rows" title={t('demo.gallery.secNavRowsTitle')} hint={t('demo.gallery.secNavRowsHint')}>
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="w-64 glass rounded-[var(--radius-panel)] p-2 space-y-1">
+              <SectionLabel className="px-2 pt-1.5 pb-1.5">{t('common.mediaLibrary')}</SectionLabel>
+              <NavRow active icon={<AudioWaveform className="w-4 h-4" />}>{t('common.myWave')}</NavRow>
+              <NavRow
+                icon={<Heart className="w-4 h-4" />}
+                trailing={<span className="sidebar-likes-chip text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400">128</span>}
+              >
+                {t('common.myLikes')}
+              </NavRow>
+              <NavRow icon={<Compass className="w-4 h-4" />}>{t('common.subscriptionFeed')}</NavRow>
+              <NavRow density="compact" icon={<Settings className="w-4 h-4" />}>{t('common.settings')}</NavRow>
+            </div>
+            <div className="w-64 glass rounded-[var(--radius-panel)] p-2 space-y-1">
+              <NavRow active>{t('settings.navAppearance')}</NavRow>
+              <NavRow>{t('settings.navAccount')}</NavRow>
+              <NavRow disabled>{t('settings.navAbout')}</NavRow>
+            </div>
+          </div>
+        </Section>
+
         {/* 10. Всплывающие меню */}
         <Section id="menus" title={t('demo.gallery.secMenusTitle')} hint={t('demo.gallery.secMenusHint')}>
           <div className="flex flex-wrap items-start gap-6">
-            <div className="w-[246px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.actionsMenuAria')}>
+            <div className="w-[246px] rounded-2xl glass-strong shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.actionsMenuAria')}>
               <div className="px-3 py-2 border-b border-white/10 mb-1">
                 <Tooltip label={DEMO_TRACKS[0].title} className="w-full min-w-0"><p className="text-xs font-semibold text-white truncate">{DEMO_TRACKS[0].title}</p></Tooltip>
                 <Tooltip label={DEMO_TRACKS[0].user?.username} className="w-full min-w-0"><p className="text-xs text-zinc-400 truncate">{DEMO_TRACKS[0].user?.username}</p></Tooltip>
@@ -449,7 +477,7 @@ export const UiGallery: React.FC = () => {
               <ItemAction label={t('library.commentsButton')} />
               <ItemAction label={t('demo.gallery.removeFromPlaylist')} danger />
             </div>
-            <div className="w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.sleepTimer')}>
+            <div className="w-56 rounded-2xl glass-strong shadow-2xl p-1.5" role="group" aria-label={t('demo.gallery.sleepTimer')}>
               <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('demo.gallery.sleepTimer')}</div>
               {[15, 30, 60].map((m) => (
                 <button key={m} type="button" className={`w-full h-9 px-3 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer transition ${m === 30 ? 'bg-[color-mix(in_srgb,var(--wc-accent)_22%,transparent)] text-white' : 'text-zinc-300 hover:bg-white/5 hover:text-white'}`}>

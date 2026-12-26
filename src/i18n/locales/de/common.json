@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_4": {
+      "headline": "Einstellungen und Seitenleiste aus einem Material",
+      "s0": {
+        "title": "Einheitliche Navigation",
+        "i0": "Menüzeilen in der Seitenleiste und im Einstellungen-Untermenü sind jetzt dieselbe Komponente, und das Panel der Einstellungsbereiche ist eine schwebende Glasfläche im gleichen Material wie die Seitenleiste.",
+        "i1": "Die separate Icon-Leiste in den Einstellungen dupliziert die angedockte Seitenleiste nicht mehr: Sie bleibt nur im schwebenden Panel-Modus. Die Zeilendichte folgt jetzt automatisch der Darstellungseinstellung."
+      }
+    },
     "0_28_3": {
       "headline": "Profilbanner ohne Naht",
       "s0": {

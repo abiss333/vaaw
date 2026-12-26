@@ -1,0 +1,97 @@
+import React from 'react';
+
+/**
+ * Единая строка навигации приложения: основная навигация сайдбара и
+ * подменю разделов настроек выглядят одинаково (фикс этап 4).
+ * Высота строки берётся из плотности оформления, активная строка —
+ * акцентная заливка; в компактном сайдбаре активная строка целиком
+ * акцентная, как плашка её иконки.
+ */
+export interface NavRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  active?: boolean;
+  /** Узкий (компактный) сайдбар: активная строка заливается акцентом целиком. */
+  compact?: boolean;
+  /** Плотность из настроек оформления: у компактной строки высота 2rem вместо 2.5rem. */
+  density?: 'comfortable' | 'compact';
+  /** Акцентный цвет; по умолчанию — глобальный --wc-accent. */
+  accent?: string;
+  icon?: React.ReactNode;
+  trailing?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/** Плашка иконки пункта меню: у активного пункта — акцентная заливка (--on-accent). */
+export const NavIconTile: React.FC<{ active: boolean; accentColor?: string; children: React.ReactNode }> = ({
+  active,
+  accentColor,
+  children,
+}) => (
+  <span
+    className={`w-[1.75rem] h-[1.75rem] rounded-lg flex items-center justify-center shrink-0 ${
+      active ? '' : 'bg-white/[0.05] text-[color:var(--text-muted)]'
+    }`}
+    style={active ? { backgroundColor: accentColor ?? 'var(--wc-accent)', color: 'var(--on-accent)' } : undefined}
+  >
+    {children}
+  </span>
+);
+
+export const NavRow: React.FC<NavRowProps> = ({
+  active = false,
+  compact = false,
+  density = 'comfortable',
+  accent,
+  icon,
+  trailing,
+  children,
+  className = '',
+  style,
+  type = 'button',
+  ...rest
+}) => {
+  const accentVar = accent ?? 'var(--wc-accent)';
+  const activeStyle: React.CSSProperties | undefined = active
+    ? compact
+      ? { backgroundColor: accentVar, color: 'var(--on-accent)' }
+      : {
+          background: `color-mix(in srgb, ${accentVar} 14%, transparent)`,
+          color: `color-mix(in srgb, ${accentVar} 70%, white)`,
+        }
+    : undefined;
+  return (
+    <button
+      type={type}
+      {...rest}
+      style={{ ...activeStyle, ...style }}
+      className={
+        `w-full flex items-center justify-between gap-2 px-2.5 ${density === 'compact' ? 'h-8' : 'h-[2.5rem]'} rounded-[0.75rem] text-[13px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ` +
+        (active ? 'is-active-nav' : 'text-[color:var(--text-secondary)] hover:text-white hover:bg-white/[0.06]') +
+        (className ? ` ${className}` : '')
+      }
+    >
+      <span className="sidebar-nav-iconwrap flex items-center gap-2.5 min-w-0">
+        {icon ? (
+          <NavIconTile active={active} accentColor={accent}>
+            {icon}
+          </NavIconTile>
+        ) : null}
+        <span className="sidebar-nav-label truncate">{children}</span>
+      </span>
+      {trailing}
+    </button>
+  );
+};
+
+/** Подпись раздела навигации («Альбомы», «Плейлисты»): общий кикер сайдбара. */
+export const SectionLabel: React.FC<{ children: React.ReactNode; action?: React.ReactNode; className?: string }> = ({
+  children,
+  action,
+  className = '',
+}) => (
+  <div
+    className={`flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)] ${className}`}
+  >
+    <span>{children}</span>
+    {action}
+  </div>
+);

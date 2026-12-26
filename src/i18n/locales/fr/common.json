@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_4": {
+      "headline": "Réglages et barre latérale, même matière",
+      "s0": {
+        "title": "Navigation unifiée",
+        "i0": "Les lignes de menu dans la barre latérale et le sous-menu des réglages sont désormais le même composant, et le panneau des sections de réglages est une surface de verre flottante dans le même matériau que la barre latérale.",
+        "i1": "La barre d’icônes séparée des réglages ne duplique plus la barre latérale ancrée : elle ne reste qu’en mode panneau flottant. La densité des lignes suit maintenant automatiquement le réglage d’apparence."
+      }
+    },
     "0_28_3": {
       "headline": "Bannière de profil sans couture",
       "s0": {

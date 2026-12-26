@@ -156,6 +156,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_4": {
+      "headline": "Ustawienia i pasek boczny z jednego materiału",
+      "s0": {
+        "title": "Jedna nawigacja",
+        "i0": "Wiersze menu w pasku bocznym i podmenu ustawień są teraz tym samym komponentem, a panel sekcji ustawień to unosząca się szklana powierzchnia w tym samym materiale co pasek boczny.",
+        "i1": "Osobny pasek ikon w ustawieniach nie dubluje już zadokowanego paska bocznego: pozostaje tylko w trybie unoszącym panel. Gęstość wierszy podąża teraz automatycznie za ustawieniem wyglądu."
+      }
+    },
     "0_28_3": {
       "headline": "Baner profilu bez szwu",
       "s0": {

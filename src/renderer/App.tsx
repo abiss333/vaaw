@@ -4031,7 +4031,7 @@ export const App: React.FC = () => {
 
       {/* Main Workspace */}
       <div className="flex-1 min-h-0 flex relative z-10">
-        {!immersiveFullBleed && (
+        {(!immersiveFullBleed || !uiCustomization.floatingSidebar) && (
         <Sidebar
           onDropTrack={(track, playlistId) => {
             if (playlistId !== undefined) {
@@ -4053,6 +4053,7 @@ export const App: React.FC = () => {
           onQuitApp={() => void realBridge.windowControl('quit')}
           isElectron={realBridge.isElectron}
           compact={sidebarCompact}
+          density={uiCustomization.density}
           floating={uiCustomization.floatingSidebar}
           floatingOpen={floatingSidebarOpen}
           onCloseFloating={() => setFloatingSidebarOpen(false)}

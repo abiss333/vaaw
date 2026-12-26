@@ -23,7 +23,7 @@ export const Toggle: React.FC<ToggleProps> = ({ on, onChange, label, accent, dis
     disabled={disabled}
     onClick={() => onChange(!on)}
     className="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-    style={{ background: on ? accent : '#26262c' }}
+    style={{ background: on ? accent : 'color-mix(in srgb, var(--text-muted) 38%, transparent)' }}
   >
     <span
       className="absolute top-[2px] w-5 h-5 rounded-full bg-white shadow transition-all duration-200"

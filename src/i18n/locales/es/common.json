@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_4": {
+      "headline": "Ajustes y barra lateral, del mismo material",
+      "s0": {
+        "title": "Navegación unificada",
+        "i0": "Las filas del menú en la barra lateral y en el submenú de ajustes ahora son el mismo componente, y el panel de secciones de ajustes es una superficie de cristal flotante con el mismo material que la barra lateral.",
+        "i1": "La barra de iconos separada de los ajustes ya no duplica la barra lateral fija: queda solo en el modo de panel flotante. La densidad de las filas ahora sigue automáticamente el ajuste de apariencia."
+      }
+    },
     "0_28_3": {
       "headline": "El banner del perfil sin costura",
       "s0": {
