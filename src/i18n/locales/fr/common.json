@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_14": {
+      "headline": "Panneau compact centré",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Dans le panneau latéral étroit, les icônes et pochettes sont désormais alignées sur un même axe vertical et ne sont plus coupées aux bords.",
+        "i1": "L'album ou la playlist actif reçoit un anneau d'accent ; les groupes d'albums affichent une pile de pochettes avec badge compteur."
+      }
+    },
     "0_28_13": {
       "headline": "Les réglages sont plus cohérents",
       "s0": {

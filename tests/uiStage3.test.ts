@@ -18,7 +18,9 @@ describe('stage 3: NavRow has a visible border in every state', () => {
 
   it('NavRow applies the class and the accent-45 border when active', () => {
     const nr = src('src/renderer/components/NavRow.tsx');
-    expect(nr).toContain('nav-row w-full flex');
+    // Этап B (0.28.14): обычная ветка — nav-row relative w-full; компактная — квадрат 2.5rem по центру.
+    expect(nr).toContain('nav-row relative w-full flex');
+    expect(nr).toContain('mx-auto flex h-[2.5rem] w-[2.5rem]');
     const activeBorders = nr.match(/borderColor: `color-mix\(in srgb, \$\{accentVar\} 45%, transparent\)`/g) ?? [];
     expect(activeBorders).toHaveLength(2);
   });

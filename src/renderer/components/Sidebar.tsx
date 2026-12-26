@@ -179,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
     const renderTile = (pl: ScPlaylist, tileIndex: number) => {
       const active =
         activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
-      return (
+      const button = (
         <button aria-label={pl.title}
           key={pl.id}
           data-tile-index={tileIndex}
@@ -189,12 +189,24 @@ export const Sidebar: React.FC<SidebarProps> = memo(
           onDrop={(event) => { event.currentTarget.classList.remove('track-drop-hover'); const track = readTrackDrop(event); if (track && (!myUserId || pl.user?.id === myUserId)) onDropTrack?.(track, Number(pl.id)); }}
           type="button"
           onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
-          style={active ? { background: `color-mix(in srgb, ${accentColor} 14%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)` } : undefined}
-          className={`w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] border border-transparent text-left transition cursor-pointer ${
-            active ? 'is-active-nav' : 'hover:bg-white/[0.06]'
-          }`}
+          style={
+            compact
+              ? active
+                ? { outline: '2px solid var(--wc-accent)', outlineOffset: 2 }
+                : undefined
+              : active
+                ? { background: `color-mix(in srgb, ${accentColor} 14%, transparent)`, borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)` }
+                : undefined
+          }
+          className={
+            compact
+              ? `mx-auto flex h-[2.5rem] w-[2.5rem] items-center justify-center px-0 rounded-[0.75rem] cursor-pointer transition ${active ? 'is-active-nav' : 'hover:bg-white/[0.06]'}`
+              : `w-full flex items-center gap-2.5 px-1.5 ${density === 'compact' ? 'h-[2.5rem]' : 'h-[3rem]'} rounded-[0.75rem] border border-transparent text-left transition cursor-pointer ${
+                  active ? 'is-active-nav' : 'hover:bg-white/[0.06]'
+                }`
+          }
         >
-          {renderCover(pl)}
+          {renderCover(pl, compact ? 'w-[2.25rem] h-[2.25rem] rounded-lg shrink-0 bg-zinc-800 border border-white/10' : undefined)}
           <div className="sidebar-playlist-details min-w-0 flex-1">
             <div className="text-xs font-medium truncate">{pl.title}</div>
             <div className="text-[11px] text-[color:var(--text-muted)] truncate">
@@ -202,6 +214,14 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             </div>
           </div>
         </button>
+      );
+      // Компакт: подсказка с названием у колонки, как у групп альбомов (этап B, п.6).
+      return compact ? (
+        <Tooltip key={pl.id} label={pl.title} className="w-full justify-center">
+          {button}
+        </Tooltip>
+      ) : (
+        button
       );
     };
 
@@ -243,19 +263,19 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       if (compact) {
         return (
           <div key={`group-${node.artistId}`} className="flex flex-col items-center gap-1">
-            <Tooltip label={`${node.artistName} · ${first.title}`}>
+            <Tooltip label={`${node.artistName} · ${first.title}`} className="w-full justify-center">
               <button
                 type="button"
                 onClick={toggleGroup}
                 aria-expanded={open}
                 aria-label={node.artistName}
-                className="relative block w-9 h-8 shrink-0 cursor-pointer"
+                className="relative mx-auto block h-[2.5rem] w-[2.5rem] shrink-0 cursor-pointer"
               >
-                {renderCover(first, 'absolute left-0 top-0 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
-                {renderCover(second, 'absolute left-1 top-0 z-10 w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+                {renderCover(first, 'absolute left-0 top-0 w-[2.25rem] h-[2.25rem] rounded-lg bg-zinc-800 border border-white/10')}
+                {renderCover(second, 'absolute left-[0.25rem] top-[0.25rem] z-10 w-[2.25rem] h-[2.25rem] rounded-lg bg-zinc-800 border border-white/10')}
                 <span
-                  className="absolute -bottom-1 right-0 z-20 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[9px] font-bold tabular-nums text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="absolute bottom-0 right-0 z-20 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[9px] font-bold tabular-nums"
+                  style={{ backgroundColor: accentColor, color: 'var(--on-accent)' }}
                 >
                   {node.albums.length}
                 </span>
@@ -265,15 +285,16 @@ export const Sidebar: React.FC<SidebarProps> = memo(
               node.albums.map((pl) => {
                 const active = activeNav.type === 'playlist' && String(activeNav.playlistKey) === String(pl.id);
                 return (
-                  <Tooltip key={pl.id} label={`${pl.title} — ${node.artistName}`}>
+                  <Tooltip key={pl.id} label={`${pl.title} — ${node.artistName}`} className="w-full justify-center">
                     <button
                       type="button"
                       data-tile-index={tileCounter++}
                       aria-label={pl.title}
                       onClick={() => handleNav({ type: 'playlist', playlistKey: pl.id })}
-                      className={`w-8 h-8 cursor-pointer ${active ? 'rounded-lg ring-2 ring-[var(--wc-accent)]' : ''}`}
+                      style={active ? { outline: '2px solid var(--wc-accent)', outlineOffset: 2 } : undefined}
+                      className={`mx-auto flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-[0.75rem] cursor-pointer transition ${active ? 'is-active-nav' : 'hover:bg-white/[0.06]'}`}
                     >
-                      {renderCover(pl, 'block w-8 h-8 rounded-lg bg-zinc-800 border border-white/10')}
+                      {renderCover(pl, 'block w-[2.25rem] h-[2.25rem] rounded-lg bg-zinc-800 border border-white/10')}
                     </button>
                   </Tooltip>
                 );
@@ -324,7 +345,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
       >
 
         {/* Основная навигация — плоские строки, активная строка в акцентной заливке, как в настройках */}
-        <div className="px-1 py-1 space-y-1">
+        <div className={compact ? 'px-0 py-1 space-y-1' : 'px-1 py-1 space-y-1'}>
           {/* Моя волна */}
           <NavRow
             aria-label={t('common.myWave')}
@@ -342,11 +363,19 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             }
             trailing={
               isWavePlaying ? (
-                <span
-                  style={{ backgroundColor: accentColor }}
-                  className="w-2 h-2 rounded-full animate-pulse"
-                  aria-hidden="true"
-                />
+                compact ? (
+                  <span
+                    style={{ backgroundColor: isWaveActive ? 'var(--on-accent)' : accentColor }}
+                    className="absolute right-1 top-1 w-2 h-2 rounded-full animate-pulse"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    aria-hidden="true"
+                  />
+                )
               ) : undefined
             }
           >
@@ -369,9 +398,17 @@ export const Sidebar: React.FC<SidebarProps> = memo(
             icon={<Heart className="w-4 h-4" />}
             trailing={
               likesCount > 0 ? (
-                <span className="sidebar-likes-chip text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400">
-                  {formatCompactNumber(likesCount)}
-                </span>
+                compact ? (
+                  <span
+                    style={{ backgroundColor: isLikesActive ? 'var(--on-accent)' : accentColor }}
+                    className="absolute right-1 top-1 w-2 h-2 rounded-full"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span className="sidebar-likes-chip text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400">
+                    {formatCompactNumber(likesCount)}
+                  </span>
+                )
               ) : undefined
             }
           >
@@ -410,9 +447,9 @@ export const Sidebar: React.FC<SidebarProps> = memo(
         </div>
 
         {/* Альбомы и плейлисты — два раздела по is_album; пустой раздел скрыт полностью (блок C) */}
-        <div className="flex-1 min-h-0 flex flex-col px-1 pt-1 pb-1">
+        <div className={'flex-1 min-h-0 flex flex-col pt-1 pb-1 ' + (compact ? 'px-0' : 'px-1')}>
           <div
-            className="sidebar-playlist-icons sidebar-scroll-fade flex-1 min-h-0 overflow-y-auto px-1.5 py-1.5"
+            className={'sidebar-playlist-icons sidebar-scroll-fade flex-1 min-h-0 overflow-y-auto ' + (compact ? 'px-0 py-1' : 'px-1.5 py-1.5')}
             onKeyDown={(event) => {
               const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
               if (!keys.includes(event.key)) return;
@@ -494,7 +531,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                           type="button"
                           onClick={onCreatePlaylist}
                           aria-label={t('common.createPlaylist')}
-                          className="mx-auto my-1 flex h-7 w-7 items-center justify-center rounded-lg text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
+                          className="mx-auto flex h-8 w-[2.5rem] items-center justify-center rounded-[0.75rem] text-[color:var(--text-muted)] hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] transition cursor-pointer"
                         >
                           <Plus className="w-4 h-4" />
                         </button>

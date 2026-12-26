@@ -59,7 +59,9 @@ describe('stage 1: sidebar one glass material, three modes', () => {
     const sb = src('src/renderer/components/Sidebar.tsx');
     expect(sb).toContain('sidebar-playlist-details min-w-0 flex-1');
     expect(sb).not.toContain('sidebar-playlist-details hidden');
-    expect(sb).toContain('sidebar-scroll-fade flex-1 min-h-0 overflow-y-auto px-1.5 py-1.5');
+    // Этап B (0.28.14): отступы скролл-контейнера зависят от режима; обычный — прежние px-1.5 py-1.5.
+    expect(sb).toContain('sidebar-playlist-icons sidebar-scroll-fade flex-1 min-h-0 overflow-y-auto');
+    expect(sb).toContain("'px-0 py-1' : 'px-1.5 py-1.5'");
     expect(sb).toContain('className="flex flex-col gap-1"');
     expect(sb).toContain('data-tile-index={tileIndex}');
     const styles = css();
