@@ -18,13 +18,13 @@ describe('glass fix stage 2: one shell rhythm', () => {
   });
 
   it('player height fits controls + waveform inside the capsule', () => {
-    expect(css).toContain('--player-height: 5rem;');
+    // Этап 4 (0.28.8): капсула снова 4.5rem, центр перемерян —
+    // кнопки 36px + зазор 4px + прогресс 16px = 56px < 72px, отступы равны сверху и снизу.
+    expect(css).toContain('--player-height: 4.5rem;');
     const player = read('src/renderer/components/PlayerBar.tsx');
-    // Волна рендерится при любом стиле оформления и не упирается в края капсулы:
-    // кнопки 38px + gap 6px + волна 30px < 80px капсулы.
     expect(player).toContain('<WaveformBar');
-    expect(player).toContain('height={30}');
-    expect(player).toContain('player-transport min-w-0 flex flex-col items-center gap-1.5');
+    expect(player).toContain('height={16}');
+    expect(player).toContain('player-transport min-w-0 w-[min(440px,36vw)] flex flex-col items-center justify-center gap-1');
   });
 
   it('frame pieces use --shell-gap (no doubled margins between panels)', () => {
@@ -42,8 +42,8 @@ describe('glass fix stage 2: one shell rhythm', () => {
 
   it('track title and buttons keep at least shell-gap breathing room', () => {
     const player = read('src/renderer/components/PlayerBar.tsx');
-    expect(player).toContain('player-track justify-self-start flex items-center gap-3 min-w-0');
-    expect(player).toContain('<div className="flex items-center gap-1.5 shrink-0">');
+    expect(player).toContain('player-track justify-self-start flex items-center gap-2 min-w-0');
+    expect(player).toContain('<div className="flex items-center gap-2 shrink-0">');
     expect(player).not.toContain('gap-0.5 shrink-0');
   });
 

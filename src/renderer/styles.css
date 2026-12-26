@@ -11,7 +11,7 @@
     --app-inline-pad: var(--shell-gap);
     /* Высота плеера: единый источник для PlayerBar, отступа контента и очереди студии.
        5rem — чтобы центр (кнопки 38px + волна 30px) не упирался в края капсулы. */
-    --player-height: 5rem;
+    --player-height: 4.5rem;
     --sc-orange: #ff5500;
     --sc-amber: #ff7700;
     --wc-accent: #ff5500;

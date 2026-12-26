@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Morceau",
   "toastSignOutFailed": "Impossible de se déconnecter",
   "changelog": {
+    "0_28_8": {
+      "headline": "Le lecteur ne touche plus les bords",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les boutons de commande sont désormais sur un seul axe au centre de la capsule : play ne touche plus le bord supérieur et la forme d’onde n’est plus écrasée.",
+        "i1": "La pochette à gauche est légèrement plus compacte, et l’info-bulle du titre n’apparaît que lorsque le titre ne tient pas."
+      }
+    },
     "0_28_7": {
       "headline": "Les boutons de menu ont une bordure visible",
       "s0": {

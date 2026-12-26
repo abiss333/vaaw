@@ -90,24 +90,24 @@ describe('stage 1: player is a floating glass capsule', () => {
     expect(css()).not.toContain('.app-immersive .app-playerbar { background:');
   });
 
-  it('grid 1fr / center / 1fr with fixed center track bounds', () => {
+  it('grid 1fr / auto / 1fr (0.28.8, этап 4)', () => {
     const pb = src('src/renderer/components/PlayerBar.tsx');
-    expect(pb).toContain('grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)]');
+    expect(pb).toContain('grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]');
     expect(pb).toContain('player-track justify-self-start');
     expect(pb).toContain('player-tools justify-self-end');
     expect(pb).not.toContain('max-w-[1200px]');
   });
 
-  it('play button 2.375rem accent with --on-accent glyph', () => {
+  it('play button 2.25rem accent with --on-accent glyph', () => {
     const pb = src('src/renderer/components/PlayerBar.tsx');
-    expect(pb).toContain('w-[2.375rem] h-[2.375rem] rounded-full wc-media-play-btn');
+    expect(pb).toContain('w-9 h-9 rounded-full wc-media-play-btn');
     expect(pb).toContain("color: 'var(--on-accent)'");
     expect(pb).toContain('fill-current ml-0.5');
     expect(css()).not.toContain('.wc-media-play-btn { background:#fff;');
   });
 
   it('content bottom padding and studio queue clear the capsule footprint', () => {
-    expect(css()).toContain('--player-height: 5rem;');
+    expect(css()).toContain('--player-height: 4.5rem;');
     expect(css()).toContain('bottom:calc(var(--player-height) + 1.5rem);');
     expect(src('src/renderer/App.tsx')).toContain('pb-[calc(var(--player-height)_+_0.75rem)]');
   });

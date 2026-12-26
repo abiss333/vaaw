@@ -143,6 +143,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_8": {
+      "headline": "El reproductor ya no toca los bordes",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los botones de control están ahora en un solo eje en el centro de la cápsula: play ya no toca el borde superior y la forma de onda no se comprime.",
+        "i1": "La portada de la pista a la izquierda es ligeramente más compacta y la información sobre herramientas del título solo aparece cuando el título no cabe."
+      }
+    },
     "0_28_7": {
       "headline": "Los botones del menú tienen un borde visible",
       "s0": {
