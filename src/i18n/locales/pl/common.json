@@ -156,6 +156,14 @@
   "breadcrumbTrack": "Utwór",
   "toastSignOutFailed": "Nie udało się wylogować",
   "changelog": {
+    "0_28_3": {
+      "headline": "Baner profilu bez szwu",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Baner profilu płynnie rozpuszcza się teraz w karcie: usunięto czarną podkładkę, która rysowała twardą krawędź pod obrazkiem. Awatar, nazwa i przyciski leżą na jednej szklanej powierzchni.",
+        "i1": "Nazwa jest większa na szerokich ekranach, a etykiety kafelków statystyk większe i bardziej kontrastowe. Najlepsze utwory i Ostatnie nie rozciągają się już do wysokości sąsiada: krótka lista nie zostawia pustego ogona."
+      }
+    },
     "0_28_2": {
       "headline": "Równe odstępy ramki i fala odtwarzacza",
       "s0": {

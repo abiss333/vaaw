@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Pista",
   "toastSignOutFailed": "No se pudo cerrar sesión",
   "changelog": {
+    "0_28_3": {
+      "headline": "El banner del perfil sin costura",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El banner del perfil ahora se disuelve suavemente en su tarjeta: se eliminó el velo negro que dibujaba un borde duro bajo la imagen. El avatar, el nombre y los botones quedan sobre una misma superficie de cristal.",
+        "i1": "El nombre es más grande en pantallas anchas, y las etiquetas de las fichas de estadísticas son más grandes y con más contraste. Temas destacados y Recientes ya no se estiran a la altura del vecino: una lista corta no deja cola vacía."
+      }
+    },
     "0_28_2": {
       "headline": "Espaciados de marco uniformes y la onda del reproductor",
       "s0": {

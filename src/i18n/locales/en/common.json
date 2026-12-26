@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Track",
   "toastSignOutFailed": "Couldn’t sign out",
   "changelog": {
+    "0_28_3": {
+      "headline": "Profile banner without the seam",
+      "s0": {
+        "title": "In this update",
+        "i0": "The profile banner now dissolves smoothly into its card: the black overlay that drew a hard edge under the image is gone. Avatar, name and buttons sit on one glass surface.",
+        "i1": "The name is larger on wide screens and the stat tile labels are bigger and more contrasty. Top Tracks and Recent no longer stretch to match their neighbour: a short list leaves no empty tail."
+      }
+    },
     "0_28_2": {
       "headline": "Even shell gaps and the player waveform",
       "s0": {

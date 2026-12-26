@@ -158,7 +158,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
       <div className="profile-surface @container space-y-5">
         {/* 1. Шапка профиля: баннер + аватар + действия */}
         <header className="glass relative overflow-hidden rounded-[var(--radius-panel)]">
-          <div className="relative h-28 @[560px]:h-36 @[1100px]:h-44">
+          <div className="profile-banner-mask relative h-28 @[560px]:h-36 @[1100px]:h-44">
             {banner ? (
               <ArtworkImage
                 src={banner}
@@ -175,10 +175,6 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 className="absolute inset-0 bg-[radial-gradient(120%_140%_at_20%_0%,color-mix(in_srgb,var(--wc-accent)_45%,transparent),transparent_60%),radial-gradient(120%_140%_at_85%_10%,color-mix(in_srgb,var(--wc-accent)_25%,transparent),transparent_55%)]"
               />
             )}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-            />
           </div>
 
           <div className="relative px-5 @[560px]:px-6 pb-5">
@@ -195,7 +191,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
 
               <div className="min-w-0 flex-1 @[640px]:pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Tooltip label={user.username} className="w-full min-w-0"><h1 className="text-xl @[560px]:text-2xl font-bold text-white truncate">{user.username}</h1></Tooltip>
+                  <Tooltip label={user.username} className="w-full min-w-0"><h1 className="text-xl @[560px]:text-2xl @[1100px]:text-[2.5rem] font-bold text-white truncate">{user.username}</h1></Tooltip>
                   {isVerified && <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />}
                   {isOwnProfile && (
                     <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full wc-accent-pill border font-semibold">
@@ -317,10 +313,10 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
                 aria-label={formatStatCount(cell.count, cell.noun)}
                 className="glass h-full min-w-0 rounded-[var(--radius-row)] p-3 @[560px]:p-4 flex flex-col items-start justify-center text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_13%,transparent)] hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wc-accent)] transition cursor-pointer"
               >
-                <span className="block text-lg @[560px]:text-2xl font-bold text-white tabular-nums leading-none">
+                <span className="block text-xl @[560px]:text-[1.75rem] font-bold text-white tabular-nums leading-tight">
                   {parts.num}
                 </span>
-                <span className="mt-1.5 block max-w-full text-left text-[10px] leading-snug break-words text-[color:var(--text-muted)]">
+                <span className="mt-1.5 block max-w-full text-left text-xs leading-snug break-words text-[color:var(--text-secondary)]">
                   {parts.word}
                 </span>
               </button>
@@ -329,7 +325,7 @@ export const ProfileView: React.FC<ProfileViewProps> = memo(
         </div>
 
         {/* Топ треки и Последние релизы */}
-        <div className="grid grid-cols-1 @[980px]:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 @[980px]:grid-cols-2 gap-4 items-start">
           <section className="glass rounded-[var(--radius-panel)] p-4 @[560px]:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">

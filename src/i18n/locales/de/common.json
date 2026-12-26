@@ -147,6 +147,14 @@
   "breadcrumbTrack": "Titel",
   "toastSignOutFailed": "Abmeldung fehlgeschlagen",
   "changelog": {
+    "0_28_3": {
+      "headline": "Profilbanner ohne Naht",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Das Profilbanner geht jetzt weich in der Karte auf: Die schwarze Unterlage, die eine harte Kante unter dem Bild zeichnete, ist entfernt. Avatar, Name und Knöpfe liegen auf einer Glasfläche.",
+        "i1": "Der Name ist auf breiten Bildschirmen größer, die Beschriftungen der Statistik-Kacheln größer und kontrastreicher. Top-Titel und Zuletzt strecken sich nicht mehr auf die Höhe des Nachbarn: Eine kurze Liste hinterlässt keinen leeren Schweif."
+      }
+    },
     "0_28_2": {
       "headline": "Einheitliche Shell-Abstände und die Player-Wellenform",
       "s0": {
