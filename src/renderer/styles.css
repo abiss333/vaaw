@@ -69,6 +69,17 @@
   background: rgba(255, 255, 255, 0.24);
 }
 
+/* Бесшовный чат (блок E): скроллбары ленты скрыты полностью; колесо мыши и клавиатура скроллят как обычно. */
+.chat-thread-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chat-thread-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Мгновенный отклик на нажатие: тач-хигляйт и быстрые :active-трансформы глобально. */
 button, [role='button'] {
   -webkit-tap-highlight-color: transparent;

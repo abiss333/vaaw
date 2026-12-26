@@ -101,7 +101,7 @@ export const TrackPage: React.FC<TrackPageProps> = ({
     );
   }
 
-  const artwork = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 500);
+  const artwork = getHighResArtwork(track.artwork_url, 500);
   const releaseDate = pickReleaseDate(track);
   const tags = parseTagList(track.tag_list);
   const description = track.description?.trim() || '';

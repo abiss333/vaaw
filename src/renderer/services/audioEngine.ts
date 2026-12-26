@@ -801,7 +801,7 @@ export class AudioEngine {
 
   private updateMediaSession(track: ScTrack): void {
     if (!('mediaSession' in navigator)) return;
-    const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+    const art = getHighResArtwork(track.artwork_url);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.user?.username || 'SoundCloud',

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { computeAnchoredPosition } from '../utils/viewportAnchor';
 import { createPortal } from 'react-dom';
 import type { ScTrack } from '../../shared/types';
 import { openTrackComments } from './CommentsModal';
@@ -30,12 +31,19 @@ export interface TrackActionMenuProps {
 export function TrackActionMenu(props: TrackActionMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [copyError, setCopyError] = useState('');
+  // Единый viewport-anchor механизм (блок F): меню у курсора, целиком в окне на любом разрешении.
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const rect = node.getBoundingClientRect();
-    node.style.top = `${Math.max(8, Math.min(props.y, window.innerHeight - rect.height - 8))}px`;
-  }, [props.y]);
+    const pos = computeAnchoredPosition(
+      { top: props.y, left: props.x, width: 0, height: 0 },
+      { width: node.offsetWidth || 246, height: node.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight },
+      { preferred: 'below', align: 'start', offset: 0, margin: 8 }
+    );
+    node.style.left = `${pos.left}px`;
+    node.style.top = `${pos.top}px`;
+  }, [props.x, props.y]);
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const closeOutside = (event: MouseEvent) => { if (!ref.current?.contains(event.target as Node)) props.onClose(); };

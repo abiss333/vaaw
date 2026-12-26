@@ -493,6 +493,18 @@
         "i3": "Der Profilkopf zeigt Stadt und Land sowie das Registrierungsdatum, sofern SoundCloud es liefert. Ein leerer Block „Über mich“ wird nicht mehr gerendert.",
         "i4": "Netzwerkwechsel ist robuster. Veraltete Verbindungen und DNS werden bei jeder Übernahme und bei Netzwechseln des Systems zurückgesetzt. Der Tunnel wird mit frischer Verbindung, 4,5 s Zeitlimit und bis zu drei Versuchen geprüft. Während das Netzwerk wechselt, sehen Sie „Netzwerk wechselt noch, Versuch 2 von 3“. Gelingt die Verbindung beim zweiten oder dritten Versuch, erscheint „Nach Wiederholung verbunden“."
       }
+    },
+    "0_27_3": {
+      "headline": "Cover, Profil und Nachrichten — nachgebessert",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Track-Cover in Listen und Sidebar laden jetzt zuverlässig: Nach einem Fehler wird der Ladevorgang automatisch wiederholt, Initial-Platzhalter erscheinen erst nach allen Versuchen. Ein Track-Cover wird nie wieder durch den Künstler-Avatar ersetzt.",
+        "i1": "Das Profilbanner wird jetzt als eine Ebene ohne vertikale Nähte und abgeschnittene Buchstaben bei jeder Fensterbreite dargestellt.",
+        "i2": "Die Sidebar trennt Alben und Playlists jetzt in zwei Bereiche; ein leerer Bereich wird ausgeblendet.",
+        "i3": "Das Profil beginnt mit dem About-Text, dann Statistiken, Top-Tracks und Neuerscheinungen. Statistik-Kacheln öffnen eigene Seiten für Tracks, Playlists, Likes, Reposts, Follower und Followings.",
+        "i4": "Nachrichten: Der Chatverlauf scrollt nahtlos ohne Scrollbalken und ohne horizontales Scrollen. Auf Track-Karten sitzt Play direkt auf dem Cover, und gesendete Nachrichten duplizieren sich nicht mehr.",
+        "i5": "Menüs und Tooltips an den Fensterrändern — am Logo, an den Fensterbuttons und am rechten Rand — werden nicht mehr abgeschnitten und bleiben vollständig sichtbar."
+      }
     }
   },
   "cancel": "Abbrechen"

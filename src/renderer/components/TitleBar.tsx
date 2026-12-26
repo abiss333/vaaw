@@ -3,6 +3,8 @@ import { AppLogo } from './AppLogo';
 import { RecentSearches } from './RecentSearches';
 import type { SearchResultBundle } from '../../shared/types';
 import React, { memo, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnchoredPanel } from '../utils/viewportAnchor';
 import {
   Bell,
   ChevronDown,
@@ -157,6 +159,10 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [notifMenuOpen, setNotifMenuOpen] = useState(false);
     const notifMenuRef = useRef<HTMLDivElement>(null);
+    const profileButtonRef = useRef<HTMLButtonElement>(null);
+    // Единый viewport-anchor механизм (блок F): панели всегда целиком в окне.
+    const notifAnchor = useAnchoredPanel(notifMenuRef, notifMenuOpen, { preferred: 'below', align: 'end', offset: 8 });
+    const profileAnchor = useAnchoredPanel(profileButtonRef, profileMenu, { preferred: 'below', align: 'end', offset: 6 });
     const trackMenu = useTrackMenu();
     const t = useT();
     // Треки из уведомлений — для контекста «играть из списка»
@@ -165,7 +171,10 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     useEffect(() => {
       if (!notifMenuOpen) return;
       const handleOutside = (e: MouseEvent) => {
-        if (notifMenuOpen && notifMenuRef.current && !notifMenuRef.current.contains(e.target as Node)) {
+        const target = e.target as Node;
+        const insideAnchor = Boolean(notifMenuRef.current?.contains(target));
+        const insidePanel = Boolean(notifAnchor.panelRef.current?.contains(target));
+        if (notifMenuOpen && !insideAnchor && !insidePanel) {
           setNotifMenuOpen(false);
         }
       };
@@ -455,8 +464,8 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
               )}
             </button></Tooltip>
 
-            {notifMenuOpen && (
-              <div className="wc-anim-menu absolute right-0 top-9 w-[360px] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 wc-glass border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
+            {notifMenuOpen && createPortal(
+              <div ref={notifAnchor.panelRef} style={notifAnchor.style} className="wc-anim-menu fixed w-[360px] max-w-[calc(100vw-16px)] max-h-[460px] rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))]/95 wc-glass border border-white/15 shadow-2xl flex flex-col overflow-hidden z-50">
                 <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Bell className="w-3.5 h-3.5" style={{ color: 'var(--wc-accent-light)' }} />
@@ -490,11 +499,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     </div>
                   ) : (
                     notifications.slice(0, 14).map((item) => {
-                      const avatar = getHighResArtwork(
-                        item.user?.avatar_url,
-                        item.track?.artwork_url ?? null,
-                        300
-                      );
+                      const avatar = getHighResArtwork(item.user?.avatar_url, 300);
                       const typeLower = String(item.type || '').toLowerCase();
                       const BadgeIcon = typeLower.includes('like')
                         ? Heart
@@ -587,11 +592,11 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                     })
                   )}
                 </div>
-              </div>
-            )}
+              </div>, document.body)}
           </div>
 
           <Tooltip label={authState.user ? t('common.profileWithName', { name: authState.user.username }) : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}><button aria-label={authState.user ? authState.user.username : authState.isDemoMode ? t('common.demoMode') : t('common.signInToSoundCloud')}
+            ref={profileButtonRef}
             type="button"
             onContextMenu={(event) => { event.preventDefault(); setProfileMenu(true); }}
             onClick={onOpenProfileOrAuth}
@@ -600,7 +605,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
           >
             {authState.user?.avatar_url ? (
               <ArtworkImage
-                src={getHighResArtwork(authState.user.avatar_url, null, 300)}
+                src={getHighResArtwork(authState.user.avatar_url, 300)}
                 alt={authState.user.username}
                 fallbackText={authState.user.username}
                 className="w-5 h-5 rounded-full"
@@ -621,7 +626,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
 
           {profileMenu && <>
             <div className="fixed inset-0 z-[90] app-no-drag" onClick={() => setProfileMenu(false)} onContextMenu={(event) => { event.preventDefault(); setProfileMenu(false); }} />
-            <div className="absolute right-4 top-12 z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>{t('common.signOut')}</button></div>
+            {createPortal(<div ref={profileAnchor.panelRef} style={profileAnchor.style} className="fixed z-[91] rounded-xl p-1.5 bg-[color-mix(in_srgb,var(--wc-accent)_10%,var(--bg-elevated))] border border-white/15 shadow-xl app-no-drag"><button className="px-4 py-2 text-xs text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] rounded-lg cursor-pointer" onClick={() => { setProfileMenu(false); onLogout(); }}>{t('common.signOut')}</button></div>, document.body)}
           </>}
           {isElectron && (
             <div className="flex items-center ml-1 border-l border-white/[0.08] pl-1">

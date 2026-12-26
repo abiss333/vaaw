@@ -115,7 +115,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
   const trackMenu = useTrackMenu();
   const lyricsRef = useRef<HTMLDivElement | null>(null);
 
-  const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+  const art = getHighResArtwork(track.artwork_url);
   const effectiveDuration = durationMs > 0 ? durationMs : track.duration || 0;
   const progress = effectiveDuration > 0 ? Math.min(1, currentMs / effectiveDuration) : 0;
 

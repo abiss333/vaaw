@@ -65,7 +65,7 @@ const StateLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 /** Статичная реплика строки трека из TrackList для насильственных состояний (hover/focus).
  *  Базовые состояния (играет/лайкнут/обычный) показываются настоящим TrackList ниже. */
 const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; note: string }> = ({ track, force, note }) => {
-  const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+  const art = getHighResArtwork(track.artwork_url);
   return (
     <div
       role="button"
@@ -89,7 +89,7 @@ const TrackRowReplica: React.FC<{ track: ScTrack; force?: 'hover' | 'focus'; not
 
 /** Реплика сетки обложки «продолжить прослушивание» из ImmersiveWave (кнопка-карточка трека). */
 const WaveContinueCard: React.FC<{ track: ScTrack; hovered?: boolean }> = ({ track, hovered }) => {
-  const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+  const art = getHighResArtwork(track.artwork_url);
   return (
     <button
       type="button"

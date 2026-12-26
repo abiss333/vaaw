@@ -75,7 +75,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
 
   if (!open || !track) return null;
 
-  const cover = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
+  const cover = getHighResArtwork(track.artwork_url, 300);
   const textToCopy = lyrics?.plainLyrics || lyrics?.description || '';
 
   const handleCopy = () => {

@@ -105,7 +105,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08]">
                 <ArtworkImage
-                  src={getHighResArtwork(authState.user.avatar_url, null, 300)}
+                  src={getHighResArtwork(authState.user.avatar_url, 300)}
                   alt=""
                   fallbackText={authState.user.username}
                   className="w-14 h-14 rounded-full border border-white/10"

@@ -256,7 +256,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             <div className="flex flex-wrap gap-3 min-w-0">
               {continueListening.map((entry) => {
                 const track = entry.track;
-                const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url);
+                const art = getHighResArtwork(track.artwork_url);
                 const pct = Math.round(freshness(entry.played_at) * 100);
                 return (
                   <Tooltip label={t('library.listenedContextMenu', { when: relTime(entry.played_at) })} className="flex-1 basis-[240px] min-w-[240px]"><button

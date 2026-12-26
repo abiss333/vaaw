@@ -1,4 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnchoredPanel } from '../utils/viewportAnchor';
 import {
   FolderPlus,
   ThumbsDown,
@@ -129,17 +131,12 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [sleepMenuOpen]);
-  const [sleepMenuPos, setSleepMenuPos] = useState<{ bottom: number; right: number } | null>(null);
+  // Единый viewport-anchor механизм (блок F): меню над кнопкой, всегда целиком в окне.
+  const sleepAnchor = useAnchoredPanel(sleepButtonRef, sleepMenuOpen, { preferred: 'above', align: 'end', offset: 8 });
   const toggleSleepMenu = () => {
-    const button = sleepButtonRef.current;
-    if (button) {
-      const rect = button.getBoundingClientRect();
-      // Место под меню есть только вверх от панели; ширина меню фиксирована справа по кнопке.
-      setSleepMenuPos({ bottom: Math.max(8, Math.round(window.innerHeight - rect.top + 8)), right: Math.max(8, Math.round(window.innerWidth - rect.right)) });
-    }
     setSleepMenuOpen((v) => !v);
   };
-    const art = track ? getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300) : '';
+    const art = track ? getHighResArtwork(track.artwork_url, 300) : '';
     const effectiveDuration = durationMs > 0 ? durationMs : track?.duration || 0;
 
     return (
@@ -424,7 +421,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       className="fixed inset-0 z-40 cursor-default"
                       onClick={() => setSleepMenuOpen(false)}
                     />
-                    <div className="wc-anim-menu fixed z-50 w-56 rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepMenuPos ? { bottom: sleepMenuPos.bottom, right: sleepMenuPos.right } : { bottom: 100, right: 16 }}>
+                    {createPortal(<div ref={sleepAnchor.panelRef} className="wc-anim-menu fixed z-50 w-56 max-w-[calc(100vw-16px)] rounded-2xl border border-white/12 bg-[#15151d] shadow-2xl p-1.5 space-y-0.5 max-h-[70vh] overflow-y-auto" style={sleepAnchor.style}>
                       <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[color:var(--text-muted)]">{t('player.sleepTimerPlain')}</div>
                       {SLEEP_TIMER_MINUTES.map((minutes) => (
                         <button
@@ -458,7 +455,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                           {t('player.sleepTurnOff')}
                         </button>
                       )}
-                    </div>
+                    </div>, document.body)}
                   </>
                 )}
               </div>

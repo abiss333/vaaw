@@ -97,7 +97,7 @@ const TrackRow = memo<TrackRowProps>(
     onContextMenuTrack,
   }) => {
     const { track, subtitleRight, badgeText } = row;
-    const art = getHighResArtwork(track.artwork_url, track.user?.avatar_url, 300);
+    const art = getHighResArtwork(track.artwork_url, 300);
     const compact = density === 'compact';
 
     const handleRowClick = () => {

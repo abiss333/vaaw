@@ -242,30 +242,46 @@ describe('MessageTrackCard', () => {
     vi.restoreAllMocks();
   });
 
-  it('после resolve показывает карточку; play и очередь вызывают колбэки с треком', async () => {
+  it('после resolve показывает карточку; клик по обложке вызывает onPlayTrack (блок E)', async () => {
     const onPlayTrack = vi.fn();
-    const onQueueTrack = vi.fn();
     const onResolveTrack = vi.fn(async () => track);
     await act(async () => {
-      root.render(createElement(MessageTrackCard, { attachment, onPlayTrack, onQueueTrack, onResolveTrack }));
+      root.render(createElement(MessageTrackCard, { attachment, onPlayTrack, onResolveTrack }));
     });
     expect(onResolveTrack).toHaveBeenCalledWith('https://soundcloud.com/kaito/night-drive');
     expect(host.textContent).toContain('Resolved Track');
     expect(host.textContent).toContain('Resolved Artist');
 
-    const playButton = host.querySelector('button[aria-label]') as HTMLButtonElement;
+    // Play живёт на обложке (первая кнопка с aria-label), справа — только шеринг
     const buttons = [...host.querySelectorAll('button')];
-    const play = buttons.find((b) => b.getAttribute('aria-label') === playButton.getAttribute('aria-label'))!;
+    const play = buttons.find((b) => b.getAttribute('aria-label') === 'Воспроизвести')!;
+    expect(play).toBeTruthy();
     await act(async () => {
       play.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(onPlayTrack).toHaveBeenCalledWith(track);
+    const share = buttons.find((b) => b.getAttribute('aria-label') === 'Копировать ссылку');
+    expect(share).toBeTruthy();
+  });
+
+  it('клик справа копирует ссылку на трек в буфер обмена (блок E)', async () => {
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const onResolveTrack = vi.fn(async () => track);
+    await act(async () => {
+      root.render(createElement(MessageTrackCard, { attachment, onPlayTrack: vi.fn(), onResolveTrack }));
+    });
+    const share = [...host.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Копировать ссылку')!;
+    await act(async () => {
+      share.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(writeText).toHaveBeenCalledWith('https://soundcloud.com/kaito/night-drive');
   });
 
   it('неуспешная загрузка даёт рабочую внешнюю ссылку вместо битой карточки', async () => {
     const onResolveTrack = vi.fn(async () => null);
     await act(async () => {
-      root.render(createElement(MessageTrackCard, { attachment, onPlayTrack: vi.fn(), onQueueTrack: vi.fn(), onResolveTrack }));
+      root.render(createElement(MessageTrackCard, { attachment, onPlayTrack: vi.fn(), onResolveTrack }));
     });
     expect(host.textContent).toContain('soundcloud.com/kaito/night-drive');
   });
@@ -274,7 +290,7 @@ describe('MessageTrackCard', () => {
     const onResolveTrack = vi.fn(async () => null);
     const local = { type: 'track' as const, trackId: 1001, title: 'Local', artist: 'Demo Artist', durationMs: 60000, artworkUrl: null };
     await act(async () => {
-      root.render(createElement(MessageTrackCard, { attachment: local, onPlayTrack: vi.fn(), onQueueTrack: vi.fn(), onResolveTrack }));
+      root.render(createElement(MessageTrackCard, { attachment: local, onPlayTrack: vi.fn(), onResolveTrack }));
     });
     expect(onResolveTrack).not.toHaveBeenCalled();
     expect(host.textContent).toContain('Local');

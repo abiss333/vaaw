@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Профиль блоками — интерактив: ячейки статистики переключают вкладки,
- * мини-строки «Топ треков» играют трек / открывают страницу трека.
+ * Профиль блоками — интерактив: ячейки статистики открывают страницы разделов
+ * (onOpenSection), мини-строки «Топ треков» играют трек / открывают страницу трека.
  */
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -57,6 +57,7 @@ describe('ProfileView — интерактив блоков', () => {
   let root: Root;
   const onOpenTrack = vi.fn();
   const onPlayTrack = vi.fn();
+  const onOpenSection = vi.fn();
 
   const renderView = (overrides: Record<string, unknown> = {}) => {
     act(() => {
@@ -103,6 +104,7 @@ describe('ProfileView — интерактив блоков', () => {
           onEnsureFollowings: vi.fn(),
           onLoadMoreFollowings: vi.fn(),
           onOpenTrack,
+          onOpenSection,
           ...overrides,
         } as never)
       );
@@ -116,6 +118,7 @@ describe('ProfileView — интерактив блоков', () => {
     root = createRoot(host);
     onOpenTrack.mockClear();
     onPlayTrack.mockClear();
+    onOpenSection.mockClear();
   });
 
   afterEach(() => {
@@ -123,16 +126,17 @@ describe('ProfileView — интерактив блоков', () => {
     host.remove();
   });
 
-  it('клик по ячейке «Лайки» переключает на вкладку лайков (пустое состояние)', () => {
+  it('клик по ячейке «Лайки» открывает отдельную страницу раздела лайков (блок D)', () => {
     renderView();
-    expect(host.textContent).not.toContain('Лайкнутых треков пока нет');
     const cell = host.querySelector('button[aria-label*="лайков"]') as HTMLButtonElement;
     expect(cell).toBeTruthy();
     act(() => {
       cell.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    // в пустой вкладке лайков видна заглушка из существующих ключей
-    expect(host.textContent).toContain('Лайкнутых треков пока нет');
+    expect(onOpenSection).toHaveBeenCalledTimes(1);
+    expect(onOpenSection).toHaveBeenCalledWith('likes');
+    // обзор не содержит списков разделов — пустое состояние лайков живёт на странице раздела
+    expect(host.querySelectorAll('button[role="tab"]')).toHaveLength(0);
   });
 
   it('клик по названию в «Топ треках» открывает страницу трека', () => {

@@ -111,20 +111,23 @@ function render(profile: ScUserProfileData | null, own: boolean, overrides: Reco
       onEnsureFollowings: noop,
       onLoadMoreFollowings: noop,
       onOpenTrack: noop,
+      onOpenSection: noop,
       ...overrides,
     } as never)
   );
 }
 
 describe('профиль блоками — раскладка и состав', () => {
-  it('свой профиль: шапка с «Редактировать», без «Подписаться»/«Написать», CTA заполнения «О себе»', () => {
+  it('свой профиль: шапка с «Редактировать», без «Подписаться»/«Написать»; пустое «О себе» скрыто (блок D)', () => {
     const empty = makeProfile({ user: { ...baseUser, description: null } });
     const html = render(empty, true);
     expect(html).toContain('Редактировать');
     expect(html).not.toContain('Подписаться');
     expect(html).not.toContain('Написать');
-    expect(html).toContain('Заполнить');
-    // пустое состояние блока «О себе» ведёт в рабочий редактор (onClick — onEditProfile)
+    // при пустом описании блок «О себе» не рендерится вовсе (ни у себя, ни у чужих)
+    expect(html).not.toContain('Заполнить');
+    expect(html).not.toContain('>О себе<');
+    // редактирование по-прежнему доступно из шапки
     expect(html).toContain('aria-label="Редактировать профиль"');
   });
 
@@ -182,11 +185,24 @@ describe('профиль блоками — раскладка и состав',
 
   it('не больше пяти строк в «Топ треки»/«Последние»', () => {
     const html = render(makeProfile(), false);
-    const tabsMarker = html.indexOf('border-b border-white/[0.07]'); // начало суб-навигации вкладок
     const inTop = html.slice(html.indexOf('Топ треки'), html.indexOf('Последние'));
-    const inRecent = html.slice(html.indexOf('Последние'), tabsMarker);
+    // блок «Последние» — последний в обзоре (полоса вкладок убрана, блок D)
+    const inRecent = html.slice(html.indexOf('Последние'));
     expect((inTop.match(/<li/g) || []).length).toBe(5);
     expect((inRecent.match(/<li/g) || []).length).toBe(5);
+  });
+
+  it('порядок блоков (блок D): шапка → «О себе» → статистика → «Топ треки»; пилюльной полосы вкладок нет', () => {
+    const html = render(makeProfile(), false);
+    const aboutIdx = html.indexOf('Пишу рейва в подвале.');
+    const statsIdx = html.indexOf('aria-label="1,2\u00A0тыс. подписчиков"');
+    const topIdx = html.indexOf('Топ треки');
+    expect(aboutIdx).toBeGreaterThan(-1);
+    expect(statsIdx).toBeGreaterThan(aboutIdx);
+    expect(topIdx).toBeGreaterThan(statsIdx);
+    // полосы вкладок Tracks/Playlists/… больше нет
+    expect(html).not.toContain('border-b border-white/[0.07]');
+    expect(html).not.toContain('role="tablist"');
   });
 
   it('«Топ треки»: сортировка по прослушиваниям и без шестого', () => {

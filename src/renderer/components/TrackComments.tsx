@@ -159,7 +159,7 @@ export const TrackComments: React.FC<TrackCommentsProps> = ({ bridge, trackId })
           <p className="text-xs text-[color:var(--text-muted)]">{t('main.commentsEmpty')}</p>
         )}
         {items.map((comment) => {
-          const avatar = getHighResArtwork(comment.user?.avatar_url, null, 300);
+          const avatar = getHighResArtwork(comment.user?.avatar_url, 300);
           const stamp = Number.isNaN(Date.parse(comment.created_at))
             ? ''
             : formatDate(comment.created_at, { dateStyle: 'medium', timeStyle: 'short' });

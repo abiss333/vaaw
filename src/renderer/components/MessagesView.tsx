@@ -37,7 +37,6 @@ interface MessagesViewProps {
   onSearchUsers: (query: string) => Promise<ScUser[]>;
   onOpenUser: (userId: number) => void;
   onPlayMessageTrack: (track: ScTrack) => void;
-  onQueueMessageTrack: (track: ScTrack) => void;
   onResolveTrack: (url: string) => Promise<ScTrack | null>;
   onOpenTrack?: (track: ScTrack) => void;
 }
@@ -72,7 +71,6 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   onSearchUsers,
   onOpenUser,
   onPlayMessageTrack,
-  onQueueMessageTrack,
   onResolveTrack,
   onOpenTrack,
 }) => {
@@ -238,7 +236,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     <div className="text-[11px] text-[color:var(--text-muted)] px-2 py-2">{t('main.messagesNotFound')}</div>
                   ) : (
                     userSearchResults.map((u) => {
-                      const av = getHighResArtwork(u.avatar_url, null, 300);
+                      const av = getHighResArtwork(u.avatar_url, 300);
                       return (
                         <button
                           key={u.id}
@@ -297,7 +295,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 const otherId = Number(other?.id);
                 const selected = Number(selectedOtherUserId) === otherId;
                 const unread = !conv.read;
-                const avatar = getHighResArtwork(other?.avatar_url, null, 300);
+                const avatar = getHighResArtwork(other?.avatar_url, 300);
 
                 return (
                   <button
@@ -383,7 +381,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   <div className="w-9 h-9 rounded-full overflow-hidden bg-zinc-800 border border-white/10 shrink-0">
                     {activeOtherUser.avatar_url ? (
                       <ArtworkImage
-                        src={getHighResArtwork(activeOtherUser.avatar_url, null, 300)}
+                        src={getHighResArtwork(activeOtherUser.avatar_url, 300)}
                         alt=""
                         fallbackText={activeOtherUser.username}
                         className="w-full h-full"
@@ -430,7 +428,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               <div
                 ref={messagesContainerRef}
                 onScroll={handleThreadScroll}
-                className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5"
+                className="chat-thread-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-4 space-y-2.5 bg-transparent"
               >
                 {hasMoreMessages && (
                   <div className="flex justify-center pb-2">
@@ -461,11 +459,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     return (
                       <div
                         key={msg.id}
-                        className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                        className={`flex flex-col min-w-0 max-w-full ${isMine ? 'items-end' : 'items-start'}`}
                       >
                         {displayText && (
                           <div
-                            className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
+                            className={`max-w-[78%] min-w-0 rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words ${
                               isMine
                                 ? 'wc-accent-bg text-[color:var(--wc-on-accent,#ffffff)] rounded-br-md shadow'
                                 : 'bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] border border-white/[0.08] text-zinc-100 rounded-bl-md'
@@ -478,7 +476,6 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           <MessageTrackCard
                             attachment={attachment}
                             onPlayTrack={onPlayMessageTrack}
-                            onQueueTrack={onQueueMessageTrack}
                             onResolveTrack={onResolveTrack}
                             onOpenTrack={onOpenTrack}
                           />
@@ -526,7 +523,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     }
                   }}
                   placeholder={t('main.messagesWriteTo', { username: activeOtherUser.username })}
-                  className="flex-1 min-h-[38px] max-h-28 py-2 px-3.5 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none resize-none"
+                  className="flex-1 min-w-0 min-h-[38px] max-h-28 py-2 px-3.5 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder:text-[color:var(--text-muted)] wc-accent-focus outline-none resize-none"
                 />
                 <button
                   type="submit"

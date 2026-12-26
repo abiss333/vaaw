@@ -66,8 +66,12 @@ export function formatStatCount(value: number | null | undefined, nounKey: StatN
  * (строки по 40–50px) передайте targetSize=300 — это ~3× меньше пикселей на плитку
  * и заметно меньше декодированной памяти у Chromium. Незнакомые ссылки не трогаем.
  */
-export function getHighResArtwork(url?: string | null, fallbackAvatar?: string | null, targetSize: 300 | 500 = 500): string {
-  const src = url || fallbackAvatar || '';
+/**
+ * URL обложки в высоком качестве. Обложку трека НИКОГДА не подменяем аватаром исполнителя:
+ * если артворка нет — возвращаем '' и вызывающий код показывает заглушку с инициалами.
+ */
+export function getHighResArtwork(url?: string | null, targetSize: 300 | 500 = 500): string {
+  const src = url || '';
   if (!src) return '';
   if (src.startsWith('data:')) return src;
   // Аватары отдаём как есть: SoundCloud стабильнее всего отдаёт тот размер,

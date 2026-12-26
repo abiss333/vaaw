@@ -9,6 +9,10 @@ interface ArtworkImageProps {
   /** Классы размера и скругления (w-… h-… rounded-… object-cover…). */
   className?: string;
   loading?: 'lazy' | 'eager';
+  /** Что показывать после исчерпания попыток: инициалы (по умолчанию) или акцентный градиент (баннер). */
+  fallbackMode?: 'initials' | 'gradient';
+  /** object-position для img (например '50% 25%' для баннера). По умолчанию центр. */
+  imgObjectPosition?: string;
 }
 
 function hashString(text: string): number {
@@ -26,21 +30,101 @@ function initialsOf(text: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-/**
- * Единая картинка обложки/аватара: при пустой ссылке или ошибке загрузки
- * показывает градиентную плитку с инициалами — вместо чёрного кружка или битой иконки.
- */
-/** Максимум ожидания сетевой обложки: дальше считаем загрузку неудачной и показываем инициалы, а не вечный скелетон. */
-const ARTWORK_LOAD_TIMEOUT_MS = 10_000;
+// Успешно загруженные за сессию URL: повторный рендер не уходит в скелетон и не мигает.
+// Ограничиваем объём (по старшинству вставки), чтобы бесконечная лента не раздувала память.
+const loadedArtworkCache = new Set<string>();
+const ARTWORK_CACHE_LIMIT = 500;
+function rememberLoadedArtwork(url: string): void {
+  loadedArtworkCache.add(url);
+  if (loadedArtworkCache.size > ARTWORK_CACHE_LIMIT) {
+    const oldest = loadedArtworkCache.keys().next().value;
+    if (oldest !== undefined) loadedArtworkCache.delete(oldest);
+  }
+}
 
-export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackText, className, loading = 'lazy' }) => {
+/** Максимум ожидания сетевой обложки: инициалы/градиент показываем только после исчерпания попыток и не раньше этого срока. */
+export const ARTWORK_LOAD_TIMEOUT_MS = 15_000;
+/** Паузы перед повторными попытками: после 1-й ошибки — 1 с, после 2-й — 3 с (всего 3 попытки). */
+export const ARTWORK_RETRY_DELAYS_MS = [1_000, 3_000] as const;
+/** Только для тестов: очистить кэш успешных загрузок сессии. */
+export function clearArtworkSessionCache(): void {
+  loadedArtworkCache.clear();
+}
+
+const stripQuery = (url: string): string => url.split('#')[0].split('?')[0];
+
+/** Статус ответа по URL (если Chromium его отдаёт через Resource Timing): иначе null. */
+function probeHttpStatus(url: string): number | null {
+  try {
+    if (typeof performance === 'undefined' || typeof performance.getEntriesByName !== 'function') {
+      return null;
+    }
+    const entries = performance.getEntriesByName(url) as Array<PerformanceResourceTiming & { responseStatus?: number }>;
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      const status = entries[i]?.responseStatus;
+      if (typeof status === 'number' && Number.isFinite(status) && status > 0) return status;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Отладочный лог: URL без query, статус, тип ошибки, номер попытки. Без токенов и полных ссылок. */
+function logArtwork(event: string, url: string | null | undefined, status: number | null, detail: string): void {
+  if (typeof console === 'undefined') return;
+  const safe = url ? stripQuery(url) : 'null';
+  console.debug(`[artwork] ${event} url=${safe} status=${status ?? 'unknown'} ${detail}`);
+}
+
+/**
+ * Единая картинка обложки/аватара.
+ *
+ * Поведение при сетевом URL:
+ *  - попытка 1 сразу; после ошибки — повтор через 1 с и через 3 с;
+ *  - «зависшая» загрузка отменяется через 15 с (старые 10 с были малы для прокси);
+ *  - заглушка (инициалы/градиент) показывается только после исчерпания попыток
+ *    и не раньше 15 секунд с момента начала загрузки — медленная обложка успевает показаться;
+ *  - успешный URL запоминается в памяти сессии: списки не мигают при повторном открытии;
+ *  - сброс происходит при смене src и при перемонтировании.
+ */
+export const ArtworkImage: React.FC<ArtworkImageProps> = ({
+  src,
+  alt,
+  fallbackText,
+  className,
+  loading = 'lazy',
+  fallbackMode = 'initials',
+  imgObjectPosition = '50% 50%',
+}) => {
   const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => Boolean(src && loadedArtworkCache.has(src)));
   // Ленивая картинка вне экрана ещё не грузится — таймаут запускаем только рядом с экраном
-  // (иначе «медленный» интерент заменял обложки на инициалы навсегда).
   const [inView, setInView] = useState(loading === 'eager');
-  const loadedRef = useRef(false);
+  const [attempt, setAttempt] = useState(0);
+  const loadedRef = useRef(Boolean(src && loadedArtworkCache.has(src)));
+  const startRef = useRef(Date.now());
   const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const retryTimerRef = useRef<number | null>(null);
+  const failTimerRef = useRef<number | null>(null);
+
+  const clearTimers = () => {
+    if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
+    if (failTimerRef.current !== null) window.clearTimeout(failTimerRef.current);
+    retryTimerRef.current = null;
+    failTimerRef.current = null;
+  };
+
+  const text = (fallbackText || '?').trim() || '?';
+  const hue = hashString(text) % 360;
+
+  // Инициалы показываем только спустя 15 с от начала загрузки (даже если попытки исчерпались раньше).
+  const exhaustToFailure = () => {
+    const remaining = Math.max(0, ARTWORK_LOAD_TIMEOUT_MS - (Date.now() - startRef.current));
+    if (failTimerRef.current !== null) window.clearTimeout(failTimerRef.current);
+    failTimerRef.current = window.setTimeout(() => setFailed(true), remaining);
+  };
+
   useEffect(() => {
     setInView(loading === 'eager');
     if (loading === 'eager') return undefined;
@@ -61,24 +145,92 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
     observer.observe(el);
     return () => observer.disconnect();
   }, [src, loading]);
+
   useEffect(() => {
+    startRef.current = Date.now();
+    const cached = Boolean(src && loadedArtworkCache.has(src));
+    clearTimers();
+    setAttempt(0);
     setFailed(false);
-    setLoaded(false);
-    loadedRef.current = false;
-    if (!src || src.startsWith('data:') || !inView) return undefined;
+    setLoaded(cached);
+    loadedRef.current = cached;
+    if (!src || src.startsWith('data:') || !inView || cached) return clearTimers;
     // Страховка от «зависшего» <img> (прокси/VPN не отвечает и не шлёт error):
-    // по таймауту уходим в заглушку с инициалами, а не оставляем плитку пустой навсегда.
-    const timer = window.setTimeout(() => {
-      if (!loadedRef.current) setFailed(true);
+    // не раньше 15 секунд уходим в заглушку, а не оставляем плитку пустой навсегда.
+    failTimerRef.current = window.setTimeout(() => {
+      const status = probeHttpStatus(src);
+      logArtwork('timeout', src, status, `attempt=${attempt + 1}/3 timeout=${ARTWORK_LOAD_TIMEOUT_MS}ms`);
+      // Таймер уже означает «прошло ≥15 с» — уходим в заглушку сразу.
+      setFailed(true);
     }, ARTWORK_LOAD_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
+    return clearTimers;
+    // attempt намеренно не в зависимостях: старт 15-секундного отсчёта — от начала загрузки, не от повтора
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, inView]);
 
-  const text = (fallbackText || '?').trim() || '?';
-  const hue = hashString(text) % 360;
-  const showImage = src && !failed;
+  const handleLoad = () => {
+    loadedRef.current = true;
+    setLoaded(true);
+    if (src) rememberLoadedArtwork(src);
+    clearTimers();
+  };
 
-  if (!showImage) {
+  const handleError = () => {
+    const status = probeHttpStatus(src ?? '');
+    if (attempt < ARTWORK_RETRY_DELAYS_MS.length) {
+      logArtwork('retry', src, status, `attempt=${attempt + 1}/3 failed, retry in ${ARTWORK_RETRY_DELAYS_MS[attempt]}ms`);
+      retryTimerRef.current = window.setTimeout(
+        () => setAttempt((value) => value + 1),
+        ARTWORK_RETRY_DELAYS_MS[attempt]
+      );
+      return;
+    }
+    logArtwork('failed', src, status, `attempt=${attempt + 1}/3 exhausted`);
+    exhaustToFailure();
+  };
+
+  if (!src) {
+    if (typeof console !== 'undefined') {
+      console.debug(`[artwork] null src fallbackText="${text}" data=null in payload`);
+    }
+    if (fallbackMode === 'gradient') {
+      return (
+        <div
+          aria-hidden="true"
+          className={`select-none ${className || ''}`}
+          style={{
+            background: `linear-gradient(135deg, color-mix(in srgb, var(--wc-accent) 55%, #14141c) 0%, color-mix(in srgb, var(--wc-accent) 18%, #0c0c12) 100%)`,
+          }}
+        />
+      );
+    }
+    return (
+      <div
+        aria-hidden="true"
+        className={`flex items-center justify-center select-none font-bold text-white/90 ${className || ''}`}
+        style={{
+          containerType: 'inline-size',
+          background: `linear-gradient(150deg, hsl(${hue} 55% 46%) 0%, hsl(${(hue + 45) % 360} 50% 26%) 100%)`,
+          textShadow: '0 1px 3px rgba(0,0,0,0.45)',
+        }}
+      >
+        <span style={{ fontSize: '44cqi', lineHeight: 1 }}>{initialsOf(text)}</span>
+      </div>
+    );
+  }
+
+  if (failed) {
+    if (fallbackMode === 'gradient') {
+      return (
+        <div
+          aria-hidden="true"
+          className={`select-none ${className || ''}`}
+          style={{
+            background: `linear-gradient(135deg, color-mix(in srgb, var(--wc-accent) 55%, #14141c) 0%, color-mix(in srgb, var(--wc-accent) 18%, #0c0c12) 100%)`,
+          }}
+        />
+      );
+    }
     return (
       <div
         aria-hidden="true"
@@ -98,8 +250,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
 
   // data:-URI (все демо-обложки и плейсхолдеры) декодируются практически синхронно — рендерим
   // картинку сразу и без скелетона, иначе между ранами снимков всплывает ~1% пикселей
-  // (плитка↔картинка). Для сетевых URL скелетон остаётся.
-  if (showImage && isDataUri) {
+  if (isDataUri) {
     return (
       <span className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
         <img
@@ -108,7 +259,9 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
           loading={loading}
           decoding="sync"
           draggable={false}
+          referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
+          style={{ objectPosition: imgObjectPosition }}
           className="absolute inset-0 w-full h-full object-cover"
         />
       </span>
@@ -118,7 +271,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
   // Пока картинка грузится — пульсирующая плитка-скелет с теми же инициалами: вместо пустого чёрного квадрата и скачка вёрстки
   return (
     <span ref={wrapRef} className={`relative inline-block overflow-hidden align-middle ${className || ''}`}>
-      {!loaded && (
+      {!loaded && fallbackMode !== 'gradient' && (
         <span
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center select-none font-bold text-white/50 animate-pulse"
@@ -130,14 +283,25 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({ src, alt, fallbackTe
           <span style={{ fontSize: '40cqi', lineHeight: 1 }}>{initialsOf(text)}</span>
         </span>
       )}
+      {!loaded && fallbackMode === 'gradient' && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse block"
+          style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--wc-accent) 30%, #101018) 0%, #0c0c12 100%)' }}
+        />
+      )}
       <img
+        // key по попытке: повтор после ошибки перемонтирует img и уходит за обложкой заново
+        key={`${src}#${attempt}`}
         src={src}
         alt={alt || ''}
         loading={loading}
         decoding="async"
         draggable={false}
-        onLoad={() => { loadedRef.current = true; setLoaded(true); }}
-        onError={() => setFailed(true)}
+        referrerPolicy="no-referrer"
+        onLoad={handleLoad}
+        onError={handleError}
+        style={{ objectPosition: imgObjectPosition }}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </span>

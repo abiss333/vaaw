@@ -493,6 +493,18 @@
         "i3": "The profile header shows city and country, plus the registration date when SoundCloud provides it. An empty \"About\" card is not rendered anymore.",
         "i4": "Network switching is more resilient. Stale connections and DNS are reset on every apply and on OS network changes. The tunnel is checked with a fresh connection, a 4.5 second timeout and up to three attempts. While the network is switching you will see \"Network is still switching, retry 2 of 3\". If it connects on the second or third attempt, you will see \"Connected after a retry\"."
       }
+    },
+    "0_27_3": {
+      "headline": "Covers, profile and messages, polished",
+      "s0": {
+        "title": "In this update",
+        "i0": "Track covers in lists and the sidebar now load reliably: failed loads retry automatically, and initial placeholders appear only after every attempt is exhausted. A track cover is never replaced by the artist avatar again.",
+        "i1": "The profile banner now renders as a single layer with no vertical seams or clipped letters at any window width.",
+        "i2": "The sidebar now separates albums and playlists into two tidy sections; an empty section hides itself.",
+        "i3": "The profile now starts with the about text, then stats, top tracks and latest releases. Stat cards open dedicated pages for tracks, playlists, likes, reposts, followers and followings.",
+        "i4": "Messages: the thread scrolls seamlessly with no scrollbars or horizontal scrolling. In track cards, Play sits right on the cover, and sent messages no longer duplicate.",
+        "i5": "Menus and tooltips near window edges — at the logo, window buttons and the right edge — are no longer clipped and stay fully visible."
+      }
     }
   },
   "cancel": "Cancel"
