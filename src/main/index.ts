@@ -1,5 +1,6 @@
 import type { ProfileEditFields } from '../shared/profileEdit';
 import { cleanupLegacyChromeBridge } from './chromeCleanup';
+import { denyAllSessionPermissions } from './sessionPermissions';
 import { isLoginProvider } from '../shared/auth';
 import { decodeProfileImage } from './soundcloud/profileImages';
 import { setCloudflareDnsEnabled } from './network/dnsFallback';
@@ -263,6 +264,8 @@ function mediaTypesOf(details: unknown): readonly string[] | undefined {
 }
 
 function setupSessionPermissionHandlers(): void {
+  // Сессия SoundCloud: разрешения запрещены полностью (см. sessionPermissions).
+  denyAllSessionPermissions(session.fromPartition('persist:soundcloud'));
   const ses = session.defaultSession;
   ses.setPermissionRequestHandler((_webContents, permission, callback, details) => {
     const granted = isPermissionAllowedWithDetails(permission, mediaTypesOf(details));
