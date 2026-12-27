@@ -38,8 +38,9 @@ describe('glass stage 2: PageHero', () => {
     for (const key of KICKER_KEYS) {
       expect(app, `App uses ${key}`).toContain(`library.${key}`);
     }
-    // Обложки 10.5rem с radius-panel и глубокой тенью.
-    expect(app).toContain('w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)]');
+    // Компактные обложки разделов 5.5rem с radius-panel и глубокой тенью.
+    expect(app).toContain('w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)]');
+    expect(app).toContain('compact');
     expect(app).toContain('shadow-[0_18px_40px_rgba(0,0,0,0.45)]');
     // «Мои лайки»: градиент акцент → --likes-deep, белое сердце.
     expect(app).toContain('linear-gradient(135deg, var(--wc-accent), var(--likes-deep))');
@@ -84,13 +85,14 @@ describe('glass stage 2: track rows', () => {
     expect(list).toContain('w-10 h-10');
   });
 
-  it('active row: accent 18% bg / 45% border', () => {
+  it('active row: accent 18% bg, no border', () => {
     expect(list).toContain('color-mix(in srgb, ${accentColor} 18%, transparent)');
-    expect(list).toContain('color-mix(in srgb, ${accentColor} 45%, transparent)');
+    expect(list).not.toContain('color-mix(in srgb, ${accentColor} 45%, transparent)');
   });
 
-  it('inactive rows keep wc-track-row token classes (border token respected)', () => {
-    expect(list).toContain("'wc-track-row wc-row-border'");
+  it('rows have no frame: hover highlight only, no border token classes', () => {
+    expect(list).not.toContain('wc-track-row wc-row-border');
+    expect(list).toContain('track-row-opt');
   });
 
   it('stats column stays in grid below 560px (visibility, not display)', () => {

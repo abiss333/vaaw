@@ -96,8 +96,9 @@ test('обводка строк: «Яркая»/«Мягкая» меняет р
   await page.getByRole('radio', { name: 'Яркая' }).click();
   expect(await readStoredUi(page)).toMatchObject({ cardBorderLevel: 'bright' });
   await railTo(page, 'Мои лайки');
-  await page.waitForSelector('.wc-track-row', { timeout: 10_000 });
-  expect(await computed(page, '.wc-track-row', 'border-top-color')).toBe('rgba(255, 255, 255, 0.14)');
+  await page.waitForSelector('.track-row-opt', { timeout: 10_000 });
+  // Строки треков без рамки: рамка не рисуется ни в одном уровне обводки.
+  expect(await computed(page, '.track-row-opt', 'border-top-width')).toBe('0px');
 });
 
 test('свечение от обложки: тумблер управляет свечением сцены', async ({ page }) => {

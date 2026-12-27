@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Tooltip } from './Tooltip';
 
 /**
  * Единая строка навигации приложения: основная навигация сайдбара и
@@ -65,7 +66,7 @@ export const NavRow: React.FC<NavRowProps> = ({
           borderColor: `color-mix(in srgb, ${accentVar} 45%, transparent)`,
         }
     : undefined;
-  return (
+  const button = (
     <button
       type={type}
       {...rest}
@@ -95,6 +96,11 @@ export const NavRow: React.FC<NavRowProps> = ({
       {trailing}
     </button>
   );
+  // Свёрнутый сайдбар: подпись скрыта, вместо неё подсказка по иконке.
+  const tooltipLabel = compact
+    ? (typeof rest['aria-label'] === 'string' && rest['aria-label'] ? rest['aria-label'] : typeof children === 'string' ? children : undefined)
+    : undefined;
+  return tooltipLabel ? <Tooltip label={tooltipLabel} className="block w-full">{button}</Tooltip> : button;
 };
 
 /** Подпись раздела навигации («Альбомы», «Плейлисты»): общий кикер сайдбара.

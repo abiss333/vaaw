@@ -11,7 +11,7 @@
     "secTrackRowsTitle": "Fila de pista",
     "secTrackRowsHint": "TrackList real: normal, sonando (primera fila), con me gusta (segunda y tercera). Más abajo, los estados hover/focus forzados.",
     "secPageHeroTitle": "Héroe de página",
-    "secPageHeroHint": "PageHero: portada 10.5rem, rótulo, título grande, botones Reproducir todo y aleatorio.",
+    "secPageHeroHint": "PageHero: encabezado de sección compacto 5,5 rem y encabezado grande de la onda principal; Reproducir todo y aleatorio.",
     "secTrackCardsTitle": "Tarjeta de pista y de marea",
     "secTrackCardsHint": "Tarjeta «seguir escuchando» de Mi Marea y tarjeta de selección de recomendaciones.",
     "secPlaylistTilesTitle": "Azulejo de playlist (barra lateral)",

@@ -42,7 +42,7 @@
     --afterglow-color: rgba(255, 85, 0, 0.22);
     /* Текст: контраст ≥4.5:1 на --bg-base (#09090d) по WCAG AA для мелкого текста */
     --text-secondary: #a1a1aa; /* 7.76:1 */
-    --text-muted: #84848d;     /* 5.36:1 */
+    --text-muted: #94949e;     /* от 5.73:1 на самой светлой поверхности тем */
     --text-primary: #e4e4e7;   /* 15.66:1 */
     /* Семантические статусы — единый источник для успеха/ошибки/предупреждения */
     --wc-success: #34d399;
@@ -259,6 +259,11 @@ html[data-glass="off"] .studio-queue {
   background-color: var(--glass-bg-strong);
 }
 
+/* Строки треков без базовой заливки и рамки: видна только hover-подсветка */
+.track-row-opt:hover {
+  background-color: var(--glass-bg-strong);
+}
+
 .wc-row-border:hover {
   border-color: var(--wc-row-border-hover);
 }
@@ -414,8 +419,10 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 .app-immersive .app-content { background:transparent; }
 .app-immersive .app-content .feed-heading h1,.app-immersive .app-content > h1,.app-immersive .app-content h1 { font-size:clamp(26px,3.1vw,38px); font-weight:800; letter-spacing:-.03em; text-shadow:none; }
 /* PageHero (этап 2): крупный заголовок страницы поверх общей clamp-типографики контента. */
-.app-immersive .app-content h1.page-hero-title { font-size:3.25rem; font-weight:700; line-height:1.05; letter-spacing:-0.03em; }
+.app-immersive .app-content h1.page-hero-title { font-size:3.25rem; font-weight:700; line-height:1.12; letter-spacing:-0.03em; }
 @container app (min-width: 1280px) { .app-immersive .app-content h1.page-hero-title { font-size:3.5rem; } }
+/* Компактные шапки разделов (кроме главного экрана «Моей волны»): вдвое ниже. */
+.app-immersive .app-content h1.page-hero-title-compact { font-size:1.85rem; line-height:1.15; }
 /* Строки треков: стеклянная сетка в TrackList (этап 2); здесь остаётся только contain-правило выше. */
 .app-immersive .app-content input:not([type=range]),.app-immersive .app-content textarea,.app-immersive .app-content select { border-color:rgba(255,255,255,.09); }
 .app-immersive .app-content input:focus-visible,.app-immersive .app-content textarea:focus-visible,.app-immersive .app-content select:focus-visible { outline:2px solid color-mix(in srgb,var(--wc-accent) 72%,white); outline-offset:2px; }

@@ -4103,10 +4103,6 @@ export const App: React.FC = () => {
         proxyEnabled={proxyWidgetEnabled}
         proxySwitching={proxySwitching}
         onToggleProxy={(enabled) => void handleToggleProxyWidget(enabled)}
-        onOpenNetworkSettings={() => {
-          setSettingsInitialSection('network');
-          navigateTo({ type: 'settings' });
-        }}
         accentColor={effectiveAccent}
       />
 
@@ -4302,16 +4298,17 @@ export const App: React.FC = () => {
               {activeNav.type === 'feed' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
                       getHighResArtwork(feedRowTracks[0]?.artwork_url) ? (
                         <ArtworkImage
                           src={getHighResArtwork(feedRowTracks[0]?.artwork_url)}
                           alt=""
                           fallbackText={feedRowTracks[0]?.title ?? ''}
-                          className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
+                          className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
                         />
                       ) : (
-                        <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                        <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
                           <Rss className="w-12 h-12 text-[color:var(--wc-accent)]" />
                         </div>
                       )
@@ -4658,15 +4655,16 @@ export const App: React.FC = () => {
               {activeNav.type === 'likes' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
                       <div
                         style={{
                           background: 'linear-gradient(135deg, var(--wc-accent), var(--likes-deep))',
                           boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                         }}
-                        className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] flex items-center justify-center"
+                        className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] flex items-center justify-center"
                       >
-                        <Heart className="w-12 h-12 text-white fill-white" />
+                        <Heart className="w-7 h-7 text-white fill-white" />
                       </div>
                     )}
                     kicker={t('library.heroLikesKicker')}
@@ -4740,9 +4738,10 @@ export const App: React.FC = () => {
               {activeNav.type === 'history' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
-                      <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
-                        <History className="w-12 h-12 text-[color:var(--wc-accent)]" />
+                      <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                        <History className="w-7 h-7 text-[color:var(--wc-accent)]" />
                       </div>
                     )}
                     kicker={t('library.heroHistoryKicker')}
@@ -4966,16 +4965,17 @@ export const App: React.FC = () => {
                   {selectedPlaylist ? (
                     <>
                       <PageHero
+                        compact
                         cover={(
                           getHighResArtwork(selectedPlaylist.artwork_url) ? (
                             <ArtworkImage
                               src={getHighResArtwork(selectedPlaylist.artwork_url)}
                               alt=""
                               fallbackText={selectedPlaylist.title}
-                              className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
+                              className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
                             />
                           ) : (
-                            <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                            <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
                               <ListMusic className="w-12 h-12 text-[color:var(--wc-accent)]" />
                             </div>
                           )
@@ -5284,7 +5284,6 @@ export const App: React.FC = () => {
         queueCount={queue.length}
         showQueue={showQueue}
         accentColor={effectiveAccent}
-        coverPalette={coverPalette}
         waveformStyle={uiCustomization.waveformStyle}
         onTogglePlay={handleTogglePlay}
         onNext={handleNext}

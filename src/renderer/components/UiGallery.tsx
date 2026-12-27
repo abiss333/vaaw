@@ -324,6 +324,7 @@ export const UiGallery: React.FC = () => {
 
         {/* Герой страницы (этапы 2-3): стекло + обложка */}
         <Section id="page-hero" title={t('demo.gallery.secPageHeroTitle')} hint={t('demo.gallery.secPageHeroHint')}>
+          <div className="flex flex-col gap-6">
           <PageHero
             cover={(
               <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] overflow-hidden shrink-0 border border-white/10 bg-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
@@ -338,6 +339,22 @@ export const UiGallery: React.FC = () => {
             onShuffle={noop}
             shuffleLabel={t('library.shuffle')}
           />
+          <PageHero
+            compact
+            cover={(
+              <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] overflow-hidden shrink-0 border border-white/10 bg-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+                <ArtworkImage src={getHighResArtwork(DEMO_TRACKS[1].artwork_url)} alt="" fallbackText={DEMO_TRACKS[1].title} className="w-full h-full object-cover" />
+              </div>
+            )}
+            kicker={t('library.heroPlaylistKicker')}
+            title={DEMO_TRACKS[1].title}
+            meta="128 · 42:17"
+            onPlayAll={noop}
+            playAllLabel={t('library.listenAll')}
+            onShuffle={noop}
+            shuffleLabel={t('library.shuffle')}
+          />
+          </div>
         </Section>
 
         {/* 4. Карточка трека и волны */}

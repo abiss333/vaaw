@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import type { ArtworkPalette } from '../utils/color';
 import { t } from '../../i18n';
 import { Tooltip } from './Tooltip';
 
@@ -8,7 +7,6 @@ interface VolumeSliderProps {
   volume: number;
   isMuted?: boolean;
   accentColor: string;
-  palette?: ArtworkPalette | null;
   widthClassName?: string;
   showPercent?: boolean;
   compact?: boolean;
@@ -24,7 +22,6 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
   volume,
   isMuted = false,
   accentColor,
-  palette,
   widthClassName = 'w-28',
   showPercent = false,
   compact = false,
@@ -38,10 +35,8 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
   const effectiveVol = isMuted ? 0 : clamp(volume, 0, 1);
   const pct = Math.round(effectiveVol * 100);
 
-  const fillGrad = palette
-    ? `linear-gradient(90deg, ${palette.primary}, ${palette.secondary}, ${palette.highlight})`
-    : `linear-gradient(90deg, ${accentColor}, var(--wc-accent-light))`;
-  const glowColor = palette ? palette.glow : `${accentColor}66`;
+  const fillColor = accentColor;
+  const glowColor = `${accentColor}66`;
 
   const applyFromClientX = (clientX: number) => {
     const el = trackRef.current;
@@ -115,7 +110,7 @@ export const VolumeSlider: React.FC<VolumeSliderProps> = ({
             className="h-full rounded-full transition-[width] duration-75"
             style={{
               width: `${pct}%`,
-              background: fillGrad,
+              background: fillColor,
               boxShadow: `0 0 10px ${glowColor}`,
             }}
           />

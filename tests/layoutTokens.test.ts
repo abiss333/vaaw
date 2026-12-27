@@ -185,7 +185,6 @@ describe('part 2 item 3: TitleBar left cluster order and height', () => {
       connectionStatus: null,
       proxyEnabled: false,
       onToggleProxy: noop,
-      onOpenNetworkSettings: noop,
       accentColor: '#ff5500',
     };
     const { container, unmount } = mount(createElement(TitleBar, props));

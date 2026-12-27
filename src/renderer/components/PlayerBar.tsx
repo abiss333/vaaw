@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import type { WaveformStyle } from '../../shared/customization';
 import type { ScTrack, ScWaveformData } from '../../shared/types';
-import type { ArtworkPalette } from '../utils/color';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
@@ -50,7 +49,6 @@ interface PlayerBarProps {
   queueCount: number;
   showQueue: boolean;
   accentColor: string;
-  coverPalette?: ArtworkPalette | null;
   waveformStyle?: WaveformStyle;
   onTogglePlay: () => void;
   onNext: () => void;
@@ -95,7 +93,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
     isReposted,
     showQueue,
     accentColor,
-    coverPalette,
     waveformStyle = 'mirrored',
     onTogglePlay,
     onNext,
@@ -371,7 +368,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
               volume={volume}
               isMuted={volume === 0}
               accentColor={accentColor}
-              palette={coverPalette}
               widthClassName="w-24"
               compact
               onChange={onVolumeChange}

@@ -718,7 +718,6 @@ export const MiniPlayerView: React.FC<MiniPlayerViewProps> = ({
               volume={volume}
               isMuted={isMuted}
               accentColor={accentColor}
-              palette={palette}
               widthClassName={isExpandedCard ? 'w-40' : 'w-24'}
               showPercent={isExpandedCard}
               compact={!isExpandedCard}

@@ -22,7 +22,6 @@ import {
   Play,
   Repeat2,
   Search,
-  Settings,
   ShieldAlert,
   ShieldCheck,
   Square,
@@ -92,7 +91,6 @@ interface TitleBarProps {
   proxySwitching?: boolean;
   proxyEnabled: boolean;
   onToggleProxy: (enabled: boolean) => void;
-  onOpenNetworkSettings: () => void;
   accentColor: string;
 }
 
@@ -156,7 +154,6 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
     proxySwitching,
     proxyEnabled,
     onToggleProxy,
-    onOpenNetworkSettings,
     accentColor,
   }) => {
     const [profileMenu, setProfileMenu] = useState(false);
@@ -356,7 +353,7 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                   className={`w-3.5 h-3.5 ${proxyEnabled ? 'text-amber-400' : 'text-zinc-400'}`}
                 />
               )}
-              <span className="hidden sm:inline tabular-nums">{phaseText ?? (proxySwitching ? t('common.switching') : t('common.proxyRuShort'))}</span>
+              <span className="inline max-w-[10rem] truncate tabular-nums">{phaseText ?? (proxySwitching ? t('common.switching') : proxyEnabled ? (connectionStatus?.activeProfileName || t('common.proxyRuShort')) : t('common.directConnection'))}</span>
               <span
                 style={proxyEnabled ? { backgroundColor: accentColor } : undefined}
                 className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${
@@ -380,15 +377,6 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                 </span>
               </Tooltip>
             )}
-            <Tooltip label={t('common.networkSettings')}><button
-              type="button"
-              onClick={onOpenNetworkSettings}
-             
-              aria-label={t('common.networkSettings')}
-              className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[color-mix(in_srgb,var(--wc-accent)_15%,transparent)] transition cursor-pointer"
-            >
-              <Settings className="w-4 h-4" />
-            </button></Tooltip>
           </div>
         </div>
 

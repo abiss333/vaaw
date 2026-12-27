@@ -69,7 +69,7 @@ export const TrackPage: React.FC<TrackPageProps> = ({
       return (
         <div className="mx-auto max-w-4xl space-y-5" data-track-page aria-busy="true">
           <div className="glass rounded-[var(--radius-panel)] p-6 flex flex-col sm:flex-row gap-6">
-            <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-white/[0.06] animate-pulse shrink-0" />
+            <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-white/[0.06] animate-pulse shrink-0" />
             <div className="flex-1 space-y-3 py-2">
               <div className="h-7 w-3/4 rounded bg-white/[0.07] animate-pulse" />
               <div className="h-4 w-1/3 rounded bg-white/[0.06] animate-pulse" />
@@ -119,8 +119,9 @@ export const TrackPage: React.FC<TrackPageProps> = ({
     <div className="mx-auto max-w-4xl space-y-5" data-track-page>
       {/* Шапка: обложка + данные трека + действия (PageHero, этап 3) */}
       <PageHero
+        compact
         cover={(
-          <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] overflow-hidden shrink-0 border border-white/10 bg-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+          <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] overflow-hidden shrink-0 border border-white/10 bg-zinc-800 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
             {artwork ? (
               <ArtworkImage
                 src={artwork}
@@ -131,7 +132,7 @@ export const TrackPage: React.FC<TrackPageProps> = ({
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <Music className="w-12 h-12 text-[color:var(--text-muted)]" />
+                <Music className="w-7 h-7 text-[color:var(--text-muted)]" />
               </div>
             )}
           </div>

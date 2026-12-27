@@ -11,7 +11,7 @@
     "secTrackRowsTitle": "Рядок треку",
     "secTrackRowsHint": "Справжній TrackList: звичайний, грає (перший рядок), уподобаний (другий і третій). Нижче. Примусові hover/focus.",
     "secPageHeroTitle": "Герой сторінки",
-    "secPageHeroHint": "PageHero: обкладинка 10.5rem, кікер, великий заголовок, кнопки «Слухати все» і shuffle.",
+    "secPageHeroHint": "PageHero: компактний заголовок розділу 5,5rem і великий заголовок головної хвилі; кнопки «Слухати все» та shuffle.",
     "secTrackCardsTitle": "Картка треку і хвилі",
     "secTrackCardsHint": "Картка «продовжити прослуховування» з Моєї хвилі та картка добірки з рекомендацій.",
     "secPlaylistTilesTitle": "Плитка плейлиста (сайдбар)",

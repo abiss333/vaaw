@@ -11,7 +11,7 @@
     "secTrackRowsTitle": "Track row",
     "secTrackRowsHint": "The real TrackList: default, playing (first row), liked (second and third). Below are the forced hover/focus states.",
     "secPageHeroTitle": "Page hero",
-    "secPageHeroHint": "PageHero: 10.5rem cover, kicker, large title, Play all and shuffle buttons.",
+    "secPageHeroHint": "PageHero: compact 5.5rem section header and the large main wave header; Play all and shuffle buttons.",
     "secTrackCardsTitle": "Track and wave card",
     "secTrackCardsHint": "“Continue listening” card from My Wave and a pick card from recommendations.",
     "secPlaylistTilesTitle": "Playlist tile (sidebar)",
