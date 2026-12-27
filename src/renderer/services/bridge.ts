@@ -3,6 +3,7 @@ import {
   normalizeUiCustomization,
 } from '../../shared/customization';
 import { normalizeCrossfadeSec } from '../../shared/crossfade';
+import { normalizeEqualizerSettings } from '../../shared/equalizer';
 import { inspectProxyProfileInput, parseMultipleProxyLinks } from '../../shared/proxyParser';
 import { matchesBilingualQuery, stripSearchHashtags } from '../../shared/translit';
 import { attachmentFromTrack, normalizeTrackPermalink, withParsedTrackAttachment } from '../../shared/messageTrack';
@@ -102,12 +103,12 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppSettings>;
-      const { equalizer: _legacyEq, ...parsedWithoutEqualizer } = parsed as Partial<AppSettings> & { equalizer?: unknown };
       settings = {
         ...DEFAULT_BROWSER_SETTINGS,
-        ...parsedWithoutEqualizer,
+        ...parsed,
         ui: normalizeUiCustomization(parsed.ui),
         crossfadeSec: normalizeCrossfadeSec(parsed.crossfadeSec),
+        equalizer: normalizeEqualizerSettings(parsed.equalizer),
       };
     }
   } catch {
@@ -195,8 +196,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
       stop: 'ok',
     }),
     saveSettings: async (next) => {
-      const { equalizer: _legacyEqSave, ...nextClean } = next as AppSettings & { equalizer?: unknown };
-      settings = { ...nextClean, profiles: normalizeProxyProfileNames(next.profiles) };
+      settings = { ...next, equalizer: normalizeEqualizerSettings(next.equalizer), profiles: normalizeProxyProfileNames(next.profiles) };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
