@@ -56,6 +56,9 @@ import {
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
 import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
+import { EqualizerSettingsCard } from './EqualizerSettingsCard';
+import { LastfmSettingsCard } from './LastfmSettingsCard';
+import { normalizeEqualizerSettings } from '../../shared/equalizer';
 import { t, type TranslationKey } from '../../i18n';
 import { Tooltip } from './Tooltip';
 
@@ -665,6 +668,12 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               accent={accent}
               onSelect={(deviceId) => apply({ ...draft, outputDeviceId: deviceId })}
             />
+            <EqualizerSettingsCard
+              settings={normalizeEqualizerSettings(draft.equalizer)}
+              accent={accent}
+              onChange={(equalizer) => apply({ ...draft, equalizer })}
+            />
+            <LastfmSettingsCard accent={accent} />
             <Card title={t('settings.navPlayback')} Icon={Headphones} accent={accent}>
               <Row
                 title={t('settings.crossfadeTitle')}
@@ -692,6 +701,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   on={lyricsPanel}
                   onChange={setLyricsPanel}
                   label={t('settings.lyricsPanelTitle')}
+                  accent={accent}
+                />
+              </Row>
+              <Row title={t('settings.trackNotificationTitle')} sub={t('settings.trackNotificationSub')}>
+                <Toggle
+                  on={draft.trackChangeNotification === true}
+                  onChange={(v) => apply({ ...draft, trackChangeNotification: v })}
+                  label={t('settings.trackNotificationTitle')}
                   accent={accent}
                 />
               </Row>

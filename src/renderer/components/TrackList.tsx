@@ -119,15 +119,12 @@ const TrackRow = memo<TrackRowProps>(
           isActive
             ? {
                 backgroundColor: `color-mix(in srgb, ${accentColor} 18%, transparent)`,
-                borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)`,
               }
             : undefined
         }
         className={`track-row-opt @container group grid grid-cols-[2.5rem_minmax(0,1fr)_6rem_4.5rem_5rem_3.25rem_1.75rem] items-center gap-x-4 px-4 ${
           compact ? 'h-[2.75rem]' : 'h-[3.375rem]'
-        } rounded-[var(--radius-row)] border transition select-none cursor-pointer ${
-          isActive ? '' : 'wc-track-row wc-row-border'
-        }`}
+        } rounded-[var(--radius-row)] transition select-none cursor-pointer`}
       >
         {/* Cover + Play overlay */}
         <div
@@ -274,7 +271,7 @@ const TrackRow = memo<TrackRowProps>(
             onClick={(e) => { e.stopPropagation(); onToggleRepost(track); }}
             className={`h-7 w-full px-1.5 rounded-lg flex items-center gap-1 text-[11px] tabular-nums transition cursor-pointer justify-end whitespace-nowrap ${
               isReposted
-                ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
+                ? 'text-emerald-400 hover:text-emerald-300'
                 : 'text-[color:var(--text-muted)] hover:text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)]'
             }`}
           >
@@ -298,7 +295,6 @@ const TrackRow = memo<TrackRowProps>(
             isLiked
               ? {
                   color: 'var(--wc-accent-light)',
-                  backgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
                 }
               : undefined
           }

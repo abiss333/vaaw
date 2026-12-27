@@ -1,5 +1,7 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
+import { normalizeEqualizerSettings } from '../shared/equalizer';
+import { shouldScrobble } from '../shared/lastfm';
 import { enumerateAudioOutputs, isSelectionMissing } from './services/audioOutput';
 import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { allowedInWave } from './utils/waveExclusions';
@@ -891,6 +893,7 @@ export const App: React.FC = () => {
         }
         crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
         audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+        audioRef.current?.setEqualizer(normalizeEqualizerSettings(s.equalizer));
         audioRef.current?.setOutputDevice(s.outputDeviceId);
         // Стартовая проверка: выбранное ранее устройство могло пропасть, пока приложение было закрыто.
         if (s.outputDeviceId) {
@@ -2637,6 +2640,36 @@ export const App: React.FC = () => {
   );
   const crossfadeCheckRef = useRef(crossfadeCheck);
   crossfadeCheckRef.current = crossfadeCheck;
+  // Last.fm: накопление прослушанного по тикам движка. Перемотка вперёд
+  // (большой скачок позиции) не засчитывается — только реальное слушание.
+  const lastfmListenRef = useRef({ trackId: null as number | null, listenedMs: 0, prevMs: 0, startedAtSec: 0 });
+  const lastfmNowPlayingSentRef = useRef<number | null>(null);
+  const lastfmScrobbleSentRef = useRef<number | null>(null);
+  const lastfmInfoOf = useCallback((track: ScTrack) => ({
+    artist: track.user?.username ?? '',
+    track: track.title,
+    album: '',
+    durationSec: Math.round((track.duration ?? 0) / 1000),
+  }), []);
+  const lastfmOnTimeUpdate = useCallback((curMs: number) => {
+    const state = lastfmListenRef.current;
+    if (!state.trackId) return;
+    const track = currentTrackRef.current;
+    if (!track || track.id !== state.trackId) return;
+    if (isPlayingRef.current) {
+      const delta = curMs - state.prevMs;
+      if (delta > 0 && delta <= 3000) state.listenedMs += delta;
+    }
+    state.prevMs = curMs;
+    if (lastfmScrobbleSentRef.current === track.id) return;
+    const info = lastfmInfoOf(track);
+    if (shouldScrobble(info.durationSec, state.listenedMs / 1000)) {
+      lastfmScrobbleSentRef.current = track.id;
+      void realBridge.lastfmScrobble({ ...info, timestamp: state.startedAtSec }).catch(() => undefined);
+    }
+  }, [lastfmInfoOf, realBridge]);
+  const lastfmCheckRef = useRef(lastfmOnTimeUpdate);
+  lastfmCheckRef.current = lastfmOnTimeUpdate;
   // Пре-резолв следующего потока: прячем задержку резолва (особенно при обходе региона)
   // за доигрывающим треком — иначе кроссфейд не стартует вовремя через ретранслятор.
   const prefetchCacheRef = useRef<StreamPrefetchCache | null>(null);
@@ -2713,6 +2746,7 @@ export const App: React.FC = () => {
         if (dur > 0) setDurationMs(dur);
         maybePrefetchNextRef.current?.(cur, dur);
         crossfadeCheckRef.current(cur, dur);
+        lastfmCheckRef.current(cur);
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
       onEnded: () => trackEndedRef.current(),
@@ -2770,6 +2804,7 @@ export const App: React.FC = () => {
     audioRef.current = engine;
     engine.setVolume(volumeRef.current);
     engine.setCrossfadeSeconds(crossfadeSecRef.current);
+    engine.setEqualizer(normalizeEqualizerSettings(settingsRef.current?.equalizer));
     const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
       dispatchMediaCommandRef.current(cmd);
     });
@@ -3541,6 +3576,33 @@ export const App: React.FC = () => {
     return () => { clearInterval(timer); };
   }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
 
+  // Смена трека → main покажет уведомление Windows, только если окно свёрнуто или в трее,
+  // и настройка включена (main перепроверяет настройку и состояние окна сам).
+  useEffect(() => {
+    if (!currentTrack || settingsRef.current?.trackChangeNotification !== true) return;
+    void realBridge.notifyTrackChanged({ title: currentTrack.title, artist: currentTrack.user?.username || '' })
+      .catch(() => { /* уведомление недоступно — молча пропускаем */ });
+  }, [realBridge, currentTrack?.id]);
+
+  // Last.fm: новый трек сбрасывает счётчик прослушивания (демо-треки не учитываются).
+  useEffect(() => {
+    const track = currentTrackRef.current;
+    lastfmListenRef.current = {
+      trackId: track && !track.demoSynth ? track.id : null,
+      listenedMs: 0,
+      prevMs: 0,
+      startedAtSec: Math.floor(Date.now() / 1000),
+    };
+  }, [currentTrack?.id]);
+
+  // Last.fm: «сейчас играет» — один раз на трек, при первом старте воспроизведения.
+  useEffect(() => {
+    if (!isPlaying || !currentTrack || currentTrack.demoSynth) return;
+    if (lastfmNowPlayingSentRef.current === currentTrack.id) return;
+    lastfmNowPlayingSentRef.current = currentTrack.id;
+    void realBridge.lastfmNowPlaying(lastfmInfoOf(currentTrack)).catch(() => undefined);
+  }, [realBridge, isPlaying, currentTrack?.id, lastfmInfoOf]);
+
   const persistRecentSearches = (next: string[]) => {
     try {
       localStorage.setItem('driftune:recent-searches', JSON.stringify(next.slice(0, 10)));
@@ -3600,6 +3662,7 @@ export const App: React.FC = () => {
     setSettings(saved);
     crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
     audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+    audioRef.current?.setEqualizer(normalizeEqualizerSettings(saved.equalizer));
     audioRef.current?.setOutputDevice(saved.outputDeviceId);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);
@@ -4103,10 +4166,6 @@ export const App: React.FC = () => {
         proxyEnabled={proxyWidgetEnabled}
         proxySwitching={proxySwitching}
         onToggleProxy={(enabled) => void handleToggleProxyWidget(enabled)}
-        onOpenNetworkSettings={() => {
-          setSettingsInitialSection('network');
-          navigateTo({ type: 'settings' });
-        }}
         accentColor={effectiveAccent}
       />
 
@@ -4302,16 +4361,17 @@ export const App: React.FC = () => {
               {activeNav.type === 'feed' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
                       getHighResArtwork(feedRowTracks[0]?.artwork_url) ? (
                         <ArtworkImage
                           src={getHighResArtwork(feedRowTracks[0]?.artwork_url)}
                           alt=""
                           fallbackText={feedRowTracks[0]?.title ?? ''}
-                          className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
+                          className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
                         />
                       ) : (
-                        <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                        <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
                           <Rss className="w-12 h-12 text-[color:var(--wc-accent)]" />
                         </div>
                       )
@@ -4658,15 +4718,16 @@ export const App: React.FC = () => {
               {activeNav.type === 'likes' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
                       <div
                         style={{
                           background: 'linear-gradient(135deg, var(--wc-accent), var(--likes-deep))',
                           boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
                         }}
-                        className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] flex items-center justify-center"
+                        className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] flex items-center justify-center"
                       >
-                        <Heart className="w-12 h-12 text-white fill-white" />
+                        <Heart className="w-7 h-7 text-white fill-white" />
                       </div>
                     )}
                     kicker={t('library.heroLikesKicker')}
@@ -4740,9 +4801,10 @@ export const App: React.FC = () => {
               {activeNav.type === 'history' && (
                 <>
                   <PageHero
+                    compact
                     cover={(
-                      <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
-                        <History className="w-12 h-12 text-[color:var(--wc-accent)]" />
+                      <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                        <History className="w-7 h-7 text-[color:var(--wc-accent)]" />
                       </div>
                     )}
                     kicker={t('library.heroHistoryKicker')}
@@ -4966,16 +5028,17 @@ export const App: React.FC = () => {
                   {selectedPlaylist ? (
                     <>
                       <PageHero
+                        compact
                         cover={(
                           getHighResArtwork(selectedPlaylist.artwork_url) ? (
                             <ArtworkImage
                               src={getHighResArtwork(selectedPlaylist.artwork_url)}
                               alt=""
                               fallbackText={selectedPlaylist.title}
-                              className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
+                              className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-white/10"
                             />
                           ) : (
-                            <div className="w-[10.5rem] h-[10.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                            <div className="w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)] bg-[color-mix(in_srgb,var(--wc-accent)_16%,var(--bg-elevated))] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.45)] flex items-center justify-center">
                               <ListMusic className="w-12 h-12 text-[color:var(--wc-accent)]" />
                             </div>
                           )
@@ -5284,7 +5347,6 @@ export const App: React.FC = () => {
         queueCount={queue.length}
         showQueue={showQueue}
         accentColor={effectiveAccent}
-        coverPalette={coverPalette}
         waveformStyle={uiCustomization.waveformStyle}
         onTogglePlay={handleTogglePlay}
         onNext={handleNext}

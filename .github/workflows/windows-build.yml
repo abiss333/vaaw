@@ -35,6 +35,10 @@ jobs:
         run: ./scripts/download-sing-box.ps1
       - name: Build renderer and main
         run: npm run build
+        env:
+          # Last.fm: без секретов репозитория раздел просто не показывается.
+          DRIFTUNE_LASTFM_API_KEY: ${{ secrets.DRIFTUNE_LASTFM_API_KEY }}
+          DRIFTUNE_LASTFM_API_SECRET: ${{ secrets.DRIFTUNE_LASTFM_API_SECRET }}
       - name: Build NSIS installer
         run: npx electron-builder --win nsis --publish never
       - name: Verify version and packaged resources

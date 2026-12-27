@@ -342,6 +342,12 @@ export interface ScAuthState {
   storageEncryptionAvailable?: boolean;
 }
 
+export interface EqualizerSettings {
+  enabled: boolean;
+  presetId: string;
+  bands: number[]; // 10 полос, дБ (-12 .. +12)
+}
+
 export interface AppSettings {
   keepSessionAlive?: boolean;
   discordActivityEnabled?: boolean;
@@ -370,6 +376,10 @@ export interface AppSettings {
   rememberPlayerState?: boolean;
   /** Язык интерфейса: «auto» или код локали ('ru', 'en', 'uk', …). Отсутствует = auto (по системной локали). */
   language?: string;
+  /** Уведомление Windows о смене трека, когда окно свёрнуто или в трее. По умолчанию выключено. */
+  trackChangeNotification?: boolean;
+  /** Эквалайзер: включён/пресет/полосы. Отсутствует = выключен, ровный тон. */
+  equalizer?: EqualizerSettings;
   /** Устройство вывода звука (deviceId из enumerateDevices). Отсутствует = «По умолчанию (системное)». */
   outputDeviceId?: string;
 }
@@ -549,6 +559,14 @@ export interface DriftuneBridge {
   uploadProfileImage: (kind: 'avatar' | 'banner', dataUrl: string) => Promise<ScUser>;
   updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string } | null) => Promise<string>;
+  /** Уведомить main о смене трека (показ решает main по состоянию окна и настройке). */
+  notifyTrackChanged: (info: { title: string; artist: string }) => Promise<boolean>;
+  /** Last.fm: статус/подключение; события воспроизведения. Секция видна только при configured. */
+  lastfmGetStatus: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmConnect: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmDisconnect: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmNowPlaying: (info: import('./lastfm').LastfmTrackInfo) => Promise<boolean>;
+  lastfmScrobble: (item: import('./lastfm').LastfmScrobbleItem) => Promise<boolean>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;

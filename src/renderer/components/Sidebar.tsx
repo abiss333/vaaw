@@ -527,6 +527,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                     {compact ? (
                       <>
                         {sectionDivider}
+                        <Tooltip label={t('common.createPlaylist')} className="block w-full">
                         <button
                           type="button"
                           onClick={onCreatePlaylist}
@@ -535,6 +536,7 @@ export const Sidebar: React.FC<SidebarProps> = memo(
                         >
                           <Plus className="w-4 h-4" />
                         </button>
+                        </Tooltip>
                       </>
                     ) : (
                       <SectionLabel

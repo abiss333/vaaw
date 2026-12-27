@@ -11,7 +11,7 @@
     "secTrackRowsTitle": "Строка трека",
     "secTrackRowsHint": "Настоящий TrackList: обычный, играет (первая строка), лайкнут (вторая и третья). Ниже показаны принудительные hover/focus.",
     "secPageHeroTitle": "Герой страницы",
-    "secPageHeroHint": "PageHero: обложка 10.5rem, кикер, крупный заголовок, кнопки «Слушать все» и shuffle.",
+    "secPageHeroHint": "PageHero: компактная шапка раздела 5.5rem и крупная шапка главного экрана волны; кнопки «Слушать все» и shuffle.",
     "secTrackCardsTitle": "Карточка трека и волны",
     "secTrackCardsHint": "Карточка «продолжить прослушивание» из Моей волны и карточка подборки из рекомендаций.",
     "secPlaylistTilesTitle": "Плитка плейлиста (сайдбар)",

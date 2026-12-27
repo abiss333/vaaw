@@ -3,7 +3,9 @@ import { Pause, Play, Shuffle } from 'lucide-react';
 import { Tooltip } from './Tooltip';
 
 export interface PageHeroProps {
-  /** Обложка страницы: узел сам задаёт размер (стандартно 10.5rem², radius-panel, тень). */
+  /** Компактная шапка раздела: вдвое ниже (обложка 5.5rem, заголовок 1.85rem). Главный экран волны остаётся крупным. */
+  compact?: boolean;
+  /** Обложка страницы: узел сам задаёт размер (компактно 5.5rem², крупно 10.5rem², radius-panel, тень). */
   cover: React.ReactNode;
   /** coverPosition="end" — обложка справа (коллаж «Моей волны»), по умолчанию слева. */
   coverPosition?: 'start' | 'end';
@@ -32,6 +34,7 @@ export interface PageHeroProps {
  * на фоне окна. Обложка + кикер + крупный заголовок + строка меты + кнопки действий.
  */
 export const PageHero: React.FC<PageHeroProps> = ({
+  compact = false,
   cover,
   coverPosition = 'start',
   kicker,
@@ -52,11 +55,11 @@ export const PageHero: React.FC<PageHeroProps> = ({
 }) => {
   const coverBox = <div className="shrink-0">{cover}</div>;
   const heading = (
-    <h1 className="page-hero-title mt-3 text-white line-clamp-2 break-words text-[3.25rem] font-bold leading-[1.05] tracking-[-0.03em]">{title}</h1>
+    <h1 className={`page-hero-title${compact ? ' page-hero-title-compact' : ''} ${compact ? 'mt-1.5 text-[1.85rem] leading-[1.15]' : 'mt-3 text-[3.25rem] leading-[1.12]'} pb-[0.08em] text-white line-clamp-2 break-words font-bold tracking-[-0.03em]`}>{title}</h1>
   );
   const label = titleLabel ?? (typeof title === 'string' ? title : undefined);
   return (
-    <section style={style} className={`flex items-center gap-6 rounded-[var(--radius-panel)] ${className ?? ''}`}>
+    <section style={style} className={`flex items-center ${compact ? 'gap-4' : 'gap-6'} rounded-[var(--radius-panel)] ${className ?? ''}`}>
       {coverPosition === 'start' && coverBox}
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-bold tracking-[0.14em] text-[color:var(--wc-accent)]">{kicker}</p>
@@ -66,10 +69,10 @@ export const PageHero: React.FC<PageHeroProps> = ({
           heading
         )}
         {meta && (
-          <div className="mt-2.5 text-sm text-[color:var(--text-secondary)] tabular-nums">{meta}</div>
+          <div className={`${compact ? 'mt-1.5' : 'mt-2.5'} text-sm text-[color:var(--text-secondary)] tabular-nums`}>{meta}</div>
         )}
         {(onPlayAll || onShuffle || children) && (
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className={`${compact ? 'mt-4' : 'mt-6'} flex flex-wrap items-center gap-3`}>
             {onPlayAll && (
               <button
                 type="button"

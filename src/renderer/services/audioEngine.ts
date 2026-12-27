@@ -1,5 +1,6 @@
 import Hls from 'hls.js';
-import type { ScTrack, StreamResolveResult } from '../../shared/types';
+import type { EqualizerSettings, ScTrack, StreamResolveResult } from '../../shared/types';
+import { EQUALIZER_BANDS, EQ_PEAKING_Q, EQ_SHELF_Q, createDefaultEqualizerSettings, normalizeEqualizerSettings } from '../../shared/equalizer';
 import { computeFadeSec, normalizeCrossfadeSec } from '../../shared/crossfade';
 import { getHighResArtwork } from '../utils/format';
 import { t } from '../../i18n';
@@ -61,9 +62,27 @@ class DemoSynthPlayer {
   private callbacks: AudioStateCallbacks;
   /** Выбранное устройство вывода ('' — системное по умолчанию). */
   private outputSinkId = '';
+  /** Полосы эквалайзера демо-синтезатора (по умолчанию выключен). */
+  private eqFilters: BiquadFilterNode[] | null = null;
+  private eqSettings: EqualizerSettings = createDefaultEqualizerSettings();
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
+  }
+
+  /** Применить настройки эквалайзера к демо-синтезатору (если граф ещё не создан — применится при создании). */
+  setEqualizer(settings: EqualizerSettings): void {
+    this.eqSettings = normalizeEqualizerSettings(settings);
+    this.applyEqFilters();
+  }
+
+  private applyEqFilters(): void {
+    if (!this.ctx || !this.eqFilters) return;
+    const now = this.ctx.currentTime;
+    this.eqFilters.forEach((filter, i) => {
+      const gain = this.eqSettings.enabled ? this.eqSettings.bands[i] ?? 0 : 0;
+      filter.gain.setTargetAtTime(gain, now, 0.03);
+    });
   }
 
   /** Применить устройство вывода; при недоступном AudioContext.setSinkId оставляем системное. */
@@ -101,7 +120,19 @@ class DemoSynthPlayer {
         this.entryGain = this.ctx.createGain();
         this.entryGain.gain.value = 1;
         this.entryGain.connect(this.masterGain);
-        this.masterGain.connect(this.ctx.destination);
+        this.eqFilters = EQUALIZER_BANDS.map((meta) => {
+          const filter = this.ctx!.createBiquadFilter();
+          filter.type = meta.type;
+          filter.frequency.value = meta.freq;
+          filter.Q.value = meta.type === 'peaking' ? EQ_PEAKING_Q : EQ_SHELF_Q;
+          return filter;
+        });
+        this.masterGain.connect(this.eqFilters[0]);
+        for (let i = 0; i < this.eqFilters.length - 1; i++) {
+          this.eqFilters[i].connect(this.eqFilters[i + 1]);
+        }
+        this.eqFilters[this.eqFilters.length - 1].connect(this.ctx.destination);
+        this.applyEqFilters();
       }
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume();
@@ -261,6 +292,9 @@ export class AudioEngine {
   private gainForCurrent: GainNode | null = null;
   /** Gain-ветка теневого элемента (this.shadowAudio) во вход EQ-банка. */
   private gainForShadow: GainNode | null = null;
+  /** Полосы эквалайзера между gain-ветками и выходом: кроссфейд и устройство вывода от него не зависят. */
+  private eqFilters: BiquadFilterNode[] | null = null;
+  private eqSettings: EqualizerSettings = createDefaultEqualizerSettings();
 
   constructor(callbacks: AudioStateCallbacks) {
     this.callbacks = callbacks;
@@ -341,9 +375,21 @@ export class AudioEngine {
         this.htmlSource = this.htmlCtx.createMediaElementSource(this.audio);
         this.htmlSourceShadow = this.htmlCtx.createMediaElementSource(this.shadowAudio);
         this.htmlSource.connect(this.gainForCurrent);
-        this.gainForCurrent.connect(this.htmlCtx.destination);
         this.htmlSourceShadow.connect(this.gainForShadow);
-        this.gainForShadow.connect(this.htmlCtx.destination);
+        this.eqFilters = EQUALIZER_BANDS.map((meta) => {
+          const filter = this.htmlCtx!.createBiquadFilter();
+          filter.type = meta.type;
+          filter.frequency.value = meta.freq;
+          filter.Q.value = meta.type === 'peaking' ? EQ_PEAKING_Q : EQ_SHELF_Q;
+          return filter;
+        });
+        this.gainForCurrent.connect(this.eqFilters[0]);
+        this.gainForShadow.connect(this.eqFilters[0]);
+        for (let i = 0; i < this.eqFilters.length - 1; i++) {
+          this.eqFilters[i].connect(this.eqFilters[i + 1]);
+        }
+        this.eqFilters[this.eqFilters.length - 1].connect(this.htmlCtx.destination);
+        this.applyEqFilters();
       }
       if (this.htmlCtx.state === 'suspended') {
         void this.htmlCtx.resume();
@@ -351,6 +397,22 @@ export class AudioEngine {
     } catch {
       // Keep native <audio> playback working if Web Audio setup fails
     }
+  }
+
+  /** Применить настройки эквалайзера к обоим путям звука. Выключенный эквалайзер — все полосы в 0 дБ (прозрачно). */
+  setEqualizer(settings: EqualizerSettings): void {
+    this.eqSettings = normalizeEqualizerSettings(settings);
+    this.demoPlayer.setEqualizer(this.eqSettings);
+    this.applyEqFilters();
+  }
+
+  private applyEqFilters(): void {
+    if (!this.htmlCtx || !this.eqFilters) return;
+    const now = this.htmlCtx.currentTime;
+    this.eqFilters.forEach((filter, i) => {
+      const gain = this.eqSettings.enabled ? this.eqSettings.bands[i] ?? 0 : 0;
+      filter.gain.setTargetAtTime(gain, now, 0.03);
+    });
   }
 
   private destroyHls(): void {
