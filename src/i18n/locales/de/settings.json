@@ -206,5 +206,18 @@
   "equalizerPresetJazz": "Jazz / Akustik",
   "equalizerPresetJazzDesc": "Live-Instrumente und warmer Raum",
   "trackNotificationTitle": "Benachrichtigung bei Trackwechsel",
-  "trackNotificationSub": "Wenn das Fenster minimiert ist oder in der Taskleiste liegt, zeigt Windows Titel und Künstler des neuen Tracks."
+  "trackNotificationSub": "Wenn das Fenster minimiert ist oder in der Taskleiste liegt, zeigt Windows Titel und Künstler des neuen Tracks.",
+  "lastfmTitle": "Last.fm",
+  "lastfmSub": "Aktueller Track und Hörhistorie werden an Last.fm gesendet, wenn ein Konto verbunden ist.",
+  "lastfmConnect": "Konto verbinden",
+  "lastfmDisconnect": "Trennen",
+  "lastfmDisconnectTitle": "Last.fm trennen",
+  "lastfmConnected": "Verbunden",
+  "lastfmConnectedAs": "Verbunden: {username}",
+  "lastfmAuthPending": "Warte auf Bestätigung…",
+  "lastfmAuthPendingHint": "Schließe die Anmeldung auf der geöffneten Last.fm-Seite im Browser ab. Der Status aktualisiert sich automatisch.",
+  "lastfmAuthErrorTimeout": "Die Bestätigung ist abgelaufen. Bitte erneut versuchen.",
+  "lastfmAuthErrorNetwork": "Last.fm ist nicht erreichbar. Prüfe Verbindung und Proxy-Einstellungen.",
+  "lastfmAuthErrorGeneric": "Last.fm hat die Anmeldung abgelehnt. Bitte erneut versuchen.",
+  "lastfmPrivacyNote": "Last.fm erhält Titel, Künstler, Album, Dauer und Startzeit. Nicht gesendete Scrobbles bleiben in einer lokalen Warteschlange."
 }

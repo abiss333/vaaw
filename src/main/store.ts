@@ -7,6 +7,11 @@ import {
 } from '../shared/customization';
 import { normalizeCrossfadeSec } from '../shared/crossfade';
 import { normalizeEqualizerSettings } from '../shared/equalizer';
+import {
+  normalizeLastfmScrobbleItem,
+  trimLastfmQueue,
+  type LastfmScrobbleItem,
+} from '../shared/lastfm';
 import { normalizeShortcutBindings } from '../shared/shortcuts';
 import { normalizeProxyProfileNames } from '../shared/proxyProfiles';
 import type { AppSettings, ScPlayHistoryEntry, ScTrack, ScUser } from '../shared/types';
@@ -76,6 +81,12 @@ export interface PersistedStoreData {
   sessionCookieHash?: string;
   oauthTokenEncrypted?: string;
   oauthTokenPlain?: string;
+  /** Last.fm: ключ сессии; на диск — только шифртекст safeStorage, plain живёт только в памяти. */
+  lastfmSessionKeyEncrypted?: string;
+  lastfmSessionKeyPlain?: string;
+  lastfmUsername?: string;
+  /** Last.fm: очередь неотправленных скрабблов (повтор при следующем запуске/треке). */
+  lastfmQueue?: LastfmScrobbleItem[];
   clientId?: string;
   userProfile?: ScUser | null;
   accountIds?: { userId: number; likes: number[]; reposts: number[]; following: number[] };
@@ -244,6 +255,10 @@ export class AppStore {
         atRest.oauthTokenEncrypted = this.encryptToken(atRest.oauthTokenPlain) ?? atRest.oauthTokenEncrypted;
       }
       delete atRest.oauthTokenPlain;
+    }
+    // Ключ сессии Last.fm в открытом виде на диск не попадает (как oauthTokenPlain выше).
+    if (typeof atRest.lastfmSessionKeyPlain === 'string') {
+      delete atRest.lastfmSessionKeyPlain;
     }
     if (atRest.settings?.profiles) {
       atRest.settings = {
@@ -470,6 +485,68 @@ export class AppStore {
 
   clearLocalPlayHistory(): void {
     delete this.data.playHistory;
+    this.save();
+  }
+
+  getLastfmSessionKey(): string | null {
+    if (this.data.lastfmSessionKeyEncrypted) {
+      if (this.isStorageEncryptionAvailable()) {
+        try {
+          return safeStorage.decryptString(Buffer.from(this.data.lastfmSessionKeyEncrypted, 'base64'));
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
+    // Ключ в памяти (шифрование недоступно): на диск не попадает никогда.
+    return this.data.lastfmSessionKeyPlain || null;
+  }
+
+  setLastfmCredentials(sessionKey: string, username: string): void {
+    const encrypted = this.encryptToken(sessionKey);
+    if (encrypted) {
+      this.data.lastfmSessionKeyEncrypted = encrypted;
+      delete this.data.lastfmSessionKeyPlain;
+    } else {
+      // Шифрование недоступно: ключ живёт только в памяти до перезапуска.
+      delete this.data.lastfmSessionKeyEncrypted;
+      this.data.lastfmSessionKeyPlain = sessionKey;
+    }
+    this.data.lastfmUsername = username;
+    this.save();
+  }
+
+  clearLastfmCredentials(): void {
+    delete this.data.lastfmSessionKeyEncrypted;
+    delete this.data.lastfmSessionKeyPlain;
+    delete this.data.lastfmUsername;
+    delete this.data.lastfmQueue;
+    this.save();
+  }
+
+  getLastfmUsername(): string | undefined {
+    return typeof this.data.lastfmUsername === 'string' && this.data.lastfmUsername ? this.data.lastfmUsername : undefined;
+  }
+
+  getLastfmQueue(): LastfmScrobbleItem[] {
+    if (!Array.isArray(this.data.lastfmQueue)) return [];
+    const nowSec = Math.floor(Date.now() / 1000);
+    const items: LastfmScrobbleItem[] = [];
+    for (const raw of this.data.lastfmQueue) {
+      const item = normalizeLastfmScrobbleItem(raw, nowSec);
+      if (item) items.push(item);
+    }
+    return trimLastfmQueue(items);
+  }
+
+  setLastfmQueue(queue: LastfmScrobbleItem[]): void {
+    const trimmed = trimLastfmQueue(queue);
+    if (trimmed.length > 0) {
+      this.data.lastfmQueue = trimmed;
+    } else {
+      delete this.data.lastfmQueue;
+    }
     this.save();
   }
 

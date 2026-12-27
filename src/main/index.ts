@@ -6,8 +6,10 @@ import { decodeProfileImage } from './soundcloud/profileImages';
 import { setCloudflareDnsEnabled } from './network/dnsFallback';
 import { launchWithNetwork } from './startup';
 import { DiscordPresence, type PresenceUpdate } from './discordPresence';
+import { LastfmService } from './lastfm';
 import { normalizeTrackChangeInfo, shouldShowTrackNotification } from '../shared/trackNotification';
 const discordPresence = new DiscordPresence();
+let lastfmService: LastfmService | null = null;
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -803,6 +805,17 @@ function registerIpcHandlers(): void {
     return discordPresence.getStatus();
   });
   // Уведомление о смене трека: показ только когда окно свёрнуто или спрятано в трей.
+  handle('lastfm:status', () => lastfmService?.getStatus() ?? { configured: false, connected: false, authPending: false });
+  handle('lastfm:connect', () => lastfmService?.connect() ?? { configured: false, connected: false, authPending: false });
+  handle('lastfm:disconnect', () => lastfmService?.disconnect() ?? { configured: false, connected: false, authPending: false });
+  handle('lastfm:nowPlaying', (_event, info: unknown) => {
+    void lastfmService?.nowPlaying(info);
+    return true;
+  });
+  handle('lastfm:scrobble', (_event, item: unknown) => {
+    void lastfmService?.scrobble(item);
+    return true;
+  });
   handle('notification:trackChanged', (_event, info: unknown) => {
     const track = normalizeTrackChangeInfo(info);
     if (!track) return false;
@@ -875,6 +888,7 @@ app.whenReady().then(async () => {
   // затем — сохранённый язык пользователя.
   await initI18n({ storedLanguage: null, systemLocale: app.getLocale() });
   store = new AppStore();
+  lastfmService = new LastfmService(store);
   await setI18nLanguage(store.getSettings().language ?? 'auto');
   proxyManager = new ProxyManager();
   mediaRelay = new MediaRelayServer(
@@ -1015,6 +1029,8 @@ app.whenReady().then(async () => {
   startupNetworkReady
     .then(() => proxyManager.runDiagnostics(() => clientIdService.validateCurrent()))
     .catch((error) => logStartup('Startup network diagnostics failed', error));
+  // Last.fm: очередь скрабблов с прошлого запуска — отправить, когда сеть готова.
+  void startupNetworkReady.then(() => lastfmService?.flushQueue()).catch(() => undefined);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

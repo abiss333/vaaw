@@ -561,6 +561,12 @@ export interface DriftuneBridge {
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string } | null) => Promise<string>;
   /** Уведомить main о смене трека (показ решает main по состоянию окна и настройке). */
   notifyTrackChanged: (info: { title: string; artist: string }) => Promise<boolean>;
+  /** Last.fm: статус/подключение; события воспроизведения. Секция видна только при configured. */
+  lastfmGetStatus: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmConnect: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmDisconnect: () => Promise<import('./lastfm').LastfmStatus>;
+  lastfmNowPlaying: (info: import('./lastfm').LastfmTrackInfo) => Promise<boolean>;
+  lastfmScrobble: (item: import('./lastfm').LastfmScrobbleItem) => Promise<boolean>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;

@@ -696,6 +696,11 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     postTrackComment: async () => { throw new Error(t('main.bridgeCommentsRequireSignIn')); },
     updateDiscordPresence: async () => t('main.bridgeDesktopOnly'),
     notifyTrackChanged: async () => false,
+    lastfmGetStatus: async () => ({ configured: false, connected: false, authPending: false }),
+    lastfmConnect: async () => ({ configured: false, connected: false, authPending: false }),
+    lastfmDisconnect: async () => ({ configured: false, connected: false, authPending: false }),
+    lastfmNowPlaying: async () => false,
+    lastfmScrobble: async () => false,
     uploadProfileImage: async () => { throw new Error(t('main.bridgeProfileImageDesktopOnly')); },
     updateProfile: async () => { throw new Error(t('main.bridgeProfileEditRequiresSignIn')); },
     getTrackLyrics: async (track) => {

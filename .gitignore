@@ -2,6 +2,8 @@
 node_modules/
 dist/
 dist-electron/
+# Build-конфиг Last.fm из env сборки (scripts/generate-lastfm-config.mjs)
+src/main/lastfmBuildConfig.ts
 build/
 release/
 out/

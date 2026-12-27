@@ -206,5 +206,18 @@
   "equalizerPresetJazz": "Jazz / Acoustique",
   "equalizerPresetJazzDesc": "Instruments live et espace chaleureux",
   "trackNotificationTitle": "Notification de changement de piste",
-  "trackNotificationSub": "Quand la fenêtre est réduite ou dans la zone de notification, Windows affiche le titre et l’artiste."
+  "trackNotificationSub": "Quand la fenêtre est réduite ou dans la zone de notification, Windows affiche le titre et l’artiste.",
+  "lastfmTitle": "Last.fm",
+  "lastfmSub": "Le titre en cours et l’historique sont envoyés à Last.fm quand un compte est connecté.",
+  "lastfmConnect": "Connecter le compte",
+  "lastfmDisconnect": "Déconnecter",
+  "lastfmDisconnectTitle": "Déconnecter Last.fm",
+  "lastfmConnected": "Connecté",
+  "lastfmConnectedAs": "Connecté : {username}",
+  "lastfmAuthPending": "En attente de confirmation…",
+  "lastfmAuthPendingHint": "Terminez la connexion sur la page Last.fm ouverte dans votre navigateur. Le statut se met à jour seul.",
+  "lastfmAuthErrorTimeout": "Le délai de confirmation a expiré. Réessayez.",
+  "lastfmAuthErrorNetwork": "Last.fm est injoignable. Vérifiez la connexion et les réglages du proxy.",
+  "lastfmAuthErrorGeneric": "Last.fm a refusé la connexion. Réessayez.",
+  "lastfmPrivacyNote": "Last.fm reçoit le titre, l’artiste, l’album, la durée et l’heure de début. Les scrobbles non envoyés restent dans une file locale."
 }

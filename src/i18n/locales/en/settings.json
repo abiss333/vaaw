@@ -206,5 +206,18 @@
   "equalizerPresetJazz": "Jazz / Acoustic",
   "equalizerPresetJazzDesc": "Live instruments and warm space",
   "trackNotificationTitle": "Track change notification",
-  "trackNotificationSub": "When the window is minimized or in the tray, Windows shows the new track title and artist."
+  "trackNotificationSub": "When the window is minimized or in the tray, Windows shows the new track title and artist.",
+  "lastfmTitle": "Last.fm",
+  "lastfmSub": "Now playing and listening history are sent to Last.fm when an account is connected.",
+  "lastfmConnect": "Connect account",
+  "lastfmDisconnect": "Disconnect",
+  "lastfmDisconnectTitle": "Disconnect Last.fm",
+  "lastfmConnected": "Connected",
+  "lastfmConnectedAs": "Connected: {username}",
+  "lastfmAuthPending": "Waiting for confirmation…",
+  "lastfmAuthPendingHint": "Finish sign-in on the Last.fm page that opened in your browser. Status updates automatically.",
+  "lastfmAuthErrorTimeout": "Confirmation timed out. Try again.",
+  "lastfmAuthErrorNetwork": "Last.fm is unreachable. Check your connection and proxy settings.",
+  "lastfmAuthErrorGeneric": "Last.fm rejected the sign-in. Try again.",
+  "lastfmPrivacyNote": "Last.fm receives track title, artist, album, duration and start time. Undelivered scrobbles wait in a local queue."
 }

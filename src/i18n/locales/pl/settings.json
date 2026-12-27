@@ -206,5 +206,18 @@
   "equalizerPresetJazz": "Jazz / Acoustic",
   "equalizerPresetJazzDesc": "Instrumenty na żywo i ciepła przestrzeń",
   "trackNotificationTitle": "Powiadomienie o zmianie utworu",
-  "trackNotificationSub": "Gdy okno jest zminimalizowane lub w zasobniku, Windows pokaże tytuł i wykonawcę nowego utworu."
+  "trackNotificationSub": "Gdy okno jest zminimalizowane lub w zasobniku, Windows pokaże tytuł i wykonawcę nowego utworu.",
+  "lastfmTitle": "Last.fm",
+  "lastfmSub": "Aktualnie odtwarzane i historia słuchania są wysyłane do Last.fm po połączeniu konta.",
+  "lastfmConnect": "Połącz konto",
+  "lastfmDisconnect": "Rozłącz",
+  "lastfmDisconnectTitle": "Rozłącz Last.fm",
+  "lastfmConnected": "Połączono",
+  "lastfmConnectedAs": "Połączono: {username}",
+  "lastfmAuthPending": "Oczekiwanie na potwierdzenie…",
+  "lastfmAuthPendingHint": "Dokończ logowanie na otwartej stronie Last.fm w przeglądarce. Status zaktualizuje się sam.",
+  "lastfmAuthErrorTimeout": "Czas potwierdzenia minął. Spróbuj ponownie.",
+  "lastfmAuthErrorNetwork": "Last.fm jest niedostępny. Sprawdź połączenie i ustawienia proxy.",
+  "lastfmAuthErrorGeneric": "Last.fm odrzucił logowanie. Spróbuj ponownie.",
+  "lastfmPrivacyNote": "Last.fm otrzymuje tytuł, wykonawcę, album, czas trwania i czas rozpoczęcia. Niewysłane scrobble czekają w lokalnej kolejce."
 }

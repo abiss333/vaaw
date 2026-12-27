@@ -57,6 +57,7 @@ import {
 import { hasWhatsNewContent } from '../services/whatsNew';
 import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
 import { EqualizerSettingsCard } from './EqualizerSettingsCard';
+import { LastfmSettingsCard } from './LastfmSettingsCard';
 import { normalizeEqualizerSettings } from '../../shared/equalizer';
 import { t, type TranslationKey } from '../../i18n';
 import { Tooltip } from './Tooltip';
@@ -672,6 +673,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               accent={accent}
               onChange={(equalizer) => apply({ ...draft, equalizer })}
             />
+            <LastfmSettingsCard accent={accent} />
             <Card title={t('settings.navPlayback')} Icon={Headphones} accent={accent}>
               <Row
                 title={t('settings.crossfadeTitle')}

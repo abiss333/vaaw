@@ -1,6 +1,7 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
 import { normalizeEqualizerSettings } from '../shared/equalizer';
+import { shouldScrobble } from '../shared/lastfm';
 import { enumerateAudioOutputs, isSelectionMissing } from './services/audioOutput';
 import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { allowedInWave } from './utils/waveExclusions';
@@ -2639,6 +2640,36 @@ export const App: React.FC = () => {
   );
   const crossfadeCheckRef = useRef(crossfadeCheck);
   crossfadeCheckRef.current = crossfadeCheck;
+  // Last.fm: накопление прослушанного по тикам движка. Перемотка вперёд
+  // (большой скачок позиции) не засчитывается — только реальное слушание.
+  const lastfmListenRef = useRef({ trackId: null as number | null, listenedMs: 0, prevMs: 0, startedAtSec: 0 });
+  const lastfmNowPlayingSentRef = useRef<number | null>(null);
+  const lastfmScrobbleSentRef = useRef<number | null>(null);
+  const lastfmInfoOf = useCallback((track: ScTrack) => ({
+    artist: track.user?.username ?? '',
+    track: track.title,
+    album: '',
+    durationSec: Math.round((track.duration ?? 0) / 1000),
+  }), []);
+  const lastfmOnTimeUpdate = useCallback((curMs: number) => {
+    const state = lastfmListenRef.current;
+    if (!state.trackId) return;
+    const track = currentTrackRef.current;
+    if (!track || track.id !== state.trackId) return;
+    if (isPlayingRef.current) {
+      const delta = curMs - state.prevMs;
+      if (delta > 0 && delta <= 3000) state.listenedMs += delta;
+    }
+    state.prevMs = curMs;
+    if (lastfmScrobbleSentRef.current === track.id) return;
+    const info = lastfmInfoOf(track);
+    if (shouldScrobble(info.durationSec, state.listenedMs / 1000)) {
+      lastfmScrobbleSentRef.current = track.id;
+      void realBridge.lastfmScrobble({ ...info, timestamp: state.startedAtSec }).catch(() => undefined);
+    }
+  }, [lastfmInfoOf, realBridge]);
+  const lastfmCheckRef = useRef(lastfmOnTimeUpdate);
+  lastfmCheckRef.current = lastfmOnTimeUpdate;
   // Пре-резолв следующего потока: прячем задержку резолва (особенно при обходе региона)
   // за доигрывающим треком — иначе кроссфейд не стартует вовремя через ретранслятор.
   const prefetchCacheRef = useRef<StreamPrefetchCache | null>(null);
@@ -2715,6 +2746,7 @@ export const App: React.FC = () => {
         if (dur > 0) setDurationMs(dur);
         maybePrefetchNextRef.current?.(cur, dur);
         crossfadeCheckRef.current(cur, dur);
+        lastfmCheckRef.current(cur);
       },
       onPlayStateChange: (playing) => setIsPlaying(playing),
       onEnded: () => trackEndedRef.current(),
@@ -3551,6 +3583,25 @@ export const App: React.FC = () => {
     void realBridge.notifyTrackChanged({ title: currentTrack.title, artist: currentTrack.user?.username || '' })
       .catch(() => { /* уведомление недоступно — молча пропускаем */ });
   }, [realBridge, currentTrack?.id]);
+
+  // Last.fm: новый трек сбрасывает счётчик прослушивания (демо-треки не учитываются).
+  useEffect(() => {
+    const track = currentTrackRef.current;
+    lastfmListenRef.current = {
+      trackId: track && !track.demoSynth ? track.id : null,
+      listenedMs: 0,
+      prevMs: 0,
+      startedAtSec: Math.floor(Date.now() / 1000),
+    };
+  }, [currentTrack?.id]);
+
+  // Last.fm: «сейчас играет» — один раз на трек, при первом старте воспроизведения.
+  useEffect(() => {
+    if (!isPlaying || !currentTrack || currentTrack.demoSynth) return;
+    if (lastfmNowPlayingSentRef.current === currentTrack.id) return;
+    lastfmNowPlayingSentRef.current = currentTrack.id;
+    void realBridge.lastfmNowPlaying(lastfmInfoOf(currentTrack)).catch(() => undefined);
+  }, [realBridge, isPlaying, currentTrack?.id, lastfmInfoOf]);
 
   const persistRecentSearches = (next: string[]) => {
     try {

@@ -206,5 +206,18 @@
   "equalizerPresetJazz": "Jazz / Acoustic",
   "equalizerPresetJazzDesc": "Живі інструменти і теплий об’єм",
   "trackNotificationTitle": "Сповіщення про зміну треку",
-  "trackNotificationSub": "Якщо вікно згорнуто або сховано в трей, Windows покаже назву та автора нового треку."
+  "trackNotificationSub": "Якщо вікно згорнуто або сховано в трей, Windows покаже назву та автора нового треку.",
+  "lastfmTitle": "Last.fm",
+  "lastfmSub": "Те, що зараз грає, і прослухане надсилаються на Last.fm, коли підключено обліковий запис.",
+  "lastfmConnect": "Підключити обліковий запис",
+  "lastfmDisconnect": "Відключити",
+  "lastfmDisconnectTitle": "Відключити Last.fm",
+  "lastfmConnected": "Підключено",
+  "lastfmConnectedAs": "Підключено: {username}",
+  "lastfmAuthPending": "Очікування підтвердження…",
+  "lastfmAuthPendingHint": "Завершіть вхід на сторінці Last.fm, що відкрилася в браузері. Статус оновиться сам.",
+  "lastfmAuthErrorTimeout": "Час підтвердження минув. Спробуйте ще раз.",
+  "lastfmAuthErrorNetwork": "Last.fm недоступний. Перевірте з’єднання та налаштування проксі.",
+  "lastfmAuthErrorGeneric": "Last.fm відхилив вхід. Спробуйте ще раз.",
+  "lastfmPrivacyNote": "Last.fm отримує назву треку, виконавця, альбом, тривалість і час старту. Недоставлені скраблзи чекають у локальній черзі."
 }
