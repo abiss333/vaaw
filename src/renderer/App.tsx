@@ -1,5 +1,6 @@
 import { chooseShuffleNext, excludeQueueItems, moveQueueItem, movedIndex, removeQueueItem } from './utils/queueLogic';
 import { normalizeCrossfadeSec, shouldTriggerCrossfade } from '../shared/crossfade';
+import { normalizeEqualizerSettings } from '../shared/equalizer';
 import { enumerateAudioOutputs, isSelectionMissing } from './services/audioOutput';
 import { SessionExpiryController, isSessionExpired, isSessionContentAllowed } from '../shared/sessionExpiry';
 import { allowedInWave } from './utils/waveExclusions';
@@ -891,6 +892,7 @@ export const App: React.FC = () => {
         }
         crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
         audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+        audioRef.current?.setEqualizer(normalizeEqualizerSettings(s.equalizer));
         audioRef.current?.setOutputDevice(s.outputDeviceId);
         // Стартовая проверка: выбранное ранее устройство могло пропасть, пока приложение было закрыто.
         if (s.outputDeviceId) {
@@ -2770,6 +2772,7 @@ export const App: React.FC = () => {
     audioRef.current = engine;
     engine.setVolume(volumeRef.current);
     engine.setCrossfadeSeconds(crossfadeSecRef.current);
+    engine.setEqualizer(normalizeEqualizerSettings(settingsRef.current?.equalizer));
     const unsubTray = realBridge.onTrayPlayerCommand((cmd) => {
       dispatchMediaCommandRef.current(cmd);
     });
@@ -3600,6 +3603,7 @@ export const App: React.FC = () => {
     setSettings(saved);
     crossfadeSecRef.current = normalizeCrossfadeSec(saved.crossfadeSec);
     audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
+    audioRef.current?.setEqualizer(normalizeEqualizerSettings(saved.equalizer));
     audioRef.current?.setOutputDevice(saved.outputDeviceId);
     const status = await realBridge.getConnectionStatus();
     setConnectionStatus(status);

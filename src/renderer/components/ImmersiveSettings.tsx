@@ -56,6 +56,8 @@ import {
 } from '../../shared/shortcuts';
 import { hasWhatsNewContent } from '../services/whatsNew';
 import { AudioOutputSettingsCard } from './AudioOutputSettingsCard';
+import { EqualizerSettingsCard } from './EqualizerSettingsCard';
+import { normalizeEqualizerSettings } from '../../shared/equalizer';
 import { t, type TranslationKey } from '../../i18n';
 import { Tooltip } from './Tooltip';
 
@@ -664,6 +666,11 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               deviceId={draft.outputDeviceId}
               accent={accent}
               onSelect={(deviceId) => apply({ ...draft, outputDeviceId: deviceId })}
+            />
+            <EqualizerSettingsCard
+              settings={normalizeEqualizerSettings(draft.equalizer)}
+              accent={accent}
+              onChange={(equalizer) => apply({ ...draft, equalizer })}
             />
             <Card title={t('settings.navPlayback')} Icon={Headphones} accent={accent}>
               <Row

@@ -342,6 +342,12 @@ export interface ScAuthState {
   storageEncryptionAvailable?: boolean;
 }
 
+export interface EqualizerSettings {
+  enabled: boolean;
+  presetId: string;
+  bands: number[]; // 10 полос, дБ (-12 .. +12)
+}
+
 export interface AppSettings {
   keepSessionAlive?: boolean;
   discordActivityEnabled?: boolean;
@@ -370,6 +376,8 @@ export interface AppSettings {
   rememberPlayerState?: boolean;
   /** Язык интерфейса: «auto» или код локали ('ru', 'en', 'uk', …). Отсутствует = auto (по системной локали). */
   language?: string;
+  /** Эквалайзер: включён/пресет/полосы. Отсутствует = выключен, ровный тон. */
+  equalizer?: EqualizerSettings;
   /** Устройство вывода звука (deviceId из enumerateDevices). Отсутствует = «По умолчанию (системное)». */
   outputDeviceId?: string;
 }
