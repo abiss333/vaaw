@@ -273,12 +273,6 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     },
     reportOsNetworkChange: () => undefined,
 
-    getChromeBridgeStatus: async () => ({ installed: false, paired: false, extensionId: '', extensionPath: '', lastSync: null, message: t('main.bridgeDesktopOnly'), experimentalRenewalEnabled: false }),
-    installChromeBridge: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
-    beginChromePairing: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
-    disconnectChromeBridge: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
-    confirmChromeAccount: async () => { throw new Error(t('main.bridgeDesktopOnly')); },
-    openChromeExtensionFolder: async () => undefined,
     onAuthStateChange: () => () => undefined,
     getAuthState: async (): Promise<ScAuthState> => ({
       isAuthenticated: false,

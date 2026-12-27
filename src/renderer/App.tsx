@@ -877,7 +877,18 @@ export const App: React.FC = () => {
             : readInitialVolume();
 
         setSettings({ ...s, ui: normalizedUi, volume: persistedVol });
-        if (s.onboardingCompleted !== true) setOnboardingOpen(true);
+        if (s.onboardingCompleted !== true) {
+          const initialAuth = await authPromise.catch(() => null);
+          if (!mounted) return;
+          if (initialAuth?.isAuthenticated) {
+            // Уже вошедший пользователь: мастер при обновлении не показываем.
+            void realBridge
+              .saveSettings({ ...s, onboardingCompleted: true })
+              .catch(() => undefined);
+          } else {
+            setOnboardingOpen(true);
+          }
+        }
         crossfadeSecRef.current = normalizeCrossfadeSec(s.crossfadeSec);
         audioRef.current?.setCrossfadeSeconds(crossfadeSecRef.current);
         audioRef.current?.setOutputDevice(s.outputDeviceId);
@@ -5572,14 +5583,11 @@ export const App: React.FC = () => {
         isElectron={realBridge.isElectron}
         authState={authState}
         hasLikes={displayLikesCount > 0}
-        onOpenLoginWindow={async (provider) => {
-          const next = await realBridge.openLoginWindow(provider);
+        onOpenLoginWindow={async () => {
+          const next = await realBridge.openLoginWindow();
           setAuthState(next);
         }}
-        onLoginWithToken={async (token) => {
-          const next = await realBridge.loginWithToken(token);
-          setAuthState(next);
-        }}
+        onRunDiagnostics={runDiagnostics}
         onImportProxy={(urlOrText) => realBridge.importProxyFromUrl(urlOrText)}
         onApplyProxyProfiles={applyOnboardingProxyProfiles}
         onFinish={completeOnboarding}
@@ -5624,6 +5632,7 @@ export const App: React.FC = () => {
           showToast(enabled ? t('common.toastDemoModeEnabled') : t('common.toastDemoModeDisabled'));
         }}
         onOpenNetwork={() => navigateTo({ type: 'settings' })}
+        onRunDiagnostics={runDiagnostics}
       />
       </Suspense>
       )}

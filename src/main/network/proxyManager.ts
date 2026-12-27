@@ -448,6 +448,15 @@ export class ProxyManager {
     return run;
   }
 
+  /**
+   * Ждёт завершения последнего applySettings. После этого сессионный прокси
+   * (включая persist:soundcloud и его учётные данные) уже применён, и можно
+   * открывать окно входа SoundCloud.
+   */
+  whenSettingsApplied(): Promise<void> {
+    return this.applyChain.then(() => undefined);
+  }
+
   private async applySettingsInternal(settings: AppSettings): Promise<ConnectionStatus> {
     const profile: ProxyProfile | undefined =
       settings.profiles.find((p) => p.id === settings.activeProfileId) || settings.profiles[0];

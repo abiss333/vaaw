@@ -14,7 +14,7 @@ User-facing copy (UI strings, release notes, docs) follows `.claude/skills/unslo
 - `src/main/soundcloud/`: API, auth, login windows, session maintenance.
 - `src/main/network/`: selected proxy, local relay, sing-box integration.
 - `src/main/store.ts`: persisted settings and encrypted credentials.
-- `src/main/chrome/`, `resources/chrome-*`: Chrome companion and Native Messaging helper.
+- `src/main/chromeCleanup.ts`: one-time removal of leftovers from the deleted Chrome companion (registry key + `ChromeBridge` folder in user data). The Chrome extension and bridge were removed entirely; do not reintroduce them.
 - `src/main/preload.ts`, `src/shared/types.ts`: renderer bridge contract.
 - `src/renderer/App.tsx`: navigation, queues, playback, wave orchestration.
 - `src/renderer/services/audioEngine.ts`: HTML audio, HLS and demo synthesis.
@@ -42,12 +42,11 @@ Baseline: 379 tests in 45 files passed on 0.19.0. Mocked auth tests do not prove
 
 - No real tokens, cookies, Authorization headers, passwords, proxy subscription URLs or startup logs in commits, issues or CI artifacts. Never log token values. Auth diagnostics allow only metadata, token length and a four-character hash suffix.
 - No official SoundCloud app credentials or server have been supplied. Do not invent credentials or promise perpetual authorization.
-- `keepSessionAlive` defaults to false. The separate Chrome renewal experiment also remains disabled. Never silently enable either, open renewal tabs or schedule new recovery traffic without the owner's approval.
+- `keepSessionAlive` defaults to false. Never silently enable it, open renewal tabs or schedule new recovery traffic without the owner's approval.
 - Explicit logout clears cookies and localStorage only in Electron's `persist:soundcloud` partition. Background maintenance must never clear SSO/refresh cookies or call site logout. Ordinary Chrome is separate.
-- Preserve generation/account checks: late recovery must not undo logout or switch account. Chrome account changes require explicit confirmation.
-- Preserve selected network routing and `startupNetworkReady` barriers for network IPC. Do not silently bypass the selected proxy or weaken TLS.
+- Preserve generation/account checks: late recovery must not undo logout or switch account.- Preserve selected network routing and `startupNetworkReady` barriers for network IPC. Do not silently bypass the selected proxy or weaken TLS.
 - Preserve `playRequestRef` guards, the separation of manual Next from repeat-one onEnded, fallback-track checks and normal AbortError handling.
-- Do not change the Chrome integration as part of unrelated fixes. Do not decrypt Chrome's cookie database.
+- Do not reintroduce the deleted Chrome integration. Do not decrypt Chrome's cookie database.
 - The repository is public. Tests, fixtures and docs use only invented values (`example.com`, `11111111-2222-…`); never a real provider hostname, node, account name or proxy link. Screenshots and `design/` folders are not committed unless reviewed for secrets.
 - `legal/PRIVACY.md` must list every outbound host and everything stored locally. Any new network call, stored field or telemetry changes that file in the same commit.
 - Profile avatar/banner edits must synchronize to SoundCloud, not remain local or use an external/embedded browser editor.
@@ -69,7 +68,7 @@ Baseline: 379 tests in 45 files passed on 0.19.0. Mocked auth tests do not prove
 
 ## Release discipline
 
-Follow `docs/RELEASE.md`. Public release texts (release notes, in-app «Что нового», release template) are user-facing: no verification checklists, no internal names or channels, security fixes as one neutral line; technical verification goes into the PR description. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy and companion resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
+Follow `docs/RELEASE.md`. Public release texts (release notes, in-app «Что нового», release template) are user-facing: no verification checklists, no internal names or channels, security fixes as one neutral line; technical verification goes into the PR description. Bump version for every new EXE compilation (`package.json`, `package-lock.json`, README, filename and Windows file properties) and add the matching `changelog.ts` entry. Patch versions for fixes, minor versions for features. Preserve proxy resources and verify the packaged version. Releases must carry the installer, `.blockmap`, `latest.yml` and `SHA256SUMS.txt`. Never commit generated EXEs, downloaded proxy binaries or dependency/build folders; releases should be separate artifacts.
 
 ## Collaboration
 

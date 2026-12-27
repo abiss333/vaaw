@@ -4,6 +4,76 @@ import { SOUNDCLOUD_USER_AGENT, prepareRedirect, SECRET_HEADER_NAMES } from '../
 import { isTrustedSoundCloudUrl, safeSoundCloudUrlHost, untrustedUrlError } from '../../shared/soundcloudUrl';
 
 const SOUNDCLOUD_PARTITION = 'persist:soundcloud';
+
+/** Доверенный отправитель сообщения капчи: только https с хостом captcha-delivery.com или его поддоменом. */
+export function isTrustedCaptchaMessageOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    return (
+      url.protocol === 'https:' &&
+      (url.hostname === 'captcha-delivery.com' || url.hostname.endsWith('.captcha-delivery.com'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Cookie-строка принимается, только если начинается с имени основной куки DataDome. */
+export function isDatadomeCookieString(value: unknown): value is string {
+  return typeof value === 'string' && value.startsWith('datadome=');
+}
+
+/**
+ * Скрипт слушателя прохождения капчи в окне проверки. Сообщение с cookie
+ * принимается только от доверенного origin (см. выше) и только когда строка
+ * начинается с datadome=. Чужие origin и чужие имена cookie игнорируются.
+ */
+export function buildCaptchaPassedListenerScript(): string {
+  return `(() => {
+            window.__wcDdState = 'waiting';
+            const markDone = () => {
+              const wrap = document.getElementById('driftune-dd-wrap');
+              if (wrap) wrap.remove();
+              window.__wcDdState = 'passed';
+            };
+            const onPass = () => {
+              cleanup();
+              markDone();
+            };
+            const onMsg = (ev) => {
+              let trusted = false;
+              try {
+                const u = new URL(ev.origin);
+                trusted = u.protocol === 'https:' && (u.hostname === 'captcha-delivery.com' || u.hostname.endsWith('.captcha-delivery.com'));
+              } catch {}
+              if (!trusted) return;
+              let data = ev.data;
+              if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch { return; }
+              }
+              if (data && typeof data === 'object' && typeof data.cookie === 'string' && data.cookie.startsWith('datadome=')) {
+                try { document.cookie = data.cookie; } catch {}
+                try {
+                  const m = /datadome=([^;]+)/.exec(data.cookie);
+                  if (m && m[1] && window.dataDomeOptions && window.dataDomeOptions.ddCookieSessionName) {
+                    window.localStorage.setItem(window.dataDomeOptions.ddCookieSessionName, m[1]);
+                  }
+                } catch {}
+                cleanup();
+                markDone();
+              }
+            };
+            function cleanup() {
+              window.removeEventListener('dd_response_passed', onPass);
+              window.removeEventListener('dd_captcha_passed', onPass);
+              window.removeEventListener('message', onMsg);
+            }
+            window.addEventListener('dd_response_passed', onPass);
+            window.addEventListener('dd_captcha_passed', onPass);
+            window.addEventListener('message', onMsg);
+          })()`;
+}
+
 // Real lightweight SoundCloud HTML page (~88 KB) containing official DataDome SDK config & tags.js
 const BRIDGE_URL = 'https://soundcloud.com/imprint';
 
@@ -863,47 +933,7 @@ export class SoundCloudWebBridge {
           finish(new Error(t('main.webBridgeVerifyTimeout')));
         }, 120000);
 
-        void this.execJs<void>(
-          win,
-          `(() => {
-            window.__wcDdState = 'waiting';
-            const markDone = () => {
-              const wrap = document.getElementById('driftune-dd-wrap');
-              if (wrap) wrap.remove();
-              window.__wcDdState = 'passed';
-            };
-            const onPass = () => {
-              cleanup();
-              markDone();
-            };
-            const onMsg = (ev) => {
-              let data = ev.data;
-              if (typeof data === 'string') {
-                try { data = JSON.parse(data); } catch { return; }
-              }
-              if (data && typeof data === 'object' && typeof data.cookie === 'string' && data.cookie.includes('datadome=')) {
-                try { document.cookie = data.cookie; } catch {}
-                try {
-                  const m = /datadome=([^;]+)/.exec(data.cookie);
-                  if (m && m[1] && window.dataDomeOptions && window.dataDomeOptions.ddCookieSessionName) {
-                    window.localStorage.setItem(window.dataDomeOptions.ddCookieSessionName, m[1]);
-                  }
-                } catch {}
-                cleanup();
-                markDone();
-              }
-            };
-            function cleanup() {
-              window.removeEventListener('dd_response_passed', onPass);
-              window.removeEventListener('dd_captcha_passed', onPass);
-              window.removeEventListener('message', onMsg);
-            }
-            window.addEventListener('dd_response_passed', onPass);
-            window.addEventListener('dd_captcha_passed', onPass);
-            window.addEventListener('message', onMsg);
-          })()`,
-          6000
-        ).catch(() => undefined);
+        void this.execJs<void>(win, buildCaptchaPassedListenerScript(), 6000).catch(() => undefined);
 
         const poll = setInterval(() => {
           if (win.isDestroyed()) {

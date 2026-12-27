@@ -31,6 +31,6 @@ Before every release, read the new notes and the in-app «Что нового» 
 Notes:
 - The sing-box proxy binary is downloaded pinned (`scripts/download-sing-box.ps1`) and verified against its SHA-256; bump it deliberately.
 - `%APPDATA%/Driftune` holds all user state; first launch after the rename migrates `%APPDATA%/WaveCloud` automatically. Uninstalling the NSIS package keeps this folder (`deleteAppDataOnUninstall: false`).
-- Chrome companion (unpacked extension) is not auto-updated: after an app update that renames the host, users must re-load the extension folder and re-run `resources/chrome-bridge/Install.ps1`.
+- The Chrome companion extension was removed from the app. Upgraders who installed it earlier must uninstall it manually in `chrome://extensions`; the app itself deletes the Native Messaging registry key and its `ChromeBridge` data folder on first launch of the new version.
 - Portable builds were dropped in 0.12.0; a single NSIS installer is the distribution.
 - Do not commit `design/` or `screenshots/` unless reviewed for secrets.

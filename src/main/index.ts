@@ -1,5 +1,6 @@
 import type { ProfileEditFields } from '../shared/profileEdit';
-import { ChromeBridge } from './chrome/bridge';
+import { cleanupLegacyChromeBridge } from './chromeCleanup';
+import { denyAllSessionPermissions } from './sessionPermissions';
 import { isLoginProvider } from '../shared/auth';
 import { decodeProfileImage } from './soundcloud/profileImages';
 import { setCloudflareDnsEnabled } from './network/dnsFallback';
@@ -18,7 +19,6 @@ import {
   nativeImage,
   powerMonitor,
   session,
-  shell,
   Tray,
 } from 'electron';
 import type {
@@ -117,7 +117,6 @@ let clientIdService: ClientIdService;
 let webBridge: SoundCloudWebBridge;
 let api: SoundCloudApi;
 let auth: SoundCloudAuth;
-let chromeBridge: ChromeBridge;
 
 function resolveIconPath(): string | null {
   const names = process.platform === 'win32' ? ['icon.ico', 'icon.png'] : ['icon.png'];
@@ -265,6 +264,8 @@ function mediaTypesOf(details: unknown): readonly string[] | undefined {
 }
 
 function setupSessionPermissionHandlers(): void {
+  // Сессия SoundCloud: разрешения запрещены полностью (см. sessionPermissions).
+  denyAllSessionPermissions(session.fromPartition('persist:soundcloud'));
   const ses = session.defaultSession;
   ses.setPermissionRequestHandler((_webContents, permission, callback, details) => {
     const granted = isPermissionAllowedWithDetails(permission, mediaTypesOf(details));
@@ -603,21 +604,6 @@ function registerIpcHandlers(): void {
     );
   });
 
-  handle('chrome:status', () => chromeBridge.getStatus());
-  handle('chrome:install', async () => {
-    const result = await chromeBridge.install();
-    await shell.openPath(result.extensionPath);
-    return result;
-  });
-  handle('chrome:pair', () => chromeBridge.beginPairing());
-  handle('chrome:disconnect', () => chromeBridge.disconnect());
-  handle('chrome:confirmAccount', () => chromeBridge.confirmAccount());
-  handle('chrome:openFolder', async () => {
-    const result = chromeBridge.getStatus();
-    if (!result.installed) throw new Error(t('main.chromeBridgeInstallFirst'));
-    await shell.openPath(result.extensionPath);
-  });
-
   handle('auth:state', async (_e, refreshFromRemote?: boolean) => {
     if (!refreshFromRemote) return auth.getCachedAuthState();
     await startupNetworkReady;
@@ -629,7 +615,6 @@ function registerIpcHandlers(): void {
   });
   handleNetwork('auth:loginToken', (_e, token: string) => auth.loginWithToken(token));
   handleNetwork('auth:logout', async () => {
-    chromeBridge.disconnect();
     await webBridge.reset();
     store.clearLocalPlayHistory();
     return auth.logout();
@@ -929,26 +914,15 @@ app.whenReady().then(async () => {
   );
   auth = new SoundCloudAuth(store, api, clientIdService, state => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('auth:updated', state);
-  }, logStartup);
+  }, logStartup, () => proxyManager.whenSettingsApplied());
   void auth.recordSessionDiagnostics();
   const sessionMaintenanceTimer = setInterval(() => { void auth.maintainSession(); }, 6 * 60 * 60 * 1000);
   sessionMaintenanceTimer.unref();
   app.on('before-quit', () => clearInterval(sessionMaintenanceTimer));
 
-  chromeBridge = new ChromeBridge({
-    root: path.join(app.getPath('userData'), 'ChromeBridge'),
-    resources: app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources'),
-    prepare: () => startupNetworkReady,
-    getUser: () => store.getUserProfile(), getToken: () => store.getOAuthToken(),
-    validate: token => api.getMe(token),
-    adopt: async (token, active) => {
-      const state = await auth.loginWithToken(token, active);
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('auth:updated', state);
-      return state;
-    },
-  });
-  chromeBridge.start();
-  app.on('before-quit', () => chromeBridge.stop());
+  // Одноразовая очистка следов удалённого Chrome-расширения (ключ реестра и
+  // папка ChromeBridge в данных). Ошибки очистки запуск не блокируют.
+  void cleanupLegacyChromeBridge({ userDataDir: app.getPath('userData') }).catch(() => undefined);
 
   powerMonitor.on('resume', () => {
     auth.invalidateSessionCheck();

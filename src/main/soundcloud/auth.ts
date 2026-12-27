@@ -34,7 +34,13 @@ export class SoundCloudAuth {
     private api: SoundCloudApi,
     private clientIdService: ClientIdService,
     private onStateChange?: (state: ScAuthState) => void,
-    private logStartup: (message: string) => void = () => undefined
+    private logStartup: (message: string) => void = () => undefined,
+    /**
+     * Барьер перед окном входа: ждёт, пока применённый в настройках прокси
+     * будет реально применён к сессиям (включая persist:soundcloud), чтобы
+     * окно не открылось раньше готовности туннеля.
+     */
+    private beforeLoginWindow?: () => Promise<void>
   ) {
     const ids = store.getAccountIds?.();
     if (ids && ids.userId === store.getUserProfile()?.id) {
@@ -288,6 +294,11 @@ export class SoundCloudAuth {
 
   async openLoginWindow(parent: BrowserWindow | null, iconPath?: string | null, provider?: LoginProvider): Promise<ScAuthState> {
     if (this.loginWindow) { this.loginWindow.focus(); return this.loginWindow.result; }
+    try {
+      await this.beforeLoginWindow?.();
+    } catch {
+      // Барьер не должен ломать вход: окно покажет состояние загрузки само.
+    }
     this.sessionEpoch++;
     const flow = new SoundCloudLoginWindow({
       parent, iconPath, provider, rejectedToken: this.rejectedToken,

@@ -53,24 +53,25 @@ describe('login navigation boundary', () => {
     expect(isSoundCloudAuthFrame('https://soundcloud.com.evil.com/')).toBe(false);
   });
   it('only accepts known provider selectors', () => {
-    expect(isLoginProvider('google')).toBe(true); expect(isLoginProvider('email')).toBe(true);
+    // Google is not offered: sign-in from the built-in window is blocked by Google.
+    expect(isLoginProvider('google')).toBe(false); expect(isLoginProvider('email')).toBe(true);
     expect(isLoginProvider('https://evil.com')).toBe(false);
-    expect(providerSelectionScript('google')).toContain('choice.click()');
-    expect(providerSelectionScript('google')).not.toContain('input[type="password"]');
+    expect(providerSelectionScript('apple')).toContain('choice.click()');
+    expect(providerSelectionScript('apple')).not.toContain('input[type="password"]');
   });
   it('selects the official provider button without following privacy links', () => {
-    const button = { innerText: 'Continue with Google', value: '', getBoundingClientRect: () => ({ width: 200, height: 40 }), getAttribute: () => 'Continue with Google', click: vi.fn() };
-    const policy = { ...button, innerText: 'Google privacy policy', getAttribute: () => '', click: vi.fn() };
+    const button = { innerText: 'Continue with Apple', value: '', getBoundingClientRect: () => ({ width: 200, height: 40 }), getAttribute: () => 'Continue with Apple', click: vi.fn() };
+    const policy = { ...button, innerText: 'Apple privacy policy', getAttribute: () => '', click: vi.fn() };
     const context = { location: { protocol: 'https:', hostname: 'secure.soundcloud.com' }, window: {}, document: { querySelectorAll: () => [policy, button], querySelector: () => null } };
-    expect(runInNewContext(providerSelectionScript('google'), context)).toBe('selected');
+    expect(runInNewContext(providerSelectionScript('apple'), context)).toBe('selected');
     expect(button.click).toHaveBeenCalledTimes(1); expect(policy.click).not.toHaveBeenCalled();
-    runInNewContext(providerSelectionScript('google'), context);
+    runInNewContext(providerSelectionScript('apple'), context);
     expect(button.click).toHaveBeenCalledTimes(1);
   });
   it('local shell has a restrictive CSP, provider buttons and no password inputs', () => {
     const shell = createLoginShell();
-    expect(shell).toContain("default-src 'none'"); expect(shell).toContain('data-method="google"');
-    expect(shell).toContain('data-method="apple"'); expect(shell).not.toContain('<input');
+    expect(shell).toContain("default-src 'none'"); expect(shell).not.toContain('data-method="google"');
+    expect(shell).toContain('data-method="apple"'); expect(shell).toContain('data-method="facebook"'); expect(shell).toContain('data-method="email"'); expect(shell).not.toContain('<input');
   });
 });
 
@@ -86,7 +87,7 @@ describe('native login window lifecycle', () => {
   it('selects a provider through authenticated IPC and loads the official home flow', async () => {
     const flow = new SoundCloudLoginWindow({ parent: null, acceptToken: vi.fn() });
     const cancelled = expect(flow.result).rejects.toThrow('отменён');
-    command({ action: 'select', provider: 'google' });
+    command({ action: 'select', provider: 'apple' });
     await Promise.resolve();
     expect(state.views[0].webContents.loadURL).toHaveBeenCalledWith('https://soundcloud.com/', expect.anything());
     state.windows[0].close(); await cancelled;
@@ -97,7 +98,7 @@ describe('native login window lifecycle', () => {
   it('does not accept window commands from remote contents', async () => {
     const flow = new SoundCloudLoginWindow({ parent: null, acceptToken: vi.fn() });
     const cancelled = expect(flow.result).rejects.toThrow('отменён');
-    command({ action: 'select', provider: 'google' }, state.views[0].webContents);
+    command({ action: 'select', provider: 'apple' }, state.views[0].webContents);
     expect(state.views[0].webContents.loadURL).not.toHaveBeenCalled();
     state.windows[0].close(); await cancelled;
   });
