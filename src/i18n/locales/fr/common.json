@@ -688,6 +688,18 @@
         "i1": "Sans connexion, une bannière visible propose un bouton de reconnexion. Vos réglages réseau restent inchangés.",
         "i2": "Lors d'un changement de réseau, les anciennes connexions sont fermées pour ne pas gêner les nouveaux chargements."
       }
+    },
+    "0_28_19": {
+      "headline": "En-têtes compacts, égaliseur et notifications",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "Les en-têtes de section font désormais la moitié de la hauteur. Pochette et titre plus petits, les pistes sont visibles tout de suite. L’écran principal Ma vague est inchangé.",
+        "i1": "Les lignes de pistes n’ont plus de cadres ni de plaques. Votre like et votre repost ne se voient qu’à la couleur de l’icône.",
+        "i2": "Le volume se remplit avec la couleur d’accent au lieu d’un dégradé de pochette.",
+        "i3": "L’égaliseur est de retour : 10 bandes et presets. Réglages : Lecture. Désactivé par défaut.",
+        "i4": "Vous pouvez activer une notification au changement de piste quand la fenêtre est réduite ou dans la zone de notification.",
+        "i5": "Chaque icône de la barre latérale compacte a maintenant une infobulle. L’étiquette du proxy dans la barre de titre est toujours visible."
+      }
     }
   },
   "cancel": "Annuler"

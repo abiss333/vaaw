@@ -688,6 +688,18 @@
         "i1": "Sin conexión, un banner visible ofrece un botón de reconexión. Tu configuración de red no cambia.",
         "i2": "Al cambiar de red, las conexiones antiguas se cierran para que no bloqueen las nuevas cargas."
       }
+    },
+    "0_28_19": {
+      "headline": "Encabezados compactos, ecualizador y notificaciones",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "Los encabezados de sección ahora miden la mitad. Portada y título más pequeños, las pistas se ven enseguida. La pantalla principal Mi onda no cambia.",
+        "i1": "Las filas de pistas ya no tienen marcos ni placas. Tu like y tu repost se muestran solo con el color del icono.",
+        "i2": "El volumen se rellena con el color de acento en lugar de un degradado de portada.",
+        "i3": "Vuelve el ecualizador: 10 bandas y presets. Ajustes: Reproducción. Desactivado por defecto.",
+        "i4": "Puedes activar una notificación al cambiar de pista cuando la ventana está minimizada o en la bandeja.",
+        "i5": "Cada icono de la barra lateral compacta ahora tiene una pista. La etiqueta del proxy en la barra de título siempre es visible."
+      }
     }
   },
   "cancel": "Cancelar"

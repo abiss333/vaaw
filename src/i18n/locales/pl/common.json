@@ -697,6 +697,18 @@
         "i1": "Gdy nie ma połączenia, widoczny baner oferuje przycisk ponownego połączenia. Ustawienia sieci pozostają bez zmian.",
         "i2": "Przy zmianie sieci stare połączenia są zamykane, aby nie blokowały nowych ładowań."
       }
+    },
+    "0_28_19": {
+      "headline": "Kompaktne nagłówki, korektor i powiadomienia",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Nagłówki sekcji są teraz o połowę niższe. Mniejsza okładka i tytuł, utwory widać od razu. Główny ekran Moja fala bez zmian.",
+        "i1": "Wiersze utworów nie mają już ramek ani płytek. Twój polubienie i repost pokazuje tylko kolor ikony.",
+        "i2": "Głośność wypełnia się kolorem akcentu zamiast gradientu okładki.",
+        "i3": "Wrócił korektor: 10 pasm i presety. Ustawienia: Odtwarzanie. Domyślnie wyłączony.",
+        "i4": "Możesz włączyć powiadomienie o zmianie utworu, gdy okno jest zminimalizowane lub w zasobniku.",
+        "i5": "Każda ikona w kompaktowym pasku bocznym ma teraz podpowiedź. Etykieta proxy na pasku tytułu jest zawsze widoczna."
+      }
     }
   },
   "cancel": "Anuluj"

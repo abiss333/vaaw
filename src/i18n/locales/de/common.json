@@ -688,6 +688,18 @@
         "i1": "Ohne Verbindung zeigt ein sichtbares Banner eine Schaltfläche zum erneuten Verbinden. Deine Netzwerkeinstellungen bleiben unverändert.",
         "i2": "Beim Wechsel des Netzwerks werden veraltete Verbindungen geschlossen, damit sie neue Ladevorgänge nicht blockieren."
       }
+    },
+    "0_28_19": {
+      "headline": "Kompakte Kopfzeilen, Equalizer und Benachrichtigungen",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Abschnittskopfzeilen sind jetzt halb so hoch. Kleineres Cover und kleinerer Titel, Tracks sind sofort sichtbar. Der Hauptbildschirm Meine Welle bleibt unverändert.",
+        "i1": "Trackzeilen haben keine Rahmen oder Platten mehr. Dein Like und Repost zeigen sich nur über die Symbolfarbe.",
+        "i2": "Die Lautstärke füllt sich mit der Akzentfarbe statt eines Cover-Verlaufs.",
+        "i3": "Der Equalizer ist zurück: 10 Bänder und Presets. Einstellungen: Wiedergabe. Standardmäßig aus.",
+        "i4": "Du kannst eine Benachrichtigung bei Trackwechsel aktivieren, wenn das Fenster minimiert ist oder in der Taskleiste liegt.",
+        "i5": "Jedes Symbol in der kompakten Seitenleiste hat jetzt einen Tooltip. Die Proxy-Beschriftung in der Titelleiste ist immer sichtbar."
+      }
     }
   },
   "cancel": "Abbrechen"

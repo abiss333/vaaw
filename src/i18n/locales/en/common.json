@@ -688,6 +688,18 @@
         "i1": "When there is no connection, a visible banner offers a reconnect button. Your network settings stay unchanged.",
         "i2": "Switching networks now closes stale connections so they don't block new loads."
       }
+    },
+    "0_28_19": {
+      "headline": "Compact headers, equalizer and notifications",
+      "s0": {
+        "title": "In this update",
+        "i0": "Section headers are now half the height. Smaller cover and title, tracks are visible right away. The main My Wave screen is unchanged.",
+        "i1": "Track rows no longer have frames or plates. Your like and repost show through icon color only.",
+        "i2": "Volume fills with the accent color instead of an artwork gradient.",
+        "i3": "The equalizer is back: 10 bands and presets. Settings: Playback. It is off by default.",
+        "i4": "You can enable a notification on track change when the window is minimized or in the tray.",
+        "i5": "Every icon in the compact sidebar now has a tooltip. The proxy label in the title bar is always visible."
+      }
     }
   },
   "cancel": "Cancel"
