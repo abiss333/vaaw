@@ -929,7 +929,7 @@ app.whenReady().then(async () => {
   );
   auth = new SoundCloudAuth(store, api, clientIdService, state => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('auth:updated', state);
-  }, logStartup);
+  }, logStartup, () => proxyManager.whenSettingsApplied());
   void auth.recordSessionDiagnostics();
   const sessionMaintenanceTimer = setInterval(() => { void auth.maintainSession(); }, 6 * 60 * 60 * 1000);
   sessionMaintenanceTimer.unref();

@@ -1,5 +1,10 @@
-export type LoginProvider = 'google' | 'apple' | 'facebook' | 'email';
-export const LOGIN_PROVIDERS: LoginProvider[] = ['google', 'apple', 'facebook', 'email'];
+// Google sign-in does not work inside the built-in login window (Google
+// blocks embedded-browser sign-ins), so the app does not offer it. Email is
+// the primary path; Apple/Facebook stay only as manual choices on the
+// official SoundCloud page. accounts.google.com remains navigation-allowed
+// because the user may still click Google on SoundCloud's own page.
+export type LoginProvider = 'apple' | 'facebook' | 'email';
+export const LOGIN_PROVIDERS: LoginProvider[] = ['apple', 'facebook', 'email'];
 export function isLoginProvider(value: unknown): value is LoginProvider {
   return LOGIN_PROVIDERS.includes(value as LoginProvider);
 }

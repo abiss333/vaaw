@@ -176,13 +176,6 @@ export class SoundCloudLoginWindow {
         if (!this.active || !isSoundCloudAuthFrame(frame.url)) continue;
         await frame.executeJavaScript(providerSelectionScript(this.provider), true).catch(() => undefined);
       }
-      // Read only the browser-block diagnostic, never credentials or form values.
-      const browserPages = [this.view.webContents, ...[...this.children].filter(child => !child.isDestroyed()).map(child => child.webContents)];
-      for (const page of browserPages) {
-        if (page.isDestroyed() || !page.getURL().startsWith('https://accounts.google.com/')) continue;
-        const blocked = await page.executeJavaScript(`/disallowed_useragent|couldn.t sign you in|browser or app may not be secure|\u0431\u0440\u0430\u0443\u0437\u0435\u0440.*\u043d\u0435\u0431\u0435\u0437\u043e\u043f\u0430\u0441/i.test(document.body?.innerText || '')`).catch(() => false);
-        if (blocked) this.status(t('main.loginGoogleBlocked'));
-      }
     } finally { this.polling = false; }
   }
 }

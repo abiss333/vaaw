@@ -1,16 +1,20 @@
 import { ChromeBridgePanel } from './ChromeBridgePanel';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Mail,
+  AlertTriangle,
   KeyRound,
+  Loader2,
   LogOut,
+  Mail,
+  RefreshCw,
   Shield,
   Sparkles,
   User,
   X,
 } from 'lucide-react';
 import type { LoginProvider } from '../../shared/auth';
-import type { ScAuthState } from '../../shared/types';
+import { runConnectionCheck } from '../../shared/connectionCheck';
+import type { NetworkDiagnostics, ScAuthState } from '../../shared/types';
 import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { AppLogo } from './AppLogo';
@@ -28,6 +32,7 @@ interface AuthModalProps {
   onLogout: () => Promise<void>;
   onToggleDemoMode: (enabled: boolean) => Promise<void>;
   onOpenNetwork: () => void;
+  onRunDiagnostics: () => Promise<NetworkDiagnostics>;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -40,12 +45,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onLogout,
   onToggleDemoMode,
   onOpenNetwork,
+  onRunDiagnostics,
 }) => {
   // Esc закрывает модалку авторизации (как клик по фону/крестик)
   useEscapeKey(onClose, open);
   const [tokenInput, setTokenInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Сначала связь: пока SoundCloud недоступен, вход не предлагаем.
+  const [connState, setConnState] = useState<'checking' | 'available' | 'unavailable' | 'timeout' | 'skipped'>('checking');
+  const [connError, setConnError] = useState<string | undefined>(undefined);
+  const connSeq = useRef(0);
+
+  const runCheck = async () => {
+    const seq = ++connSeq.current;
+    setConnState('checking');
+    setConnError(undefined);
+    const outcome = await runConnectionCheck(onRunDiagnostics);
+    if (seq !== connSeq.current) return;
+    if (outcome.state === 'available') setConnState('available');
+    else if (outcome.state === 'timeout') setConnState('timeout');
+    else {
+      setConnState('unavailable');
+      setConnError(outcome.diagnostics?.error ?? outcome.error);
+    }
+  };
+
+  useEffect(() => {
+    if (open && !authState.isAuthenticated) void runCheck();
+    // Проверка запускается при открытии окна входа для гостя.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, authState.isAuthenticated]);
 
   if (!open) return null;
 
@@ -145,20 +175,65 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{t('main.authChooseLogin')}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {([
-                    { id: 'google', label: 'Google', glyph: 'G', color: '#8ab4f8' },
-                    { id: 'apple', label: 'Apple', glyph: '●', color: '#f4f4f5' },
-                    { id: 'facebook', label: 'Facebook', glyph: 'f', color: '#74a8ff' },
-                    { id: 'email', label: t('main.authEmailLabel'), glyph: '@', color: '#ff914d' },
-                  ] as const).map(method => <button key={method.id} type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin(method.id)} className="h-12 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-sm font-medium flex items-center justify-center gap-3 transition disabled:opacity-40">
-                    <span style={{ color: method.color }} className="text-xl font-bold">{method.glyph}</span>{method.label}
-                  </button>)}
-                </div>
-                <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin()} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? t('main.authBusy') : t('main.authOpenLoginWindow')}</button>
-                <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">{t('main.authLoginWindowHint')}</p>
+
+                {connState === 'checking' && (
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10" role="status">
+                    <Loader2 className="w-5 h-5 animate-spin shrink-0 wc-accent-light" />
+                    <p className="text-xs text-zinc-300">{t('main.authConnectionChecking')}</p>
+                  </div>
+                )}
+
+                {(connState === 'unavailable' || connState === 'timeout') && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 space-y-2.5">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
+                      <p className="text-xs font-semibold text-rose-200">{t('main.authConnectionFailedTitle')}</p>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-rose-100/80">
+                      {connState === 'timeout' ? t('main.authConnectionTimeout') : t('main.authConnectionFailedBody')}
+                    </p>
+                    {connState === 'unavailable' && connError && (
+                      <p className="text-[11px] leading-relaxed text-rose-100/60">{connError}</p>
+                    )}
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void runCheck()}
+                        className="h-9 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-semibold text-rose-100 flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        {t('main.authConnectionRecheck')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConnState('skipped')}
+                        className="h-9 px-2 text-xs text-rose-100/70 hover:text-rose-50 underline underline-offset-2 cursor-pointer"
+                      >
+                        {t('main.authConnectionContinueWithoutCheck')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {(connState === 'available' || connState === 'skipped') && (
+                  <>
+                    <button type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin('email')} className="w-full h-11 rounded-xl wc-accent-btn text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"><Mail className="w-4 h-4" />{busy ? t('main.authBusy') : t('main.authEmailLabel')}</button>
+                    <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">{t('main.authGoogleEmailHint')}</p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {([
+                        { id: 'apple', label: 'Apple', glyph: '●', color: '#f4f4f5' },
+                        { id: 'facebook', label: 'Facebook', glyph: 'f', color: '#74a8ff' },
+                      ] as const).map(method => <button key={method.id} type="button" disabled={busy || !isElectron} onClick={() => void handleWindowLogin(method.id)} className="h-11 rounded-xl border border-white/10 bg-[color-mix(in_srgb,var(--wc-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] text-sm font-medium flex items-center justify-center gap-3 transition disabled:opacity-40">
+                        <span style={{ color: method.color }} className="text-xl font-bold">{method.glyph}</span>{method.label}
+                      </button>)}
+                    </div>
+                    <p className="text-[11px] text-[color:var(--text-muted)] leading-relaxed">{t('main.authLoginWindowHint')}</p>
+                  </>
+                )}
               </div>
 
+              {(connState === 'available' || connState === 'skipped') && (
               <details className="rounded-xl border border-white/[0.07] p-3">
                 <summary className="text-[11px] text-[color:var(--text-muted)] cursor-pointer">{t('main.authTechSummary')}</summary>
               <form onSubmit={handleTokenLogin} className="space-y-3">
@@ -189,6 +264,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </form>
 
               </details>
+              )}
 
               {error && (
                 <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200">
