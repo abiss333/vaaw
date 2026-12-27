@@ -403,6 +403,7 @@ export class AppStore {
       ui: nextUi,
       crossfadeSec: normalizeCrossfadeSec(settings.crossfadeSec),
       equalizer: normalizeEqualizerSettings(settings.equalizer),
+      trackChangeNotification: settings.trackChangeNotification === true,
       ...(shortcutBindings ? { shortcutBindings } : {}),
       ...(rememberPlayerState !== undefined ? { rememberPlayerState } : {}),
     };

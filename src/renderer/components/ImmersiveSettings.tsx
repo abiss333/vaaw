@@ -702,6 +702,14 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   accent={accent}
                 />
               </Row>
+              <Row title={t('settings.trackNotificationTitle')} sub={t('settings.trackNotificationSub')}>
+                <Toggle
+                  on={draft.trackChangeNotification === true}
+                  onChange={(v) => apply({ ...draft, trackChangeNotification: v })}
+                  label={t('settings.trackNotificationTitle')}
+                  accent={accent}
+                />
+              </Row>
               <Row title={t('settings.discordTitle')} sub={t('settings.discordSub')}>
                 <Toggle
                   on={draft.discordActivityEnabled !== false}

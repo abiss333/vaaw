@@ -204,5 +204,7 @@
   "equalizerPresetVocal": "Gesang / Podcast",
   "equalizerPresetVocalDesc": "Klare Sprache und wenig Brummen",
   "equalizerPresetJazz": "Jazz / Akustik",
-  "equalizerPresetJazzDesc": "Live-Instrumente und warmer Raum"
+  "equalizerPresetJazzDesc": "Live-Instrumente und warmer Raum",
+  "trackNotificationTitle": "Benachrichtigung bei Trackwechsel",
+  "trackNotificationSub": "Wenn das Fenster minimiert ist oder in der Taskleiste liegt, zeigt Windows Titel und Künstler des neuen Tracks."
 }

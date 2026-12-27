@@ -204,5 +204,7 @@
   "equalizerPresetVocal": "Вокал / Подкаст",
   "equalizerPresetVocalDesc": "Разборчивая речь и минимум гула",
   "equalizerPresetJazz": "Jazz / Acoustic",
-  "equalizerPresetJazzDesc": "Живые инструменты и тёплый объём"
+  "equalizerPresetJazzDesc": "Живые инструменты и тёплый объём",
+  "trackNotificationTitle": "Уведомление о смене трека",
+  "trackNotificationSub": "Если окно свёрнуто или спрятано в трей, Windows покажет название и автора нового трека."
 }

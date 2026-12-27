@@ -124,6 +124,7 @@ const bridge: DriftuneBridge = {
   getTrackComments: (trackId, cursor) => ipcRenderer.invoke('sc:comments', trackId, cursor),
   postTrackComment: (trackId, body) => ipcRenderer.invoke('sc:postComment', trackId, body),
   updateDiscordPresence: (activity) => ipcRenderer.invoke('discord:update', activity),
+  notifyTrackChanged: (info) => ipcRenderer.invoke('notification:trackChanged', info),
   uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
   updateProfile: (expectedUserId, fields) => ipcRenderer.invoke('sc:updateProfile', expectedUserId, fields),
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),

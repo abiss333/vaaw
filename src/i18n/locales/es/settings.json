@@ -204,5 +204,7 @@
   "equalizerPresetVocal": "Voz / Podcast",
   "equalizerPresetVocalDesc": "Habla clara y poco zumbido",
   "equalizerPresetJazz": "Jazz / Acústica",
-  "equalizerPresetJazzDesc": "Instrumentos en vivo y espacio cálido"
+  "equalizerPresetJazzDesc": "Instrumentos en vivo y espacio cálido",
+  "trackNotificationTitle": "Notificación de cambio de pista",
+  "trackNotificationSub": "Cuando la ventana está minimizada o en la bandeja, Windows muestra el título y el artista."
 }

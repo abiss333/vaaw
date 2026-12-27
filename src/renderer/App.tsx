@@ -3544,6 +3544,14 @@ export const App: React.FC = () => {
     return () => { clearInterval(timer); };
   }, [realBridge, currentTrack?.id, isPlaying, settings?.discordApplicationId, settings?.discordActivityEnabled]);
 
+  // Смена трека → main покажет уведомление Windows, только если окно свёрнуто или в трее,
+  // и настройка включена (main перепроверяет настройку и состояние окна сам).
+  useEffect(() => {
+    if (!currentTrack || settingsRef.current?.trackChangeNotification !== true) return;
+    void realBridge.notifyTrackChanged({ title: currentTrack.title, artist: currentTrack.user?.username || '' })
+      .catch(() => { /* уведомление недоступно — молча пропускаем */ });
+  }, [realBridge, currentTrack?.id]);
+
   const persistRecentSearches = (next: string[]) => {
     try {
       localStorage.setItem('driftune:recent-searches', JSON.stringify(next.slice(0, 10)));

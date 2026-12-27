@@ -204,5 +204,7 @@
   "equalizerPresetVocal": "Wokal / Podcast",
   "equalizerPresetVocalDesc": "Wyraźna mowa i minimalny szum",
   "equalizerPresetJazz": "Jazz / Acoustic",
-  "equalizerPresetJazzDesc": "Instrumenty na żywo i ciepła przestrzeń"
+  "equalizerPresetJazzDesc": "Instrumenty na żywo i ciepła przestrzeń",
+  "trackNotificationTitle": "Powiadomienie o zmianie utworu",
+  "trackNotificationSub": "Gdy okno jest zminimalizowane lub w zasobniku, Windows pokaże tytuł i wykonawcę nowego utworu."
 }

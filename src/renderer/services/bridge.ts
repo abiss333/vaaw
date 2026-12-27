@@ -695,6 +695,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     getTrackComments: async () => ({ items: [], nextHref: null }),
     postTrackComment: async () => { throw new Error(t('main.bridgeCommentsRequireSignIn')); },
     updateDiscordPresence: async () => t('main.bridgeDesktopOnly'),
+    notifyTrackChanged: async () => false,
     uploadProfileImage: async () => { throw new Error(t('main.bridgeProfileImageDesktopOnly')); },
     updateProfile: async () => { throw new Error(t('main.bridgeProfileEditRequiresSignIn')); },
     getTrackLyrics: async (track) => {

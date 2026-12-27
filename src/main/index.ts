@@ -6,6 +6,7 @@ import { decodeProfileImage } from './soundcloud/profileImages';
 import { setCloudflareDnsEnabled } from './network/dnsFallback';
 import { launchWithNetwork } from './startup';
 import { DiscordPresence, type PresenceUpdate } from './discordPresence';
+import { normalizeTrackChangeInfo, shouldShowTrackNotification } from '../shared/trackNotification';
 const discordPresence = new DiscordPresence();
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  Notification,
   powerMonitor,
   session,
   Tray,
@@ -799,6 +801,29 @@ function registerIpcHandlers(): void {
   handle('discord:update', (_event, activity: PresenceUpdate | null) => {
     discordPresence.update(store.getSettings().discordActivityEnabled === false ? '' : '1578140399854297218', activity);
     return discordPresence.getStatus();
+  });
+  // Уведомление о смене трека: показ только когда окно свёрнуто или спрятано в трей.
+  handle('notification:trackChanged', (_event, info: unknown) => {
+    const track = normalizeTrackChangeInfo(info);
+    if (!track) return false;
+    if (!Notification.isSupported()) return false;
+    const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+    const show = shouldShowTrackNotification({
+      enabled: store.getSettings().trackChangeNotification === true,
+      windowMinimized: win ? win.isMinimized() : false,
+      windowVisible: win ? win.isVisible() : false,
+    });
+    if (!show) return false;
+    try {
+      const notification = new Notification({
+        title: track.title,
+        ...(track.artist ? { body: track.artist } : {}),
+      });
+      notification.show();
+      return true;
+    } catch {
+      return false;
+    }
   });
   handleNetwork('sc:suggest', (_event, query: string) => api.getSearchSuggestions(query));
   handleNetwork('sc:comments', (_e, trackId: number, cursor?: string | null) => api.getTrackComments(trackId, cursor));

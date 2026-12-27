@@ -204,5 +204,7 @@
   "equalizerPresetVocal": "Vocal / Podcast",
   "equalizerPresetVocalDesc": "Clear speech and minimal rumble",
   "equalizerPresetJazz": "Jazz / Acoustic",
-  "equalizerPresetJazzDesc": "Live instruments and warm space"
+  "equalizerPresetJazzDesc": "Live instruments and warm space",
+  "trackNotificationTitle": "Track change notification",
+  "trackNotificationSub": "When the window is minimized or in the tray, Windows shows the new track title and artist."
 }

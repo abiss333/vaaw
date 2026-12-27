@@ -376,6 +376,8 @@ export interface AppSettings {
   rememberPlayerState?: boolean;
   /** Язык интерфейса: «auto» или код локали ('ru', 'en', 'uk', …). Отсутствует = auto (по системной локали). */
   language?: string;
+  /** Уведомление Windows о смене трека, когда окно свёрнуто или в трее. По умолчанию выключено. */
+  trackChangeNotification?: boolean;
   /** Эквалайзер: включён/пресет/полосы. Отсутствует = выключен, ровный тон. */
   equalizer?: EqualizerSettings;
   /** Устройство вывода звука (deviceId из enumerateDevices). Отсутствует = «По умолчанию (системное)». */
@@ -557,6 +559,8 @@ export interface DriftuneBridge {
   uploadProfileImage: (kind: 'avatar' | 'banner', dataUrl: string) => Promise<ScUser>;
   updateProfile: (expectedUserId: number, fields: import('./profileEdit').ProfileEditFields) => Promise<ScUser>;
   updateDiscordPresence: (activity: { title: string; artist: string; playing: boolean; position: number; duration: number; url?: string; artworkUrl?: string } | null) => Promise<string>;
+  /** Уведомить main о смене трека (показ решает main по состоянию окна и настройке). */
+  notifyTrackChanged: (info: { title: string; artist: string }) => Promise<boolean>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;
