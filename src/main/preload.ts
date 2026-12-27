@@ -56,12 +56,6 @@ const bridge: DriftuneBridge = {
   },
   reportOsNetworkChange: (online: boolean) => ipcRenderer.send('network:osNetworkChange', Boolean(online)),
 
-  getChromeBridgeStatus: () => ipcRenderer.invoke('chrome:status'),
-  installChromeBridge: () => ipcRenderer.invoke('chrome:install'),
-  beginChromePairing: () => ipcRenderer.invoke('chrome:pair'),
-  disconnectChromeBridge: () => ipcRenderer.invoke('chrome:disconnect'),
-  confirmChromeAccount: () => ipcRenderer.invoke('chrome:confirmAccount'),
-  openChromeExtensionFolder: () => ipcRenderer.invoke('chrome:openFolder'),
   onAuthStateChange: (cb) => {
     const handler = (_event: Electron.IpcRendererEvent, state: ScAuthState) => cb(state);
     ipcRenderer.on('auth:updated', handler);

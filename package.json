@@ -87,14 +87,6 @@
       {
         "from": "resources/icon.ico",
         "to": "icon.ico"
-      },
-      {
-        "from": "resources/chrome-extension",
-        "to": "chrome-extension"
-      },
-      {
-        "from": "resources/chrome-bridge",
-        "to": "chrome-bridge"
       }
     ],
     "publish": [

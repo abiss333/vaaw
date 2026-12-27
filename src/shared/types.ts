@@ -1,4 +1,3 @@
-import type { ChromeBridgeStatus } from './chromeBridge';
 import type { ShortcutBindings, ShortcutRegistrationStatus } from './shortcuts';
 import type { LoginProvider } from './auth';
 import type { UiCustomizationSettings } from './customization';
@@ -468,12 +467,6 @@ export interface DriftuneBridge {
   /** Сообщить main-процессу о переключении ОС online/offline (best-effort; без ответа). */
   reportOsNetworkChange?: (online: boolean) => void;
 
-  getChromeBridgeStatus: () => Promise<ChromeBridgeStatus>;
-  installChromeBridge: () => Promise<ChromeBridgeStatus>;
-  beginChromePairing: () => Promise<ChromeBridgeStatus>;
-  disconnectChromeBridge: () => Promise<ChromeBridgeStatus>;
-  confirmChromeAccount: () => Promise<ChromeBridgeStatus>;
-  openChromeExtensionFolder: () => Promise<void>;
   onAuthStateChange: (cb: (state: ScAuthState) => void) => () => void;
   getAuthState: (refreshFromRemote?: boolean) => Promise<ScAuthState>;
   openLoginWindow: (provider?: LoginProvider) => Promise<ScAuthState>;

@@ -1,4 +1,3 @@
-import { ChromeBridgePanel } from './ChromeBridgePanel';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -130,7 +129,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto min-h-0 p-6 space-y-5">
-          {isElectron && <ChromeBridgePanel />}
           {authState.isAuthenticated && authState.user ? (
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_8%,transparent)] border border-white/[0.08]">

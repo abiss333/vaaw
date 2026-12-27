@@ -56,7 +56,7 @@ jobs:
                 throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
               }
             }
-            foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png', 'chrome-extension/manifest.json', 'chrome-extension/background.js', 'chrome-extension/renewal-experiment.js', 'chrome-bridge/NativeHost.cs', 'chrome-bridge/Install.ps1', 'chrome-bridge/Uninstall.ps1')) {
+            foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png')) {
               if (!(Test-Path "release/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
             }
             node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== require('./package.json').version) throw Error('App package version mismatch'); console.log('Verified packaged version:', pkg.version);"
