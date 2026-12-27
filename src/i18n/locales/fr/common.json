@@ -163,6 +163,17 @@
         "i5": "Vous choisissez le fond du grand lecteur dans Réglages, Apparence : pochette floue, dégradé, Aurora ou une seule couleur. Un curseur règle l’assombrissement du fond."
       }
     },
+    "0_28_18": {
+      "headline": "D'abord la connexion, ensuite l'identification",
+      "s0": {
+        "title": "Dans cette mise à jour",
+        "i0": "L'assistant de premier lancement commence maintenant par un contrôle de la connexion. Si SoundCloud est inaccessible, l'application propose un proxy ou un VPN et vérifie à nouveau.",
+        "i1": "La connexion par e-mail est devenue la méthode principale. La connexion Google ne fonctionne pas dans la fenêtre intégrée.",
+        "i2": "L'extension Chrome Driftune a été supprimée. Désinstallez l'ancienne copie manuellement dans chrome://extensions. L'application supprime elle-même sa clé de registre Windows et son dossier de données.",
+        "i3": "La protection de la fenêtre de connexion et du contrôle de sécurité a été renforcée.",
+        "i4": "Le noyau intégré de l'application a été mis à jour."
+      }
+    },
     "0_28_15": {
       "headline": "Apparence sans studio",
       "s0": {

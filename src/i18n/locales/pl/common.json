@@ -172,6 +172,17 @@
         "i5": "Tło dużego odtwarzacza wybierzesz w Ustawienia, Wygląd: rozmyta okładka, gradient, Zorza polarna albo jeden kolor. Przyciemnienie tła ustawisz suwakiem."
       }
     },
+    "0_28_18": {
+      "headline": "Najpierw połączenie, potem logowanie",
+      "s0": {
+        "title": "W tej aktualizacji",
+        "i0": "Kreator pierwszego uruchomienia zaczyna się teraz od sprawdzenia połączenia. Jeśli SoundCloud jest niedostępny, aplikacja zaoferuje proxy lub VPN i sprawdzi ponownie.",
+        "i1": "Logowanie e-mailem jest teraz główną metodą. Logowanie przez Google nie działa w wbudowanym oknie.",
+        "i2": "Rozszerzenie Driftune dla Chrome zostało usunięte. Odinstaluj starą kopię ręcznie w chrome://extensions. Aplikacja sama usunie swój klucz rejestru Windows i folder danych.",
+        "i3": "Wzmocniono ochronę okna logowania i weryfikacji bezpieczeństwa.",
+        "i4": "Zaktualizowano wbudowane jądro aplikacji."
+      }
+    },
     "0_28_15": {
       "headline": "Wygląd bez studia",
       "s0": {

@@ -163,6 +163,17 @@
         "i5": "You can pick the big player background in Settings, Appearance: blurred artwork, gradient, Aurora or a single color. A slider controls how dim the background is."
       }
     },
+    "0_28_18": {
+      "headline": "Connection first, then sign-in",
+      "s0": {
+        "title": "In this update",
+        "i0": "The first-run wizard now starts with a connection check. If SoundCloud is unavailable, the app offers a proxy or VPN and checks again.",
+        "i1": "Email sign-in is now the primary method. Google sign-in does not work in the built-in window.",
+        "i2": "The Driftune Chrome extension has been removed. Uninstall the old copy manually in chrome://extensions. The app cleans up its own registry key and data folder by itself.",
+        "i3": "Protection of the sign-in window and the security check has been strengthened.",
+        "i4": "The built-in app core has been updated."
+      }
+    },
     "0_28_15": {
       "headline": "Appearance without the studio",
       "s0": {

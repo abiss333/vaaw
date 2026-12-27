@@ -163,6 +163,17 @@
         "i5": "El fondo del reproductor grande se elige en Ajustes, Apariencia: portada difuminada, degradado, Aurora o un solo color. Un control deslizante ajusta el oscurecimiento del fondo."
       }
     },
+    "0_28_18": {
+      "headline": "Primero la conexión, luego el inicio de sesión",
+      "s0": {
+        "title": "En esta actualización",
+        "i0": "El asistente de primer arranque ahora empieza con una comprobación de conexión. Si SoundCloud no está disponible, la aplicación ofrece un proxy o una VPN y vuelve a comprobar.",
+        "i1": "El inicio de sesión por correo es ahora el método principal. El inicio con Google no funciona en la ventana integrada.",
+        "i2": "La extensión Driftune para Chrome se ha eliminado. Desinstala la copia antigua manualmente en chrome://extensions. La aplicación limpia por sí misma su clave de registro de Windows y su carpeta de datos.",
+        "i3": "Se ha reforzado la protección de la ventana de inicio de sesión y de la comprobación de seguridad.",
+        "i4": "Se ha actualizado el núcleo integrado de la aplicación."
+      }
+    },
     "0_28_15": {
       "headline": "Apariencia sin estudio",
       "s0": {

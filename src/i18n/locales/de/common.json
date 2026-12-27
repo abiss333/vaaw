@@ -163,6 +163,17 @@
         "i5": "Den Hintergrund des großen Players wählst du unter Einstellungen, Erscheinungsbild: verschwommenes Artwork, Verlauf, Aurora oder eine Farbe. Ein Regler stellt die Abdunklung ein."
       }
     },
+    "0_28_18": {
+      "headline": "Erst Verbindung, dann Anmeldung",
+      "s0": {
+        "title": "In diesem Update",
+        "i0": "Der Einrichtungsassistent beginnt jetzt mit einer Verbindungsprüfung. Wenn SoundCloud nicht erreichbar ist, bietet die App einen Proxy oder ein VPN an und prüft erneut.",
+        "i1": "Die Anmeldung per E-Mail ist jetzt die Hauptmethode. Die Google-Anmeldung funktioniert im eingebauten Fenster nicht.",
+        "i2": "Die Driftune-Chrome-Erweiterung wurde entfernt. Deinstalliere die alte Kopie manuell unter chrome://extensions. Die App räumt ihren Registrierungsschlüssel und Datenordner selbst weg.",
+        "i3": "Der Schutz des Anmeldefensters und der Sicherheitsprüfung wurde verstärkt.",
+        "i4": "Der eingebaute App-Kern wurde aktualisiert."
+      }
+    },
     "0_28_15": {
       "headline": "Erscheinungsbild ohne Studio",
       "s0": {
