@@ -700,6 +700,15 @@
         "i4": "Puedes activar una notificación al cambiar de pista cuando la ventana está minimizada o en la bandeja.",
         "i5": "Cada icono de la barra lateral compacta ahora tiene una pista. La etiqueta del proxy en la barra de título siempre es visible."
       }
+    },
+    "0_29_0": {
+      "headline": "Sube y edita pistas desde la propia aplicación",
+      "s0": {
+        "title": "Estudio de SoundCloud",
+        "i0": "Nuevo elemento «Subir pista» en la barra lateral (solo con sesión iniciada): la página oficial de SoundCloud se abre dentro de la ventana — eliges tú el archivo y los datos, la app no sustituye nada.",
+        "i1": "Barra sobre la página: Atrás, Subir, Mis pistas y Recargar. Salir de la sección no interrumpe la subida y tu lista de pistas se actualiza al volver.",
+        "i2": "Tus propias pistas tienen ahora la opción «Editar pista», que abre su página de edición en SoundCloud."
+      }
     }
   },
   "cancel": "Cancelar"

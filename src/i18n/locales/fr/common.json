@@ -700,6 +700,15 @@
         "i4": "Vous pouvez activer une notification au changement de piste quand la fenêtre est réduite ou dans la zone de notification.",
         "i5": "Chaque icône de la barre latérale compacte a maintenant une infobulle. L’étiquette du proxy dans la barre de titre est toujours visible."
       }
+    },
+    "0_29_0": {
+      "headline": "Téléversez et modifiez vos titres dans l’application",
+      "s0": {
+        "title": "Studio SoundCloud",
+        "i0": "Nouvel élément « Téléverser un titre » dans la barre latérale (après connexion uniquement) : la page officielle SoundCloud s’ouvre dans la fenêtre de l’application — vous choisissez le fichier et les informations, l’application ne remplace rien.",
+        "i1": "Barre au-dessus de la page : Retour, Téléverser, Mes titres et Actualiser. Quitter la section n’interrompt pas l’envoi, et votre liste de titres se met à jour au retour.",
+        "i2": "Vos propres titres ont désormais l’action « Modifier le titre », qui ouvre leur page d’édition sur SoundCloud."
+      }
     }
   },
   "cancel": "Annuler"

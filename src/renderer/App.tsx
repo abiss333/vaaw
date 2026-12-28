@@ -146,6 +146,8 @@ import {
 } from './utils/playbackHistory';
 import { Tooltip } from './components/Tooltip';
 import { TrackPage } from './components/TrackPage';
+import { UploadPage } from './components/UploadPage';
+import { buildTrackEditUrl } from '../shared/uploadView';
 import { ImmersiveSettings, type ImmersiveSettingsSection } from './components/ImmersiveSettings';
 
 // Редкие экраны и окна вынесены в отдельные чанки (Этап 3, п. 13): скачиваются при первом открытии.
@@ -396,6 +398,8 @@ export const App: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
+  // Целевой URL встроенного вида при открытии редактирования трека из меню трека.
+  const [uploadTargetUrl, setUploadTargetUrl] = useState<string | null>(null);
   const immersiveFullBleed = activeNav.type === 'settings';
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
     createNavHistory<NavSection>({ type: 'wave' })
@@ -687,6 +691,30 @@ export const App: React.FC = () => {
     root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
     root.removeAttribute('data-corners');
   }, [uiCustomization]);
+
+  // Раздел загрузки: уход освежает свои треки (новый трек мог появиться), вид при этом живёт дальше.
+  const wasUploadRef = useRef(activeNav.type === 'upload');
+  useEffect(() => {
+    const isUpload = activeNav.type === 'upload';
+    if (wasUploadRef.current && !isUpload && authState.user?.id) {
+      scheduleSilentSync(['profile']);
+    }
+    wasUploadRef.current = isUpload;
+  }, [activeNav.type, authState.user?.id]);
+
+  // Выход из аккаунта уничтожает встроенный вид (страница SoundCloud не должна остаться висеть).
+  const prevAuthUserIdRef = useRef<number | null>(authState.user?.id ?? null);
+  useEffect(() => {
+    const prev = prevAuthUserIdRef.current;
+    const cur = authState.user?.id ?? null;
+    prevAuthUserIdRef.current = cur;
+    if (prev != null && cur == null) {
+      void getBridge().uploadViewDestroy().catch(() => undefined);
+      if (activeNav.type === 'upload') navigateTo({ type: 'wave' });
+    }
+    // navigateTo/activeNav в замыкании намеренно: эффект реагирует только на смену сессии.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authState.user?.id]);
 
   const effectiveAccent = uiCustomization.accentColor;
   // «Свечение от обложки»: подсветка всей сцены берётся из палитры текущего трека;
@@ -1938,6 +1966,14 @@ export const App: React.FC = () => {
   // Открытие внутриприложенной страницы трека: по клику на название в списках
   // и на карточку в переписке. Трек-объект кладём сразу (мгновенная отрисовка),
   // свежие данные дотягиваются эффектом после смены activeNav.
+  // Редактирование своего трека: встроенный вид SoundCloud на странице редактирования трека.
+  const openUploadEdit = useCallback((track: ScTrack) => {
+    const url = buildTrackEditUrl(track.permalink_url);
+    if (!url) return;
+    setUploadTargetUrl(url);
+    navigateTo({ type: 'upload' });
+  }, [navigateTo]);
+
   const openTrack = useCallback(
     (track: ScTrack) => {
       if (!track || !Number.isSafeInteger(track.id) || track.id <= 0) return;
@@ -4201,7 +4237,7 @@ export const App: React.FC = () => {
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
         <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), upload: t('library.uploadTrack'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
           {!immersiveFullBleed && connectionStatus?.state === 'error' && (
             <NetworkDownBanner onReconnect={handleReconnectNetwork} busy={networkReconnecting} />
           )}
@@ -4955,6 +4991,16 @@ export const App: React.FC = () => {
                 />
               )}
 
+              {/* VIEW: UPLOAD — официальная страница SoundCloud во встроенном виде (главное окно) */}
+              {activeNav.type === 'upload' && (
+                <UploadPage
+                  userPermalink={authState.user?.permalink}
+                  targetUrl={uploadTargetUrl}
+                  nowPlayingOpen={nowPlayingOpen}
+                  floatingOpen={floatingSidebarOpen}
+                />
+              )}
+
               {/* VIEW: PROFILE SECTION (блок D) — отдельная страница раздела: те же списки и пагинация */}
               {activeNav.type === 'profileSection' && (
                 <ProfileSectionView
@@ -4990,6 +5036,7 @@ export const App: React.FC = () => {
                   onOpenArtist={openArtistProfile}
                   onOpenTrack={openTrack}
                   onOpenLyrics={openLyricsForTrack}
+                  onEditTrack={openUploadEdit}
                   onOpenPlaylist={(pl) => navigateTo({ type: 'playlist', playlistKey: pl.id })}
                   onLoadMoreTracks={() => void loadMoreProfileTracks()}
                   onLoadMoreLikes={() => void loadMoreProfileLikes()}

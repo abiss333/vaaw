@@ -701,6 +701,11 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     lastfmDisconnect: async () => ({ configured: false, connected: false, authPending: false }),
     lastfmNowPlaying: async () => false,
     lastfmScrobble: async () => false,
+    uploadViewShow: async () => false,
+    uploadViewSetBounds: async () => false,
+    uploadViewSetVisible: async () => false,
+    uploadViewNav: async () => false,
+    uploadViewDestroy: async () => false,
     uploadProfileImage: async () => { throw new Error(t('main.bridgeProfileImageDesktopOnly')); },
     updateProfile: async () => { throw new Error(t('main.bridgeProfileEditRequiresSignIn')); },
     getTrackLyrics: async (track) => {

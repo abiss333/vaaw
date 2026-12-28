@@ -152,5 +152,10 @@
   "mySection": "Moje",
   "savedSection": "Zapisane",
   "moreCount": "Jeszcze {count}",
-  "collapseList": "Zwiń"
+  "collapseList": "Zwiń",
+  "uploadTrack": "Wyślij utwór",
+  "editTrack": "Edytuj utwór",
+  "uploadMyTracks": "Moje utwory",
+  "uploadReload": "Odśwież",
+  "uploadLoading": "Ładowanie strony SoundCloud…"
 }

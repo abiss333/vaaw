@@ -567,6 +567,12 @@ export interface DriftuneBridge {
   lastfmDisconnect: () => Promise<import('./lastfm').LastfmStatus>;
   lastfmNowPlaying: (info: import('./lastfm').LastfmTrackInfo) => Promise<boolean>;
   lastfmScrobble: (item: import('./lastfm').LastfmScrobbleItem) => Promise<boolean>;
+  /** Встроенный вид SoundCloud (загрузка/редактирование треков) в главном окне. */
+  uploadViewShow: (req: { url?: string; bounds: import('./uploadView').UploadViewBounds }) => Promise<boolean>;
+  uploadViewSetBounds: (bounds: import('./uploadView').UploadViewBounds) => Promise<boolean>;
+  uploadViewSetVisible: (visible: boolean) => Promise<boolean>;
+  uploadViewNav: (action: 'back' | 'reload' | 'upload' | 'mytracks', url?: string) => Promise<boolean>;
+  uploadViewDestroy: () => Promise<boolean>;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;

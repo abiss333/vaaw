@@ -7,9 +7,12 @@ import { setCloudflareDnsEnabled } from './network/dnsFallback';
 import { launchWithNetwork } from './startup';
 import { DiscordPresence, type PresenceUpdate } from './discordPresence';
 import { LastfmService } from './lastfm';
+import { UploadViewManager, type UploadViewNavAction } from './uploadView';
+import { normalizeUploadViewBounds } from '../shared/uploadView';
 import { normalizeTrackChangeInfo, shouldShowTrackNotification } from '../shared/trackNotification';
 const discordPresence = new DiscordPresence();
 let lastfmService: LastfmService | null = null;
+const uploadViewManager = new UploadViewManager(() => mainWindow);
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -87,9 +90,19 @@ let isMiniMode = false;
   }
 })();
 
-app.setName('Driftune');
+// Тестовая сборка («Driftune Test»): маркер resources/test-build.txt попадает в asar только
+// в тестовом конфиге сборки. Идентичность отдельная: имя, AppUserModelId и свой userData,
+// обновления в main не инициализируются (см. initAutoUpdater ниже).
+const isTestBuild =
+  app.isPackaged && fs.existsSync(path.join(app.getAppPath(), 'resources', 'test-build.txt'));
+if (isTestBuild) {
+  app.setName('Driftune Test');
+  app.setPath('userData', path.join(app.getPath('appData'), 'Driftune Test'));
+} else {
+  app.setName('Driftune');
+}
 if (process.platform === 'win32') {
-  app.setAppUserModelId('app.driftune.desktop');
+  app.setAppUserModelId(isTestBuild ? 'app.driftune.test' : 'app.driftune.desktop');
 }
 
 // Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
@@ -307,7 +320,7 @@ function createMainWindow(): void {
     height: 820,
     minWidth: 940,
     minHeight: 620,
-    title: 'Driftune',
+    title: app.getName(),
     frame: false,
     backgroundColor: '#09090d',
     show: true,
@@ -352,6 +365,7 @@ function createMainWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    uploadViewManager.destroy();
     mainWindow = null;
   });
 
@@ -566,8 +580,8 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
-  handle('update:check', () => checkForUpdates({ manual: true }));
-  handle('update:download', () => startDownloadAvailableUpdate());
+  handle('update:check', () => (isTestBuild ? getUpdateStatus() : checkForUpdates({ manual: true })));
+  handle('update:download', () => (isTestBuild ? getUpdateStatus() : startDownloadAvailableUpdate()));
   handle('support:copyReport', (_event, failureCategory?: unknown) =>
     copySupportReportToClipboard(
       { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
@@ -575,7 +589,7 @@ function registerIpcHandlers(): void {
     )
   );
   handle('update:getStatus', () => getUpdateStatus());
-  handle('update:openPage', () => openUpdatePage());
+  handle('update:openPage', () => (isTestBuild ? getUpdateStatus() : openUpdatePage()));
 
   handle('network:status', () => proxyManager.getStatus());
 
@@ -816,6 +830,27 @@ function registerIpcHandlers(): void {
     void lastfmService?.scrobble(item);
     return true;
   });
+  // Встроенный вид SoundCloud (загрузка/редактирование): границы и URL валидируются здесь.
+  handle('uploadView:show', async (_event, req: unknown) => {
+    const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+    if (!win || !req || typeof req !== 'object') return false;
+    const [winW, winH] = win.getContentSize();
+    const bounds = normalizeUploadViewBounds((req as { bounds?: unknown }).bounds, winW, winH);
+    if (!bounds) return false;
+    const url = (req as { url?: unknown }).url;
+    return uploadViewManager.show({ bounds, url: typeof url === 'string' ? url : undefined });
+  });
+  handle('uploadView:setBounds', (_event, bounds: unknown) => uploadViewManager.setBounds(bounds));
+  handle('uploadView:setVisible', (_event, visible: unknown) => uploadViewManager.setVisible(visible === true));
+  handle('uploadView:nav', (_event, action: unknown, url?: unknown) => {
+    const act = action as UploadViewNavAction;
+    if (act !== 'back' && act !== 'reload' && act !== 'upload' && act !== 'mytracks') return false;
+    return uploadViewManager.navigate(act, typeof url === 'string' ? url : undefined);
+  });
+  handle('uploadView:destroy', () => {
+    uploadViewManager.destroy();
+    return true;
+  });
   handle('notification:trackChanged', (_event, info: unknown) => {
     const track = normalizeTrackChangeInfo(info);
     if (!track) return false;
@@ -979,7 +1014,7 @@ app.whenReady().then(async () => {
 
   setupCdnCorsHeaders();
   registerIpcHandlers();
-  initAutoUpdater({
+  if (!isTestBuild) initAutoUpdater({
     isEnabled: () => store.getSettings().autoUpdateCheck !== false,
     getWindow: () => mainWindow,
     sendFallbackNotification: (status) => {

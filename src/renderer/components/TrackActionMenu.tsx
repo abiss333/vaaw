@@ -25,6 +25,8 @@ export interface TrackActionMenuProps {
   onRemoveQueue?: () => void;
   onArtist?: () => void;
   onLyrics?: () => void;
+  /** Редактировать трек (показывается только для своих треков). */
+  onEdit?: () => void;
   onSendToMessage?: () => void;
 }
 
@@ -74,6 +76,7 @@ export function TrackActionMenu(props: TrackActionMenuProps) {
     {action(t('library.openArtist'), props.onArtist)}
     {action(t('library.comments'), () => openTrackComments([props.track]))}
     {action(t('player.lyricsTooltipTitle'), props.onLyrics)}
+    {action(t('library.editTrack'), props.onEdit)}
     {action(t('main.messagesSendTrack'), props.onSendToMessage)}
     {props.track.permalink_url && <><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(props.track.permalink_url); props.onClose(); } catch { setCopyError(t('library.copyLinkFailed')); } }} className="w-full text-left px-3 py-2 rounded-lg text-xs text-zinc-200 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)]">{t('library.copyLinkShort')}</button>{action(t('library.openOnSoundCloud'), () => window.open(props.track.permalink_url, '_blank'))}</>}
     {copyError && <p role="alert" className="px-3 text-xs text-rose-300">{copyError}</p>}

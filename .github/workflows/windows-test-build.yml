@@ -1,0 +1,101 @@
+# Тестовая сборка «Driftune Test» 0.29.0: отдельная идентичность (app.driftune.test),
+# свой установщик и userData, автообновления отключены, артефакт — без релиза на GitHub.
+# Продакшн-воркфлоу windows-build.yml не трогаем.
+name: Windows test build
+
+on:
+  push:
+    branches:
+      - test/studio
+      - arena/6fee1148-vaaw
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set test version 0.29.0
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'); for (const f of ['package.json','package-lock.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); j.version='0.29.0'; if (j.packages && j.packages['']) j.packages[''].version='0.29.0'; fs.writeFileSync(f, JSON.stringify(j,null,2)+'\n'); } console.log('version -> 0.29.0 in package.json and package-lock.json')"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck and test
+        run: |
+          npm run typecheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Download proxy binary
+        run: ./scripts/download-sing-box.ps1
+      - name: Build renderer and main
+        run: npm run build
+        env:
+          # Last.fm: без секретов репозитория раздел просто не показывается.
+          DRIFTUNE_LASTFM_API_KEY: ${{ secrets.DRIFTUNE_LASTFM_API_KEY }}
+          DRIFTUNE_LASTFM_API_SECRET: ${{ secrets.DRIFTUNE_LASTFM_API_SECRET }}
+      - name: Build NSIS installer (test config, publish never)
+        run: npx electron-builder --win nsis --config electron-builder.test.yml --publish never
+      - name: Verify version and packaged resources
+        shell: pwsh
+        run: |
+          try {
+            $version = node -p "require('./package.json').version"
+            if ($version -ne '0.29.0') { throw "Test version mismatch: expected=0.29.0, got=$version" }
+            $setup = "release-test/Driftune-Test-Setup-$version-x64.exe"
+            $app = 'release-test/win-unpacked/Driftune Test.exe'
+            if (!(Test-Path $setup) -or !(Test-Path $app)) { throw 'Windows test executables not found' }
+            foreach ($file in @($setup, $app)) {
+              $info = (Get-Item $file).VersionInfo
+              if ([version]$info.FileVersion -ne [version]$version -and [version]$info.FileVersion -ne [version]"$version.0") {
+                throw "File version mismatch in ${file}: $($info.FileVersion); expected=$version"
+              }
+              if ([version]$info.ProductVersion -ne [version]$version -and [version]$info.ProductVersion -ne [version]"$version.0") {
+                throw "Version mismatch in ${file}: FileVersion=$($info.FileVersion); ProductVersion=$($info.ProductVersion); expected=$version"
+              }
+            }
+            foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png')) {
+              if (!(Test-Path "release-test/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
+            }
+            node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release-test/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== '0.29.0') throw Error('App package version mismatch'); const marker = asar.listPackage('release-test/win-unpacked/resources/app.asar').includes('resources/test-build.txt'); if (!marker) throw Error('Test-build marker missing from asar'); console.log('Verified packaged version:', pkg.version, '| test marker present');"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Get-FileHash $setup -Algorithm SHA256
+          } catch {
+            Write-Output "::error::$($_.Exception.Message)"
+            throw
+          }
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $file = "release-test/Driftune-Test-Setup-${{ steps.ver.outputs.version }}-x64.exe"
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          $name = Split-Path $file -Leaf
+          "$hash  $name" | Out-File -FilePath "release-test/SHA256SUMS.txt" -Encoding ascii
+          Get-Content release-test/SHA256SUMS.txt
+      - name: Upload test installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Driftune-Test-Setup-${{ steps.ver.outputs.version }}-x64
+          path: |
+            release-test/Driftune-Test-Setup-${{ steps.ver.outputs.version }}-x64.exe
+            release-test/Driftune-Test-Setup-${{ steps.ver.outputs.version }}-x64.exe.blockmap
+            release-test/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
