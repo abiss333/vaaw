@@ -55,6 +55,8 @@ jobs:
             if ($version -ne '0.29.0') { throw "Test version mismatch: expected=0.29.0, got=$version" }
             $setup = "release-test/Driftune-Test-Setup-$version-x64.exe"
             $app = 'release-test/win-unpacked/Driftune Test.exe'
+            Write-Output "release-test contents:"
+            Get-ChildItem release-test -Recurse -File | Select-Object -ExpandProperty FullName
             if (!(Test-Path $setup) -or !(Test-Path $app)) { throw 'Windows test executables not found' }
             foreach ($file in @($setup, $app)) {
               $info = (Get-Item $file).VersionInfo
@@ -68,7 +70,7 @@ jobs:
             foreach ($file in @('bin/sing-box.exe', 'icon.ico', 'icon.png')) {
               if (!(Test-Path "release-test/win-unpacked/resources/$file")) { throw "Missing packaged resource: $file" }
             }
-            node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release-test/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== '0.29.0') throw Error('App package version mismatch'); const marker = asar.listPackage('release-test/win-unpacked/resources/app.asar').includes('resources/test-build.txt'); if (!marker) throw Error('Test-build marker missing from asar'); console.log('Verified packaged version:', pkg.version, '| test marker present');"
+            node -e "const asar = require('@electron/asar'); const fs = require('fs'); const pkg = JSON.parse(asar.extractFile('release-test/win-unpacked/resources/app.asar', 'package.json').toString()); if (pkg.version !== '0.29.0') throw Error('App package version mismatch'); const entries = asar.listPackage('release-test/win-unpacked/resources/app.asar').map((p) => p.replace(/\\/g, '/').replace(/^\//, '')); if (!entries.includes('resources/test-build.txt')) throw Error('Test-build marker missing from asar: ' + entries.filter((p) => p.includes('test-build')).join(',')); console.log('Verified packaged version:', pkg.version, '| test marker present');"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Get-FileHash $setup -Algorithm SHA256
           } catch {
