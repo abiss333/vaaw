@@ -450,6 +450,9 @@ export interface WindowBounds {
   height: number;
 }
 
+/** Фазы предъявления встроенной проверки DataDome (main → renderer). */
+export type VerifySurfacePhase = 'loading' | 'waiting' | 'passed' | 'error' | 'ip-blocked' | 'timeout' | 'cancelled';
+
 export interface DriftuneBridge {
   isElectron: boolean;
   /** Сменить язык в главном процессе (трей, уведомления). Отсутствует в демо-режиме в браузере. */
@@ -573,6 +576,11 @@ export interface DriftuneBridge {
   uploadViewSetVisible: (visible: boolean) => Promise<boolean>;
   uploadViewNav: (action: 'back' | 'reload' | 'upload' | 'mytracks', url?: string) => Promise<boolean>;
   uploadViewDestroy: () => Promise<boolean>;
+  /** Встроенная поверхность проверки DataDome в главном окне: rect «дырки» карточки (null — скрыть). */
+  verifySetSurfaceRect: (input: { rect: { x: number; y: number; width: number; height: number }; uiScale: number } | null) => Promise<boolean>;
+  verifyCancel: () => Promise<boolean>;
+  verifyRefresh: () => Promise<boolean>;
+  onVerifyStateChange: (cb: (state: { phase: VerifySurfacePhase }) => void) => () => void;
   getTrackLyrics: (track: ScTrack) => Promise<TrackLyricsResult>;
 
   checkForUpdates: () => Promise<UpdateStatus>;

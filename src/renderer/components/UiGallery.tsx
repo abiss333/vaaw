@@ -45,6 +45,7 @@ import { NavRow, SectionLabel } from './NavRow';
 import { Tooltip } from './Tooltip';
 import { Card as SettingsCard } from './ImmersiveSettings';
 import { waveChipClass, waveChipStyle } from './WaveInterestsPicker';
+import { VerifyCard } from './VerifyCard';
 
 const ACCENT = '#ff5500';
 const noop = () => undefined;
@@ -752,6 +753,20 @@ export const UiGallery: React.FC = () => {
           <noscript>
             <p className="text-xs text-rose-400">{t('demo.gallery.galleryRequiresJs')}</p>
           </noscript>
+        </Section>
+
+        <Section id="verify-card" title={t('main.verifyTitle')} hint={t('main.verifyWaiting')}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">waiting</p>
+              <VerifyCard inline open phase="waiting" uiScale={1} suppressed onCancel={noop} onRefresh={noop} onChangeProxy={noop} />
+            </div>
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--text-muted)]">error</p>
+              <VerifyCard inline open phase="error" uiScale={1} suppressed onCancel={noop} onRefresh={noop} onChangeProxy={noop} />
+            </div>
+          </div>
+          <p className="text-[11px] leading-snug text-[color:var(--text-muted)]">{t('main.verifyError')}</p>
         </Section>
 
         <footer className="pt-2 pb-8 text-center text-[10px] text-zinc-700">

@@ -1,12 +1,44 @@
 <!doctype html>
-<html lang="ru" class="dark">
+<html lang="ru" class="dark" style="background:#09090d">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Driftune</title>
+    <!--
+      Статический скелетон оболочки до монтирования React: виден с первого кадра,
+      без текста и без вспышек. Геометрия повторяет рабочую оболочку
+      (тайтлбар 3rem, рельс 64px, плеер 4.5rem), чтобы переход был без прыжка.
+      React заменяет содержимое #root при монтировании.
+    -->
+    <style>
+      html, body { background: #09090d; margin: 0; }
+      .boot-shell { display: flex; flex-direction: column; height: 100vh; background: #09090d; color: #f4f4f5; font-family: system-ui, sans-serif; }
+      .boot-titlebar { height: 3rem; flex: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+      .boot-body { flex: 1; display: flex; min-height: 0; }
+      .boot-rail { width: 64px; flex: none; border-right: 1px solid rgba(255,255,255,.07); }
+      .boot-content { flex: 1; min-width: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+      .boot-player { height: 4.5rem; flex: none; border-top: 1px solid rgba(255,255,255,.07); }
+      .boot-block { background: rgba(255,255,255,.055); border-radius: 14px; animation: boot-pulse 1.6s ease-in-out infinite; }
+      @keyframes boot-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .boot-block { animation: none; } }
+    </style>
   </head>
   <body class="bg-[#09090d] text-zinc-100 antialiased selection:bg-[#ff5500]/30 selection:text-white overflow-hidden">
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-shell" aria-hidden="true">
+        <div class="boot-titlebar"></div>
+        <div class="boot-body">
+          <div class="boot-rail"></div>
+          <div class="boot-content">
+            <div class="boot-block" style="height:104px"></div>
+            <div class="boot-block" style="height:56px"></div>
+            <div class="boot-block" style="height:56px"></div>
+            <div class="boot-block" style="height:56px"></div>
+          </div>
+        </div>
+        <div class="boot-player"></div>
+      </div>
+    </div>
     <script type="module" src="/src/renderer/main.tsx"></script>
   </body>
 </html>

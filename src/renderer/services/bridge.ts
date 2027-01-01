@@ -706,6 +706,10 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     uploadViewSetVisible: async () => false,
     uploadViewNav: async () => false,
     uploadViewDestroy: async () => false,
+    verifySetSurfaceRect: async () => false,
+    verifyCancel: async () => false,
+    verifyRefresh: async () => false,
+    onVerifyStateChange: () => () => undefined,
     uploadProfileImage: async () => { throw new Error(t('main.bridgeProfileImageDesktopOnly')); },
     updateProfile: async () => { throw new Error(t('main.bridgeProfileEditRequiresSignIn')); },
     getTrackLyrics: async (track) => {

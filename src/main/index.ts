@@ -46,6 +46,7 @@ import { SoundCloudApi } from './soundcloud/api';
 import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
+import { VerifySurfaceManager } from './soundcloud/verifySurface';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
 import { initialUpdateStatus } from '../shared/update';
@@ -132,6 +133,7 @@ let networkMonitor: NetworkMonitor | null = null;
 let mediaRelay: MediaRelayServer;
 let clientIdService: ClientIdService;
 let webBridge: SoundCloudWebBridge;
+let verifySurfaceManager: VerifySurfaceManager | null = null;
 let api: SoundCloudApi;
 let auth: SoundCloudAuth;
 
@@ -365,6 +367,7 @@ function createMainWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    verifySurfaceManager?.destroy();
     uploadViewManager.destroy();
     mainWindow = null;
   });
@@ -505,6 +508,7 @@ function registerIpcHandlers(): void {
     isMiniMode = nextMini;
 
     if (nextMini) {
+      verifySurfaceManager?.destroy();
       if (mainWindow.isMaximized()) {
         mainWindow.unmaximize();
       }
@@ -851,6 +855,30 @@ function registerIpcHandlers(): void {
     uploadViewManager.destroy();
     return true;
   });
+  // Встроенная поверхность проверки DataDome: rect «дырки» приходит от карточки интерфейса.
+  handle('verify:surfaceRect', (_event, input: unknown) => {
+    if (!verifySurfaceManager || !input || typeof input !== 'object') {
+      verifySurfaceManager?.setRect(null);
+      return false;
+    }
+    const rect = (input as { rect?: { x?: unknown; y?: unknown; width?: unknown; height?: unknown } }).rect;
+    const uiScale = (input as { uiScale?: unknown }).uiScale;
+    if (!rect || typeof rect !== 'object') {
+      verifySurfaceManager.setRect(null);
+      return false;
+    }
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : Number.NaN);
+    return verifySurfaceManager.setRect({
+      rect: { x: num(rect.x), y: num(rect.y), width: num(rect.width), height: num(rect.height) },
+      uiScale: typeof uiScale === 'number' && Number.isFinite(uiScale) && uiScale > 0 ? uiScale : 1,
+    });
+  });
+  handle('verify:cancel', () => {
+    webBridge?.cancelCaptcha();
+    verifySurfaceManager?.cancel();
+    return true;
+  });
+  handle('verify:refresh', () => verifySurfaceManager?.refresh() ?? false);
   handle('notification:trackChanged', (_event, info: unknown) => {
     const track = normalizeTrackChangeInfo(info);
     if (!track) return false;
@@ -932,10 +960,19 @@ app.whenReady().then(async () => {
   );
   setUpdateCheckAgentProvider(() => proxyManager.getAgent());
   clientIdService = new ClientIdService(store, () => proxyManager.getAgent());
+  verifySurfaceManager = new VerifySurfaceManager(() => mainWindow, {
+    isMiniMode: () => isMiniMode,
+    onPhase: (phase) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('verify:stateChanged', { phase });
+      }
+    },
+  });
   webBridge = new SoundCloudWebBridge(
     () => mainWindow,
     () => store.getOAuthToken(),
-    resolveIconPath
+    resolveIconPath,
+    verifySurfaceManager
   );
   clientIdService.setSessionFetch((url) => webBridge.fetch(url, { method: 'GET' }));
   networkMonitor = new NetworkMonitor({
