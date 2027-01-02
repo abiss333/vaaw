@@ -157,5 +157,18 @@
   "editTrack": "Редагувати трек",
   "uploadMyTracks": "Мої треки",
   "uploadReload": "Оновити",
-  "uploadLoading": "Сторінка SoundCloud завантажується…"
+  "uploadLoading": "Сторінка SoundCloud завантажується…",
+  "openInBrowser": "Відкрити в браузері",
+  "uploadMyTracksUnavailable": "Невідома адреса вашого профілю SoundCloud",
+  "uploadErrorTitle": "Сторінка не завантажилася",
+  "uploadErrorNetwork": "Немає з’єднання з мережею. Перевірте підключення та натисніть «Повторити».",
+  "uploadErrorProxy": "Не вдається з’єднатися через проксі. Спробуйте змінити проксі або повторити.",
+  "uploadErrorTimeout": "SoundCloud не відповів вчасно. Натисніть «Повторити».",
+  "uploadErrorUnknown": "Сторінка відповіла помилкою. Натисніть «Повторити» або відкрийте її в браузері.",
+  "uploadErrorBridge": "Вбудований вигляд недоступний. Натисніть «Повторити» або відкрийте сторінку в браузері.",
+  "uploadCaptchaNotice": "SoundCloud просить підтвердити, що ви не робот. Перевірка відкриється всередині цього розділу — пройдіть її на самій сторінці.",
+  "uploadSignInTitle": "Потрібен вхід у SoundCloud",
+  "uploadSignInBody": "Завантаження треків доступне після входу в SoundCloud.",
+  "uploadNoBridgeTitle": "Вбудований вигляд недоступний",
+  "uploadNoBridgeBody": "Цей розділ працює лише в застосунку Driftune. У веб-версії відкрийте сторінку SoundCloud у браузері."
 }

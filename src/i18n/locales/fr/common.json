@@ -1,6 +1,7 @@
 {
   "loading": "Chargement…",
   "backButton": "Retour (bouton latéral de la souris ou Alt+←)",
+  "back": "Retour",
   "forwardButton": "Avancer (bouton latéral de la souris ou Alt+→)",
   "cycleSidebarMode": "Changer le mode du panneau (normal / compact / masqué)",
   "panelModeExpandedHint": "Mode du panneau : normal. Appuyez pour passer en compact (icônes uniquement)",

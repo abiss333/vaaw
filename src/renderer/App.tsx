@@ -4280,7 +4280,7 @@ export const App: React.FC = () => {
         <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
-        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
+        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : activeNav.type === 'upload' ? 'flex flex-col overflow-hidden px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
           {booted ? (<>
           {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), upload: t('library.uploadTrack'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
           {!immersiveFullBleed && connectionStatus?.state === 'error' && (
@@ -4384,7 +4384,7 @@ export const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className={immersiveFullBleed ? 'h-full' : 'max-w-[1680px] mx-auto space-y-6 pb-8'}>
+            <div className={immersiveFullBleed ? 'h-full' : activeNav.type === 'upload' ? 'flex flex-1 min-h-0 w-full max-w-[1680px] mx-auto flex-col pb-8' : 'max-w-[1680px] mx-auto space-y-6 pb-8'}>
               {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
@@ -5041,6 +5041,9 @@ export const App: React.FC = () => {
                 <UploadPage
                   userPermalink={authState.user?.permalink}
                   targetUrl={uploadTargetUrl}
+                  signedIn={Boolean(authState.user)}
+                  onSignIn={() => setAuthModalOpen(true)}
+                  uiScale={uiScale}
                   nowPlayingOpen={nowPlayingOpen}
                   floatingOpen={floatingSidebarOpen}
                 />

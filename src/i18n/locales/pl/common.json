@@ -1,6 +1,7 @@
 {
   "loading": "Ładowanie…",
   "backButton": "Wstecz (boczny przycisk myszy lub Alt+←)",
+  "back": "Wstecz",
   "forwardButton": "Naprzód (boczny przycisk myszy lub Alt+→)",
   "cycleSidebarMode": "Przełącz tryb panelu (zwykły / kompaktowy / ukryty)",
   "panelModeExpandedHint": "Tryb panelu: zwykły. Kliknij, a panel stanie się kompaktowy (same ikony)",

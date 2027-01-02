@@ -576,6 +576,9 @@ export interface DriftuneBridge {
   uploadViewSetVisible: (visible: boolean) => Promise<boolean>;
   uploadViewNav: (action: 'back' | 'reload' | 'upload' | 'mytracks', url?: string) => Promise<boolean>;
   uploadViewDestroy: () => Promise<boolean>;
+  onUploadViewStateChange: (cb: (state: import('./uploadView').UploadViewStateEvent) => void) => () => void;
+  /** Открыть официальный адрес SoundCloud во внешнем браузере (проверяет main). */
+  openExternalUrl: (url: string) => Promise<boolean>;
   /** Встроенная поверхность проверки DataDome в главном окне: rect «дырки» карточки (null — скрыть). */
   verifySetSurfaceRect: (input: { rect: { x: number; y: number; width: number; height: number }; uiScale: number } | null) => Promise<boolean>;
   verifyCancel: () => Promise<boolean>;

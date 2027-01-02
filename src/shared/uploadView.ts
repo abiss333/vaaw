@@ -87,6 +87,54 @@ export function normalizeUploadViewBounds(raw: unknown, windowWidth: number, win
   };
 }
 
+/** Фазы загрузки встроенной страницы в главном процессе (main → renderer). */
+export type UploadViewPhase = 'loading' | 'ready' | 'error' | 'captcha';
+
+/** Человеческая категория ошибки загрузки страницы (тексты — в словарях renderer). */
+export type UploadViewErrorKind = 'network' | 'proxy' | 'timeout' | 'unknown' | 'bridge';
+
+/** Событие состояния встроенного вида: фаза, текущий адрес, доступность «Назад». */
+export interface UploadViewStateEvent {
+  phase: UploadViewPhase;
+  /** Полный URL текущей страницы вида (для строки состояния и «Открыть в браузере»). */
+  url?: string;
+  canGoBack?: boolean;
+  errorKind?: UploadViewErrorKind;
+}
+
+/**
+ * Перевод rect от renderer в DIP главного окна.
+ * Оболочка живёт под CSS zoom: uiScale, и getBoundingClientRect() возвращает уже
+ * отмасштабированные px, поэтому делим на uiScale (как verifySurface). devicePixelRatio
+ * не нужен: Electron native bounds — в DIP, а rect — в CSS px (тоже DIP-единицы).
+ * Битый/нулевой rect → null; кламп по окну делает normalizeUploadViewBounds в main.
+ */
+export function cssRectToDip(
+  rect: { x: number; y: number; width: number; height: number } | null | undefined,
+  uiScale: number,
+): UploadViewBounds | null {
+  if (!rect) return null;
+  const raw = [rect.x, rect.y, rect.width, rect.height];
+  if (!raw.every((v) => typeof v === 'number' && Number.isFinite(v))) return null;
+  const scale = typeof uiScale === 'number' && Number.isFinite(uiScale) && uiScale > 0 ? uiScale : 1;
+  const width = Math.round(rect.width / scale);
+  const height = Math.round(rect.height / scale);
+  if (width < 8 || height < 8) return null;
+  return { x: Math.round(rect.x / scale), y: Math.round(rect.y / scale), width, height };
+}
+
+/** Пересечение bounds с ограничивающим прямоугольником (контентная область main); пусто → null. */
+export function intersectUploadBounds(a: UploadViewBounds, b: UploadViewBounds): UploadViewBounds | null {
+  const left = Math.max(a.x, b.x);
+  const top = Math.max(a.y, b.y);
+  const right = Math.min(a.x + a.width, b.x + b.width);
+  const bottom = Math.min(a.y + a.height, b.y + b.height);
+  const width = right - left;
+  const height = bottom - top;
+  if (width < 8 || height < 8) return null;
+  return { x: left, y: top, width, height };
+}
+
 /** Селектор оверлеев приложения: пока открыто окно или меню, нативный вид прячется под ними нельзя — скрываем сам вид. */
 export const UPLOAD_VIEW_OVERLAY_SELECTOR =
   '[role="dialog"][aria-modal="true"], .app-backdrop, .wc-anim-menu, [role="listbox"]';

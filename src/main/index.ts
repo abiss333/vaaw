@@ -8,11 +8,15 @@ import { launchWithNetwork } from './startup';
 import { DiscordPresence, type PresenceUpdate } from './discordPresence';
 import { LastfmService } from './lastfm';
 import { UploadViewManager, type UploadViewNavAction } from './uploadView';
-import { normalizeUploadViewBounds } from '../shared/uploadView';
+import { isAllowedUploadViewUrl, normalizeUploadViewBounds } from '../shared/uploadView';
 import { normalizeTrackChangeInfo, shouldShowTrackNotification } from '../shared/trackNotification';
 const discordPresence = new DiscordPresence();
 let lastfmService: LastfmService | null = null;
-const uploadViewManager = new UploadViewManager(() => mainWindow);
+const uploadViewManager = new UploadViewManager(() => mainWindow, (state) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('uploadView:stateChanged', state);
+  }
+});
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -854,6 +858,16 @@ function registerIpcHandlers(): void {
   handle('uploadView:destroy', () => {
     uploadViewManager.destroy();
     return true;
+  });
+  // «Открыть в браузере» из раздела загрузки: только официальные адреса SoundCloud/капчи.
+  handle('shell:openExternal', async (_event, url: unknown) => {
+    if (typeof url !== 'string' || !isAllowedUploadViewUrl(url)) return false;
+    try {
+      await safeOpenExternal(url);
+      return true;
+    } catch {
+      return false;
+    }
   });
   // Встроенная поверхность проверки DataDome: rect «дырки» приходит от карточки интерфейса.
   handle('verify:surfaceRect', (_event, input: unknown) => {

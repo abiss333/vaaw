@@ -1,6 +1,7 @@
 {
   "loading": "Loading…",
   "backButton": "Back (mouse side button or Alt+←)",
+  "back": "Back",
   "forwardButton": "Forward (mouse side button or Alt+→)",
   "cycleSidebarMode": "Switch sidebar mode (expanded / compact / hidden)",
   "panelModeExpandedHint": "Sidebar: expanded. Click to make it compact (icons only)",

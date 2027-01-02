@@ -706,6 +706,8 @@ export function createBrowserDemoBridge(): DriftuneBridge {
     uploadViewSetVisible: async () => false,
     uploadViewNav: async () => false,
     uploadViewDestroy: async () => false,
+    onUploadViewStateChange: () => () => undefined,
+    openExternalUrl: async () => false,
     verifySetSurfaceRect: async () => false,
     verifyCancel: async () => false,
     verifyRefresh: async () => false,

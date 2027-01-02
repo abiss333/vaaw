@@ -1,6 +1,7 @@
 {
   "loading": "Cargando…",
   "backButton": "Atrás (botón lateral del ratón o Alt+←)",
+  "back": "Atrás",
   "forwardButton": "Adelante (botón lateral del ratón o Alt+→)",
   "cycleSidebarMode": "Cambiar el modo del panel (normal / compacto / oculto)",
   "panelModeExpandedHint": "Modo del panel: normal. Pulsa para ponerlo compacto (solo iconos)",

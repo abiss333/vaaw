@@ -157,5 +157,18 @@
   "editTrack": "Edytuj utwór",
   "uploadMyTracks": "Moje utwory",
   "uploadReload": "Odśwież",
-  "uploadLoading": "Ładowanie strony SoundCloud…"
+  "uploadLoading": "Ładowanie strony SoundCloud…",
+  "openInBrowser": "Otwórz w przeglądarce",
+  "uploadMyTracksUnavailable": "Nieznany jest adres Twojego profilu SoundCloud",
+  "uploadErrorTitle": "Strona się nie załadowała",
+  "uploadErrorNetwork": "Brak połączenia z siecią. Sprawdź połączenie i naciśnij „Ponów”.",
+  "uploadErrorProxy": "Nie można połączyć się przez proxy. Spróbuj zmienić proxy lub ponów.",
+  "uploadErrorTimeout": "SoundCloud nie odpowiedział na czas. Naciśnij „Ponów”.",
+  "uploadErrorUnknown": "Strona zwróciła błąd. Naciśnij „Ponów” lub otwórz ją w przeglądarce.",
+  "uploadErrorBridge": "Widok osadzony jest niedostępny. Naciśnij „Ponów” lub otwórz stronę w przeglądarce.",
+  "uploadCaptchaNotice": "SoundCloud prosi o potwierdzenie, że nie jesteś robotem. Weryfikacja otworzy się w tej sekcji — ukończ ją na samej stronie.",
+  "uploadSignInTitle": "Wymagane logowanie do SoundCloud",
+  "uploadSignInBody": "Wysyłanie utworów jest dostępne po zalogowaniu do SoundCloud.",
+  "uploadNoBridgeTitle": "Widok osadzony niedostępny",
+  "uploadNoBridgeBody": "Ta sekcja działa tylko w aplikacji Driftune. W wersji internetowej otwórz stronę SoundCloud w przeglądarce."
 }

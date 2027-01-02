@@ -135,6 +135,12 @@ const bridge: DriftuneBridge = {
   uploadViewSetVisible: (visible) => ipcRenderer.invoke('uploadView:setVisible', visible),
   uploadViewNav: (action, url) => ipcRenderer.invoke('uploadView:nav', action, url),
   uploadViewDestroy: () => ipcRenderer.invoke('uploadView:destroy'),
+  onUploadViewStateChange: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: import('../shared/uploadView').UploadViewStateEvent) => cb(state);
+    ipcRenderer.on('uploadView:stateChanged', handler);
+    return () => ipcRenderer.removeListener('uploadView:stateChanged', handler);
+  },
+  openExternalUrl: (url) => ipcRenderer.invoke('shell:openExternal', url),
   verifySetSurfaceRect: (input) => ipcRenderer.invoke('verify:surfaceRect', input),
   verifyCancel: () => ipcRenderer.invoke('verify:cancel'),
   verifyRefresh: () => ipcRenderer.invoke('verify:refresh'),

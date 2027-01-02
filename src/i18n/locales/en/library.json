@@ -156,5 +156,18 @@
   "editTrack": "Edit track",
   "uploadMyTracks": "My tracks",
   "uploadReload": "Reload",
-  "uploadLoading": "Loading the SoundCloud page…"
+  "uploadLoading": "Loading the SoundCloud page…",
+  "openInBrowser": "Open in browser",
+  "uploadMyTracksUnavailable": "Your SoundCloud profile address is unknown",
+  "uploadErrorTitle": "Page did not load",
+  "uploadErrorNetwork": "No network connection. Check your connection and press “Retry”.",
+  "uploadErrorProxy": "Could not connect through the proxy. Try changing proxy or retry.",
+  "uploadErrorTimeout": "SoundCloud did not respond in time. Press “Retry”.",
+  "uploadErrorUnknown": "The page returned an error. Press “Retry” or open it in your browser.",
+  "uploadErrorBridge": "The embedded view is unavailable. Press “Retry” or open the page in your browser.",
+  "uploadCaptchaNotice": "SoundCloud asks you to prove you are not a robot. The check opens inside this section — complete it on the page itself.",
+  "uploadSignInTitle": "SoundCloud sign-in required",
+  "uploadSignInBody": "Uploading tracks is available after signing in to SoundCloud.",
+  "uploadNoBridgeTitle": "Embedded view unavailable",
+  "uploadNoBridgeBody": "This section works only in the Driftune app. In the web version, open the SoundCloud page in your browser."
 }

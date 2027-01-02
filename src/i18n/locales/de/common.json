@@ -1,6 +1,7 @@
 {
   "loading": "Wird geladen…",
   "backButton": "Zurück (Seitentaste der Maus oder Alt+←)",
+  "back": "Zurück",
   "forwardButton": "Vor (Seitentaste der Maus oder Alt+→)",
   "cycleSidebarMode": "Panel-Modus umschalten (normal / kompakt / ausgeblendet)",
   "panelModeExpandedHint": "Panel-Modus: normal. Klicken schaltet auf kompakt um (nur Icons)",
