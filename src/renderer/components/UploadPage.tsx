@@ -29,6 +29,7 @@ import {
 import { t } from '../../i18n';
 import { getBridge } from '../services/bridge';
 import { Tooltip } from './Tooltip';
+import { StudioUploadPage } from './StudioUploadPage';
 import {
   UPLOAD_PAGE_URL,
   UPLOAD_VIEW_OVERLAY_SELECTOR,
@@ -85,7 +86,7 @@ function displayUrl(full: string): string {
   }
 }
 
-export const UploadPage: React.FC<UploadPageProps> = ({
+const EmbeddedUploadPage: React.FC<UploadPageProps> = ({
   userPermalink,
   targetUrl,
   signedIn = true,
@@ -452,3 +453,15 @@ export const UploadPage: React.FC<UploadPageProps> = ({
     </div>
   );
 };
+
+/**
+ * Точка входа раздела «Загрузить трек». Тестовая сборка показывает локальную
+ * Студию подготовки файла (StudioUploadPage, без сети до разведки запросов
+ * официальной страницы); обычная сборка — встроенную страницу SoundCloud.
+ */
+export function UploadPage(props: UploadPageProps) {
+  if (getBridge().isTestBuild) {
+    return <StudioUploadPage signedIn={props.signedIn ?? false} onSignIn={props.onSignIn} />;
+  }
+  return <EmbeddedUploadPage {...props} />;
+}

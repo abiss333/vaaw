@@ -46,6 +46,7 @@ import { Tooltip } from './Tooltip';
 import { Card as SettingsCard } from './ImmersiveSettings';
 import { waveChipClass, waveChipStyle } from './WaveInterestsPicker';
 import { VerifyCard } from './VerifyCard';
+import { StudioUploadPage } from './StudioUploadPage';
 
 const ACCENT = '#ff5500';
 const noop = () => undefined;
@@ -767,6 +768,12 @@ export const UiGallery: React.FC = () => {
             </div>
           </div>
           <p className="text-[11px] leading-snug text-[color:var(--text-muted)]">{t('main.verifyError')}</p>
+        </Section>
+
+        <Section id="studio-upload" title={t('library.uploadTrack')} hint={t('library.uploadDropTitle')}>
+          <div className="flex h-[640px]">
+            <StudioUploadPage signedIn onSignIn={noop} />
+          </div>
         </Section>
 
         <footer className="pt-2 pb-8 text-center text-[10px] text-zinc-700">

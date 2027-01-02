@@ -109,6 +109,9 @@ if (isTestBuild) {
 if (process.platform === 'win32') {
   app.setAppUserModelId(isTestBuild ? 'app.driftune.test' : 'app.driftune.desktop');
 }
+ipcMain.on('app:isTestBuild', (event) => {
+  event.returnValue = isTestBuild;
+});
 
 // Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
 app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,BackForwardCache');

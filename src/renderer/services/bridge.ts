@@ -177,6 +177,7 @@ export function createBrowserDemoBridge(): DriftuneBridge {
 
   return {
     isElectron: false,
+    isTestBuild: false,
 
     windowControl: async () => undefined,
     setMiniPlayerMode: async () => undefined,

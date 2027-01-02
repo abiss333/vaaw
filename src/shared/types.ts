@@ -455,6 +455,8 @@ export type VerifySurfacePhase = 'loading' | 'waiting' | 'passed' | 'error' | 'i
 
 export interface DriftuneBridge {
   isElectron: boolean;
+  /** Тестовая сборка («Driftune Test», маркер в asar): кастомная Студия вместо встроенной страницы. */
+  isTestBuild: boolean;
   /** Сменить язык в главном процессе (трей, уведомления). Отсутствует в демо-режиме в браузере. */
   setLanguage?: (language: string) => Promise<unknown> | unknown;
   windowControl: (action: 'minimize' | 'maximize' | 'close' | 'quit') => Promise<void>;

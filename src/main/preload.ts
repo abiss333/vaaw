@@ -11,8 +11,11 @@ import type {
 import type { UpdateStatus } from '../shared/update';
 import type { WaveGenerationParams } from '../shared/wave';
 
+const isTestBuild = ipcRenderer.sendSync('app:isTestBuild') === true;
+
 const bridge: DriftuneBridge = {
   isElectron: true,
+  isTestBuild,
 
   windowControl: (action) => ipcRenderer.invoke('window:control', action),
   setLanguage: (language: string) => ipcRenderer.invoke('i18n:setLanguage', language),
