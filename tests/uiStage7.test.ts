@@ -17,15 +17,15 @@ const LOCALES = ['ru', 'en', 'de', 'uk', 'pl', 'fr', 'es'];
 describe('stage 7: slogans and restating labels rewritten', () => {
   it('wave kickers: no «поток» slogan, no possessive', () => {
     const lib = loc('ru', 'library');
-    expect(lib.waveKicker).toBe('Из лайков и истории');
-    expect(lib.startWaveSub).toBe('Из лайков и истории');
+    expect(lib.waveKicker).toBeUndefined();
+    expect(lib.startWaveSub).toBeUndefined();
     expect(lib.waveTracks).toBe('Треки волны');
     expect(lib.waveLoadingTitle).toBe('Собираем волну…');
-    expect(loc('en', 'library').waveKicker).toBe('From likes and history');
+    expect(loc('en', 'library').waveKicker).toBeUndefined();
   });
 
   it('saved toast is one word; empty states are short', () => {
-    expect(loc('ru', 'settings').allSaved).toBe('Сохранено');
+    expect(loc('ru', 'settings').allSaved).toBeUndefined();
     expect(loc('ru', 'main').messagesEmptyThread).toBe('Сообщений пока нет');
     expect(loc('ru', 'main').messagesEmptyThread).not.toContain('!');
     expect(loc('ru', 'main').queueEmptyTitle).toBe('Здесь будет музыка');

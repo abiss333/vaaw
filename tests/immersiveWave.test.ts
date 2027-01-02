@@ -29,7 +29,7 @@ it('renders the hero and preserves wave start, tuning and local exclusion action
   click(cta); expect(onStartOrToggleWave).toHaveBeenCalledOnce();
   const row = host.querySelector('.track-row-opt')!;
   act(() => { row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true })); });
-  const dislikeMenuItem = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Не предлагать в моей волне')!;
+  const dislikeMenuItem = [...document.body.querySelectorAll('button')].find(b => b.textContent === 'Не предлагать')!;
   click(dislikeMenuItem); expect(onDislikeWaveTrack).toHaveBeenCalledWith(track);
 });
 

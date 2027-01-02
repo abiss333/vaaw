@@ -136,11 +136,11 @@ describe('stage 6: pages and feed', () => {
     expect(tl).toContain('<UserLink userId={u.id} onOpen={onOpenArtist}');
   });
 
-  it('App: проводка колбэков и кикер плейлиста — UserLink', () => {
+  it('App: проводка колбэков, кикер плейлиста удалён (уборка подсказок)', () => {
     const app = src('src/renderer/App.tsx');
     expect((app.match(/onOpenTrack=\{openTrack\}/g) || []).length).toBeGreaterThanOrEqual(4);
     expect(app).toContain('onOpenNotificationTrack={(track)');
-    expect(app).toContain('<UserLink');
-    expect(app).toContain('userId={selectedPlaylist.user?.id}');
+    expect(app).not.toContain('<UserLink');
+    expect(app).not.toContain('userId={selectedPlaylist.user?.id}');
   });
 });

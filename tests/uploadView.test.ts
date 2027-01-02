@@ -4,10 +4,14 @@
  * captcha-delivery.com (+поддомены) — всё остальное уходит внешнему браузеру.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   UPLOAD_PAGE_URL,
   buildMyTracksUrl,
   buildTrackEditUrl,
+  cssRectToDip,
+  intersectUploadBounds,
   isAllowedUploadViewUrl,
   normalizeUploadViewBounds,
 } from '../src/shared/uploadView';
@@ -102,11 +106,83 @@ describe('normalizeUploadViewBounds', () => {
     });
   });
 
+  it('нули и отрицательные размеры клампятся в 0 (валидация высоты — на стороне renderer)', () => {
+    expect(normalizeUploadViewBounds({ x: 0, y: 0, width: 0, height: -5 }, 1280, 820)).toEqual({
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    });
+  });
+
   it('отклоняет мусор (не числа, не объект, NaN)', () => {
     expect(normalizeUploadViewBounds(null, 1280, 820)).toBeNull();
     expect(normalizeUploadViewBounds('bounds', 1280, 820)).toBeNull();
     expect(normalizeUploadViewBounds({ x: '1', y: 0, width: 10, height: 10 }, 1280, 820)).toBeNull();
     expect(normalizeUploadViewBounds({ x: Number.NaN, y: 0, width: 10, height: 10 }, 1280, 820)).toBeNull();
     expect(normalizeUploadViewBounds({ x: 0, y: 0, width: 10 }, 1280, 820)).toBeNull();
+  });
+});
+
+describe('cssRectToDip (rect под CSS zoom → DIP)', () => {
+  const layout = { x: 390, y: 190, width: 500, height: 420 };
+
+  it.each([0.8, 1, 1.1, 1.25, 1.5])('uiScale %s: отмасштабированный rect возвращается в исходный', (scale) => {
+    const scaled = {
+      x: layout.x * scale,
+      y: layout.y * scale,
+      width: layout.width * scale,
+      height: layout.height * scale,
+    };
+    expect(cssRectToDip(scaled, scale)).toEqual(layout);
+  });
+
+  it('дробные значения округляются', () => {
+    expect(cssRectToDip({ x: 151, y: 76, width: 301, height: 201 }, 1.5)).toEqual({
+      x: 101,
+      y: 51,
+      width: 201,
+      height: 134,
+    });
+  });
+
+  it('нулевой/крошечный rect и мусор → null', () => {
+    expect(cssRectToDip({ x: 0, y: 0, width: 0, height: 100 }, 1)).toBeNull();
+    expect(cssRectToDip({ x: 0, y: 0, width: 100, height: 4 }, 1)).toBeNull();
+    expect(cssRectToDip(null, 1)).toBeNull();
+    expect(cssRectToDip({ x: Number.NaN, y: 0, width: 100, height: 100 }, 1)).toBeNull();
+  });
+
+  it('битый uiScale → 1', () => {
+    expect(cssRectToDip(layout, 0)).toEqual(layout);
+    expect(cssRectToDip(layout, Number.NaN)).toEqual(layout);
+  });
+});
+
+describe('intersectUploadBounds', () => {
+  it('обрезает вид по контентной области', () => {
+    expect(
+      intersectUploadBounds(
+        { x: 100, y: 500, width: 900, height: 600 },
+        { x: 290, y: 120, width: 900, height: 600 },
+      ),
+    ).toEqual({ x: 290, y: 500, width: 710, height: 220 });
+  });
+
+  it('пустое пересечение → null', () => {
+    expect(
+      intersectUploadBounds(
+        { x: 0, y: 0, width: 100, height: 100 },
+        { x: 500, y: 500, width: 100, height: 100 },
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('исходный инвариант UploadPage', () => {
+  it('нет глухих catch на вызовах моста', () => {
+    const src = readFileSync(join(process.cwd(), 'src/renderer/components/UploadPage.tsx'), 'utf8');
+    expect(src).not.toMatch(/catch\(\(\) => undefined\)/);
+    expect(src).not.toMatch(/\.catch\(\(\) => undefined\)/);
   });
 });

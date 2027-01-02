@@ -44,15 +44,17 @@ describe('stage 0: glass material tokens and classes', () => {
     expect(css).toContain('--on-accent:');
   });
 
-  it('.glass/.glass-strong use tokens; blur-off fallback is opaque color-mix', () => {
+  it('.glass/.glass-strong use panel tokens; blur-off keeps panel translucency (блок 1 фона)', () => {
     const css = src('src/renderer/styles.css');
     expect(css).toContain('.glass {');
-    expect(css).toContain('background: var(--glass-bg);');
+    expect(css).toContain('background: var(--panel-cards-bg, var(--glass-bg));');
     expect(css).toContain('.glass-strong {');
-    expect(css).toContain('background: var(--glass-bg-strong);');
+    expect(css).toContain('background: var(--panel-cards-bg-strong, var(--glass-bg-strong));');
     expect(css).toContain('html[data-glass="off"] .glass');
-    // Этап A (0.28.13): фолбэк нейтральный — панели одного оттенка на любом акценте.
-    expect(css).toContain('color-mix(in srgb, var(--bg-elevated), #ffffff 4%)');
+    // Блок 1 фона: без стекла панели остаются полупрозрачными (непрозрачность усилена в переменных),
+    // фон окна сквозь них виден; непрозрачный color-mix остался только у диалогов.
+    const offRule = css.slice(css.indexOf('html[data-glass="off"] .glass,'), css.indexOf('html[data-glass="off"] .glass,') + 260);
+    expect(offRule).toContain('background: var(--panel-cards-bg, var(--glass-bg))');
     expect(css).not.toContain('color-mix(in srgb, var(--bg-elevated), var(--wc-accent) 6%)');
     expect(css).toContain('backdrop-filter: none');
     // .glass-inset — третий материал (затемнение 22% поверх панели) для вставок/полей в настройках.
@@ -60,10 +62,10 @@ describe('stage 0: glass material tokens and classes', () => {
     expect(css).toContain('background: color-mix(in srgb, #000 22%, transparent);');
   });
 
-  it('App applies --on-accent and toggles data-glass from the glassBlur setting', () => {
+  it('App applies --on-accent and toggles data-glass from the background glass blur', () => {
     const app = src('src/renderer/App.tsx');
     expect(app).toContain("root.style.setProperty('--on-accent', onAccent)");
-    expect(app).toContain("root.dataset.glass = uiCustomization.glassBlur ? 'on' : 'off'");
+    expect(app).toContain("root.dataset.glass = (uiCustomization.background?.panels.global.blur");
     expect(app).not.toContain('readableTextOn');
   });
 

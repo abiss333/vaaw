@@ -104,8 +104,8 @@ it('блок H: анимация авроры только при no-preference,
 
 it('блок H: настройка из Appearance реально идёт в плеер (App → ImmersiveNowPlaying)', () => {
   const app = read('src/renderer/App.tsx');
-  expect(app).toContain('playerBackground={uiCustomization.playerBackground}');
-  expect(app).toContain('playerBackgroundDim={uiCustomization.playerBackgroundDim}');
+  expect(app).toContain('playerBackground={uiCustomization.background ? playerLargeVariant(uiCustomization.background.playerLargeMode) : uiCustomization.playerBackground}');
+  expect(app).toContain('playerBackgroundDim={uiCustomization.background?.playerLargeDim ?? uiCustomization.playerBackgroundDim}');
   const nowPlaying = read('src/renderer/components/ImmersiveNowPlaying.tsx');
   expect(nowPlaying).toContain('<PlayerBackground');
   const appearance = read('src/renderer/components/AppearanceSection.tsx');

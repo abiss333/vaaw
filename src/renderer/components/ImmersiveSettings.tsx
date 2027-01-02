@@ -587,6 +587,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                 {resetArmed ? t('settings.resetConfirmButton') : t('settings.resetButton')}
               </button>
             )}
+            {(uiSaving || dirty) && (
             <span
               className="inline-flex items-center gap-1.5 h-7 pl-2 pr-3 rounded-full text-[11px] font-semibold border"
               style={
@@ -596,8 +597,9 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               }
             >
               {uiSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              {uiSaving ? t('settings.savingAppearance') : dirty ? t('settings.unsavedChanges') : t('settings.allSaved')}
+              {uiSaving ? t('settings.savingAppearance') : t('settings.unsavedChanges')}
             </span>
+            )}
             </span>
           </div>
 
@@ -628,7 +630,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
               <Row
                 info="accountStatus"
                 title={isSignedIn ? authState.user?.username || t('settings.accountSignedIn') : t('settings.accountNotSignedIn')}
-                sub={authState.isDemoMode ? t('settings.demoModeNote') : isSignedIn ? t('settings.syncNote') : t('settings.connectAccountNote')}
+                sub={authState.isDemoMode ? t('settings.demoModeNote') : isSignedIn ? undefined : t('settings.connectAccountNote')}
               >
                 {authState.user?.avatar_url ? (
                   <ArtworkImage src={getHighResArtwork(authState.user.avatar_url, 300)} alt="" fallbackText={authState.user.username || 'D'} className="w-11 h-11 rounded-full border border-white/10" />
@@ -638,7 +640,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   </span>
                 )}
               </Row>
-              <Row title={t('settings.profileTitle')} sub={t('settings.profileSub')}>
+              <Row title={t('settings.profileTitle')}>
                 <button type="button" onClick={onOpenMyProfile} className="h-9 px-4 rounded-xl text-[12px] font-semibold text-zinc-100 wc-pill wc-pill--chip transition cursor-pointer">
                   {t('settings.openProfile')}
                 </button>
@@ -677,7 +679,6 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
             <Card title={t('settings.navPlayback')} Icon={Headphones} accent={accent}>
               <Row
                 title={t('settings.crossfadeTitle')}
-                sub={t('settings.crossfadeSub')}
               >
                 <input
                   type="range"
@@ -696,7 +697,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   {crossfade === 0 ? t('settings.crossfadeOff') : t('settings.crossfadeSeconds', { seconds: crossfade })}
                 </span>
               </Row>
-              <Row title={t('settings.lyricsPanelTitle')} sub={t('settings.lyricsPanelSub')}>
+              <Row title={t('settings.lyricsPanelTitle')}>
                 <Toggle
                   on={lyricsPanel}
                   onChange={setLyricsPanel}
@@ -712,7 +713,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   accent={accent}
                 />
               </Row>
-              <Row title={t('settings.discordTitle')} sub={t('settings.discordSub')}>
+              <Row title={t('settings.discordTitle')}>
                 <Toggle
                   on={draft.discordActivityEnabled !== false}
                   onChange={(v) => apply({ ...draft, discordActivityEnabled: v })}
@@ -966,7 +967,7 @@ export const ImmersiveSettings: React.FC<ImmersiveSettingsProps> = ({
                   <Shield className="w-4 h-4 text-[color:var(--wc-warning)] shrink-0" aria-hidden="true" />
                 </Row>
               )}
-              <Row info="version" title={t('settings.versionTitle')} sub={t('settings.versionSub')}>
+              <Row info="version" title={t('settings.versionTitle')}>
                 <span className="text-[13px] font-semibold text-zinc-200 tabular-nums">{appVersion}</span>
               </Row>
               <Row

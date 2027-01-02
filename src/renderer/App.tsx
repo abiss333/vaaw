@@ -102,6 +102,8 @@ import { createTimeThrottle } from './utils/timeThrottle';
 import { bumpNetworkEpoch } from './utils/networkEpoch';
 import { MessagesView } from './components/MessagesView';
 import { ImmersiveWave } from './components/ImmersiveWave';
+import { AppBackgroundLayer } from './components/AppBackgroundLayer';
+import { buildPanelVars, playerLargeVariant } from '../shared/background';
 import { PageHero } from './components/PageHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotificationsView } from './components/NotificationsView';
@@ -109,14 +111,13 @@ import { PlayerBar, type RepeatMode } from './components/PlayerBar';
 import { attachmentFromTrack, normalizeTrackPermalink, parseMessageTrackAttachment } from '../shared/messageTrack';
 import { applySentMessage, extractSentMessage, mergeLatestMessages, shouldPollMessages } from '../shared/messageMerge';
 import { ProfileView } from './components/ProfileView';
-import { ProfileSectionView, profileSectionTitleKey } from './components/ProfileSectionView';
+import { ProfileSectionView } from './components/ProfileSectionView';
 import { QueueDrawer } from './components/QueueDrawer';
 import { useEscapeKey } from './hooks/useEscapeKey';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
 import { FeedControls } from './components/FeedControls';
 import { TrackList } from './components/TrackList';
-import { UserLink } from './components/EntityLink';
 import { TrackMenuProvider, TrackRmbButton, TrackRmbSpan } from './components/TrackMenuProvider';
 import { LogoAccentContext } from './services/logoAccent';
 import { AudioEngine } from './services/audioEngine';
@@ -146,7 +147,7 @@ import {
   stepNavHistory,
   type NavHistoryState,
 } from './utils/playbackHistory';
-import { Tooltip } from './components/Tooltip';
+import { OverflowTooltip, Tooltip } from './components/Tooltip';
 import { TrackPage } from './components/TrackPage';
 import { UploadPage } from './components/UploadPage';
 import { VerifyCard } from './components/VerifyCard';
@@ -705,13 +706,13 @@ export const App: React.FC = () => {
       crisp: ['rgba(255, 255, 255, 0.09)', 'rgba(255, 255, 255, 0.2)'],
       bright: ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.28)'],
     } as const;
-    const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
+    const [rowBorder, rowHover] = borderMap[uiCustomization.background?.panels.cardBorderLevel ?? uiCustomization.cardBorderLevel] || borderMap.crisp;
 
     root.style.setProperty('--wc-accent', accent);
     const onAccent = onAccentColor(accent);
     root.style.setProperty('--on-accent', onAccent);
     root.style.setProperty('--wc-on-accent', onAccent);
-    root.dataset.glass = uiCustomization.glassBlur ? 'on' : 'off';
+    root.dataset.glass = (uiCustomization.background?.panels.global.blur ?? (uiCustomization.glassBlur ? 16 : 0)) > 0 ? 'on' : 'off';
     root.style.setProperty('--wc-logo-accent', uiCustomization.accentColor);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
@@ -721,10 +722,16 @@ export const App: React.FC = () => {
     root.style.setProperty('--wc-row-border-hover', rowHover);
     root.style.setProperty('--wc-row-bg', hexToRgba(accent, 0.16));
     root.style.setProperty('--wc-row-bg-hover', hexToRgba(accent, 0.24));
-    root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '16px' : '0px');
+    root.style.setProperty('--wc-blur', `${uiCustomization.background?.panels.global.blur ?? (uiCustomization.glassBlur ? 16 : 0)}px`);
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
     root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
+    if (uiCustomization.background) {
+      const panelVars = buildPanelVars(uiCustomization.background, surfaceTheme.bgSidebar);
+      for (const [name, value] of Object.entries(panelVars)) {
+        root.style.setProperty(name, value);
+      }
+    }
     root.removeAttribute('data-corners');
   }, [uiCustomization]);
 
@@ -4182,6 +4189,13 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Единый фон окна (блок 1): картинка → коррекция → эффект → затемнение,
+          под каркасом и свечением сцены. Панели поверх берут стекло из переменных. */}
+      <AppBackgroundLayer
+        background={uiCustomization.background}
+        trackArtworkUrl={currentTrack?.artwork_url}
+        fallbackColor={getSurfaceTheme(uiCustomization.themeMode).bgBase}
+      />
       {/* Фон окна (этап 0, «стекло + обложка»): фиксированный слой под каркасом;
           подсветка от обложки текущего трека (адаптивное свечение), иначе — от акцента. */}
       <div
@@ -4280,9 +4294,9 @@ export const App: React.FC = () => {
         <ErrorBoundary label={t('common.errorBoundarySection', { name: activeNav.type })}>
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
-        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
+        <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : activeNav.type === 'upload' ? 'flex flex-col overflow-hidden px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
           {booted ? (<>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), upload: t('library.uploadTrack'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
+          
           {!immersiveFullBleed && connectionStatus?.state === 'error' && (
             <NetworkDownBanner onReconnect={handleReconnectNetwork} busy={networkReconnecting} />
           )}
@@ -4384,7 +4398,7 @@ export const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className={immersiveFullBleed ? 'h-full' : 'max-w-[1680px] mx-auto space-y-6 pb-8'}>
+            <div className={immersiveFullBleed ? 'h-full' : activeNav.type === 'upload' ? 'flex flex-1 min-h-0 w-full max-w-[1680px] mx-auto flex-col pb-8' : 'max-w-[1680px] mx-auto space-y-6 pb-8'}>
               {authState.isDemoMode && !authState.isAuthenticated && !immersiveFullBleed && (
                 <div className="px-4 py-2.5 rounded-2xl wc-accent-soft-bg border wc-accent-border flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-zinc-200 flex items-center gap-2">
@@ -4418,7 +4432,7 @@ export const App: React.FC = () => {
                   likedSet={likedSet}
                   repostedSet={repostedSet}
                   density={uiCustomization.density}
-                  waveBackground={uiCustomization.waveBackground}
+                  waveBackground={uiCustomization.background?.effect.kind === 'stars' ? 'cosmos' : 'aurora'}
                   history={historyItems}
                   onChangeSettings={handleWaveSettingsChange}
                   onStartOrToggleWave={handleStartOrToggleWave}
@@ -4457,7 +4471,6 @@ export const App: React.FC = () => {
                         </div>
                       )
                     )}
-                    kicker={t('library.heroFeedKicker')}
                     title={t('library.feedTitle')}
                     meta={`${formatStatCount(feedRowTracks.length, 'common.wordsTracks')} · ${formatDuration(feedRowTracks.reduce((sum, tr) => sum + (tr.duration || 0), 0))}`}
                   />
@@ -4498,7 +4511,6 @@ export const App: React.FC = () => {
                               key={art.src}
                               track={art.track}
                               trackList={waveTracks.map((item) => item.track)}
-                              title={t('library.trackContextMenu', { title: art.title })}
                               className="inline-flex"
                             >
                               <ArtworkImage
@@ -4517,7 +4529,6 @@ export const App: React.FC = () => {
                       track={historyItems[0]?.track}
                       trackList={historyItems.map((h) => h.track).filter((t): t is ScTrack => Boolean(t))}
                       onClick={() => navigateTo({ type: 'history' })}
-                      title={t('library.clickHistoryHint')}
                       className="p-4 rounded-2xl bg-[color-mix(in_srgb,var(--wc-accent)_6%,transparent)] border wc-row-border text-left hover:bg-[color-mix(in_srgb,var(--wc-accent)_12%,transparent)] transition cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-xs text-zinc-300">
@@ -4669,9 +4680,9 @@ export const App: React.FC = () => {
                                       <Play className="w-4 h-4 fill-white ml-0.5" />
                                     </div>
                                   </div>
-                                  <Tooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
+                                  <OverflowTooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                     {card.title}
-                                  </div></Tooltip>
+                                  </div></OverflowTooltip>
                                   <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                     {card.subtitle || t('library.mixFallback')}
                                     {card.track_count ? ` · ${formatStatCount(card.track_count ?? 0, 'common.wordsTracks')}` : ''}
@@ -4724,9 +4735,9 @@ export const App: React.FC = () => {
                                   <Play className="w-4 h-4 fill-white ml-0.5" />
                                 </div>
                               </div>
-                              <Tooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
+                              <OverflowTooltip label={card.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                 {card.title}
-                              </div></Tooltip>
+                              </div></OverflowTooltip>
                               <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                 {card.subtitle || t('library.albumFallback')}
                                 {card.track_count ? ` · ${formatStatCount(card.track_count ?? 0, 'common.wordsTracks')}` : ''}
@@ -4811,7 +4822,6 @@ export const App: React.FC = () => {
                         <Heart className="w-7 h-7 text-white fill-white" />
                       </div>
                     )}
-                    kicker={t('library.heroLikesKicker')}
                     title={t('library.myLikesTitle')}
                     meta={`${formatStatCount(displayLikesCount, 'common.wordsTracks')} · ${formatDuration(likesItems.reduce((sum, i) => sum + (i.track.duration || 0), 0))}`}
                     onPlayAll={() => {
@@ -4888,7 +4898,6 @@ export const App: React.FC = () => {
                         <History className="w-7 h-7 text-[color:var(--wc-accent)]" />
                       </div>
                     )}
-                    kicker={t('library.heroHistoryKicker')}
                     title={t('library.historyTitle')}
                     meta={`${formatStatCount(groupedHistory.reduce((n, g) => n + g.rows.length, 0), 'common.wordsTracks')} · ${formatDuration(groupedHistory.reduce((sum, g) => sum + g.rows.reduce((acc, r) => acc + (r.track.duration || 0), 0), 0))}`}
                   />
@@ -5041,6 +5050,9 @@ export const App: React.FC = () => {
                 <UploadPage
                   userPermalink={authState.user?.permalink}
                   targetUrl={uploadTargetUrl}
+                  signedIn={Boolean(authState.user)}
+                  onSignIn={() => setAuthModalOpen(true)}
+                  uiScale={uiScale}
                   nowPlayingOpen={nowPlayingOpen}
                   floatingOpen={floatingSidebarOpen}
                 />
@@ -5134,18 +5146,6 @@ export const App: React.FC = () => {
                               <ListMusic className="w-12 h-12 text-[color:var(--wc-accent)]" />
                             </div>
                           )
-                        )}
-                        kicker={(
-                          <>
-                            {t('library.heroPlaylistKicker')} ·{' '}
-                            <UserLink
-                              userId={selectedPlaylist.user?.id}
-                              onOpen={openArtistProfile}
-                              className="hover:text-white"
-                            >
-                              {selectedPlaylist.user?.username || 'SoundCloud'}
-                            </UserLink>
-                          </>
                         )}
                         title={selectedPlaylist.title}
                         meta={`${formatStatCount(selectedPlaylist.tracks?.length ?? selectedPlaylist.track_count ?? 0, 'common.wordsTracks')} · ${formatDuration(selectedPlaylist.duration)}`}
@@ -5327,9 +5327,9 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <Tooltip label={alb.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
+                                <OverflowTooltip label={alb.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                   {alb.title}
-                                </div></Tooltip>
+                                </div></OverflowTooltip>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                   {t('library.albumMeta', { user: alb.user?.username, count: alb.track_count })}
                                 </div>
@@ -5372,9 +5372,9 @@ export const App: React.FC = () => {
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <Tooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
+                                <OverflowTooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">
                                   {pl.title}
-                                </div></Tooltip>
+                                </div></OverflowTooltip>
                                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                                   {t('library.playlistMeta', { user: pl.user?.username, count: pl.track_count })}
                                 </div>
@@ -5495,8 +5495,8 @@ export const App: React.FC = () => {
           isReposted={repostedSet.has(currentTrack.id)}
           accentColor={effectiveAccent}
           waveformStyle={uiCustomization.waveformStyle}
-          playerBackground={uiCustomization.playerBackground}
-          playerBackgroundDim={uiCustomization.playerBackgroundDim}
+          playerBackground={uiCustomization.background ? playerLargeVariant(uiCustomization.background.playerLargeMode) : uiCustomization.playerBackground}
+          playerBackgroundDim={uiCustomization.background?.playerLargeDim ?? uiCustomization.playerBackgroundDim}
           lyrics={lyricsData}
           lyricsLoading={lyricsLoading}
           showLyrics={lyricsPanelEnabled}

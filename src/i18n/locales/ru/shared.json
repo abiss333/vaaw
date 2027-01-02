@@ -6,13 +6,7 @@
     "calm": "Спокойное",
     "sad": "Грустное",
     "dark": "Тёмное",
-    "romantic": "Романтика",
-    "energeticDescription": "Высокий темп и энергия",
-    "happyDescription": "Светлый вайб и грув",
-    "calmDescription": "Мягкий темп для баланса",
-    "sadDescription": "Меланхолия и атмосфера",
-    "darkDescription": "Вейв, ночной драйв и плотный бас",
-    "romanticDescription": "Мелодичный R&B и соул"
+    "romantic": "Романтика"
   },
   "waveGroup": {
     "electronics": "Электроника",

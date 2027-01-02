@@ -41,6 +41,8 @@ const CHANGELOG_SPEC: ChangelogEntrySpec[] = [
           'common.changelog.0_29_0.s0.i0',
           'common.changelog.0_29_0.s0.i1',
           'common.changelog.0_29_0.s0.i2',
+          'common.changelog.0_29_0.s0.i3',
+          'common.changelog.0_29_0.s0.i4',
         ],
       },
     ],

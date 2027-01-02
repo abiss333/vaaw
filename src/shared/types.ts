@@ -455,6 +455,8 @@ export type VerifySurfacePhase = 'loading' | 'waiting' | 'passed' | 'error' | 'i
 
 export interface DriftuneBridge {
   isElectron: boolean;
+  /** Тестовая сборка («Driftune Test», маркер в asar): кастомная Студия вместо встроенной страницы. */
+  isTestBuild: boolean;
   /** Сменить язык в главном процессе (трей, уведомления). Отсутствует в демо-режиме в браузере. */
   setLanguage?: (language: string) => Promise<unknown> | unknown;
   windowControl: (action: 'minimize' | 'maximize' | 'close' | 'quit') => Promise<void>;
@@ -576,6 +578,9 @@ export interface DriftuneBridge {
   uploadViewSetVisible: (visible: boolean) => Promise<boolean>;
   uploadViewNav: (action: 'back' | 'reload' | 'upload' | 'mytracks', url?: string) => Promise<boolean>;
   uploadViewDestroy: () => Promise<boolean>;
+  onUploadViewStateChange: (cb: (state: import('./uploadView').UploadViewStateEvent) => void) => () => void;
+  /** Открыть официальный адрес SoundCloud во внешнем браузере (проверяет main). */
+  openExternalUrl: (url: string) => Promise<boolean>;
   /** Встроенная поверхность проверки DataDome в главном окне: rect «дырки» карточки (null — скрыть). */
   verifySetSurfaceRect: (input: { rect: { x: number; y: number; width: number; height: number }; uiScale: number } | null) => Promise<boolean>;
   verifyCancel: () => Promise<boolean>;

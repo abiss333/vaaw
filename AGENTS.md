@@ -2,7 +2,7 @@
 
 ## Baseline
 
-Windows x64 SoundCloud client (NSIS installer), currently 0.28.19. Electron 45 + React 18 + TypeScript + Vite 6. The repository and GitHub Releases are public. There is no iOS app (removed in 0.17.0) and no portable build. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
+Windows x64 SoundCloud client (NSIS installer), currently 0.29.0. Electron 45 + React 18 + TypeScript + Vite 6. The repository and GitHub Releases are public. There is no iOS app (removed in 0.17.0) and no portable build. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
 ## Writing style
 
@@ -37,6 +37,8 @@ npm run ui:shots
 ```
 
 Use `npm run dev` for the browser preview; `npm run dev:electron` for Electron development. Production builds need the downloaded Windows proxy binary (`scripts/download-sing-box.ps1`); `npm run build` deliberately refuses an incomplete release. CI (`checks.yml`) runs typecheck, tests and the blocking `visual` job on every push. The Windows installer is built by `windows-build.yml` on `v*` tags and on the working branch. `npm run ui:shots` rebuilds the renderer with `VITE_UI_GALLERY=1` and compares Playwright snapshots; failures publish the `ui-visual-diffs` artifact. Baselines live in `tests/ui/__snapshots__/<project>/` and are generated only by the `visual-update` job on the ubuntu-latest runner (`gh workflow run checks.yml --ref <branch>`, the job commits them itself); do not regenerate them locally, local Chromium raster differs. That dispatch also runs the blocking `visual` job, so it is a deliberate, separate action.
+
+After any visual change, run a visual check before reporting done: `npm run ui:shots` where a browser is available, otherwise screenshots of the affected screens and gallery sections from any working Chromium (in sandboxes without browser-CDN access, a locally downloaded Chromium plus `LD_LIBRARY_PATH` pointing at its bundled libraries works), and attach the screenshots for the user. Local screenshots never replace the CI baselines.
 
 Baseline: 1188 tests in 120 files, `npm run typecheck` and `npm test` green on 0.28.19 (Linux, mocked fixtures; the run prints React `act` warnings from `UiGallery.test.tsx`, they are not failures). Mocked auth tests do not prove live session rotation or login. Dependency audit findings existed at handoff; do not run a broad `npm audit fix --force` as part of unrelated work.
 

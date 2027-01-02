@@ -16,7 +16,7 @@ import { findActiveLyricsLineIndex } from '../../shared/lyrics';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { TrackLink, UserLink } from './EntityLink';
 
 interface LyricsModalProps {
@@ -141,7 +141,7 @@ export const LyricsModal: React.FC<LyricsModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Quote className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
-                <Tooltip label={track.title} className="min-w-0"><h2 className="text-sm font-bold text-white truncate"><TrackLink track={track} onOpenTrack={openTrackPage}>{track.title}</TrackLink></h2></Tooltip>
+                <OverflowTooltip label={track.title} className="min-w-0"><h2 className="text-sm font-bold text-white truncate"><TrackLink track={track} onOpenTrack={openTrackPage}>{track.title}</TrackLink></h2></OverflowTooltip>
               </div>
               <div className="text-xs text-zinc-400 truncate mt-0.5">
                 <UserLink userId={track.user?.id} onOpen={openArtistPage} className="hover:text-white">{track.user?.username}</UserLink> ·{' '}

@@ -5,7 +5,7 @@ import { getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip } from './Tooltip';
 
 interface PlaylistPickerModalProps {
   open: boolean;
@@ -124,7 +124,7 @@ export const PlaylistPickerModal: React.FC<PlaylistPickerModalProps> = ({
                             </div>
                           )}
                           <div className="min-w-0">
-                            <Tooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-medium truncate">{pl.title}</div></Tooltip>
+                            <OverflowTooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-medium truncate">{pl.title}</div></OverflowTooltip>
                             <div className="text-[11px] text-zinc-400">
                               {pl.track_count} {t('profile.tracksWord')}
                             </div>

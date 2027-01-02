@@ -17,7 +17,7 @@ import { isNearBottom } from '../../shared/messageMerge';
 import { MessageTrackCard } from './MessageTrackCard';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip } from './Tooltip';
 import { UserLink } from './EntityLink';
 
 interface MessagesViewProps {
@@ -266,7 +266,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-medium text-white truncate flex items-center gap-1">
-                              <Tooltip label={u.username} className="w-full min-w-0"><UserLink userId={u.id} onOpen={onOpenUser} className="truncate">{u.username}</UserLink></Tooltip>
+                              <OverflowTooltip label={u.username} className="w-full min-w-0"><UserLink userId={u.id} onOpen={onOpenUser} className="truncate">{u.username}</UserLink></OverflowTooltip>
                               {(u.verified || u.badges?.verified) && (
                                 <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />
                               )}
@@ -342,7 +342,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <Tooltip label={other?.username || t('main.messagesUserFallback')} className="w-full min-w-0"><UserLink
+                        <OverflowTooltip label={other?.username || t('main.messagesUserFallback')} className="w-full min-w-0"><UserLink
                           userId={other?.id}
                           onOpen={onOpenUser}
                           className={`text-xs truncate ${
@@ -350,7 +350,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           }`}
                         >
                           {other?.username || t('main.messagesUserFallback')}
-                        </UserLink></Tooltip>
+                        </UserLink></OverflowTooltip>
                         {conv.last_message?.sent_at && (
                           <span className="text-[10px] text-[color:var(--text-muted)] shrink-0 tabular-nums">
                             {formatHistoryDate(conv.last_message.sent_at)}
@@ -358,13 +358,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <Tooltip label={conv.last_message?.content || t('main.messagesNoMessages')} className="w-full min-w-0"><span
+                        <OverflowTooltip label={conv.last_message?.content || t('main.messagesNoMessages')} className="w-full min-w-0"><span
                           className={`text-[11px] truncate ${
                             unread ? 'text-zinc-200 font-medium' : 'text-zinc-400'
                           }`}
                         >
                           {conv.last_message?.content || t('main.messagesNoMessages')}
-                        </span></Tooltip>
+                        </span></OverflowTooltip>
                         {unread && (
                           <span className="w-2 h-2 rounded-full wc-accent-bg shrink-0" />
                         )}
@@ -385,9 +385,6 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 <MessageSquare className="w-7 h-7 wc-accent-light" />
               </div>
               <h3 className="text-sm font-semibold text-white">{t('main.messagesChooseDialog')}</h3>
-              <p className="text-xs text-[color:var(--text-muted)] mt-1 max-w-sm">
-                {t('main.messagesChooseDialogSub')}
-              </p>
             </div>
           ) : (
             <>
@@ -422,9 +419,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5">
-                      <Tooltip label={activeOtherUser.username} className="w-full min-w-0"><UserLink userId={activeOtherUser.id} onOpen={onOpenUser} className="text-sm font-semibold text-white group-hover:underline truncate">
+                      <OverflowTooltip label={activeOtherUser.username} className="w-full min-w-0"><UserLink userId={activeOtherUser.id} onOpen={onOpenUser} className="text-sm font-semibold text-white group-hover:underline truncate">
                         {activeOtherUser.username}
-                      </UserLink></Tooltip>
+                      </UserLink></OverflowTooltip>
                       {(activeOtherUser.verified || activeOtherUser.badges?.verified) && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       )}
@@ -434,9 +431,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 </div>
 
                 {activeConversation && (
-                  <Tooltip label={
-                      activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
-                    }><button aria-label={
+                  <button aria-label={
                       activeConversation.read ? t('main.messagesMarkUnread') : t('main.messagesMarkRead')
                     }
                     type="button"
@@ -448,7 +443,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   >
                     <MailCheck className="w-3.5 h-3.5 wc-accent-light" />
                     {activeConversation.read ? t('main.messagesUnreadShort') : t('main.messagesReadShort')}
-                  </button></Tooltip>
+                  </button>
                 )}
               </div>
 

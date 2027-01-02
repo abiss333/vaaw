@@ -26,7 +26,7 @@ import { useTrackMenu } from './TrackMenuProvider';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { TrackLink, UserLink } from './EntityLink';
 
 export interface ImmersiveWaveProps {
@@ -216,7 +216,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                   .map((position, i) => {
                     const art = collageArts[i];
                     return (
-                      <Tooltip label={t('library.trackContextMenu', { title: art.title })}><div
+                      <div
                         key={art.src}
                         className={`${position} overflow-hidden border border-white/10 shadow-2xl shadow-black/50`}
                        
@@ -228,7 +228,7 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                           fallbackText={art.title}
                           className="w-full h-full object-cover"
                         />
-                      </div></Tooltip>
+                      </div>
                     );
                   })}
               </div>
@@ -252,11 +252,6 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
           </div>
           )}
           coverPosition="end"
-          kicker={(
-            <span className="tracking-[0.22em]">
-              {t('library.waveKicker')}
-            </span>
-          )}
           title={(
             <>
               {t('library.waveTitle')}<span style={{ color: accentColor }}>.</span>
@@ -311,12 +306,12 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
                       </div>
                     )}
                     <span className="min-w-0 flex-1">
-                      <Tooltip label={track.title} className="block w-full min-w-0"><TrackLink track={track} onOpenTrack={onOpenTrack} className="block w-full text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
+                      <OverflowTooltip label={track.title} className="block w-full min-w-0"><TrackLink track={track} onOpenTrack={onOpenTrack} className="block w-full text-[14px] font-semibold text-zinc-100 truncate group-hover:text-white">
                         {track.title}
-                      </TrackLink></Tooltip>
-                      <Tooltip label={track.user?.username || t('library.unknownArtist')} className="block w-full min-w-0"><UserLink userId={track.user?.id} onOpen={onOpenArtist} className="block w-full mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
+                      </TrackLink></OverflowTooltip>
+                      <OverflowTooltip label={track.user?.username || t('library.unknownArtist')} className="block w-full min-w-0"><UserLink userId={track.user?.id} onOpen={onOpenArtist} className="block w-full mt-0.5 text-[12px] text-[color:var(--text-muted)] truncate">
                         {track.user?.username || t('library.unknownArtist')}
-                      </UserLink></Tooltip>
+                      </UserLink></OverflowTooltip>
                       <span className="block mt-2 h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                         <span
                           className="block h-full rounded-full"
@@ -447,7 +442,6 @@ export const ImmersiveWave: React.FC<ImmersiveWaveProps> = ({
             <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-white/[0.06]">
               <div className="min-w-0">
                 <h3 className="text-base font-extrabold text-white">{t('library.waveTuneTitle')}</h3>
-                <p className="mt-0.5 text-[11px] leading-snug text-[color:var(--text-muted)]">{t('library.waveTuneSub')}</p>
               </div>
               <button
                 type="button"

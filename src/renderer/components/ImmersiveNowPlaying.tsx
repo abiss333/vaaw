@@ -173,7 +173,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
     <div
       data-testid="immersive-now-playing"
       onContextMenu={trackMenu ? (event) => trackMenu.openTrackMenu(event, track) : undefined}
-      className="wc-anim-now-playing fixed top-12 inset-x-0 bottom-0 z-[70] bg-[var(--bg-base)] text-zinc-100 flex overflow-hidden select-none"
+      className="wc-anim-now-playing fixed top-12 inset-x-0 bottom-0 z-[70] bg-[var(--panel-player-large-bg)] [backdrop-filter:var(--panel-player-large-blur)] text-zinc-100 flex overflow-hidden select-none"
     >
       {/* Фон большого плеера: вариант и затемнение задаются в «Настройки → Внешний вид» и применяются сразу */}
       <PlayerBackground
@@ -219,7 +219,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 onOpen={onOpenArtist}
                 className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400 hover:text-zinc-100 decoration-zinc-700 transition"
               >
-                {track.user?.username || 'Unknown Artist'}
+                {track.user?.username || t('library.unknownArtist')}
               </UserLink>
             </div>
             <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
@@ -339,7 +339,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
       {/* ===== Правая колонка: текст песни ===== */}
       {showLyrics && (
         <aside className="relative z-10 hidden lg:flex w-[400px] xl:w-[440px] shrink-0 py-6 pr-6 xl:pr-8">
-          <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--bg-elevated)] flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-[28px] border border-white/[0.07] bg-[var(--panel-cards-bg-strong)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsSection')}</span>
               <div className="flex items-center gap-3">
@@ -379,7 +379,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 <div className="h-full flex flex-col items-center justify-center text-center gap-3 pt-10">
                   <Music className="w-8 h-8 text-zinc-700" />
                   <p className="text-sm font-semibold text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsNotFound')}</p>
-                  <p className="text-[11px] text-[color:var(--text-muted)] max-w-[240px]">{t('player.nowPlayingLyricsHint')}</p>
                 </div>
               )}
             </div>

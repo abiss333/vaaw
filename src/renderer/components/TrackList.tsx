@@ -17,7 +17,7 @@ import { formatCompactNumber, formatDuration, getHighResArtwork } from '../utils
 import { ArtworkImage } from './ArtworkImage';
 import { PopHeart } from './PopHeart';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { UserLink } from './EntityLink';
 
 export interface TrackRowMeta {
@@ -163,7 +163,7 @@ const TrackRow = memo<TrackRowProps>(
         {/* Title & Artist (+ hover-утилиты у правого края ячейки) */}
         <div className="track-row-info relative min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <Tooltip label={track.title} className="w-full min-w-0">
+            <OverflowTooltip label={track.title} className="w-full min-w-0">
               {onOpenTrack ? (
                 <button
                   type="button"
@@ -185,9 +185,9 @@ const TrackRow = memo<TrackRowProps>(
                   {track.title}
                 </span>
               )}
-            </Tooltip>
+            </OverflowTooltip>
             {badgeText && (
-              <Tooltip label={badgeText} className="w-full min-w-0"><span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
+              <OverflowTooltip label={badgeText} className="w-full min-w-0"><span className="min-w-0 max-w-[45%] truncate text-[10px] px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--wc-accent)_14%,transparent)] text-zinc-300">
                 {badgeUsers?.length ? (
                   <>
                     {t('shared.repostBadgePrefix')}{' '}
@@ -200,7 +200,7 @@ const TrackRow = memo<TrackRowProps>(
                     {badgeUsers.length > 2 ? ` +${badgeUsers.length - 2}` : ''}
                   </>
                 ) : badgeText}
-              </span></Tooltip>
+              </span></OverflowTooltip>
             )}
           </div>
           <div className="flex items-center gap-1.5 mt-0.5 text-xs text-zinc-400 truncate">
@@ -213,10 +213,10 @@ const TrackRow = memo<TrackRowProps>(
                 }}
                 className="truncate hover:text-white hover:underline cursor-pointer"
               >
-                {track.user?.username || 'Unknown Artist'}
+                {track.user?.username || t('library.unknownArtist')}
               </button>
             ) : (
-              <Tooltip label={track.user?.username || 'Unknown Artist'} className="w-full min-w-0"><span className="truncate">{track.user?.username || 'Unknown Artist'}</span></Tooltip>
+              <OverflowTooltip label={track.user?.username || t('library.unknownArtist')} className="w-full min-w-0"><span className="truncate">{track.user?.username || t('library.unknownArtist')}</span></OverflowTooltip>
             )}
             {track.user?.verified && <CheckCircle2 className="w-3 h-3 text-sky-400 shrink-0" />}
 
@@ -268,7 +268,7 @@ const TrackRow = memo<TrackRowProps>(
 
         {/* Repost */}
         {onToggleRepost ? (
-          <Tooltip label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')} className="w-full"><button aria-label={track.reposts_count && track.reposts_count > 0
+          <button aria-label={track.reposts_count && track.reposts_count > 0
               ? `${isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}: ${formatCompactNumber(track.reposts_count)}`
               : isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
             type="button"
@@ -283,13 +283,13 @@ const TrackRow = memo<TrackRowProps>(
             {track.reposts_count !== undefined && track.reposts_count > 0 && (
               <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.reposts_count)}</span>
             )}
-          </button></Tooltip>
+          </button>
         ) : (
           <span aria-hidden="true" />
         )}
 
         {/* Like */}
-        <Tooltip label={isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')} className="w-full"><button aria-label={track.likes_count && track.likes_count > 0
+        <button aria-label={track.likes_count && track.likes_count > 0
           ? `${isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}: ${formatCompactNumber(track.likes_count)}`
           : isLiked ? t('library.trackUnlikeLong') : t('library.trackLikeLong')}
           type="button"
@@ -315,7 +315,7 @@ const TrackRow = memo<TrackRowProps>(
           {track.likes_count !== undefined && track.likes_count > 0 && (
             <span className="hidden sm:inline text-[color:var(--text-secondary)]" aria-hidden="true">{formatCompactNumber(track.likes_count)}</span>
           )}
-        </button></Tooltip>
+        </button>
 
         {/* Duration */}
         <span className="track-row-duration text-right text-xs text-zinc-400 tabular-nums" onClick={(e) => e.stopPropagation()}>

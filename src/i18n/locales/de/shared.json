@@ -6,13 +6,7 @@
     "calm": "Ruhig",
     "sad": "Melancholisch",
     "dark": "Dunkel",
-    "romantic": "Romantisch",
-    "energeticDescription": "Hohes Tempo und viel Energie",
-    "happyDescription": "Helle Vibes und Groove",
-    "calmDescription": "Sanfteres Tempo für den Ausgleich",
-    "sadDescription": "Melancholie und Atmosphäre",
-    "darkDescription": "Wave, Nachtfahrten und wuchtiger Bass",
-    "romanticDescription": "Melodischer R&B und Soul"
+    "romantic": "Romantisch"
   },
   "waveGroup": {
     "electronics": "Elektronik",

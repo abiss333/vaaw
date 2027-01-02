@@ -81,7 +81,7 @@ export function QueueStudio(p: QueueDrawerProps) {
       <button type="button" className="studio-row-cover" aria-label={t('main.queuePlayAria', { title: track.title })} onClick={() => play(index)}><ArtworkImage src={art} alt="" fallbackText={track.title} className="w-full h-full" /><span className="studio-cover-play"><Play size={14} fill="currentColor" /></span></button>
       <div className="studio-row-info" role="button" tabIndex={0} onClick={() => play(index)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); play(index); } }}><TrackLink track={track} onOpenTrack={p.onOpenTrack} className="block max-w-full"><strong>{track.title}</strong></TrackLink><UserLink userId={track.user?.id} onOpen={p.onArtist} className="block max-w-full"><small>{track.user?.username || 'SoundCloud'}</small></UserLink></div>
       <span className="studio-row-time">{formatDuration(track.duration)}</span>
-      <Tooltip label={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')}><button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={liked}><PopHeart size={16} liked={liked} /></button></Tooltip>
+      <button type="button" className={`studio-icon ${liked ? 'is-liked' : ''}`} onClick={() => p.onLike(track)} aria-label={liked ? t('player.unlikeShort') : t('main.queueLikeTrack')} aria-pressed={liked}><PopHeart size={16} liked={liked} /></button>
       <Tooltip label={t('main.queueWaveDislikeTitle')}><button type="button" className="studio-icon studio-dislike" onClick={() => p.onDislike(track)} aria-label={t('main.queueWaveDislikeAria', { title: track.title })}><ThumbsDown size={16} /></button></Tooltip>
       <Tooltip label={t('library.trackActionsTitle')}><button type="button" className="studio-icon" onClick={open} aria-label={t('library.trackActionsAria', { title: track.title })}><MoreHorizontal size={18} /></button></Tooltip>
       {index !== p.currentIndex && <Tooltip label={t('main.queueRemoveTitle')}><button type="button" className="studio-icon studio-remove" onClick={() => p.onRemoveIndex(index)} aria-label={t('main.queueRemoveAria', { title: track.title })}><Trash2 size={16} /></button></Tooltip>}
@@ -91,7 +91,7 @@ export function QueueStudio(p: QueueDrawerProps) {
   const openCurrent = (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation(); setMenu({ index: p.currentIndex, x: event.clientX, y: event.clientY }); };
   return <aside className="studio-queue" style={{ '--studio-accent': p.accentColor } as React.CSSProperties}>
     <header className="studio-queue-header"><div className="studio-queue-header-text"><h2>{t('main.queueTitle')}<span>.</span></h2></div><div className="studio-queue-tools">
-      <Tooltip label={t('main.queueCloseAria')}><button type="button" onClick={p.onClose} aria-label={t('main.queueCloseAria')}><X size={18} /></button></Tooltip>
+      <button type="button" onClick={p.onClose} aria-label={t('main.queueCloseAria')}><X size={18} /></button>
     </div></header>
     <div className="studio-queue-scroll" ref={scrollRef}>
       {current && <section className="studio-queue-current-section"><div className="studio-queue-label"><span className="studio-live-dot" /> {t('main.queueNowPlaying')}</div>
@@ -102,11 +102,10 @@ export function QueueStudio(p: QueueDrawerProps) {
           </div>
         </div>
       </section>}
-      <div className="studio-queue-section-head"><div><div className="studio-queue-label">{t('main.queueUpNext')}</div><p>{t('main.queueUpNextSub')}</p></div>{p.currentIndex >= 0 && upcoming.length > 0 && <Tooltip label={t('main.queueClearTitle')}><button aria-label={t('main.queueClearTitle')} type="button" onClick={p.onClearUpcoming}>{t('main.queueClearButton')}</button></Tooltip>}</div>
+      <div className="studio-queue-section-head"><div><div className="studio-queue-label">{t('main.queueUpNext')}</div><p>{t('main.queueUpNextSub')}</p></div>{p.currentIndex >= 0 && upcoming.length > 0 && <button aria-label={t('main.queueClearTitle')} type="button" onClick={p.onClearUpcoming}>{t('main.queueClearButton')}</button>}</div>
       {p.queue.length === 0 ? <div className="studio-queue-empty"><Music2 size={24} /><strong>{t('main.queueEmptyTitle')}</strong><span>{t('main.queueEmptyHint')}</span>{p.onStartWave && <button type="button" className="studio-empty-cta" onClick={p.onStartWave}><Play size={12} fill="currentColor" /> {t('main.queueListenWave')}</button>}</div> : upcoming.length ? <div className="studio-queue-rows">{upcoming.map(row)}</div> : <div className="studio-queue-empty studio-queue-empty-small">{t('main.queueNoUpcoming')}</div>}
       {previous.length > 0 && <section className="studio-queue-previous"><div className="studio-queue-label">{t('main.queueEarlier')}</div><div className="studio-queue-rows">{previous.map(row)}</div></section>}
     </div>
-    <footer className="studio-queue-footer"><span className="studio-live-dot" /> {t('main.queueFooterHint')}</footer>
     {menu && activeMenu && <TrackActionMenu track={activeMenu} x={menu.x} y={menu.y} liked={p.likedSet.has(activeMenu.id)} reposted={p.repostedSet.has(activeMenu.id)} playing={menu.index === p.currentIndex && p.isPlaying} onClose={() => setMenu(null)} onPlay={() => play(menu.index)} onLike={() => p.onLike(activeMenu)} onRepost={() => p.onRepost(activeMenu)} onDislike={() => p.onDislike(activeMenu)} onPlaylist={() => p.onPlaylist(activeMenu)} onArtist={activeMenu.user?.id ? () => p.onArtist(activeMenu.user.id) : undefined} onLyrics={() => p.onLyrics(activeMenu)} onNext={menu.index !== p.currentIndex && p.currentIndex >= 0 ? () => p.onPlayNext(menu.index) : undefined} onRemoveQueue={menu.index !== p.currentIndex ? () => p.onRemoveIndex(menu.index) : undefined} />}
   </aside>;
 }

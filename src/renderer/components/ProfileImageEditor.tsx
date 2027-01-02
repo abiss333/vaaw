@@ -227,7 +227,7 @@ export function ProfileImageEditor({ onClose, onUpload, accountName }: {
                 <canvas ref={canvas} />
               </div>
               <div className="pic-frame-footer">
-                <span className="pic-hint">{t('main.profileImageDragHint')}</span>
+                
                 <button type="button" className="wc-btn-ghost pic-change" disabled={busy} onClick={() => picker.current?.click()}>{t('main.profileImageChange')}</button>
               </div>
             </>

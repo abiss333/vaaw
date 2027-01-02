@@ -36,7 +36,7 @@ describe('glass stage 2: PageHero', () => {
     const app = read('src/renderer/App.tsx');
     expect(app).toContain("import { PageHero } from './components/PageHero';");
     for (const key of KICKER_KEYS) {
-      expect(app, `App uses ${key}`).toContain(`library.${key}`);
+      expect(app, `App no longer uses ${key}`).not.toContain(`library.${key}`);
     }
     // Компактные обложки разделов 5.5rem с radius-panel и глубокой тенью.
     expect(app).toContain('w-[5.5rem] h-[5.5rem] rounded-[var(--radius-panel)]');
@@ -57,15 +57,15 @@ describe('glass stage 2: PageHero', () => {
     expect(wave).toContain("import { PageHero } from './PageHero';");
     expect(wave).toContain('coverPosition="end"');
     expect(wave).toContain('wave-hero-cosmos');
-    expect(wave).toContain("t('library.waveKicker')");
+    expect(wave).not.toContain("t('library.waveKicker')");
     expect(wave).toContain("t('library.waveTune')");
   });
 
-  it('kicker i18n keys exist in every locale library.json', () => {
+  it('kicker i18n keys removed from every locale library.json (cleanup)', () => {
     for (const loc of LOCALES) {
       const lib = JSON.parse(read(`src/i18n/locales/${loc}/library.json`)) as Record<string, string>;
       for (const key of KICKER_KEYS) {
-        expect(lib[key], `${loc}/${key}`).toBeTruthy();
+        expect(lib[key], `${loc}/${key}`).toBeUndefined();
       }
       expect(lib.listenAll, `${loc}/listenAll`).toBeTruthy();
     }
@@ -102,9 +102,9 @@ describe('glass stage 2: track rows', () => {
   it('row glass surface tokens in styles.css', () => {
     const css = read('src/renderer/styles.css');
     const rule = css.slice(css.indexOf('.wc-track-row {'), css.indexOf('.wc-track-row {') + 200);
-    expect(rule).toContain('background-color: var(--glass-bg);');
+    expect(rule).toContain('background-color: var(--panel-rows-bg, var(--glass-bg));');
     const hover = css.slice(css.indexOf('.wc-track-row:hover {'), css.indexOf('.wc-track-row:hover {') + 120);
-    expect(hover).toContain('background-color: var(--glass-bg-strong);');
+    expect(hover).toContain('background-color: color-mix(in srgb, var(--panel-rows-bg, var(--glass-bg)), #ffffff 3%)');
   });
 
   it('interactive cells stop propagation (no v1.5 container wrapper)', () => {

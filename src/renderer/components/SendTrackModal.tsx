@@ -4,7 +4,7 @@ import type { ScConversation, ScTrack, ScUser } from '../../shared/types';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 
 export interface SendTrackModalProps {
   track: ScTrack;
@@ -126,9 +126,9 @@ export const SendTrackModal: React.FC<SendTrackModalProps> = ({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <Tooltip label={track.title} className="w-full min-w-0">
+            <OverflowTooltip label={track.title} className="w-full min-w-0">
               <p className="truncate text-sm font-semibold text-white">{track.title}</p>
-            </Tooltip>
+            </OverflowTooltip>
             <p className="truncate text-[11px] text-zinc-400">
               {track.user?.username}
               {track.duration ? ` · ${formatDuration(track.duration)}` : ''}
