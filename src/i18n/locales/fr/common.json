@@ -708,7 +708,9 @@
         "title": "Studio SoundCloud",
         "i0": "Nouvel élément « Téléverser un titre » dans la barre latérale (après connexion uniquement) : la page officielle SoundCloud s’ouvre dans la fenêtre de l’application — vous choisissez le fichier et les informations, l’application ne remplace rien.",
         "i1": "Barre au-dessus de la page : Retour, Téléverser, Mes titres et Actualiser. Quitter la section n’interrompt pas l’envoi, et votre liste de titres se met à jour au retour.",
-        "i2": "Vos propres titres ont désormais l’action « Modifier le titre », qui ouvre leur page d’édition sur SoundCloud."
+        "i2": "Vos propres titres ont désormais l’action « Modifier le titre », qui ouvre leur page d’édition sur SoundCloud.",
+"i3": "La vérification « je ne suis pas un robot » que SoundCloud affiche parfois pendant le chargement des pages s'ouvre désormais dans la fenêtre de l'application. Effectuez-la directement sur la page : l'application ne contourne aucune vérification.",
+"i4": "La fenêtre n'est plus vide au démarrage : vous voyez d'abord la structure de l'interface, les données se chargent juste après. Si elles n'arrivent pas à se charger, une bannière en haut affichera la raison et un bouton pour réessayer."
       }
     }
   },

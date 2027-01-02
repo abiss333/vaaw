@@ -2,7 +2,7 @@
 
 ## Baseline
 
-Windows x64 SoundCloud client (NSIS installer), currently 0.28.19. Electron 45 + React 18 + TypeScript + Vite 6. The repository and GitHub Releases are public. There is no iOS app (removed in 0.17.0) and no portable build. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
+Windows x64 SoundCloud client (NSIS installer), currently 0.29.0. Electron 45 + React 18 + TypeScript + Vite 6. The repository and GitHub Releases are public. There is no iOS app (removed in 0.17.0) and no portable build. Communicate with the owner in Russian. Make focused changes, inspect existing code before editing, and do not claim real Windows/SoundCloud testing when only mocks or browser fixtures were used.
 
 ## Writing style
 

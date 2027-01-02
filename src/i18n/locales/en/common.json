@@ -708,7 +708,9 @@
         "title": "SoundCloud Studio",
         "i0": "A new “Upload track” item in the sidebar (signed-in only): the official SoundCloud page opens inside the app window — you pick the file and details yourself, the app substitutes nothing.",
         "i1": "Toolbar above the page: Back, Upload, My tracks and Reload. Leaving the section does not interrupt an upload, and your track list refreshes when you return.",
-        "i2": "Your own tracks now have an “Edit track” menu item — it opens that track’s edit page on SoundCloud."
+        "i2": "Your own tracks now have an “Edit track” menu item — it opens that track’s edit page on SoundCloud.",
+"i3": "The “I'm not a robot” check SoundCloud sometimes shows while pages load now opens inside the app window. Complete it right on the page — the app does not bypass checks.",
+"i4": "The window is no longer blank at startup: you see the interface frame first, with data loading in right after. If data can't load, a banner at the top shows the reason and a retry button."
       }
     }
   },

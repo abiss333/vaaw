@@ -708,7 +708,9 @@
         "title": "Estudio de SoundCloud",
         "i0": "Nuevo elemento «Subir pista» en la barra lateral (solo con sesión iniciada): la página oficial de SoundCloud se abre dentro de la ventana — eliges tú el archivo y los datos, la app no sustituye nada.",
         "i1": "Barra sobre la página: Atrás, Subir, Mis pistas y Recargar. Salir de la sección no interrumpe la subida y tu lista de pistas se actualiza al volver.",
-        "i2": "Tus propias pistas tienen ahora la opción «Editar pista», que abre su página de edición en SoundCloud."
+        "i2": "Tus propias pistas tienen ahora la opción «Editar pista», que abre su página de edición en SoundCloud.",
+"i3": "La comprobación «no soy un robot» que SoundCloud muestra a veces al cargar páginas ahora se abre dentro de la ventana de la aplicación. Complétala directamente en la página: la aplicación no elude ninguna comprobación.",
+"i4": "La ventana ya no está vacía al inicio: primero se ve la estructura de la interfaz y los datos se cargan a continuación. Si no se pueden cargar, un aviso en la parte superior mostrará el motivo y un botón para reintentar."
       }
     }
   },

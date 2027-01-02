@@ -708,7 +708,9 @@
         "title": "SoundCloud-Studio",
         "i0": "Neuer Punkt „Track hochladen“ in der Seitenleiste (nur nach der Anmeldung): Die offizielle SoundCloud-Seite öffnet sich im App-Fenster — Datei und Angaben wählen Sie selbst, die App setzt nichts ein.",
         "i1": "Symbolleiste über der Seite: Zurück, Hochladen, Meine Tracks und Neu laden. Das Verlassen des Bereichs unterbricht den Upload nicht, und Ihre Trackliste wird danach aktualisiert.",
-        "i2": "Eigene Tracks haben jetzt den Menüpunkt „Track bearbeiten“ — er öffnet die Bearbeitungsseite dieses Tracks auf SoundCloud."
+        "i2": "Eigene Tracks haben jetzt den Menüpunkt „Track bearbeiten“ — er öffnet die Bearbeitungsseite dieses Tracks auf SoundCloud.",
+"i3": "Die „Ich bin kein Roboter“-Prüfung, die SoundCloud manchmal beim Laden von Seiten zeigt, öffnet sich jetzt im App-Fenster. Schließen Sie sie direkt auf der Seite ab — die App umgeht keine Prüfungen.",
+"i4": "Das Fenster ist beim Start nicht mehr leer: Zuerst erscheint das Gerüst der Oberfläche, die Daten laden direkt danach. Wenn Daten nicht geladen werden können, zeigt ein Banner oben den Grund und eine Schaltfläche zum Wiederholen."
       }
     }
   },

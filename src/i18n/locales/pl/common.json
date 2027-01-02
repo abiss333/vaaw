@@ -717,7 +717,9 @@
         "title": "Studio SoundCloud",
         "i0": "Nowy element „Wyślij utwór” w pasku bocznym (tylko po zalogowaniu): oficjalna strona SoundCloud otwiera się w oknie aplikacji — plik i dane wybierasz samodzielnie, aplikacja niczego nie podstawia.",
         "i1": "Pasek nad stroną: Wstecz, Wyślij, Moje utwory i Odśwież. Opuszczenie sekcji nie przerywa wysyłania, a lista utworów odświeży się po powrocie.",
-        "i2": "Własne utwory mają teraz pozycję „Edytuj utwór” — otwiera stronę edycji tego utworu w SoundCloud."
+        "i2": "Własne utwory mają teraz pozycję „Edytuj utwór” — otwiera stronę edycji tego utworu w SoundCloud.",
+"i3": "Weryfikacja „nie jestem robotem”, którą SoundCloud czasem pokazuje podczas ładowania stron, otwiera się teraz wewnątrz okna aplikacji. Ukończ ją bezpośrednio na stronie — aplikacja nie omija weryfikacji.",
+"i4": "Okno przy uruchomieniu nie jest już puste: najpierw widać szkielet interfejsu, a dane ładują się zaraz po nim. Jeśli nie uda się ich załadować, u góry pojawi się pasek z przyczyną i przyciskiem ponowienia."
       }
     }
   },
