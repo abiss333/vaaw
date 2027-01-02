@@ -7,9 +7,9 @@ const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
 const css = read('src/renderer/styles.css');
 
 describe('glass stage 3: dialogs and shared surfaces (styles.css)', () => {
-  it('.app-dialog uses glass-strong material with panel radius', () => {
+  it('.app-dialog is near-opaque over the window background (блок 1)', () => {
     const rule = css.slice(css.indexOf('.app-dialog {'), css.indexOf('.app-dialog {') + 420);
-    expect(rule).toContain('background:var(--glass-bg-strong)');
+    expect(rule).toContain('background:color-mix(in srgb, var(--bg-elevated) 94%, transparent)');
     expect(rule).toContain('backdrop-filter:blur(var(--glass-blur))');
     expect(rule).toContain('border:1px solid var(--glass-border)');
     expect(rule).toContain('border-radius:var(--radius-panel)');
@@ -40,8 +40,8 @@ describe('glass stage 3: dialogs and shared surfaces (styles.css)', () => {
   it('studio queue panel is glass', () => {
     const idx = css.indexOf('.studio-queue { width:26.25rem');
     const rule = css.slice(idx, idx + 420);
-    // Панель плавает поверх контента: почти непрозрачное стекло (88% elevated + blur) — читаемость и axe-контраст.
-    expect(rule).toContain('background:color-mix(in srgb,var(--bg-elevated) 88%,transparent)');
+    // Панель плавает поверх контента: сильное стекло из переменной панелей (фолбэк 88% elevated) + blur.
+    expect(rule).toContain('background:var(--panel-cards-bg-strong, color-mix(in srgb,var(--bg-elevated) 88%,transparent))');
     expect(rule).toContain('border-left:1px solid var(--glass-border)');
   });
 });

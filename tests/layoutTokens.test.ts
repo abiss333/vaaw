@@ -244,7 +244,7 @@ describe('part 2 item 7: player-height token, container queries, rem widths', ()
     expect(css).not.toContain('@media (max-width');
     expect(css).not.toContain('@media (min-width');
     expect((css.match(/@container app /g) ?? []).length).toBeGreaterThanOrEqual(5);
-    expect(css).toContain('.app-shell { container-type: inline-size; container-name: app; }');
+    expect(css).toContain('.app-shell { container-type: inline-size; container-name: app; isolation: isolate; }');
     // Narrow-viewport token override is scoped to the chrome elements inside the container.
     expect(css).not.toContain('--app-inline-pad: 1rem');
     const app = src('src/renderer/App.tsx');

@@ -102,9 +102,9 @@ describe('glass stage 2: track rows', () => {
   it('row glass surface tokens in styles.css', () => {
     const css = read('src/renderer/styles.css');
     const rule = css.slice(css.indexOf('.wc-track-row {'), css.indexOf('.wc-track-row {') + 200);
-    expect(rule).toContain('background-color: var(--glass-bg);');
+    expect(rule).toContain('background-color: var(--panel-rows-bg, var(--glass-bg));');
     const hover = css.slice(css.indexOf('.wc-track-row:hover {'), css.indexOf('.wc-track-row:hover {') + 120);
-    expect(hover).toContain('background-color: var(--glass-bg-strong);');
+    expect(hover).toContain('background-color: color-mix(in srgb, var(--panel-rows-bg, var(--glass-bg)), #ffffff 3%)');
   });
 
   it('interactive cells stop propagation (no v1.5 container wrapper)', () => {

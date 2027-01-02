@@ -11,6 +11,7 @@ import {
   type UiCustomizationSettings,
 } from '../../shared/customization';
 import { PlayerBackground } from './PlayerBackground';
+import { applyLegacyPatchToBackground } from '../../shared/background';
 import { isPseudoEnabled, nativeLanguageName, sortedSupportedLanguages, PSEUDO_LANGUAGE } from '../../i18n';
 import { t } from '../../i18n';
 import { Card, Row } from './SectionCard';
@@ -50,7 +51,14 @@ const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => (
  */
 export const AppearanceSection: React.FC<AppearanceSectionProps> = ({ value, onChange, language, onLanguageChange }) => {
   const accent = value.accentColor;
-  const update = (patch: Partial<UiCustomizationSettings>) => onChange({ ...value, ...patch });
+  const update = (patch: Partial<UiCustomizationSettings>) =>
+    onChange({
+      ...value,
+      ...patch,
+      background: value.background
+        ? applyLegacyPatchToBackground(value.background, patch as Record<string, unknown>)
+        : value.background,
+    });
 
   const isCustomAccent = !ACCENT_PRESETS.some((p) => p.color.toLowerCase() === accent.toLowerCase());
 

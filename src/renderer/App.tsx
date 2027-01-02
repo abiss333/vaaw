@@ -102,6 +102,8 @@ import { createTimeThrottle } from './utils/timeThrottle';
 import { bumpNetworkEpoch } from './utils/networkEpoch';
 import { MessagesView } from './components/MessagesView';
 import { ImmersiveWave } from './components/ImmersiveWave';
+import { AppBackgroundLayer } from './components/AppBackgroundLayer';
+import { buildPanelVars, playerLargeVariant } from '../shared/background';
 import { PageHero } from './components/PageHero';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotificationsView } from './components/NotificationsView';
@@ -704,13 +706,13 @@ export const App: React.FC = () => {
       crisp: ['rgba(255, 255, 255, 0.09)', 'rgba(255, 255, 255, 0.2)'],
       bright: ['rgba(255, 255, 255, 0.14)', 'rgba(255, 255, 255, 0.28)'],
     } as const;
-    const [rowBorder, rowHover] = borderMap[uiCustomization.cardBorderLevel] || borderMap.crisp;
+    const [rowBorder, rowHover] = borderMap[uiCustomization.background?.panels.cardBorderLevel ?? uiCustomization.cardBorderLevel] || borderMap.crisp;
 
     root.style.setProperty('--wc-accent', accent);
     const onAccent = onAccentColor(accent);
     root.style.setProperty('--on-accent', onAccent);
     root.style.setProperty('--wc-on-accent', onAccent);
-    root.dataset.glass = uiCustomization.glassBlur ? 'on' : 'off';
+    root.dataset.glass = (uiCustomization.background?.panels.global.blur ?? (uiCustomization.glassBlur ? 16 : 0)) > 0 ? 'on' : 'off';
     root.style.setProperty('--wc-logo-accent', uiCustomization.accentColor);
     root.style.setProperty('--wc-accent-light', mixWithWhite(accent, 0.34));
     root.style.setProperty('--wc-accent-soft', hexToRgba(accent, 0.16));
@@ -720,10 +722,16 @@ export const App: React.FC = () => {
     root.style.setProperty('--wc-row-border-hover', rowHover);
     root.style.setProperty('--wc-row-bg', hexToRgba(accent, 0.16));
     root.style.setProperty('--wc-row-bg-hover', hexToRgba(accent, 0.24));
-    root.style.setProperty('--wc-blur', uiCustomization.glassBlur ? '16px' : '0px');
+    root.style.setProperty('--wc-blur', `${uiCustomization.background?.panels.global.blur ?? (uiCustomization.glassBlur ? 16 : 0)}px`);
     root.style.setProperty('--bg-base', surfaceTheme.bgBase);
     root.style.setProperty('--bg-sidebar', surfaceTheme.bgSidebar);
     root.style.setProperty('--bg-elevated', surfaceTheme.bgElevated);
+    if (uiCustomization.background) {
+      const panelVars = buildPanelVars(uiCustomization.background, surfaceTheme.bgSidebar);
+      for (const [name, value] of Object.entries(panelVars)) {
+        root.style.setProperty(name, value);
+      }
+    }
     root.removeAttribute('data-corners');
   }, [uiCustomization]);
 
@@ -4181,6 +4189,13 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Единый фон окна (блок 1): картинка → коррекция → эффект → затемнение,
+          под каркасом и свечением сцены. Панели поверх берут стекло из переменных. */}
+      <AppBackgroundLayer
+        background={uiCustomization.background}
+        trackArtworkUrl={currentTrack?.artwork_url}
+        fallbackColor={getSurfaceTheme(uiCustomization.themeMode).bgBase}
+      />
       {/* Фон окна (этап 0, «стекло + обложка»): фиксированный слой под каркасом;
           подсветка от обложки текущего трека (адаптивное свечение), иначе — от акцента. */}
       <div
@@ -4417,7 +4432,7 @@ export const App: React.FC = () => {
                   likedSet={likedSet}
                   repostedSet={repostedSet}
                   density={uiCustomization.density}
-                  waveBackground={uiCustomization.waveBackground}
+                  waveBackground={uiCustomization.background?.effect.kind === 'stars' ? 'cosmos' : 'aurora'}
                   history={historyItems}
                   onChangeSettings={handleWaveSettingsChange}
                   onStartOrToggleWave={handleStartOrToggleWave}
@@ -5480,8 +5495,8 @@ export const App: React.FC = () => {
           isReposted={repostedSet.has(currentTrack.id)}
           accentColor={effectiveAccent}
           waveformStyle={uiCustomization.waveformStyle}
-          playerBackground={uiCustomization.playerBackground}
-          playerBackgroundDim={uiCustomization.playerBackgroundDim}
+          playerBackground={uiCustomization.background ? playerLargeVariant(uiCustomization.background.playerLargeMode) : uiCustomization.playerBackground}
+          playerBackgroundDim={uiCustomization.background?.playerLargeDim ?? uiCustomization.playerBackgroundDim}
           lyrics={lyricsData}
           lyricsLoading={lyricsLoading}
           showLyrics={lyricsPanelEnabled}

@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { defaultBackground, migrateLegacyBackground, normalizeBackground, type AppBackground } from './background';
 
 export type UiDensity = 'comfortable' | 'compact';
 export type CardBorderLevel = 'subtle' | 'crisp' | 'bright';
@@ -52,6 +53,8 @@ export interface UiCustomizationSettings {
   playerBackgroundDim: number;
   glassBlur: boolean;
   fontScale: FontScale;
+  /** Единый фон окна: источник, положение, коррекция, эффект, стеклянные панели (блок 1). */
+  background: AppBackground;
   /** Последняя активная вкладка настроек (восстанавливается при входе). */
   settingsTab?: UiSettingsTab;
 }
@@ -228,6 +231,7 @@ export function createDefaultUiCustomization(): UiCustomizationSettings {
     playerBackgroundDim: PLAYER_BACKGROUND_DIM_DEFAULT,
     glassBlur: true,
     fontScale: 'normal',
+    background: defaultBackground('#09090d', '#ff5500'),
   };
 }
 
@@ -235,37 +239,51 @@ export function normalizeUiCustomization(
   input?: Partial<UiCustomizationSettings> | null
 ): UiCustomizationSettings {
   const defaults = createDefaultUiCustomization();
+  const themeMode: SurfaceThemeId =
+    input?.themeMode === 'midnight' || input?.themeMode === 'amoled' || input?.themeMode === 'graphite'
+      ? input.themeMode
+      : 'obsidian';
+  const accentColor = normalizeHexColor(input?.accentColor, defaults.accentColor);
+  const cardBorderLevel: CardBorderLevel =
+    input?.cardBorderLevel === 'subtle' || input?.cardBorderLevel === 'bright' ? input.cardBorderLevel : 'crisp';
+  const waveBackground: WaveBackground = input?.waveBackground === 'cosmos' ? 'cosmos' : 'aurora';
+  const playerBackground = normalizePlayerBackground(input?.playerBackground);
+  const playerBackgroundDim = normalizePlayerBackgroundDim(input?.playerBackgroundDim);
+  const glassBlur = typeof input?.glassBlur === 'boolean' ? input.glassBlur : defaults.glassBlur;
+
+  // Единый фон: явная модель главнее миграции; без неё прежние поля переносятся
+  // в модель один раз (значения не теряются), дальше правки идут через модель.
+  const migrated = migrateLegacyBackground({
+    themeBgColor: getSurfaceTheme(themeMode).bgBase,
+    glassBlur,
+    cardBorderLevel,
+    waveBackground,
+    playerBackground,
+    playerBackgroundDim,
+    accentColor,
+  });
+  const background = normalizeBackground(input?.background, migrated);
+
   return {
-    accentColor: normalizeHexColor(input?.accentColor, defaults.accentColor),
+    accentColor,
     // legacy-поле `logoAccent` из сохранённых настроек намеренно игнорируется:
     // цвет логотипа теперь всегда равен акцентному цвету (отдельной настройки нет).
     adaptiveGlow: typeof input?.adaptiveGlow === 'boolean' ? input.adaptiveGlow : defaults.adaptiveGlow,
     density: input?.density === 'compact' ? 'compact' : 'comfortable',
-    cardBorderLevel:
-      input?.cardBorderLevel === 'subtle' || input?.cardBorderLevel === 'bright'
-        ? input.cardBorderLevel
-        : 'crisp',
+    cardBorderLevel,
     floatingSidebar: typeof input?.floatingSidebar === 'boolean' ? input.floatingSidebar : defaults.floatingSidebar,
     lastProxyProfileId: normalizeProfileId(input?.lastProxyProfileId, defaults.lastProxyProfileId),
     settingsTab: normalizeSettingsTab(input?.settingsTab),
-    themeMode:
-      input?.themeMode === 'midnight' ||
-      input?.themeMode === 'amoled' ||
-      input?.themeMode === 'graphite'
-        ? input.themeMode
-        : 'obsidian',
+    themeMode,
     waveformStyle:
-      input?.waveformStyle === 'classic' || input?.waveformStyle === 'minimal'
-        ? input.waveformStyle
-        : 'mirrored',
-    waveBackground: input?.waveBackground === 'cosmos' ? 'cosmos' : 'aurora',
-    playerBackground: normalizePlayerBackground(input?.playerBackground),
-    playerBackgroundDim: normalizePlayerBackgroundDim(input?.playerBackgroundDim),
-    glassBlur: typeof input?.glassBlur === 'boolean' ? input.glassBlur : defaults.glassBlur,
+      input?.waveformStyle === 'classic' || input?.waveformStyle === 'minimal' ? input.waveformStyle : 'mirrored',
+    waveBackground,
+    playerBackground,
+    playerBackgroundDim,
+    glassBlur,
     fontScale:
-      input?.fontScale === 'compact' || input?.fontScale === 'large'
-        ? input.fontScale
-        : 'normal',
+      input?.fontScale === 'compact' || input?.fontScale === 'large' ? input.fontScale : 'normal',
+    background,
   };
 }
 
