@@ -91,9 +91,11 @@ import type {
   ScWaveformData,
   SearchResultBundle,
   TrackLyricsResult,
+  VerifySurfacePhase,
 } from '../shared/types';
 import { InfiniteScrollSentinel } from './components/InfiniteScrollSentinel';
 import { LoadErrorBanner } from './components/LoadErrorBanner';
+import { BootSkeleton } from './components/BootSkeleton';
 import { mergeConversations, fetchAllConversations } from './utils/conversations';
 import { mergeFirstPage, keepPagedCursor, appendUniqueItems, appendProfileSection } from './utils/refreshMerge';
 import { createTimeThrottle } from './utils/timeThrottle';
@@ -146,6 +148,9 @@ import {
 } from './utils/playbackHistory';
 import { Tooltip } from './components/Tooltip';
 import { TrackPage } from './components/TrackPage';
+import { UploadPage } from './components/UploadPage';
+import { VerifyCard } from './components/VerifyCard';
+import { buildTrackEditUrl } from '../shared/uploadView';
 import { ImmersiveSettings, type ImmersiveSettingsSection } from './components/ImmersiveSettings';
 
 // Редкие экраны и окна вынесены в отдельные чанки (Этап 3, п. 13): скачиваются при первом открытии.
@@ -161,7 +166,11 @@ const PlaylistPickerModal = lazy(() => import('./components/PlaylistPickerModal'
 const SendTrackModal = lazy(() => import('./components/SendTrackModal').then((m) => ({ default: m.SendTrackModal })));
 
 const LAZY_SCREEN_FALLBACK = (
-  <div className="py-16 text-center text-xs text-[color:var(--text-muted)]">{t('common.loading')}</div>
+  <div className="py-6 flex flex-col gap-3" aria-hidden="true" data-lazy-fallback>
+    <div className="h-24 rounded-[var(--radius-panel)] bg-white/[0.05] motion-safe:animate-pulse" />
+    <div className="h-12 rounded-[var(--radius-panel)] bg-white/[0.05] motion-safe:animate-pulse [animation-delay:150ms]" />
+    <div className="h-12 rounded-[var(--radius-panel)] bg-white/[0.05] motion-safe:animate-pulse [animation-delay:300ms]" />
+  </div>
 );
 
 const VOLUME_BACKUP_KEY = 'driftune_volume_v1';
@@ -384,10 +393,39 @@ export const App: React.FC = () => {
   }, [realBridge, demoFallbackBridge, authState.isDemoMode, authState.isAuthenticated]);
 
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  // Бут оболочки: true после того, как разрешены настройки, статус связи и кэш авторизации.
+  // До этого в контентной области — BootSkeleton внутри той же оболочки (без сдвига каркаса);
+  // ошибка загрузки — встроенный LoadErrorBanner с повтором.
+  const [booted, setBooted] = useState(false);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const bootInitRef = useRef<(() => Promise<void>) | null>(null);
+  const retryBoot = useCallback(() => {
+    setBootError(null);
+    void bootInitRef.current?.();
+  }, []);
   // Слёт сессии (HTTP 401): одно окно на эпизод, трек не прерывается,
   // вкладка и очередь сохраняются до повторного входа.
   const sessionExpiryRef = useRef(new SessionExpiryController());
   const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
+  // Встроенная проверка DataDome: карточка в главном окне; фазы присылает main-процесс.
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [verifyPhase, setVerifyPhase] = useState<VerifySurfacePhase>('waiting');
+  const handleVerifyCancel = useCallback(() => {
+    setVerifyOpen(false);
+    void realBridge.verifyCancel().catch(() => undefined);
+  }, [realBridge]);
+  const handleVerifyRefresh = useCallback(() => {
+    void realBridge.verifyRefresh().catch(() => undefined);
+  }, [realBridge]);
+  useEffect(
+    () =>
+      realBridge.onVerifyStateChange(({ phase }) => {
+        setVerifyPhase(phase);
+        // Пройдена/отменена — карточка закрывается сама (поверхность уже уничтожена в main).
+        setVerifyOpen(phase !== 'passed' && phase !== 'cancelled');
+      }),
+    [realBridge],
+  );
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(null);
   const connectionStatusRef = useRef<ConnectionStatus | null>(null);
   useEffect(() => {
@@ -396,6 +434,8 @@ export const App: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavSection>({ type: 'wave' });
+  // Целевой URL встроенного вида при открытии редактирования трека из меню трека.
+  const [uploadTargetUrl, setUploadTargetUrl] = useState<string | null>(null);
   const immersiveFullBleed = activeNav.type === 'settings';
   const [navHistory, setNavHistory] = useState<NavHistoryState<NavSection>>(() =>
     createNavHistory<NavSection>({ type: 'wave' })
@@ -688,6 +728,30 @@ export const App: React.FC = () => {
     root.removeAttribute('data-corners');
   }, [uiCustomization]);
 
+  // Раздел загрузки: уход освежает свои треки (новый трек мог появиться), вид при этом живёт дальше.
+  const wasUploadRef = useRef(activeNav.type === 'upload');
+  useEffect(() => {
+    const isUpload = activeNav.type === 'upload';
+    if (wasUploadRef.current && !isUpload && authState.user?.id) {
+      scheduleSilentSync(['profile']);
+    }
+    wasUploadRef.current = isUpload;
+  }, [activeNav.type, authState.user?.id]);
+
+  // Выход из аккаунта уничтожает встроенный вид (страница SoundCloud не должна остаться висеть).
+  const prevAuthUserIdRef = useRef<number | null>(authState.user?.id ?? null);
+  useEffect(() => {
+    const prev = prevAuthUserIdRef.current;
+    const cur = authState.user?.id ?? null;
+    prevAuthUserIdRef.current = cur;
+    if (prev != null && cur == null) {
+      void getBridge().uploadViewDestroy().catch(() => undefined);
+      if (activeNav.type === 'upload') navigateTo({ type: 'wave' });
+    }
+    // navigateTo/activeNav в замыкании намеренно: эффект реагирует только на смену сессии.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authState.user?.id]);
+
   const effectiveAccent = uiCustomization.accentColor;
   // «Свечение от обложки»: подсветка всей сцены берётся из палитры текущего трека;
   // выключено — свечения нет вовсе.
@@ -863,6 +927,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     const init = async () => {
+      setBootError(null);
       try {
         const authPromise = realBridge.getAuthState(false);
         void authPromise.catch(() => undefined);
@@ -956,6 +1021,9 @@ export const App: React.FC = () => {
           repostedTrackIds: auth.repostedTrackIds || [],
           followingUserIds: auth.followingUserIds || [],
         });
+        // Настройки, связь и кэш авторизации готовы — скелетон снимается в тот же коммит,
+        // что и применение uiCustomization/uiScale: каркас не прыгает.
+        if (mounted) setBooted(true);
         setIsMaximized(max);
         void realBridge.getAuthState(true).then(next => {
           if (mounted) setAuthState(next);
@@ -963,9 +1031,13 @@ export const App: React.FC = () => {
           if (mounted) showToast(err instanceof Error ? err.message : String(err), 'error');
         });
       } catch (err) {
-        if (mounted) showToast(err instanceof Error ? err.message : String(err), 'error');
+        if (mounted) {
+          console.warn('[driftune] Boot failed:', err);
+          setBootError(err instanceof Error ? err.message : String(err));
+        }
       }
     };
+    bootInitRef.current = init;
     const unsubscribeAuth = realBridge.onAuthStateChange(next => {
       if (mounted) setAuthState(next);
     });
@@ -1938,6 +2010,14 @@ export const App: React.FC = () => {
   // Открытие внутриприложенной страницы трека: по клику на название в списках
   // и на карточку в переписке. Трек-объект кладём сразу (мгновенная отрисовка),
   // свежие данные дотягиваются эффектом после смены activeNav.
+  // Редактирование своего трека: встроенный вид SoundCloud на странице редактирования трека.
+  const openUploadEdit = useCallback((track: ScTrack) => {
+    const url = buildTrackEditUrl(track.permalink_url);
+    if (!url) return;
+    setUploadTargetUrl(url);
+    navigateTo({ type: 'upload' });
+  }, [navigateTo]);
+
   const openTrack = useCallback(
     (track: ScTrack) => {
       if (!track || !Number.isSafeInteger(track.id) || track.id <= 0) return;
@@ -4201,7 +4281,8 @@ export const App: React.FC = () => {
         {/* key НЕ ставим: remount <main> при каждой смене раздела сбрасывает состояние вида.
             Анимация появления перезапускается через effect (см. ниже). */}
         <main ref={mainScrollRef} className={`app-content app-view-fade @container flex-1 min-w-0 ${immersiveFullBleed ? 'overflow-hidden h-full' : 'overflow-y-auto px-[var(--app-inline-pad)] pt-5 pb-[calc(var(--player-height)_+_0.75rem)]'}`}>
-          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
+          {booted ? (<>
+          {!immersiveFullBleed && <div className="app-view-switch"><span className="app-view-breadcrumb">DRIFTUNE <span> / </span> {({ wave: t('common.breadcrumbWave'), feed: t('common.breadcrumbFeed'), discover: t('common.breadcrumbDiscover'), likes: t('common.breadcrumbLikes'), history: t('common.breadcrumbHistory'), messages: t('common.breadcrumbMessages'), notifications: t('common.breadcrumbNotifications'), search: t('common.breadcrumbSearch'), profile: t('common.breadcrumbProfile'), settings: t('common.breadcrumbSettings'), upload: t('library.uploadTrack'), playlist: t('common.breadcrumbPlaylist'), track: t('common.breadcrumbTrack'), profileSection: '' } as const)[activeNav.type] || (activeNav.type === 'profileSection' ? t(profileSectionTitleKey(activeNav.section) as Parameters<typeof t>[0]) : '')}</span></div>}
           {!immersiveFullBleed && connectionStatus?.state === 'error' && (
             <NetworkDownBanner onReconnect={handleReconnectNetwork} busy={networkReconnecting} />
           )}
@@ -4955,6 +5036,16 @@ export const App: React.FC = () => {
                 />
               )}
 
+              {/* VIEW: UPLOAD — официальная страница SoundCloud во встроенном виде (главное окно) */}
+              {activeNav.type === 'upload' && (
+                <UploadPage
+                  userPermalink={authState.user?.permalink}
+                  targetUrl={uploadTargetUrl}
+                  nowPlayingOpen={nowPlayingOpen}
+                  floatingOpen={floatingSidebarOpen}
+                />
+              )}
+
               {/* VIEW: PROFILE SECTION (блок D) — отдельная страница раздела: те же списки и пагинация */}
               {activeNav.type === 'profileSection' && (
                 <ProfileSectionView
@@ -4990,6 +5081,7 @@ export const App: React.FC = () => {
                   onOpenArtist={openArtistProfile}
                   onOpenTrack={openTrack}
                   onOpenLyrics={openLyricsForTrack}
+                  onEditTrack={openUploadEdit}
                   onOpenPlaylist={(pl) => navigateTo({ type: 'playlist', playlistKey: pl.id })}
                   onLoadMoreTracks={() => void loadMoreProfileTracks()}
                   onLoadMoreLikes={() => void loadMoreProfileLikes()}
@@ -5297,6 +5389,13 @@ export const App: React.FC = () => {
               )}
             </div>
           )}
+          </>) : bootError ? (
+            <div className="pt-1" role="alert">
+              <LoadErrorBanner onRetry={retryBoot} />
+            </div>
+          ) : (
+            <BootSkeleton />
+          )}
         </main>
         </ErrorBoundary>
 
@@ -5480,6 +5579,18 @@ export const App: React.FC = () => {
       />
       </Suspense>
       )}
+
+      {/* Встроенная проверка DataDome: нативная поверхность ровно в «дырке» карточки.
+          Пока поверх открыто другое окно или тост — поверхность скрыта (suppressed). */}
+      <VerifyCard
+        open={verifyOpen}
+        phase={verifyPhase}
+        uiScale={uiScale}
+        suppressed={networkModalOpen || authModalOpen || sessionExpiredOpen || toast !== null || miniPlayer}
+        onCancel={handleVerifyCancel}
+        onRefresh={handleVerifyRefresh}
+        onChangeProxy={() => setNetworkModalOpen(true)}
+      />
 
       {/* Quick Network Modal */}
       {settings && networkModalOpen && (

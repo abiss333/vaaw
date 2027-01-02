@@ -151,5 +151,10 @@
   "mySection": "Mine",
   "savedSection": "Saved",
   "moreCount": "{count} more",
-  "collapseList": "Show less"
+  "collapseList": "Show less",
+  "uploadTrack": "Upload track",
+  "editTrack": "Edit track",
+  "uploadMyTracks": "My tracks",
+  "uploadReload": "Reload",
+  "uploadLoading": "Loading the SoundCloud page…"
 }

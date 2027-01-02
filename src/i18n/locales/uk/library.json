@@ -152,5 +152,10 @@
   "mySection": "Мої",
   "savedSection": "Збережені",
   "moreCount": "Ще {count}",
-  "collapseList": "Згорнути"
+  "collapseList": "Згорнути",
+  "uploadTrack": "Завантажити трек",
+  "editTrack": "Редагувати трек",
+  "uploadMyTracks": "Мої треки",
+  "uploadReload": "Оновити",
+  "uploadLoading": "Сторінка SoundCloud завантажується…"
 }

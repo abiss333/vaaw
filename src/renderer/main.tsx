@@ -143,6 +143,9 @@ async function bootstrap(): Promise<void> {
 }
 
 function renderRoot(): void {
+  // Статический скелетон из index.html больше не нужен: снимаем его синхронно перед рендером,
+  // чтобы кадр со скелетоном сменился интерфейсом без дублей и «прыжка».
+  document.querySelector('.boot-shell')?.remove();
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <LanguageProvider>

@@ -43,6 +43,8 @@ interface ProfileSectionViewProps {
   onOpenArtist: (userId: number) => void;
   onOpenTrack?: (track: ScTrack) => void;
   onOpenLyrics?: (track: ScTrack) => void;
+  /** Редактирование своих треков во встроенном виде SoundCloud. */
+  onEditTrack?: (track: ScTrack) => void;
   onOpenPlaylist: (playlist: ScPlaylist) => void;
   onLoadMoreTracks: () => void;
   onLoadMoreLikes: () => void;
@@ -105,6 +107,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
     onOpenArtist,
     onOpenTrack,
     onOpenLyrics,
+    onEditTrack,
     onOpenPlaylist,
     onLoadMoreTracks,
     onLoadMoreLikes,
@@ -331,6 +334,8 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
               onOpenArtist={onOpenArtist}
               onOpenTrack={onOpenTrack}
               onOpenLyrics={onOpenLyrics}
+              myUserId={myUserId}
+              onEditTrack={onEditTrack}
               emptyTitle={t('profile.emptyTracksTitle')}
               emptySubtitle={t('profile.emptyTracksSubtitle')}
             />
@@ -409,6 +414,8 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
               onOpenArtist={onOpenArtist}
               onOpenTrack={onOpenTrack}
               onOpenLyrics={onOpenLyrics}
+              myUserId={myUserId}
+              onEditTrack={onEditTrack}
               emptyTitle={t('profile.emptyLikesTitle')}
               emptySubtitle={t('profile.emptyLikesSubtitle')}
             />
@@ -440,6 +447,8 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
               onOpenArtist={onOpenArtist}
               onOpenTrack={onOpenTrack}
               onOpenLyrics={onOpenLyrics}
+              myUserId={myUserId}
+              onEditTrack={onEditTrack}
               emptyTitle={t('profile.emptyRepostsTitle')}
               emptySubtitle={t('profile.emptyRepostsSubtitle')}
             />

@@ -7,9 +7,12 @@ import { setCloudflareDnsEnabled } from './network/dnsFallback';
 import { launchWithNetwork } from './startup';
 import { DiscordPresence, type PresenceUpdate } from './discordPresence';
 import { LastfmService } from './lastfm';
+import { UploadViewManager, type UploadViewNavAction } from './uploadView';
+import { normalizeUploadViewBounds } from '../shared/uploadView';
 import { normalizeTrackChangeInfo, shouldShowTrackNotification } from '../shared/trackNotification';
 const discordPresence = new DiscordPresence();
 let lastfmService: LastfmService | null = null;
+const uploadViewManager = new UploadViewManager(() => mainWindow);
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -43,6 +46,7 @@ import { SoundCloudApi } from './soundcloud/api';
 import { SoundCloudAuth } from './soundcloud/auth';
 import { ClientIdService } from './soundcloud/clientId';
 import { SoundCloudWebBridge } from './soundcloud/webBridge';
+import { VerifySurfaceManager } from './soundcloud/verifySurface';
 import { AppStore } from './store';
 import { checkForUpdates, getUpdateStatus, openUpdatePage, setUpdateCheckAgentProvider } from './updateCheck';
 import { initialUpdateStatus } from '../shared/update';
@@ -87,9 +91,19 @@ let isMiniMode = false;
   }
 })();
 
-app.setName('Driftune');
+// Тестовая сборка («Driftune Test»): маркер resources/test-build.txt попадает в asar только
+// в тестовом конфиге сборки. Идентичность отдельная: имя, AppUserModelId и свой userData,
+// обновления в main не инициализируются (см. initAutoUpdater ниже).
+const isTestBuild =
+  app.isPackaged && fs.existsSync(path.join(app.getAppPath(), 'resources', 'test-build.txt'));
+if (isTestBuild) {
+  app.setName('Driftune Test');
+  app.setPath('userData', path.join(app.getPath('appData'), 'Driftune Test'));
+} else {
+  app.setName('Driftune');
+}
 if (process.platform === 'win32') {
-  app.setAppUserModelId('app.driftune.desktop');
+  app.setAppUserModelId(isTestBuild ? 'app.driftune.test' : 'app.driftune.desktop');
 }
 
 // Optimize Chromium processes and RAM footprint: avoid idle spare renderer processes and cap cache/heap
@@ -119,6 +133,7 @@ let networkMonitor: NetworkMonitor | null = null;
 let mediaRelay: MediaRelayServer;
 let clientIdService: ClientIdService;
 let webBridge: SoundCloudWebBridge;
+let verifySurfaceManager: VerifySurfaceManager | null = null;
 let api: SoundCloudApi;
 let auth: SoundCloudAuth;
 
@@ -307,7 +322,7 @@ function createMainWindow(): void {
     height: 820,
     minWidth: 940,
     minHeight: 620,
-    title: 'Driftune',
+    title: app.getName(),
     frame: false,
     backgroundColor: '#09090d',
     show: true,
@@ -352,6 +367,8 @@ function createMainWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    verifySurfaceManager?.destroy();
+    uploadViewManager.destroy();
     mainWindow = null;
   });
 
@@ -491,6 +508,7 @@ function registerIpcHandlers(): void {
     isMiniMode = nextMini;
 
     if (nextMini) {
+      verifySurfaceManager?.destroy();
       if (mainWindow.isMaximized()) {
         mainWindow.unmaximize();
       }
@@ -566,8 +584,8 @@ function registerIpcHandlers(): void {
     return saved;
   });
 
-  handle('update:check', () => checkForUpdates({ manual: true }));
-  handle('update:download', () => startDownloadAvailableUpdate());
+  handle('update:check', () => (isTestBuild ? getUpdateStatus() : checkForUpdates({ manual: true })));
+  handle('update:download', () => (isTestBuild ? getUpdateStatus() : startDownloadAvailableUpdate()));
   handle('support:copyReport', (_event, failureCategory?: unknown) =>
     copySupportReportToClipboard(
       { getConnectionStatus: () => proxyManager?.getStatus() ?? null },
@@ -575,7 +593,7 @@ function registerIpcHandlers(): void {
     )
   );
   handle('update:getStatus', () => getUpdateStatus());
-  handle('update:openPage', () => openUpdatePage());
+  handle('update:openPage', () => (isTestBuild ? getUpdateStatus() : openUpdatePage()));
 
   handle('network:status', () => proxyManager.getStatus());
 
@@ -816,6 +834,51 @@ function registerIpcHandlers(): void {
     void lastfmService?.scrobble(item);
     return true;
   });
+  // Встроенный вид SoundCloud (загрузка/редактирование): границы и URL валидируются здесь.
+  handle('uploadView:show', async (_event, req: unknown) => {
+    const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+    if (!win || !req || typeof req !== 'object') return false;
+    const [winW, winH] = win.getContentSize();
+    const bounds = normalizeUploadViewBounds((req as { bounds?: unknown }).bounds, winW, winH);
+    if (!bounds) return false;
+    const url = (req as { url?: unknown }).url;
+    return uploadViewManager.show({ bounds, url: typeof url === 'string' ? url : undefined });
+  });
+  handle('uploadView:setBounds', (_event, bounds: unknown) => uploadViewManager.setBounds(bounds));
+  handle('uploadView:setVisible', (_event, visible: unknown) => uploadViewManager.setVisible(visible === true));
+  handle('uploadView:nav', (_event, action: unknown, url?: unknown) => {
+    const act = action as UploadViewNavAction;
+    if (act !== 'back' && act !== 'reload' && act !== 'upload' && act !== 'mytracks') return false;
+    return uploadViewManager.navigate(act, typeof url === 'string' ? url : undefined);
+  });
+  handle('uploadView:destroy', () => {
+    uploadViewManager.destroy();
+    return true;
+  });
+  // Встроенная поверхность проверки DataDome: rect «дырки» приходит от карточки интерфейса.
+  handle('verify:surfaceRect', (_event, input: unknown) => {
+    if (!verifySurfaceManager || !input || typeof input !== 'object') {
+      verifySurfaceManager?.setRect(null);
+      return false;
+    }
+    const rect = (input as { rect?: { x?: unknown; y?: unknown; width?: unknown; height?: unknown } }).rect;
+    const uiScale = (input as { uiScale?: unknown }).uiScale;
+    if (!rect || typeof rect !== 'object') {
+      verifySurfaceManager.setRect(null);
+      return false;
+    }
+    const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : Number.NaN);
+    return verifySurfaceManager.setRect({
+      rect: { x: num(rect.x), y: num(rect.y), width: num(rect.width), height: num(rect.height) },
+      uiScale: typeof uiScale === 'number' && Number.isFinite(uiScale) && uiScale > 0 ? uiScale : 1,
+    });
+  });
+  handle('verify:cancel', () => {
+    webBridge?.cancelCaptcha();
+    verifySurfaceManager?.cancel();
+    return true;
+  });
+  handle('verify:refresh', () => verifySurfaceManager?.refresh() ?? false);
   handle('notification:trackChanged', (_event, info: unknown) => {
     const track = normalizeTrackChangeInfo(info);
     if (!track) return false;
@@ -897,10 +960,19 @@ app.whenReady().then(async () => {
   );
   setUpdateCheckAgentProvider(() => proxyManager.getAgent());
   clientIdService = new ClientIdService(store, () => proxyManager.getAgent());
+  verifySurfaceManager = new VerifySurfaceManager(() => mainWindow, {
+    isMiniMode: () => isMiniMode,
+    onPhase: (phase) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('verify:stateChanged', { phase });
+      }
+    },
+  });
   webBridge = new SoundCloudWebBridge(
     () => mainWindow,
     () => store.getOAuthToken(),
-    resolveIconPath
+    resolveIconPath,
+    verifySurfaceManager
   );
   clientIdService.setSessionFetch((url) => webBridge.fetch(url, { method: 'GET' }));
   networkMonitor = new NetworkMonitor({
@@ -979,7 +1051,7 @@ app.whenReady().then(async () => {
 
   setupCdnCorsHeaders();
   registerIpcHandlers();
-  initAutoUpdater({
+  if (!isTestBuild) initAutoUpdater({
     isEnabled: () => store.getSettings().autoUpdateCheck !== false,
     getWindow: () => mainWindow,
     sendFallbackNotification: (status) => {

@@ -49,6 +49,10 @@ interface TrackListProps {
   /** Открыть внутриприложенную страницу трека по клику на название. */
   onOpenTrack?: (track: ScTrack) => void;
   onOpenLyrics?: (track: ScTrack) => void;
+  /** ID текущего пользователя: пункт «Редактировать трек» виден только на своих треках. */
+  myUserId?: number | null;
+  /** Открыть редактирование своего трека во встроенном виде SoundCloud. */
+  onEditTrack?: (track: ScTrack) => void;
   emptyTitle?: string;
   emptySubtitle?: string;
   /** Если задан — под пустым состоянием показывается CTA-кнопка. */
@@ -344,6 +348,8 @@ export const TrackList: React.FC<TrackListProps> = memo(
     onOpenArtist,
     onOpenTrack,
     onOpenLyrics,
+    myUserId,
+    onEditTrack,
     onDislike,
     emptyTitle = t('library.tracksNotFoundEmptyTitle'),
     emptySubtitle = t('library.tracksNotFoundEmptySubtitle'),
@@ -435,6 +441,7 @@ export const TrackList: React.FC<TrackListProps> = memo(
           onRemovePlaylist={onRemoveFromPlaylist ? () => onRemoveFromPlaylist(ctxTrack) : undefined}
           onArtist={onOpenArtist && ctxTrack.user?.id ? () => onOpenArtist(ctxTrack.user.id) : undefined}
           onLyrics={onOpenLyrics ? () => onOpenLyrics(ctxTrack) : undefined}
+          onEdit={onEditTrack && myUserId != null && ctxTrack.user?.id === myUserId ? () => onEditTrack(ctxTrack) : undefined}
         />}
       </>
     );

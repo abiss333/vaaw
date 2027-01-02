@@ -151,5 +151,10 @@
   "mySection": "Míos",
   "savedSection": "Guardados",
   "moreCount": "{count} más",
-  "collapseList": "Contraer"
+  "collapseList": "Contraer",
+  "uploadTrack": "Subir pista",
+  "editTrack": "Editar pista",
+  "uploadMyTracks": "Mis pistas",
+  "uploadReload": "Recargar",
+  "uploadLoading": "Cargando la página de SoundCloud…"
 }

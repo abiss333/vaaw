@@ -151,5 +151,10 @@
   "mySection": "Les miens",
   "savedSection": "Enregistrés",
   "moreCount": "Encore {count}",
-  "collapseList": "Réduire"
+  "collapseList": "Réduire",
+  "uploadTrack": "Téléverser le titre",
+  "editTrack": "Modifier le titre",
+  "uploadMyTracks": "Mes titres",
+  "uploadReload": "Actualiser",
+  "uploadLoading": "Chargement de la page SoundCloud…"
 }

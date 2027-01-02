@@ -1,0 +1,42 @@
+# Тестовая сборка «Driftune Test»: отдельная идентичность, отдельный установщик,
+# обновления отключены (нет publish). Полный конфиг: --config заменяет package.json build.
+appId: app.driftune.test
+productName: Driftune Test
+executableName: Driftune Test
+directories:
+  output: release-test
+afterPack: scripts/patch-win-exe.cjs
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - resources/icon.png
+  - resources/icon.ico
+  - resources/test-build.txt
+  - package.json
+extraResources:
+  - from: resources/bin
+    to: bin
+    filter:
+      - '**/*'
+  - from: legal
+    to: legal
+  - from: LICENSE
+    to: legal/LICENSE
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/icon.ico
+    to: icon.ico
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Driftune Test
+  artifactName: Driftune-Test-Setup-${version}-x64.exe
+  deleteAppDataOnUninstall: false

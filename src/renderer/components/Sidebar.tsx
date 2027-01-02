@@ -9,6 +9,7 @@ import {
   ListMusic,
   Plus,
   Settings,
+  Upload,
 } from 'lucide-react';
 import type { ScPlaylist, ScTrack } from '../../shared/types';
 import { getHighResArtwork, formatCompactNumber } from '../utils/format';
@@ -43,6 +44,7 @@ export type NavSection =
       section: 'tracks' | 'playlists' | 'likes' | 'reposts' | 'followers' | 'followings';
     }
   | { type: 'settings' }
+  | { type: 'upload' }
   | { type: 'playlist'; playlistKey: string | number }
   | { type: 'track'; trackId: number };
 
@@ -144,13 +146,15 @@ export const Sidebar: React.FC<SidebarProps> = memo(
 
     // «Сообщения» продублированы кнопкой в правом верху titlebar — не дублируем в боковой панели.
     const secondaryNavItems: Array<{
-      id: 'feed' | 'discover' | 'history' | 'settings' | 'notifications';
+      id: 'feed' | 'discover' | 'history' | 'settings' | 'notifications' | 'upload';
       label: string;
       icon: React.ComponentType<{ className?: string }>;
       badge?: number;
     }> = [
       { id: 'feed' as const, label: t('common.subscriptionFeed'), icon: Compass },
       { id: 'history' as const, label: t('common.history'), icon: Clock },
+      // Загрузка трека — только после входа: без аккаунта страница SoundCloud всё равно попросит войти.
+      ...(myUserId ? [{ id: 'upload' as const, label: t('library.uploadTrack'), icon: Upload }] : []),
       { id: 'settings' as const, label: t('common.settings'), icon: Settings },
     ];
 

@@ -709,6 +709,15 @@
         "i4": "Możesz włączyć powiadomienie o zmianie utworu, gdy okno jest zminimalizowane lub w zasobniku.",
         "i5": "Każda ikona w kompaktowym pasku bocznym ma teraz podpowiedź. Etykieta proxy na pasku tytułu jest zawsze widoczna."
       }
+    },
+    "0_29_0": {
+      "headline": "Wysyłanie i edycja utworów bezpośrednio w aplikacji",
+      "s0": {
+        "title": "Studio SoundCloud",
+        "i0": "Nowy element „Wyślij utwór” w pasku bocznym (tylko po zalogowaniu): oficjalna strona SoundCloud otwiera się w oknie aplikacji — plik i dane wybierasz samodzielnie, aplikacja niczego nie podstawia.",
+        "i1": "Pasek nad stroną: Wstecz, Wyślij, Moje utwory i Odśwież. Opuszczenie sekcji nie przerywa wysyłania, a lista utworów odświeży się po powrocie.",
+        "i2": "Własne utwory mają teraz pozycję „Edytuj utwór” — otwiera stronę edycji tego utworu w SoundCloud."
+      }
     }
   },
   "cancel": "Anuluj"

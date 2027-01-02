@@ -700,6 +700,15 @@
         "i4": "Du kannst eine Benachrichtigung bei Trackwechsel aktivieren, wenn das Fenster minimiert ist oder in der Taskleiste liegt.",
         "i5": "Jedes Symbol in der kompakten Seitenleiste hat jetzt einen Tooltip. Die Proxy-Beschriftung in der Titelleiste ist immer sichtbar."
       }
+    },
+    "0_29_0": {
+      "headline": "Tracks direkt in der App hochladen und bearbeiten",
+      "s0": {
+        "title": "SoundCloud-Studio",
+        "i0": "Neuer Punkt „Track hochladen“ in der Seitenleiste (nur nach der Anmeldung): Die offizielle SoundCloud-Seite öffnet sich im App-Fenster — Datei und Angaben wählen Sie selbst, die App setzt nichts ein.",
+        "i1": "Symbolleiste über der Seite: Zurück, Hochladen, Meine Tracks und Neu laden. Das Verlassen des Bereichs unterbricht den Upload nicht, und Ihre Trackliste wird danach aktualisiert.",
+        "i2": "Eigene Tracks haben jetzt den Menüpunkt „Track bearbeiten“ — er öffnet die Bearbeitungsseite dieses Tracks auf SoundCloud."
+      }
     }
   },
   "cancel": "Abbrechen"

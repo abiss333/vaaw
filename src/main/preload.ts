@@ -130,6 +130,19 @@ const bridge: DriftuneBridge = {
   lastfmDisconnect: () => ipcRenderer.invoke('lastfm:disconnect'),
   lastfmNowPlaying: (info) => ipcRenderer.invoke('lastfm:nowPlaying', info),
   lastfmScrobble: (item) => ipcRenderer.invoke('lastfm:scrobble', item),
+  uploadViewShow: (req) => ipcRenderer.invoke('uploadView:show', req),
+  uploadViewSetBounds: (bounds) => ipcRenderer.invoke('uploadView:setBounds', bounds),
+  uploadViewSetVisible: (visible) => ipcRenderer.invoke('uploadView:setVisible', visible),
+  uploadViewNav: (action, url) => ipcRenderer.invoke('uploadView:nav', action, url),
+  uploadViewDestroy: () => ipcRenderer.invoke('uploadView:destroy'),
+  verifySetSurfaceRect: (input) => ipcRenderer.invoke('verify:surfaceRect', input),
+  verifyCancel: () => ipcRenderer.invoke('verify:cancel'),
+  verifyRefresh: () => ipcRenderer.invoke('verify:refresh'),
+  onVerifyStateChange: (cb) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: { phase: import('../shared/types').VerifySurfacePhase }) => cb(state);
+    ipcRenderer.on('verify:stateChanged', handler);
+    return () => ipcRenderer.removeListener('verify:stateChanged', handler);
+  },
   uploadProfileImage: (kind, dataUrl) => ipcRenderer.invoke('sc:uploadProfileImage', kind, dataUrl),
   updateProfile: (expectedUserId, fields) => ipcRenderer.invoke('sc:updateProfile', expectedUserId, fields),
   getTrackLyrics: (track: ScTrack) => ipcRenderer.invoke('sc:lyrics', track),

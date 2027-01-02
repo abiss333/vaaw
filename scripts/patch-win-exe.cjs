@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const resedit = require('resedit');
 
-function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
+function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0', displayName = 'Driftune') {
   const exeBuf = fs.readFileSync(exePath);
   const exe = resedit.NtExecutable.from(exeBuf, { ignoreCert: true });
   const res = resedit.NtExecutableResource.from(exe);
@@ -45,12 +45,12 @@ function patchWindowsExecutable(exePath, icoPath, versionStr = '0.1.0') {
         { lang: language.lang, codepage: language.codepage },
         {
           CompanyName: 'Driftune',
-          FileDescription: 'Driftune',
+          FileDescription: displayName,
           FileVersion: versionStr,
-          InternalName: 'Driftune',
+          InternalName: displayName,
           LegalCopyright: 'Copyright © Driftune',
-          OriginalFilename: 'Driftune.exe',
-          ProductName: 'Driftune',
+          OriginalFilename: `${displayName}.exe`,
+          ProductName: displayName,
           ProductVersion: versionStr,
         }
       );
@@ -71,7 +71,7 @@ exports.default = async function afterPack(context) {
   const pkgVersion = context.packager.appInfo.version || '0.1.0';
 
   if (fs.existsSync(exePath)) {
-    patchWindowsExecutable(exePath, icoPath, pkgVersion);
+    patchWindowsExecutable(exePath, icoPath, pkgVersion, productFilename);
     console.log(`[afterPack] Patched Windows PE icon & VersionInfo in ${exePath}`);
   }
 };
