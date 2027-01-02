@@ -29,7 +29,6 @@ export interface EqualizerSettingsCardProps {
 }
 
 const presetNameKey = (presetId: string): string => `settings.equalizerPreset${presetId[0]?.toUpperCase() ?? ''}${presetId.slice(1)}`;
-const presetDescKey = (presetId: string): string => `${presetNameKey(presetId)}Desc`;
 
 export const EqualizerSettingsCard: React.FC<EqualizerSettingsCardProps> = ({ settings, onChange, accent }) => {
   const bands = clampEqualizerBands(settings.bands);
@@ -64,7 +63,6 @@ export const EqualizerSettingsCard: React.FC<EqualizerSettingsCardProps> = ({ se
     onChange({ enabled: true, presetId, bands: [...preset.bands] });
   };
 
-  const activePreset = EQUALIZER_PRESETS.find((p) => p.id === settings.presetId);
 
   return (
     <Card title={t('settings.equalizerTitle')} Icon={SlidersHorizontal} accent={accent}>
@@ -107,9 +105,6 @@ export const EqualizerSettingsCard: React.FC<EqualizerSettingsCardProps> = ({ se
             </span>
           )}
         </div>
-        <p className="text-[11px] leading-snug text-[color:var(--text-muted)]">
-          {isCustom ? t('settings.equalizerCustomDesc') : activePreset ? t(presetDescKey(activePreset.id)) : ''}
-        </p>
         <svg
           viewBox={`0 0 ${curve.width} ${curve.height}`}
           className="w-full h-16 rounded-xl"

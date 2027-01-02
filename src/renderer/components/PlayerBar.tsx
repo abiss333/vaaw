@@ -24,7 +24,7 @@ import type { ScTrack, ScWaveformData } from '../../shared/types';
 import { formatDuration, getHighResArtwork } from '../utils/format';
 import { SLEEP_TIMER_MINUTES, formatSleepRemaining, type SleepTimerSetting } from '../../shared/sleepTimer';
 import { VolumeSlider } from './VolumeSlider';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { PopHeart } from './PopHeart';
 import { WaveformBar } from './WaveformBar';
 import { t } from '../../i18n';
@@ -190,7 +190,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
 
                 <div className="min-w-0 flex-1">
                   {titleTruncated ? (
-                    <Tooltip label={track.title} className="w-full min-w-0">{trackTitleButton}</Tooltip>
+                    <OverflowTooltip label={track.title} className="w-full min-w-0">{trackTitleButton}</OverflowTooltip>
                   ) : (
                     trackTitleButton
                   )}
@@ -204,7 +204,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <Tooltip label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}><button aria-label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
+                  <button aria-label={isLiked ? t('library.unlikeTrack') : t('library.likeTrack')}
                     type="button"
                     onClick={onToggleLike}
                     style={isLiked ? { color: accentColor } : undefined}
@@ -221,9 +221,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                       likedFill={accentColor}
                       className="w-4 h-4"
                     />
-                  </button></Tooltip>
+                  </button>
 
-                  <Tooltip label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}><button aria-label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
+                  <button aria-label={isReposted ? t('library.unrepostTrack') : t('library.repostTrack')}
                     type="button"
                     onClick={onToggleRepost}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
@@ -234,7 +234,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                    
                   >
                     <Repeat2 className="w-4 h-4" />
-                  </button></Tooltip>
+                  </button>
 
                   {onDislike && <Tooltip label={t('library.waveDislike')}><button type="button" onClick={onDislike} aria-label={t('library.waveDislike')} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-300 hover:bg-[color-mix(in_srgb,var(--wc-accent)_20%,transparent)] cursor-pointer"><ThumbsDown className="w-4 h-4" /></button></Tooltip>}
 
@@ -263,7 +263,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-zinc-100 group-hover:text-white truncate">{t('library.startWave')}</div>
-                  <div className="text-[11px] text-[color:var(--text-muted)] truncate">{t('library.startWaveSub')}</div>
                 </div>
               </button>
             )}
@@ -272,7 +271,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
           {/* Center: Controls + SoundCloud Waveform */}
           <div className="player-transport min-w-0 w-[min(440px,36vw)] flex flex-col items-center justify-center gap-1">
             <div className="flex h-9 items-center gap-3">
-              <Tooltip label={t('library.shuffle')}><button aria-label={t('library.shuffle')}
+              <button aria-label={t('library.shuffle')}
                 type="button"
                 onClick={onToggleShuffle}
                
@@ -282,9 +281,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 }`}
               >
                 <Shuffle className="w-4 h-4" />
-              </button></Tooltip>
+              </button>
 
-              <Tooltip label={t('shared.shortcutPrevious')}><button aria-label={t('shared.shortcutPrevious')}
+              <button aria-label={t('shared.shortcutPrevious')}
                 type="button"
                 onClick={onPrev}
                 disabled={!track}
@@ -292,9 +291,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipBack className="w-[1.125rem] h-[1.125rem] fill-current" />
-              </button></Tooltip>
+              </button>
 
-              <Tooltip label={isPlaying ? t('library.wavePause') : t('library.playTrack')}><button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
+              <button aria-label={isPlaying ? t('library.wavePause') : t('library.playTrack')}
                 type="button"
                 onClick={onTogglePlay}
                 disabled={!track || isLoadingStream}
@@ -309,9 +308,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 ) : (
                   <Play className="w-4 h-4 fill-current ml-0.5" />
                 )}
-              </button></Tooltip>
+              </button>
 
-              <Tooltip label={t('shared.shortcutNext')}><button aria-label={t('shared.shortcutNext')}
+              <button aria-label={t('shared.shortcutNext')}
                 type="button"
                 onClick={onNext}
                 disabled={!track}
@@ -319,9 +318,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 className="w-8 h-8 rounded-full wc-media-btn flex items-center justify-center text-zinc-200 hover:text-white disabled:opacity-40 cursor-pointer"
               >
                 <SkipForward className="w-[1.125rem] h-[1.125rem] fill-current" />
-              </button></Tooltip>
+              </button>
 
-              <Tooltip label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}><button aria-label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}
+              <button aria-label={t('player.repeatTitle', { mode: repeat === 'off' ? t('player.repeatOff') : repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne') })}
                 type="button"
                 onClick={onCycleRepeat}
                
@@ -335,7 +334,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = memo(
                 ) : (
                   <Repeat className="w-4 h-4" />
                 )}
-              </button></Tooltip>
+              </button>
             </div>
 
             {/* Waveform Row */}

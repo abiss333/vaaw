@@ -48,8 +48,8 @@ it('блок B: подзаголовок, счётчик настроений, �
   renderWave(['calm']);
   const dialog = openModal();
   expect(dialog).toBeTruthy();
-  // Краткое описание под заголовком.
-  expect(dialog.textContent).toContain('После применения волна обновится');
+  // Краткое описание под заголовком удалено (уборка подсказок).
+  expect(dialog.textContent).not.toContain('После применения волна обновится');
   // Панель не выше 80vh и является контейнером для запросов.
   const panel = dialog.firstElementChild!;
   expect(panel.className).toContain('max-h-[80vh]');

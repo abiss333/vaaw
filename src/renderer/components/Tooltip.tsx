@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { computeAnchoredPosition, rectInViewportSpace } from '../utils/viewportAnchor';
 
@@ -173,5 +173,54 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, children, side = 'top',
       {child}
       {clientMounted && typeof document !== 'undefined' && document.body ? createPortal(tip, document.body) : tip}
     </span>
+  );
+};
+
+/**
+ * Подсказка только для обрезанного текста: обёртка Tooltip появляется лишь
+ * когда содержимое ребёнка реально не помещается (scrollWidth > clientWidth).
+ * Без переполнения ребёнок рендерится как есть — без лишней обёртки.
+ * Ребёнок должен принимать ref (хост-элементы и forwardRef-компоненты).
+ */
+export const OverflowTooltip: React.FC<{
+  label?: string | null;
+  className?: string;
+  children: React.ReactElement;
+}> = ({ label, className, children }) => {
+  const childRef = useRef<HTMLElement | null>(null);
+  const [overflow, setOverflow] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = childRef.current;
+    setOverflow(Boolean(label) && !!el && el.scrollWidth > el.clientWidth + 1);
+  }, [label]);
+
+  useLayoutEffect(measure);
+
+  useEffect(() => {
+    const el = childRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  const child = React.Children.only(children) as React.ReactElement<Record<string, unknown>>;
+  const assignRef = (node: HTMLElement | null) => {
+    childRef.current = node;
+    const prevRef = (child as unknown as { ref?: unknown }).ref;
+    if (typeof prevRef === 'function') {
+      (prevRef as (instance: HTMLElement | null) => void)(node);
+    } else if (prevRef && typeof prevRef === 'object') {
+      (prevRef as React.MutableRefObject<HTMLElement | null>).current = node;
+    }
+  };
+  const measured = React.cloneElement(child, { ref: assignRef } as Record<string, unknown>);
+
+  if (!overflow || !label) return measured;
+  return (
+    <Tooltip label={label} className={className}>
+      {measured}
+    </Tooltip>
   );
 };

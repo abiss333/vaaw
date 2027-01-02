@@ -5,7 +5,7 @@ import { formatCompactNumber, getHighResArtwork } from '../utils/format';
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { TrackList } from './TrackList';
 import { ArtworkImage } from './ArtworkImage';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { t } from '../../i18n';
 import type { ProfileTab } from './ProfileView';
 
@@ -63,11 +63,6 @@ const SECTION_TITLE_KEY: Record<ProfileTab, string> = {
   followers: 'profile.tabFollowers',
   followings: 'profile.tabFollowings',
 };
-
-/** Заголовок раздела профиля (используется и в хлебных крошках App). */
-export function profileSectionTitleKey(section: ProfileTab): string {
-  return SECTION_TITLE_KEY[section];
-}
 
 /**
  * Отдельная страница раздела профиля (блок D): списки и пагинация переиспользуются
@@ -381,7 +376,7 @@ export const ProfileSectionView: React.FC<ProfileSectionViewProps> = memo(
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Tooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">{pl.title}</div></Tooltip>
+                      <OverflowTooltip label={pl.title} className="w-full min-w-0"><div className="text-xs font-semibold text-white truncate">{pl.title}</div></OverflowTooltip>
                       <div className="text-[11px] text-zinc-400 truncate mt-0.5">
                         {pl.track_count} {t('profile.tracksWord')}
                         {pl.likes_count ? ` · ${formatCompactNumber(pl.likes_count)} ♥` : ''}

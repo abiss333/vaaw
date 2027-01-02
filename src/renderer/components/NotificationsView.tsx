@@ -19,7 +19,7 @@ import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { t } from '../../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { TrackLink, UserLink } from './EntityLink';
 
 interface NotificationsViewProps {
@@ -114,10 +114,6 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
     <div className="notifications-surface space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium wc-accent-light mb-1">
-            <Bell className="w-3.5 h-3.5" />
-            {t('main.notificationsKicker')}
-          </div>
           <h1 className="text-2xl font-bold text-white">{t('main.notificationsTitle')}</h1>
         </div>
 
@@ -251,9 +247,9 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                     </TrackLink></Tooltip>
                   )}
                   {!item.track && item.playlist && (
-                    <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-xs font-medium text-sky-300 truncate mt-0.5">
+                    <OverflowTooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-xs font-medium text-sky-300 truncate mt-0.5">
                       {item.playlist.title}
-                    </div></Tooltip>
+                    </div></OverflowTooltip>
                   )}
                   <div className="text-[11px] text-[color:var(--text-muted)] mt-0.5">
                     {formatHistoryDate(item.created_at)}

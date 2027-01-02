@@ -287,7 +287,6 @@ function CoverField({
             className="w-full accent-[var(--wc-accent)]"
             aria-label={t('library.uploadCoverHint')}
           />
-          <p className="text-[11px] leading-snug text-[color:var(--text-muted)]">{t('library.uploadCoverHint')}</p>
           <div className="flex gap-2">
             <button type="button" className="wc-btn-primary h-9 px-4 text-xs font-semibold" onClick={useCrop}>
               {t('library.uploadCoverUse')}
@@ -629,7 +628,7 @@ export function StudioUploadPage({ signedIn, onSignIn }: StudioUploadPageProps) 
                     <input
                       type="text"
                       aria-labelledby="studio-upload-tags-label"
-                      placeholder={draft.tags.length === 0 ? t('library.uploadTagsHint') : ''}
+                     
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => {

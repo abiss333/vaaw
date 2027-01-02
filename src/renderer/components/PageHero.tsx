@@ -9,7 +9,8 @@ export interface PageHeroProps {
   cover: React.ReactNode;
   /** coverPosition="end" — обложка справа (коллаж «Моей волны»), по умолчанию слева. */
   coverPosition?: 'start' | 'end';
-  kicker: React.ReactNode;
+  /** Верхняя строка над заголовком; необязательна (без неё заголовок — первый). */
+  kicker?: React.ReactNode;
   title: React.ReactNode;
   /** Подсказка полного заголовка; для строкового title берётся сам title. */
   titleLabel?: string;
@@ -62,7 +63,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
     <section style={style} className={`flex items-center ${compact ? 'gap-4' : 'gap-6'} rounded-[var(--radius-panel)] ${className ?? ''}`}>
       {coverPosition === 'start' && coverBox}
       <div className="min-w-0 flex-1">
-        <p className="text-[12px] font-bold tracking-[0.14em] text-[color:var(--wc-accent)]">{kicker}</p>
+        {kicker && <p className="text-[12px] font-bold tracking-[0.14em] text-[color:var(--wc-accent)]">{kicker}</p>}
         {label ? (
           <Tooltip label={label} className="block w-full min-w-0">{heading}</Tooltip>
         ) : (

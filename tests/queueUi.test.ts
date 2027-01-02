@@ -20,10 +20,10 @@ describe('queue and track actions', () => {
     act(() => root.render(createElement(QueueDrawer, { open: true, queue: [a,b], currentIndex: 0, accentColor: '#ff5500', isPlaying: true, likedSet: new Set([1]), repostedSet: new Set<number>(), onLike, onDislike, onSelectIndex, onTogglePlay, onRemoveIndex: vi.fn(), onMove: vi.fn(), onPlayNext: vi.fn(), onClearUpcoming: vi.fn(), onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
     const hearts = document.querySelectorAll('[aria-label="Лайкнуть трек"]');
     click(hearts[0]); expect(onLike).toHaveBeenCalledWith(b); expect(onSelectIndex).not.toHaveBeenCalled();
-    click(document.querySelector('[aria-label="Не предлагать в моей волне: Track 2"]')!); expect(onDislike).toHaveBeenCalledWith(b);
+    click(document.querySelector('[aria-label="Не предлагать: Track 2"]')!); expect(onDislike).toHaveBeenCalledWith(b);
     click(document.querySelector('[aria-label="Действия: Track 2"]')!);
     expect(document.querySelector('[aria-label="Действия: Track 2"][role="group"]')).not.toBeNull();
-    click(buttonByText('Не предлагать в моей волне')); expect(onDislike).toHaveBeenCalledWith(b);
+    click(buttonByText('Не предлагать')); expect(onDislike).toHaveBeenCalledWith(b);
     expect(document.querySelector('[role="group"]')).toBeNull();
     click(document.querySelector('[aria-label="Пауза: Track 1"]')!); expect(onTogglePlay).toHaveBeenCalledOnce();
   });
@@ -52,9 +52,9 @@ describe('new queue surface', () => {
     act(() => root.render(createElement(QueueDrawer, { open: true, queue: [a,b], currentIndex: 0, accentColor: '#5599ff', isPlaying: true, likedSet: new Set<number>(), repostedSet: new Set<number>(), onLike, onDislike, onSelectIndex: vi.fn(), onTogglePlay: vi.fn(), onRemoveIndex: vi.fn(), onMove: vi.fn(), onPlayNext: vi.fn(), onClearUpcoming, onClose: vi.fn(), onRepost: vi.fn(), onPlaylist: vi.fn(), onArtist: vi.fn(), onLyrics: vi.fn() })));
     expect(host.querySelector('.studio-current-card')?.textContent).toContain('Track 1');
     expect(host.querySelector('.studio-queue-rows')?.textContent).toContain('Track 2');
-    click(host.querySelector('[aria-label="Не предлагать в моей волне: Track 1"]')!); expect(onDislike).toHaveBeenCalledWith(a);
+    click(host.querySelector('[aria-label="Не предлагать: Track 1"]')!); expect(onDislike).toHaveBeenCalledWith(a);
     click(host.querySelector('[aria-label="Лайкнуть трек"]')!); expect(onLike).toHaveBeenCalledWith(a);
-    click(host.querySelector('[aria-label="Действия: Track 2"]')!); click(buttonByText('Не предлагать в моей волне')); expect(onDislike).toHaveBeenCalledWith(b);
+    click(host.querySelector('[aria-label="Действия: Track 2"]')!); click(buttonByText('Не предлагать')); expect(onDislike).toHaveBeenCalledWith(b);
     click(buttonByText('Очистить')); expect(onClearUpcoming).toHaveBeenCalledOnce();
   });
   it('accepts a drop on the current track', () => {

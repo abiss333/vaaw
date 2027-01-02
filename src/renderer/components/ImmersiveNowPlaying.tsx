@@ -219,7 +219,7 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 onOpen={onOpenArtist}
                 className="text-xl xl:text-2xl 2xl:text-3xl text-zinc-400 hover:text-zinc-100 decoration-zinc-700 transition"
               >
-                {track.user?.username || 'Unknown Artist'}
+                {track.user?.username || t('library.unknownArtist')}
               </UserLink>
             </div>
             <p className="mt-4 text-sm xl:text-base 2xl:text-lg text-[color:var(--text-muted)] tabular-nums">
@@ -379,7 +379,6 @@ export const ImmersiveNowPlaying: React.FC<ImmersiveNowPlayingProps> = memo(({
                 <div className="h-full flex flex-col items-center justify-center text-center gap-3 pt-10">
                   <Music className="w-8 h-8 text-zinc-700" />
                   <p className="text-sm font-semibold text-[color:var(--text-muted)]">{t('player.nowPlayingLyricsNotFound')}</p>
-                  <p className="text-[11px] text-[color:var(--text-muted)] max-w-[240px]">{t('player.nowPlayingLyricsHint')}</p>
                 </div>
               )}
             </div>

@@ -70,7 +70,6 @@ export interface WaveGenerationResult {
 export interface WaveOptionMeta<T extends string> {
   id: T;
   label: string;
-  description?: string;
   searchKeywords: string[];
   tagHints: string[];
 }
@@ -80,42 +79,36 @@ export const WAVE_MOODS: WaveOptionMeta<WaveMood>[] = [
   {
     id: 'energetic',
     get label() { return t('shared.waveMood.energetic'); },
-    get description() { return t('shared.waveMood.energeticDescription'); },
     searchKeywords: ['electronic dance', 'drum and bass', 'hyperpop'],
     tagHints: ['electronic', 'dance', 'edm', 'dnb', 'drum', 'bass', 'electro', 'energetic', 'upbeat', 'fast', 'hard', 'hyperpop', 'future'],
   },
   {
     id: 'happy',
     get label() { return t('shared.waveMood.happy'); },
-    get description() { return t('shared.waveMood.happyDescription'); },
     searchKeywords: ['nu disco house', 'indie dance', 'funk groove'],
     tagHints: ['house', 'funk', 'disco', 'dance', 'pop', 'happy', 'summer', 'groove', 'soul', 'upbeat'],
   },
   {
     id: 'calm',
     get label() { return t('shared.waveMood.calm'); },
-    get description() { return t('shared.waveMood.calmDescription'); },
     searchKeywords: ['ambient chill', 'downtempo electronic'],
     tagHints: ['ambient', 'chill', 'lo-fi', 'lofi', 'downtempo', 'acoustic', 'soft', 'calm', 'relax', 'dream'],
   },
   {
     id: 'sad',
     get label() { return t('shared.waveMood.sad'); },
-    get description() { return t('shared.waveMood.sadDescription'); },
     searchKeywords: ['sad wave', 'emotional garage', 'cloud rap'],
     tagHints: ['sad', 'melanchol', 'emo', 'garage', 'cloud', 'rain', 'lonely', 'slow', 'depress', 'tear'],
   },
   {
     id: 'dark',
     get label() { return t('shared.waveMood.dark'); },
-    get description() { return t('shared.waveMood.darkDescription'); },
     searchKeywords: ['dark wave', 'witch house', 'night drive synth'],
     tagHints: ['wave', 'witch', 'dark', 'trap', 'drift', 'night', 'noir', 'bass', 'cyber', 'synthwave', 'phonk'],
   },
   {
     id: 'romantic',
     get label() { return t('shared.waveMood.romantic'); },
-    get description() { return t('shared.waveMood.romanticDescription'); },
     searchKeywords: ['alt rnb soul', 'dream pop synth'],
     tagHints: ['r&b', 'rnb', 'soul', 'dream', 'love', 'synthpop', 'romantic', 'velvet', 'chillwave'],
   },

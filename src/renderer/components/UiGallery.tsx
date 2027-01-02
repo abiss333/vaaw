@@ -333,7 +333,6 @@ export const UiGallery: React.FC = () => {
                 <ArtworkImage src={getHighResArtwork(DEMO_TRACKS[0].artwork_url)} alt="" fallbackText={DEMO_TRACKS[0].title} className="w-full h-full object-cover" />
               </div>
             )}
-            kicker={t('library.heroPlaylistKicker')}
             title={DEMO_TRACKS[0].title}
             meta="128 · 42:17"
             onPlayAll={noop}
@@ -348,7 +347,6 @@ export const UiGallery: React.FC = () => {
                 <ArtworkImage src={getHighResArtwork(DEMO_TRACKS[1].artwork_url)} alt="" fallbackText={DEMO_TRACKS[1].title} className="w-full h-full object-cover" />
               </div>
             )}
-            kicker={t('library.heroPlaylistKicker')}
             title={DEMO_TRACKS[1].title}
             meta="128 · 42:17"
             onPlayAll={noop}

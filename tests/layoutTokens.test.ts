@@ -191,8 +191,8 @@ describe('part 2 item 3: TitleBar left cluster order and height', () => {
     const buttons = Array.from(container.querySelectorAll('button'));
     const byLabel = (label: string) => buttons.find((b) => b.getAttribute('aria-label') === label);
     const home = byLabel('Driftune · Моя волна');
-    const back = byLabel('Назад (боковая кнопка мыши или Alt+←)');
-    const fwd = byLabel('Вперёд (боковая кнопка мыши или Alt+→)');
+    const back = byLabel('Назад');
+    const fwd = byLabel('Вперёд');
     const panel = byLabel('Переключить режим панели (обычная / компактная / скрытая)');
     expect(home).toBeDefined();
     expect(back).toBeDefined();
@@ -264,7 +264,7 @@ describe('part 2 item 7: player-height token, container queries, rem widths', ()
   it('empty player state truncates instead of overflowing into transport', () => {
     const player = src('src/renderer/components/PlayerBar.tsx');
     expect(player).toContain("group-hover:text-white truncate\">{t('library.startWave')}");
-    expect(player).toContain("text-[color:var(--text-muted)] truncate\">{t('library.startWaveSub')}");
+    expect(player).not.toContain('startWaveSub');
     expect(player).toContain('cursor-pointer text-left min-w-0 max-w-full overflow-hidden');
   });
 

@@ -40,7 +40,7 @@ import { formatHistoryDate, getHighResArtwork } from '../utils/format';
 import { ArtworkImage } from './ArtworkImage';
 import { useTrackMenu } from './TrackMenuProvider';
 import { useT } from '../i18n';
-import { Tooltip } from './Tooltip';
+import { OverflowTooltip, Tooltip } from './Tooltip';
 import { TrackLink, UserLink } from './EntityLink';
 
 interface TitleBarProps {
@@ -568,19 +568,19 @@ export const TitleBar: React.FC<TitleBarProps> = memo(
                               </div>
                             )}
                             {item.track && (
-                              <Tooltip label={item.track.title} className="w-full min-w-0"><TrackLink
+                              <OverflowTooltip label={item.track.title} className="w-full min-w-0"><TrackLink
                                 track={item.track}
                                 onOpenTrack={onOpenNotificationTrack ? (t) => { setNotifMenuOpen(false); onOpenNotificationTrack(t); } : undefined}
                                 className="block w-full text-[11px] font-medium truncate mt-0.5"
                                 style={{ color: 'var(--wc-accent-light)' }}
                               >
                                 {item.track.title}
-                              </TrackLink></Tooltip>
+                              </TrackLink></OverflowTooltip>
                             )}
                             {item.playlist && !item.track && (
-                              <Tooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">
+                              <OverflowTooltip label={item.playlist.title} className="w-full min-w-0"><div className="text-[11px] font-medium text-sky-300 truncate mt-0.5">
                                 {item.playlist.title}
-                              </div></Tooltip>
+                              </div></OverflowTooltip>
                             )}
                             <div className="text-[10px] text-[color:var(--text-muted)] mt-0.5">
                               {formatHistoryDate(item.created_at)}
